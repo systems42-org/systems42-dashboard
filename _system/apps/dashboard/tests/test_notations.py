@@ -155,6 +155,33 @@ def test_no_notations_folder_says_so():
         metamodel.METAMODEL_DIR, metamodel.NOTATIONS_DIR = saved
 
 
+def test_custom_notations_folder_with_the_old_one_as_fallback():
+    """meta#96: a project's own notations live in custom/notations/; a project
+    not yet synced still has _system/notations/, read while the new one is absent."""
+    saved = metamodel.METAMODEL_DIR, metamodel.NOTATIONS_DIR
+    root = Path(tempfile.mkdtemp())
+    try:
+        metamodel.METAMODEL_DIR, metamodel.NOTATIONS_DIR = root / "_system" / "metamodel", None
+        old, new = root / "_system" / "notations", root / "custom" / "notations"
+        assert metamodel.own_notations_dir() == new          # neither exists: the new place
+        old.mkdir(parents=True)
+        assert metamodel.own_notations_dir() == old          # not yet synced
+        brief = (_own / "notation-report-brief.md").read_text(encoding="utf-8")
+        (old / "notation-old-brief.md").write_text(brief.replace("ReportBrief", "OldBrief"), encoding="utf-8")
+        names = {n["name"] for n in metamodel.notations()}
+        assert "OldBrief" in names, names
+        new.mkdir(parents=True)
+        assert metamodel.own_notations_dir() == new          # synced: the new one wins
+        (new / "notation-old-brief.md").write_text(brief.replace("ReportBrief", "NewBrief"), encoding="utf-8")
+        names = {n["name"] for n in metamodel.notations()}
+        assert "NewBrief" in names and "OldBrief" not in names, names   # no stale cache entry
+        metamodel.NOTATIONS_DIR = root / "elsewhere"
+        assert metamodel.own_notations_dir() == root / "elsewhere"   # NOTATIONS_DIR wins
+    finally:
+        metamodel.METAMODEL_DIR, metamodel.NOTATIONS_DIR = saved
+        shutil.rmtree(root)
+
+
 if __name__ == "__main__":
     test_shipped_and_project_notations_are_read()
     test_sections_come_from_the_level_markers()
@@ -162,4 +189,5 @@ if __name__ == "__main__":
     test_default_notation_is_agile_unless_wiki_yaml_names_one()
     test_metamodel_page_shows_levels_fields_and_sections()
     test_no_notations_folder_says_so()
+    test_custom_notations_folder_with_the_old_one_as_fallback()
     print("ALL PASSED")

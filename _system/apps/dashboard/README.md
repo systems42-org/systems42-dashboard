@@ -319,7 +319,7 @@ direction, cardinality and whether the reverse side is stored; projections
 with the fields they read and the route that renders them; the requirement
 notations (DR-038) with their levels, extra fields and level-marked page
 sections, read from `_system/metamodel/notations/` and a project's own
-`_system/notations/`, the `default_notation:` of `wiki.yaml` first; the rules; and the meta-meta language
+`custom/notations/` (`_system/notations/` before meta#96), the `default_notation:` of `wiki.yaml` first; the rules; and the meta-meta language
 (constructs, universal fields, lifecycles). Metamodel wikilinks resolve to
 in-page anchors, decision-record links to `/decisions`, method anchors to
 chips. It is the metamodel of the repository the dashboard runs on

@@ -116,7 +116,7 @@ func NewServer(opts Options) *Server {
 	s := &Server{
 		Paths:        opts.Paths,
 		Store:        wiki.NewStore(opts.Paths),
-		Metamodel:    metamodel.NewReader(opts.Paths.MetamodelDir, opts.Paths.NotationsDir, opts.Paths.AnchorsDir),
+		Metamodel:    newMetamodelReader(opts.Paths),
 		Session:      session.NewTracker(sessOpts),
 		StaticFS:     opts.StaticFS,
 		BrandsFS:     opts.BrandsFS,
@@ -1069,4 +1069,12 @@ func (s *Server) handleDisconnectAll(w http.ResponseWriter, r *http.Request) {
 		}()
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// newMetamodelReader reads the metamodel, the project's own notations (with
+// the pre-meta#96 fallback) and the anchors that paths name.
+func newMetamodelReader(p wiki.Paths) *metamodel.Reader {
+	r := metamodel.NewReader(p.MetamodelDir, p.NotationsDir, p.AnchorsDir)
+	r.LegacyNotationsDir = p.LegacyNotationsDir
+	return r
 }

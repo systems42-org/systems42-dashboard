@@ -17,7 +17,10 @@ type Paths struct {
 	DocsDir      string
 	MetamodelDir string
 	NotationsDir string
-	AnchorsDir   string
+	// LegacyNotationsDir is _system/notations/ of a project from before
+	// meta#96, read while NotationsDir is absent. Empty when NOTATIONS_DIR is set.
+	LegacyNotationsDir string
+	AnchorsDir         string
 }
 
 // ResolvePaths builds Paths from an optional CLI wiki argument and environment
@@ -50,16 +53,25 @@ func ResolvePaths(repoArg string, getenv func(string) string) (Paths, error) {
 
 	mmDir := pick("METAMODEL_DIR", filepath.Join(absRepo, "_system", "metamodel"))
 	mmParent := filepath.Dir(mmDir)
+	// A project's own notations: custom/notations/ next to _system/ (meta#96),
+	// with _system/notations/ as the fallback for a project not yet synced.
+	notationsDir := pick("NOTATIONS_DIR", "")
+	legacyNotationsDir := ""
+	if notationsDir == "" {
+		notationsDir = filepath.Join(filepath.Dir(mmParent), "custom", "notations")
+		legacyNotationsDir = filepath.Join(mmParent, "notations")
+	}
 
 	return Paths{
-		RepoDir:      absRepo,
-		WikiDir:      pick("WIKI_DIR", filepath.Join(absRepo, "wiki")),
-		SourcesDir:   pick("RAW_SOURCES_DIR", filepath.Join(absRepo, "raw", "sources")),
-		ConfigPath:   pick("WIKI_CONFIG", filepath.Join(absRepo, "_system", "wiki.yaml")),
-		DocsDir:      pick("DOCS_DIR", filepath.Join(absRepo, "docs")),
-		MetamodelDir: mmDir,
-		NotationsDir: pick("NOTATIONS_DIR", filepath.Join(mmParent, "notations")),
-		AnchorsDir:   pick("ANCHORS_DIR", filepath.Join(mmParent, "anchors")),
+		RepoDir:            absRepo,
+		WikiDir:            pick("WIKI_DIR", filepath.Join(absRepo, "wiki")),
+		SourcesDir:         pick("RAW_SOURCES_DIR", filepath.Join(absRepo, "raw", "sources")),
+		ConfigPath:         pick("WIKI_CONFIG", filepath.Join(absRepo, "_system", "wiki.yaml")),
+		DocsDir:            pick("DOCS_DIR", filepath.Join(absRepo, "docs")),
+		MetamodelDir:       mmDir,
+		NotationsDir:       notationsDir,
+		LegacyNotationsDir: legacyNotationsDir,
+		AnchorsDir:         pick("ANCHORS_DIR", filepath.Join(mmParent, "anchors")),
 	}, nil
 }
 
