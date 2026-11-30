@@ -206,3 +206,45 @@ func TestBlockWithoutTitleShowsItsID(t *testing.T) {
 	declare("{id: R4, title: \"Helper Models\", types: [activity-model], scope: in}")
 	shown("Helper Models")
 }
+
+// meta#96: a project's own notations live in custom/notations/; a project not
+// yet synced still has _system/notations/, read while the new one is absent.
+func TestOwnNotationsFallBackToTheOldFolder(t *testing.T) {
+	root := t.TempDir()
+	old := filepath.Join(root, "_system", "notations")
+	newDir := filepath.Join(root, "custom", "notations")
+	r := NewReader(filepath.Join(root, "_system", "metamodel"), newDir, "")
+	r.LegacyNotationsDir = old
+	page := func(name string) []byte {
+		return []byte("---\ntype: metamodel\nconstruct: notation\nname: " + name +
+			"\nextends: functional-requirement\nlevels: [brief]\n---\n\n# {{title}}\n")
+	}
+	names := func() map[string]bool {
+		out := map[string]bool{}
+		for _, n := range r.Notations() {
+			out[StrVal(n["name"])] = true
+		}
+		return out
+	}
+	if got := r.ownNotationsDir(); got != newDir {
+		t.Fatalf("neither folder exists: got %q, want %q", got, newDir)
+	}
+	if err := os.MkdirAll(old, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(old, "notation-x.md"), page("OldBrief"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := names(); !got["OldBrief"] {
+		t.Fatalf("not yet synced: expected OldBrief, got %v", got)
+	}
+	if err := os.MkdirAll(newDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(newDir, "notation-x.md"), page("NewBrief"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := names(); !got["NewBrief"] || got["OldBrief"] {
+		t.Fatalf("synced: expected NewBrief only, got %v", got)
+	}
+}

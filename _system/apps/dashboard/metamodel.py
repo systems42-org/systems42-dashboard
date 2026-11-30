@@ -28,10 +28,21 @@ _repo = os.environ.get("REPO_DIR")
 METAMODEL_DIR = (Path(_env) if _env
                  else Path(_repo) / "_system" / "metamodel" if _repo
                  else Path(__file__).resolve().parents[2] / "metamodel")
-# The project's own requirement notations (`_system/notations/`, FR-023,
-# DR-038): its own variable, else the sibling of the metamodel folder.
+# The project's own requirement notations (FR-023, DR-038): its own variable,
+# else `custom/notations/` of the repository (meta#96), resolved on every read
+# by own_notations_dir() so that a sync while the dashboard runs is picked up.
 _env_n = os.environ.get("NOTATIONS_DIR")
-NOTATIONS_DIR = Path(_env_n) if _env_n else METAMODEL_DIR.parent / "notations"
+NOTATIONS_DIR: Path | None = Path(_env_n) if _env_n else None
+
+
+def own_notations_dir() -> Path:
+    """`custom/notations/` next to `_system/`; a project from before meta#96
+    still has them in `_system/notations/`, read while the new folder is absent."""
+    if NOTATIONS_DIR is not None:
+        return NOTATIONS_DIR
+    new = METAMODEL_DIR.parent.parent / "custom" / "notations"
+    old = METAMODEL_DIR.parent / "notations"
+    return old if old.is_dir() and not new.is_dir() else new
 
 _FM = re.compile(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", re.DOTALL)
 _H1 = re.compile(r"^#\s+.*$", re.MULTILINE)
@@ -193,11 +204,12 @@ def notation_sections(body: str) -> list[dict]:
 
 def notations() -> list[dict]:
     """The requirement notations (DR-038), by name: the shipped ones in
-    `notations/` of the metamodel, then a project's own in `_system/notations/`.
+    `notations/` of the metamodel, then a project's own in `custom/notations/`.
     Each carries `_sections` (its level-marked page-template blocks)."""
     out = _load("notations", "notation")
-    own = sorted(NOTATIONS_DIR.glob("*.md")) if NOTATIONS_DIR.is_dir() else []
-    _forget_missing(_CACHE, NOTATIONS_DIR, own)
+    own_dir = own_notations_dir()
+    own = sorted(own_dir.glob("*.md")) if own_dir.is_dir() else []
+    _forget_missing(_CACHE, own_dir, own)
     for p in own:
         n = _read(p)
         if n and n.get("construct") == "notation":

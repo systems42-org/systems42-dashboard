@@ -37,7 +37,7 @@ var frameworkOrder = map[string]int{
 	"arc42":   2,
 }
 
-// Data holds everything read from _system/metamodel/ and _system/notations/
+// Data holds everything read from _system/metamodel/ and custom/notations/
 // for /metamodel, matching metamodel.py's load().
 type Data struct {
 	Meta        map[string]any
@@ -125,7 +125,10 @@ type anchorEntry struct {
 type Reader struct {
 	Dir          string
 	NotationsDir string
-	AnchorsDir   string
+	// LegacyNotationsDir is read instead of NotationsDir while that is absent
+	// and this exists: _system/notations/ of a project from before meta#96.
+	LegacyNotationsDir string
+	AnchorsDir         string
 
 	mu          sync.RWMutex
 	cache       map[cacheKey]entry
@@ -551,22 +554,36 @@ func NotationSections(body string) []map[string]any {
 	return out
 }
 
+// ownNotationsDir is NotationsDir, or LegacyNotationsDir while only that one
+// exists. Checked on every read, so a sync while the dashboard runs is picked up.
+func (r *Reader) ownNotationsDir() string {
+	if r.LegacyNotationsDir != "" && !isDir(r.NotationsDir) && isDir(r.LegacyNotationsDir) {
+		return r.LegacyNotationsDir
+	}
+	return r.NotationsDir
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
 // Notations returns shipped notations under _system/metamodel/notations/ plus
-// project-specific notations under _system/notations/, sorted by name.
+// project-specific notations under custom/notations/, sorted by name.
 func (r *Reader) Notations() []map[string]any {
 	raw := r.load("notations", "notation")
-	if r.NotationsDir != "" {
-		entries, err := os.ReadDir(r.NotationsDir)
+	if dir := r.ownNotationsDir(); dir != "" {
+		entries, err := os.ReadDir(dir)
 		var paths []string
 		if err == nil {
 			for _, e := range entries {
 				if strings.HasSuffix(e.Name(), ".md") {
-					paths = append(paths, filepath.Join(r.NotationsDir, e.Name()))
+					paths = append(paths, filepath.Join(dir, e.Name()))
 				}
 			}
 			sort.Strings(paths)
 		}
-		r.forgetMissing(r.NotationsDir, paths)
+		r.forgetMissing(dir, paths)
 		for _, p := range paths {
 			n := r.readCached(p, "page", parseMetamodelPage)
 			if n != nil && strVal(n["construct"]) == "notation" {
