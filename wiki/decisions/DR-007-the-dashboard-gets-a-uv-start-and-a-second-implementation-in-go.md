@@ -4,8 +4,8 @@ type: decision-record
 title: The dashboard gets a uv start and implementations in Go and Swift
 status: draft
 created: 2026-11-20
-updated: 2026-11-22
-sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]"]
+updated: 2026-12-01
+sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
 related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[DR-005-the-dashboard-lives-in-its-own-repository]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]", "[[FR-065-a-mac-native-dashboard-app]]"]
 tags: [decision-record]
 aliases: []
@@ -80,6 +80,8 @@ The three implementations are equal products. For what a page shows, the Python 
 - Bad: an app for macOS must be signed and notarised, which needs an Apple developer account. This holds for both apps.
 
 ## More Information
+
+**2026-12-01: part C dropped.** Gernot Starke removed the Swift app for now, because there is no capacity to maintain a third implementation ([[SRC-059-dropping-the-mac-native-app]]). The Python and the Go dashboard stay. [[FR-065-a-mac-native-dashboard-app]] is deprecated and `_system/apps/dashboard-mac/` is removed. The consequences above that name Swift no longer hold.
 
 The plan for the Go implementation is [issue #80](https://github.com/systems42-org/systems42-dashboard/issues/80). The plan for the Swift implementation is [issue #112](https://github.com/systems42-org/systems42-dashboard/issues/112).
 

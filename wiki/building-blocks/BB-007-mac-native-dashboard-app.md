@@ -2,10 +2,10 @@
 id: BB-007
 type: building-block
 title: Mac-native dashboard app
-status: draft
+status: deprecated
 created: 2026-11-22
-updated: 2026-11-22
-sources: ["[[SRC-049-grilling-session-on-the-mac-native-app]]"]
+updated: 2026-12-01
+sources: ["[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
 related: ["[[SOL-002-three-ways-to-run-the-dashboard]]", "[[BB-004-macos-menu-bar-app]]", "[[BB-003-go-dashboard]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-dashboard-context]]"
@@ -18,6 +18,9 @@ superseded-by:
 ---
 
 # Mac-native dashboard app
+
+> [!warning] Deprecated
+> Dropped on 2026-12-01 together with [[FR-065-a-mac-native-dashboard-app]]. `_system/apps/dashboard-mac/` is removed ([[SRC-059-dropping-the-mac-native-app]]).
 
 > follows [[arc42]] (section 5, black box)
 

@@ -21,6 +21,14 @@ Unreleased changes sit at the top until the next dashboard release:
   Resources & Team(s), Roadmap) are green like the rest of Requirements. The
   red organisation colour is gone, and every section has its area's colour
   ([#232](https://github.com/systems42-org/systems42-dashboard/issues/232)).
+- This wiki uses dashboard 0.18.0.
+
+### Removed
+
+- Mac-native app: the Swift app in `_system/apps/dashboard-mac/` and its CI
+  workflow are gone, for lack of capacity to maintain a third implementation.
+  FR-065 and BB-007 are deprecated. The Python and the Go dashboard stay, and
+  so does the macOS app that wraps the Go dashboard.
 
 ## [0.18.0] - 2026-12-01
 
