@@ -417,7 +417,7 @@ func (s *Server) handleIssues(w http.ResponseWriter, r *http.Request) {
 
 	folderSection := map[string]string{}
 	for _, sec := range cat.Sections {
-		if sec.ID == "C6" {
+		if sec.Role == "issue" {
 			continue
 		}
 		for _, f := range sec.Folders {
@@ -480,7 +480,7 @@ func (s *Server) handleIssues(w http.ResponseWriter, r *http.Request) {
 	var sectionOptions []map[string]any
 	validSections := map[string]metamodel.Section{}
 	for _, sec := range cat.Sections {
-		if len(sec.Folders) > 0 && sec.ID != "C6" {
+		if len(sec.Folders) > 0 && sec.Role != "issue" {
 			sectionOptions = append(sectionOptions, sec.ToMap())
 			validSections[sec.ID] = sec
 		}

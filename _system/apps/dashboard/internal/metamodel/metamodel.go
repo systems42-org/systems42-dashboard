@@ -92,6 +92,8 @@ type Block struct {
 	Scope     string
 	Note      string
 	Folders   []string
+	Types     []string // the type names the block lists, in file order
+	Number    string   // the block's `number` in its framework ("09"), "" if none
 }
 
 // SortOrder is one named list ordering declared on a metamodel type page.
@@ -417,6 +419,10 @@ func (r *Reader) Blocks() []Block {
 			if scope == "" {
 				scope = "in"
 			}
+			number := strVal(bm["number"])
+			if number != "" && strings.Trim(number, "0123456789") == "" && len(number) < 2 {
+				number = "0" + number
+			}
 			out = append(out, Block{
 				ID:        id,
 				Title:     BlockTitle(strVal(bm["title"]), id),
@@ -425,6 +431,8 @@ func (r *Reader) Blocks() []Block {
 				Scope:     scope,
 				Note:      strVal(bm["note"]),
 				Folders:   folders,
+				Types:     typeNames,
+				Number:    number,
 			})
 		}
 	}

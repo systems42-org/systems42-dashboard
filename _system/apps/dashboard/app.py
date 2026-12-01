@@ -158,10 +158,10 @@ def read_sections():
 def _nav_entries() -> list[tuple[str, str, str]]:
     out = [(a, catalog.AREA_BY_KEY[a]["href"], catalog.AREA_BY_KEY[a]["label"])
            for a in ("requirements", "architecture")]
-    for sid in ("C5", "C7", "C6"):
-        s = catalog.SECTION_BY_ID.get(sid)
+    for role in ("domain-term", "decision-record", "issue"):
+        s = catalog.SECTION_BY_ROLE.get(role)
         if s and s["href"]:
-            out.append((sid, s["href"], s["title"]))
+            out.append((s["id"], s["href"], s["title"]))
     return out
 
 

@@ -203,7 +203,7 @@ _ISSUE_STATUS_GROUPS = ("open", "closed")
 
 @bp.route("/issues")
 def issues_view():
-    """C6: every issue, filtered on the server by status, category, severity,
+    """Risks & Assumptions: every issue, filtered on the server by status, category, severity,
     section and owner (FR-025). Filters combine and live in the address, so a
     copied link shows the same issues. Unknown values are ignored."""
     titles, links = links_module.title_index(), links_module.link_index()
@@ -211,7 +211,7 @@ def issues_view():
     lifecycle_values = metamodel.lifecycle("issue")
     categories = metamodel.field_values("issue", "category")
     severities = metamodel.field_values("issue", "severity")
-    folder_section = {f: s["id"] for s in catalog.SECTIONS for f in s["folders"] if s["id"] != "C6"}
+    folder_section = {f: s["id"] for s in catalog.SECTIONS for f in s["folders"] if s["role"] != "issue"}
 
     items = []
     for p in pages:
@@ -224,7 +224,7 @@ def issues_view():
     # one option per owner: a page by its title, whatever alias an issue uses
     owners = sorted({i["owner_key"]: titles.get(i["owner_key"], i["owner"]) if i["owner_url"] else i["owner"]
                      for i in items if i["owner_key"]}.items(), key=lambda o: o[1].lower())
-    sections = [s for s in catalog.SECTIONS if s["folders"] and s["id"] != "C6"]
+    sections = [s for s in catalog.SECTIONS if s["folders"] and s["role"] != "issue"]
     arg = lambda name: request.args.get(name, "").strip()
     section = catalog.SECTION_BY_ID.get(arg("section").upper())
     if section not in sections:

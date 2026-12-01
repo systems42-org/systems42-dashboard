@@ -72,11 +72,12 @@ def vault_status() -> dict:
 def build_section_tile(section: dict) -> dict:
     """The tile payload for one catalog section, keyed by section ID: a count,
     the maturity bar and the open-issue flag, nothing more (FR-019). The
-    count is what the unit says: R4 counts model pages, C3 external
-    interfaces, C6 all issues with the open ones as its flag."""
-    sid = section["id"]
+    count is what the unit says: Supporting Models counts model pages, Scope
+    & Context external interfaces, Risks & Assumptions all issues with the
+    open ones as its flag. Chosen by the section's role, not its ID (#235)."""
+    sid, role = section["id"], section["role"]
     folders = list(section["folders"])
-    base = {"key": sid.lower(), "id": sid, "label": section["title"],
+    base = {"key": sid.lower(), "id": sid, "role": role, "label": section["title"],
             "eyebrow": f"{sid} · {section['title']}", "href": section["href"],
             "folders": folders, "scope": section["scope"],
             "colors": section["colors"], "note": section["note"],
@@ -94,29 +95,29 @@ def build_section_tile(section: dict) -> dict:
          "open_issues": len(set().union(*(flags.get(f, set()) for f in folders))),
          "open_issues_href": f"/issues?section={sid}",
          "open_issues_title": "Show the open issues that point at pages of this section"}
-    if sid == "R1":
+    if role == "goal":
         t["unit"] = "goal"
-    elif sid == "R3":
+    elif role == "functional-requirement":
         # every functional requirement of every notation (DR-038)
         t["unit"] = "requirement"
-    elif sid == "R4":
+    elif role == "activity-model":
         t.update({"unit": "model page",
                   "count": project.terms.supporting_model_count()})
-    elif sid == "C1":
+    elif role == "quality-requirement":
         t["unit"] = "scenario"
-    elif sid == "C2":
+    elif role == "constraint":
         t["unit"] = "constraint"
-    elif sid == "C3":
+    elif role == "context":
         # folders carries both (maturity and issue flags span the context page
         # too), but the headline number is what the unit says: interfaces.
         t.update({"unit": "external interface", "count": len(wiki.load_type("external-interface"))})
-    elif sid == "C4":
+    elif role == "stakeholder":
         t["unit"] = "persona"
-    elif sid == "C5":
+    elif role == "domain-term":
         t.update({"unit": "term",
                   "links": [{"label": "Table", "href": "/domain-terms"},
                             {"label": "Term network", "href": "/graph/domain-terms"}]})
-    elif sid == "C6":
+    elif role == "issue":
         t.update({"unit": "issue",
                   "open_issues": sum(1 for i in pages if project.common.is_open_issue(i.status)),
                   "open_issues_href": "/issues?status=open",

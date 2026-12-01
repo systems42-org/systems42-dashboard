@@ -402,9 +402,9 @@ func (s *Server) navEntries(cat *metamodel.Catalog) []navEntry {
 		a := metamodel.AreaByKey[key]
 		out = append(out, navEntry{key: key, href: a.Href, label: a.Label})
 	}
-	for _, sid := range []string{"C5", "C7", "C6"} {
-		if sec, ok := cat.ByID[sid]; ok && sec.Href != "" {
-			out = append(out, navEntry{key: sid, href: sec.Href, label: sec.Title})
+	for _, role := range []string{"domain-term", "decision-record", "issue"} {
+		if sec, ok := cat.ByRole[role]; ok && sec.Href != "" {
+			out = append(out, navEntry{key: sec.ID, href: sec.Href, label: sec.Title})
 		}
 	}
 	return out
@@ -667,6 +667,7 @@ func buildSectionTile(sn *requestSnapshot, sec metamodel.Section) map[string]any
 	t := map[string]any{
 		"key":       strings.ToLower(sec.ID),
 		"id":        sec.ID,
+		"role":      sec.Role,
 		"label":     sec.Title,
 		"eyebrow":   fmt.Sprintf("%s · %s", sec.ID, sec.Title),
 		"href":      hrefVal,
@@ -696,33 +697,34 @@ func buildSectionTile(sn *requestSnapshot, sec metamodel.Section) map[string]any
 	t["open_issues_href"] = "/issues?section=" + sec.ID
 	t["open_issues_title"] = "Show the open issues that point at pages of this section"
 
-	switch sec.ID {
-	case "R1":
+	// by the section's role, not its ID (#235), as in pages.py
+	switch sec.Role {
+	case "goal":
 		t["unit"] = "goal"
-	case "R3":
+	case "functional-requirement":
 		t["unit"] = "requirement"
-	case "R4":
+	case "activity-model":
 		t["unit"] = "model page"
 		t["count"] = wiki.SupportingModelCount(
 			sn.typed("domain-term"),
 			sn.typed("activity-model"),
 		)
-	case "C1":
+	case "quality-requirement":
 		t["unit"] = "scenario"
-	case "C2":
+	case "constraint":
 		t["unit"] = "constraint"
-	case "C3":
+	case "context":
 		t["unit"] = "external interface"
 		t["count"] = len(sn.typed("external-interface"))
-	case "C4":
+	case "stakeholder":
 		t["unit"] = "persona"
-	case "C5":
+	case "domain-term":
 		t["unit"] = "term"
 		t["links"] = []map[string]any{
 			{"label": "Table", "href": "/domain-terms"},
 			{"label": "Term network", "href": "/graph/domain-terms"},
 		}
-	case "C6":
+	case "issue":
 		openN := 0
 		for _, p := range pages {
 			if wiki.IsOpenIssue(p.Status()) {
