@@ -1,11 +1,13 @@
 # Changelog
 
-What changed in the Systems42 **product** — the method files a project ships
-with: `AGENTS.md`, templates, anchors, workflows, skills, dashboard, docs. One
-entry per user-visible change, newest first. Decisions behind the changes are
-decision records in the Systems42 meta repository's `wiki/decisions/` (cited
-here as DR-NNN; they do not ship); day-to-day operations on *this* wiki's content are in
-`_system/log.md`, not here.
+What changed in the Systems42 dashboard and in this repository: the
+dashboard app, its website, and the method files this wiki runs on. One
+section per dashboard release, newest first; one entry per user-visible
+change. The changelog of the Systems42 product, the method files a new
+project ships with, is in the
+[meta repository](https://github.com/systems42-org/meta/blob/main/CHANGELOG.md).
+Day-to-day operations on *this* wiki's content are in `_system/log.md`, not
+here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Unreleased changes sit at the top until the next dashboard release:
@@ -444,115 +446,6 @@ Unreleased changes sit at the top until the next dashboard release:
   the repository. `AGENTS.md` points to it, `CLAUDE.md` imports it, and
   `new-project.sh` ships it. The page size of about 300 words is a suggestion,
   not a limit.
-- `make clean` (`./dashboard.sh clean`) removes what can be rebuilt: this wiki's
-  dashboard container and image, `.venv`, `__pycache__` and `.DS_Store`. It never
-  touches `wiki/`, `raw/`, `docs/`, `sandbox/`, settings or harvest patches.
-- Sortable tables: click a column header on Stakeholders, Quality, Constraints,
-  Scope, Glossary, Decisions and Issues to sort, click again to flip. IDs sort
-  naturally, influence, interest and severity by rank (first click: highest
-  first), status by lifecycle, and empty cells stay last. `static/table-sort.js`, which also
-  replaces the data-model page's own sort script.
-- atrium logo intro: the lockup's twelve pieces (rooms, courtyard, letters,
-  i-dot) spiral in from the edges and form the logo in about a second. Shown as
-  a splash on the home page once per browser tab (click or any key skips it),
-  and in place of the static lockup image on `/about` (plays when scrolled into
-  view, click replays). Off under `prefers-reduced-motion`.
-  `static/atrium-intro.js`, `templates/_atrium_lockup.html`.
-- Incremental search in the topbar: typing shows the top 8 ranked matches in a
-  popup (↑/↓ to move, Enter opens the highlighted result, Enter with none
-  highlighted or Cmd/Ctrl-Enter opens the full `/search` page, Esc closes).
-  Index served at `/search.json`; ranking shared with `/search` in
-  `static/search-rank.js`.
-- arc42 Deployment View (A3), Runtime View (A4), Crosscutting Concepts (A5):
-  content types **deployment node** (`DN`, `wiki/deployment-nodes/`), **runtime
-  scenario** (`RS`, `wiki/runtime-scenarios/`), **crosscutting concept** (`CC`,
-  `wiki/concepts/`) with templates; `/arc42/deployment` (one lifecycle-marked diagram),
-  `/arc42/runtime`, `/arc42/concepts`; sequence diagram and `uses:` consistency
-  hints on scenario pages, deployment subtree on node pages; *Governed by*,
-  *Deployed on*, *Takes part in*, *Replaced by* / *Replaces* panels. Metamodel
-  relations `applies-to`, `steps`, `hosts`, `connects`; projections
-  `sequence-diagram`, `deployment-diagram`, `governed-by`; rule
-  `runtime-matches-uses`. (DR-010)
-- `state: current | target` and `superseded-by:` on every architecture page
-  (A2–A5), so today's landscape and the target live side by side. (DR-010)
-- arc42 diagrams drop nothing silently: malformed `steps:` / `connects:` entries,
-  empty or dangling ends, cross-state edges and non-block `hosts:` show as hints
-  on the scenario page, the node page and `/arc42/deployment`. Concept
-  `category` matches ignoring case; an unknown value is shown. Plain-text step
-  ends keep `/`. The `connects:` note appears on the edge label.
-- `state: outdated | current | planned | target`. The deployment and
-  building-block views draw all states in one picture: current plain, planned
-  and target dashed, outdated or deprecated grey, a dotted *replaced by* edge,
-  with a legend. Decision records show *Replaced by* / *Replaces*. DR-004
-  amended: historical architecture stays on record. (DR-010)
-- arc42 Building Block View (A2): content type **building block** (`BB`,
-  `wiki/building-blocks/`, `_templates/building-block.md`) — one page per block,
-  levels via `parent:`, dependencies via `uses:`, `decisions:`, `location`;
-  `/arc42/building-blocks` with the level tree and the level-1 white box; block
-  pages with their projected white box. New `arc42` anchor. (DR-009)
-- `drivers:` on decision records and building blocks: the goals, use cases, FRs,
-  QRs and constraints they rest on; requirement pages show the inverse as
-  **Addressed by**. Metamodel relations `drivers`, `uses`, `shaped-by`;
-  projections `bb-tree`, `whitebox`, `addressed-by`. Building blocks are a
-  layer in the glossary term network.
-- `_system/metamodel/`: the wiki's metamodel made explicit (DR-035). A
-  framework-agnostic meta-meta language (`meta-metamodel.md`: type, relation,
-  framework, projection, anchor, altitude-scale, rule) and its instances as one
-  markdown page each with machine-readable frontmatter: 14 types, 12 relations,
-  3 frameworks (req42 / arc42 / commons, 18 sections), 6 projections, an
-  altitude scale that records the open use-case ↔ epic question, 3 rules.
-  `_system/scripts/metamodel-lint.py` diffs it against `_templates/`, the wiki
-  folders, the anchors and the dashboard catalog; shipped as a product path.
-  (Harvested from isaqb-atrium.)
-- Dashboard `/metamodel` (menu, footer, `/help`): the metamodel explained — the
-  types as a cytoscape network grouped by section with the relations as
-  labelled arrows, and tables for types (definition, fields, a live example page
-  from the vault), relations, projections, the granularity scale with its open
-  use-case ↔ epic question, rules and the meta-meta language. Read live from
-  `_system/metamodel/` (`metamodel.py`); mounted into the container. Colour
-  tokens for the types the term network has none for. (Harvested from
-  isaqb-atrium.)
-- `new-project.sh migrate-decisions` / `make migrate-decisions TARGET=<dir>`:
-  moves an older project's own ADRs from `_system/adr/` to
-  `wiki/decisions/DR-NNN` (same number, `aliases: [ADR-NNNN]`, MADR sections),
-  drops the inherited ADR-0001 to 0003, rewrites links and the index, and
-  removes `_system/adr/`, uncommitted for review. `sync` refuses a project
-  that still has `_system/adr/` and names the command. (DR-034)
-- Decision records as a content type: `wiki/decisions/`, IDs `DR-NNN`,
-  template `_templates/decision-record.md`, shape per the new `[[MADR]]` anchor
-  (`_system/anchors/madr.md`). Fields `kind` (architecture | business |
-  undefined), `decided`, optional `decision-makers` / `consulted` / `informed`,
-  `amends`, `superseded-by`. (FR-009, DR-034)
-- `CLAUDE.md` convention **Decisions**: a record qualifies only if it is
-  cross-cutting, expensive to reverse and a real choice among named
-  alternatives; standing rules are requirements, field additions and renames
-  are changelog entries. Replaces "never invent fields without an ADR". (DR-034)
-- Dashboard: section C7 *Decisions* in Commons at `/decisions`, filterable by
-  kind and searchable by former ADR number. (FR-009)
-- Dashboard: an optional `/about` page. `about:` in `_system/wiki.yaml` names a
-  markdown page under `docs/` (e.g. a brand guide); the hero mark and a text
-  link under the tagline lead there, and the files it links to under `docs/`
-  (`../` included) are served with it. `about_label:` sets the link text.
-  `docs/` is mounted read-only; paths leading out of it, by `..` or by symlink,
-  are refused. Harvested from isaqb-atrium.
-- `new-project.sh harvest` / `make harvest TARGET=<dir>`: the way back from a
-  spawned project. Diffs the product paths into a git-applicable patch here,
-  lists the project's new `wiki/` folders and its own ADRs with the next free
-  number; writes nothing else. Documented in the skill, the guide and the
-  READMEs (DR-031 amendment).
-- `_system/scripts/new-project.sh` and the `new-project` skill: create a fresh
-  wiki from this one (`new`) carrying the method files and none of the content,
-  or refresh those method files in a wiki created that way (`sync`). ADRs are
-  inherited on creation and never synced. Tested by
-  `_system/scripts/test-new-project.sh`. (DR-031, resolves ISS-006)
-- `make new TARGET=<dir> NAME="<System>" [TAGLINE="..."]` and
-  `make sync TARGET=<dir>`, wrapping the script.
-- `CHANGELOG.md` (this file), shipped with every project.
-- Dashboard: Configure dialog (facilitator only) writes a hide list to
-  `_system/dashboard.yaml`, which is hand-editable; hidden sections keep their
-  routes and search hits. `make new` creates the file, `make sync` leaves it
-  alone. The dashboard is no longer strictly read-only: this is the one file it
-  writes. (DR-033)
 
 ### Changed
 - Dashboard: `dashboard.sh` is now a launcher (FR-042). It starts the
@@ -698,6 +591,151 @@ Unreleased changes sit at the top until the next dashboard release:
   `templates/_brand_intro.html`, so a rebrand replaces files and touches no
   template. The mark is a placeholder for now: the home page's three areas as
   tiles. `/about` no longer animates anything.
+
+### Fixed
+- The dashboard did not start in Docker. The anchors folder (FR-035) had no
+  mount and no variable, so the container stopped at startup while `make dev`
+  still said it was running. The anchors are now mounted at `/anchors`, and
+  `make dev` reports a container that stopped, with the end of its log.
+- `/metamodel`: a row opened by its address (`#type-goal`, `#anchor-madr`)
+  stops below the sticky header instead of under it.
+- Vision & Goals: the goal coverage matrix stays inside its card. With many
+  functional requirements it scrolls inside the card, the goal column stays put,
+  and the page no longer scrolls sideways. Goal titles read in page ink instead
+  of the browser's default link blue. The matrix lead no longer cites DR-018
+  and DR-011, which this wiki does not have.
+- `/goals`: the vision card showed only the first paragraph under `## Vision`,
+  so a vision that opened with a note (`> …`) showed the note and nothing else.
+  It now shows every prose paragraph and skips notes, comments and the
+  template's hints. Each goal title links to its page, and the Vision node of
+  the goal tree is clickable. `tests/test_vision_card.py`.
+- Callouts with no title on the marker line (`> [!note]` followed by the
+  text) showed their first text line as a bold label with a stray `>`. They
+  now show the type as the label ("Note", "Assumption") and the text below.
+  This affected GOAL-003 to GOAL-007, CON-001 and five stakeholder pages.
+  `tests/test_callouts.py`.
+- Decision and issue titles wrap, so a long one no longer pushes the Status
+  column out of the table.
+
+## Before 0.9.0: inherited from meta
+
+This repository started on 2026-11-10 as a copy of the Systems42 meta
+repository. These entries are meta's product changelog as it stood then:
+history of the method and of the dashboard before it had a repository and
+releases of its own. They are not part of any dashboard release.
+
+### Added
+- `make clean` (`./dashboard.sh clean`) removes what can be rebuilt: this wiki's
+  dashboard container and image, `.venv`, `__pycache__` and `.DS_Store`. It never
+  touches `wiki/`, `raw/`, `docs/`, `sandbox/`, settings or harvest patches.
+- Sortable tables: click a column header on Stakeholders, Quality, Constraints,
+  Scope, Glossary, Decisions and Issues to sort, click again to flip. IDs sort
+  naturally, influence, interest and severity by rank (first click: highest
+  first), status by lifecycle, and empty cells stay last. `static/table-sort.js`, which also
+  replaces the data-model page's own sort script.
+- atrium logo intro: the lockup's twelve pieces (rooms, courtyard, letters,
+  i-dot) spiral in from the edges and form the logo in about a second. Shown as
+  a splash on the home page once per browser tab (click or any key skips it),
+  and in place of the static lockup image on `/about` (plays when scrolled into
+  view, click replays). Off under `prefers-reduced-motion`.
+  `static/atrium-intro.js`, `templates/_atrium_lockup.html`.
+- Incremental search in the topbar: typing shows the top 8 ranked matches in a
+  popup (↑/↓ to move, Enter opens the highlighted result, Enter with none
+  highlighted or Cmd/Ctrl-Enter opens the full `/search` page, Esc closes).
+  Index served at `/search.json`; ranking shared with `/search` in
+  `static/search-rank.js`.
+- arc42 Deployment View (A3), Runtime View (A4), Crosscutting Concepts (A5):
+  content types **deployment node** (`DN`, `wiki/deployment-nodes/`), **runtime
+  scenario** (`RS`, `wiki/runtime-scenarios/`), **crosscutting concept** (`CC`,
+  `wiki/concepts/`) with templates; `/arc42/deployment` (one lifecycle-marked diagram),
+  `/arc42/runtime`, `/arc42/concepts`; sequence diagram and `uses:` consistency
+  hints on scenario pages, deployment subtree on node pages; *Governed by*,
+  *Deployed on*, *Takes part in*, *Replaced by* / *Replaces* panels. Metamodel
+  relations `applies-to`, `steps`, `hosts`, `connects`; projections
+  `sequence-diagram`, `deployment-diagram`, `governed-by`; rule
+  `runtime-matches-uses`. (DR-010)
+- `state: current | target` and `superseded-by:` on every architecture page
+  (A2–A5), so today's landscape and the target live side by side. (DR-010)
+- arc42 diagrams drop nothing silently: malformed `steps:` / `connects:` entries,
+  empty or dangling ends, cross-state edges and non-block `hosts:` show as hints
+  on the scenario page, the node page and `/arc42/deployment`. Concept
+  `category` matches ignoring case; an unknown value is shown. Plain-text step
+  ends keep `/`. The `connects:` note appears on the edge label.
+- `state: outdated | current | planned | target`. The deployment and
+  building-block views draw all states in one picture: current plain, planned
+  and target dashed, outdated or deprecated grey, a dotted *replaced by* edge,
+  with a legend. Decision records show *Replaced by* / *Replaces*. DR-004
+  amended: historical architecture stays on record. (DR-010)
+- arc42 Building Block View (A2): content type **building block** (`BB`,
+  `wiki/building-blocks/`, `_templates/building-block.md`) — one page per block,
+  levels via `parent:`, dependencies via `uses:`, `decisions:`, `location`;
+  `/arc42/building-blocks` with the level tree and the level-1 white box; block
+  pages with their projected white box. New `arc42` anchor. (DR-009)
+- `drivers:` on decision records and building blocks: the goals, use cases, FRs,
+  QRs and constraints they rest on; requirement pages show the inverse as
+  **Addressed by**. Metamodel relations `drivers`, `uses`, `shaped-by`;
+  projections `bb-tree`, `whitebox`, `addressed-by`. Building blocks are a
+  layer in the glossary term network.
+- `_system/metamodel/`: the wiki's metamodel made explicit (DR-035). A
+  framework-agnostic meta-meta language (`meta-metamodel.md`: type, relation,
+  framework, projection, anchor, altitude-scale, rule) and its instances as one
+  markdown page each with machine-readable frontmatter: 14 types, 12 relations,
+  3 frameworks (req42 / arc42 / commons, 18 sections), 6 projections, an
+  altitude scale that records the open use-case ↔ epic question, 3 rules.
+  `_system/scripts/metamodel-lint.py` diffs it against `_templates/`, the wiki
+  folders, the anchors and the dashboard catalog; shipped as a product path.
+  (Harvested from isaqb-atrium.)
+- Dashboard `/metamodel` (menu, footer, `/help`): the metamodel explained — the
+  types as a cytoscape network grouped by section with the relations as
+  labelled arrows, and tables for types (definition, fields, a live example page
+  from the vault), relations, projections, the granularity scale with its open
+  use-case ↔ epic question, rules and the meta-meta language. Read live from
+  `_system/metamodel/` (`metamodel.py`); mounted into the container. Colour
+  tokens for the types the term network has none for. (Harvested from
+  isaqb-atrium.)
+- `new-project.sh migrate-decisions` / `make migrate-decisions TARGET=<dir>`:
+  moves an older project's own ADRs from `_system/adr/` to
+  `wiki/decisions/DR-NNN` (same number, `aliases: [ADR-NNNN]`, MADR sections),
+  drops the inherited ADR-0001 to 0003, rewrites links and the index, and
+  removes `_system/adr/`, uncommitted for review. `sync` refuses a project
+  that still has `_system/adr/` and names the command. (DR-034)
+- Decision records as a content type: `wiki/decisions/`, IDs `DR-NNN`,
+  template `_templates/decision-record.md`, shape per the new `[[MADR]]` anchor
+  (`_system/anchors/madr.md`). Fields `kind` (architecture | business |
+  undefined), `decided`, optional `decision-makers` / `consulted` / `informed`,
+  `amends`, `superseded-by`. (FR-009, DR-034)
+- `CLAUDE.md` convention **Decisions**: a record qualifies only if it is
+  cross-cutting, expensive to reverse and a real choice among named
+  alternatives; standing rules are requirements, field additions and renames
+  are changelog entries. Replaces "never invent fields without an ADR". (DR-034)
+- Dashboard: section C7 *Decisions* in Commons at `/decisions`, filterable by
+  kind and searchable by former ADR number. (FR-009)
+- Dashboard: an optional `/about` page. `about:` in `_system/wiki.yaml` names a
+  markdown page under `docs/` (e.g. a brand guide); the hero mark and a text
+  link under the tagline lead there, and the files it links to under `docs/`
+  (`../` included) are served with it. `about_label:` sets the link text.
+  `docs/` is mounted read-only; paths leading out of it, by `..` or by symlink,
+  are refused. Harvested from isaqb-atrium.
+- `new-project.sh harvest` / `make harvest TARGET=<dir>`: the way back from a
+  spawned project. Diffs the product paths into a git-applicable patch here,
+  lists the project's new `wiki/` folders and its own ADRs with the next free
+  number; writes nothing else. Documented in the skill, the guide and the
+  READMEs (DR-031 amendment).
+- `_system/scripts/new-project.sh` and the `new-project` skill: create a fresh
+  wiki from this one (`new`) carrying the method files and none of the content,
+  or refresh those method files in a wiki created that way (`sync`). ADRs are
+  inherited on creation and never synced. Tested by
+  `_system/scripts/test-new-project.sh`. (DR-031, resolves ISS-006)
+- `make new TARGET=<dir> NAME="<System>" [TAGLINE="..."]` and
+  `make sync TARGET=<dir>`, wrapping the script.
+- `CHANGELOG.md` (this file), shipped with every project.
+- Dashboard: Configure dialog (facilitator only) writes a hide list to
+  `_system/dashboard.yaml`, which is hand-editable; hidden sections keep their
+  routes and search hits. `make new` creates the file, `make sync` leaves it
+  alone. The dashboard is no longer strictly read-only: this is the one file it
+  writes. (DR-033)
+
+### Changed
 - Make `AGENTS.md` the shared source for schema and project rules. `CLAUDE.md`
   imports it for Claude Code; skills live canonically under `.agents/skills/`
   with `.claude/skills/` compatibility symlinks. Preserve Atrium's project
@@ -800,31 +838,8 @@ Unreleased changes sit at the top until the next dashboard release:
 - Dashboard placeholder artwork `etsu-logo.png` and `etsu-favicon.png`.
 
 ### Fixed
-- The dashboard did not start in Docker. The anchors folder (FR-035) had no
-  mount and no variable, so the container stopped at startup while `make dev`
-  still said it was running. The anchors are now mounted at `/anchors`, and
-  `make dev` reports a container that stopped, with the end of its log.
-- `/metamodel`: a row opened by its address (`#type-goal`, `#anchor-madr`)
-  stops below the sticky header instead of under it.
-- Vision & Goals: the goal coverage matrix stays inside its card. With many
-  functional requirements it scrolls inside the card, the goal column stays put,
-  and the page no longer scrolls sideways. Goal titles read in page ink instead
-  of the browser's default link blue. The matrix lead no longer cites DR-018
-  and DR-011, which this wiki does not have.
-- `/goals`: the vision card showed only the first paragraph under `## Vision`,
-  so a vision that opened with a note (`> …`) showed the note and nothing else.
-  It now shows every prose paragraph and skips notes, comments and the
-  template's hints. Each goal title links to its page, and the Vision node of
-  the goal tree is clickable. `tests/test_vision_card.py`.
-- Callouts with no title on the marker line (`> [!note]` followed by the
-  text) showed their first text line as a bold label with a stray `>`. They
-  now show the type as the label ("Note", "Assumption") and the text below.
-  This affected GOAL-003 to GOAL-007, CON-001 and five stakeholder pages.
-  `tests/test_callouts.py`.
 - The Domain Terms tile in Commons is clickable as a whole, like its neighbours,
   and still offers the term network link.
-- Decision and issue titles wrap, so a long one no longer pushes the Status
-  column out of the table.
 - Dashboard: the data-model class diagram drew a title with an umlaut as a
   broken identifier (`Durchführungsart` → `DurchfHrungsart`). Identifiers are
   now transliterated (ä→ae, ö→oe, ü→ue, ß→ss, other diacritics stripped) and
