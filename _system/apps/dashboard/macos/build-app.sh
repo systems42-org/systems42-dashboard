@@ -86,49 +86,83 @@ ICON_RENDERER="$WORK_DIR/render_icons.swift"
 cat > "$ICON_RENDERER" <<'EOF'
 import Cocoa
 
-// Draws the Systems42 peaks mark (same geometry as brands/systems42/favicon.svg)
-// inside `rect` in a non-flipped CoreGraphics context.
-func drawPeaksMark(in ctx: CGContext, rect: CGRect, monochrome: Bool) {
-    let scale = min(rect.width, rect.height) / 48.0
-    let ox = rect.minX + (rect.width - 48.0 * scale) / 2.0
-    let oy = rect.minY + (rect.height - 48.0 * scale) / 2.0
-    func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-        CGPoint(x: ox + x * scale, y: oy + (48.0 - y) * scale)
+// A brand mark read from one of the brand's SVG files (brands/systems42/), so
+// the app icon, the menu-bar icon and the DMG header show the same mark as the
+// dashboard (#172). The marks use absolute M, L, C and Z commands only.
+struct Mark {
+    let viewBox: CGRect
+    let paths: [(color: CGColor, path: CGPath)]
+}
+
+func loadMark(_ file: String) -> Mark {
+    guard let svg = try? String(contentsOfFile: file, encoding: .utf8) else {
+        fatalError("cannot read \(file)")
     }
+    func matches(_ pattern: String) -> [[String]] {
+        let re = try! NSRegularExpression(pattern: pattern)
+        let ns = svg as NSString
+        return re.matches(in: svg, range: NSRange(location: 0, length: ns.length)).map { m in
+            (1..<m.numberOfRanges).map { ns.substring(with: m.range(at: $0)) }
+        }
+    }
+    guard let vb = matches("viewBox=\"([^\"]+)\"").first?.first else { fatalError("\(file): no viewBox") }
+    let v = vb.split(separator: " ").compactMap { Double($0) }.map { CGFloat($0) }
+    guard v.count == 4 else { fatalError("\(file): bad viewBox") }
+    var paths: [(color: CGColor, path: CGPath)] = []
+    for m in matches("<path fill=\"#([0-9a-fA-F]{6})\" d=\"([^\"]+)\"") {
+        let rgb = Int(m[0], radix: 16)!
+        let color = CGColor(red: CGFloat((rgb >> 16) & 0xff) / 255, green: CGFloat((rgb >> 8) & 0xff) / 255,
+                            blue: CGFloat(rgb & 0xff) / 255, alpha: 1)
+        paths.append((color, parsePath(m[1], file: file)))
+    }
+    guard !paths.isEmpty else { fatalError("\(file): no paths") }
+    return Mark(viewBox: CGRect(x: v[0], y: v[1], width: v[2], height: v[3]), paths: paths)
+}
 
-    let green = monochrome ? CGColor(gray: 0, alpha: 1) : CGColor(red: 0.122, green: 0.478, blue: 0.275, alpha: 1)
-    let blue  = monochrome ? CGColor(gray: 0, alpha: 1) : CGColor(red: 0.114, green: 0.373, blue: 0.690, alpha: 1)
-    let red   = monochrome ? CGColor(gray: 0, alpha: 1) : CGColor(red: 0.690, green: 0.227, blue: 0.227, alpha: 1)
+func parsePath(_ d: String, file: String) -> CGPath {
+    let re = try! NSRegularExpression(pattern: "[MLCZ]|-?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)")
+    let ns = d as NSString
+    let tokens = re.matches(in: d, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
+    let path = CGMutablePath()
+    var i = 0
+    var cmd = ""
+    func num() -> CGFloat {
+        guard i < tokens.count, let x = Double(tokens[i]) else { fatalError("\(file): bad path data") }
+        i += 1
+        return CGFloat(x)
+    }
+    while i < tokens.count {
+        if "MLCZ".contains(tokens[i]) { cmd = tokens[i]; i += 1 }
+        switch cmd {
+        case "M": path.move(to: CGPoint(x: num(), y: num())); cmd = "L"
+        case "L": path.addLine(to: CGPoint(x: num(), y: num()))
+        case "C":
+            let c1 = CGPoint(x: num(), y: num()), c2 = CGPoint(x: num(), y: num())
+            path.addCurve(to: CGPoint(x: num(), y: num()), control1: c1, control2: c2)
+        case "Z": path.closeSubpath()
+        default: fatalError("\(file): unsupported path command")
+        }
+    }
+    return path
+}
 
-    // Left peak (req42)
-    ctx.setFillColor(green)
-    ctx.beginPath()
-    ctx.move(to: pt(3, 29))
-    ctx.addLine(to: pt(12.5, 6))
-    ctx.addLine(to: pt(22, 29))
-    ctx.closePath()
-    ctx.fillPath()
-
-    // Right peak (arc42)
-    ctx.setFillColor(blue)
-    ctx.beginPath()
-    ctx.move(to: pt(26, 29))
-    ctx.addLine(to: pt(35.5, 6))
-    ctx.addLine(to: pt(45, 29))
-    ctx.closePath()
-    ctx.fillPath()
-
-    // Ground bar (Commons)
-    let barRect = CGRect(
-        x: ox + 3 * scale,
-        y: oy + (48.0 - 45.0) * scale,
-        width: 42 * scale,
-        height: 12 * scale
-    )
-    let barPath = CGPath(roundedRect: barRect, cornerWidth: 4 * scale, cornerHeight: 4 * scale, transform: nil)
-    ctx.setFillColor(red)
-    ctx.addPath(barPath)
-    ctx.fillPath()
+// Draws `mark` centred in `rect` of a non-flipped CoreGraphics context. A
+// monochrome mark is all black, for a template image.
+func drawMark(_ mark: Mark, in ctx: CGContext, rect: CGRect, monochrome: Bool) {
+    let vb = mark.viewBox
+    let scale = min(rect.width / vb.width, rect.height / vb.height)
+    let ox = rect.minX + (rect.width - vb.width * scale) / 2.0
+    let oy = rect.minY + (rect.height - vb.height * scale) / 2.0
+    ctx.saveGState()
+    // SVG y runs down, CoreGraphics y runs up.
+    ctx.concatenate(CGAffineTransform(a: scale, b: 0, c: 0, d: -scale,
+                                      tx: ox - vb.minX * scale, ty: oy + vb.maxY * scale))
+    for p in mark.paths {
+        ctx.setFillColor(monochrome ? CGColor(gray: 0, alpha: 1) : p.color)
+        ctx.addPath(p.path)
+        ctx.fillPath()
+    }
+    ctx.restoreGState()
 }
 
 func makeBitmap(width: Int, height: Int) -> NSBitmapImageRep {
@@ -150,7 +184,7 @@ func writePNG(_ rep: NSBitmapImageRep, to path: String) {
     try! png.write(to: URL(fileURLWithPath: path))
 }
 
-func renderIcon(size: Int, template: Bool, outPath: String) {
+func renderIcon(size: Int, mark: Mark, template: Bool, outPath: String) {
     let s = CGFloat(size)
     let rep = makeBitmap(width: size, height: size)
     NSGraphicsContext.saveGraphicsState()
@@ -171,14 +205,14 @@ func renderIcon(size: Int, template: Bool, outPath: String) {
     }
 
     let margin = template ? s * 0.06 : s * 0.18
-    drawPeaksMark(in: ctx, rect: CGRect(x: margin, y: margin, width: s - 2 * margin, height: s - 2 * margin), monochrome: template)
+    drawMark(mark, in: ctx, rect: CGRect(x: margin, y: margin, width: s - 2 * margin, height: s - 2 * margin), monochrome: template)
     NSGraphicsContext.restoreGraphicsState()
     writePNG(rep, to: outPath)
 }
 
 // Renders a 660x400 (72 DPI logical points, crisp 2x pixels) branded DMG canvas
 // with Systems42 logo header and drag-to-Applications arrow between (185, 225) and (475, 225).
-func renderDMGBackground(version: String, outPath: String) {
+func renderDMGBackground(version: String, mark: Mark, outPath: String) {
     let w: CGFloat = 660
     let h: CGFloat = 400
     let rep = makeBitmap(width: Int(w), height: Int(h))
@@ -190,16 +224,17 @@ func renderDMGBackground(version: String, outPath: String) {
     ctx.setFillColor(CGColor(red: 0.969, green: 0.965, blue: 0.945, alpha: 1.0))
     ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
 
-    // Subtle top accent bar (three Systems42 colours)
-    ctx.setFillColor(CGColor(red: 0.122, green: 0.478, blue: 0.275, alpha: 1.0))
+    // Top accent bar in the area colours of the light theme (style.css):
+    // req #0F7F66, arc #1667C4, fuse #007B8F
+    ctx.setFillColor(CGColor(red: 0x0F / 255.0, green: 0x7F / 255.0, blue: 0x66 / 255.0, alpha: 1.0))
     ctx.fill(CGRect(x: 0, y: h - 5, width: w / 3.0, height: 5))
-    ctx.setFillColor(CGColor(red: 0.114, green: 0.373, blue: 0.690, alpha: 1.0))
+    ctx.setFillColor(CGColor(red: 0x16 / 255.0, green: 0x67 / 255.0, blue: 0xC4 / 255.0, alpha: 1.0))
     ctx.fill(CGRect(x: w / 3.0, y: h - 5, width: w / 3.0, height: 5))
-    ctx.setFillColor(CGColor(red: 0.690, green: 0.227, blue: 0.227, alpha: 1.0))
+    ctx.setFillColor(CGColor(red: 0x00 / 255.0, green: 0x7B / 255.0, blue: 0x8F / 255.0, alpha: 1.0))
     ctx.fill(CGRect(x: 2.0 * w / 3.0, y: h - 5, width: w / 3.0 + 1, height: 5))
 
-    // Header: Systems42 peaks mark + title + version
-    drawPeaksMark(in: ctx, rect: CGRect(x: 158, y: h - 86, width: 44, height: 44), monochrome: false)
+    // Header: Systems42 mark + title + version
+    drawMark(mark, in: ctx, rect: CGRect(x: 158, y: h - 86, width: 44, height: 44), monochrome: false)
 
     let titleAttrs: [NSAttributedString.Key: Any] = [
         .font: NSFont.systemFont(ofSize: 22, weight: .semibold),
@@ -266,14 +301,19 @@ func renderDMGBackground(version: String, outPath: String) {
 
 let outDir = CommandLine.arguments[1]
 let version = CommandLine.arguments[2]
-renderIcon(size: 1024, template: false, outPath: outDir + "/icon_1024.png")
-renderIcon(size: 18, template: true, outPath: outDir + "/MenuBarIcon.png")
-renderIcon(size: 36, template: true, outPath: outDir + "/MenuBarIcon@2x.png")
-renderDMGBackground(version: version, outPath: outDir + "/dmg-bg.png")
+let brandDir = CommandLine.arguments[3]
+// The full mark for the app icon and the DMG header, the reduced favicon mark
+// for the menu bar, where the full one does not read at 18 pt.
+let fullMark = loadMark(brandDir + "/mark-light.svg")
+let smallMark = loadMark(brandDir + "/favicon.svg")
+renderIcon(size: 1024, mark: fullMark, template: false, outPath: outDir + "/icon_1024.png")
+renderIcon(size: 18, mark: smallMark, template: true, outPath: outDir + "/MenuBarIcon.png")
+renderIcon(size: 36, mark: smallMark, template: true, outPath: outDir + "/MenuBarIcon@2x.png")
+renderDMGBackground(version: version, mark: fullMark, outPath: outDir + "/dmg-bg.png")
 EOF
 
 swiftc -O -framework Cocoa "$ICON_RENDERER" -o "$WORK_DIR/render_icons"
-"$WORK_DIR/render_icons" "$WORK_DIR" "$VERSION"
+"$WORK_DIR/render_icons" "$WORK_DIR" "$VERSION" "$DASH_DIR/brands/systems42"
 
 ICONSET="$WORK_DIR/AppIcon.iconset"
 mkdir -p "$ICONSET"
