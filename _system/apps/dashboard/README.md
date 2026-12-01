@@ -75,13 +75,15 @@ press Ctrl+C. It refuses to start while something already answers on port 8000.
 
 A release takes three steps, all from `main`:
 
-1. `make version V=1.2.3` raises `VERSION` and names the release in
-   `CHANGELOG.md`, on a branch `release-1.2.3`, and opens a pull request.
-   Without `V` it says which version is next.
+1. `make version V=1.2.3` raises `VERSION` and turns the `[Unreleased]` part
+   of `CHANGELOG.md` into the release's own section `## [1.2.3] - <date>`,
+   under a new, empty `[Unreleased]` (Keep a Changelog). It does so on a
+   branch `release-1.2.3` and opens a pull request. It refuses when
+   `[Unreleased]` says nothing. Without `V` it says which version is next.
 2. Merge that pull request.
 3. `make publish` sets the tag `v1.2.3` and pushes it. It first brings `main`
    up to date, and it refuses when the release exists already, is lower than
-   the newest one, is missing in `CHANGELOG.md`, or the tests fail. Each
+   the newest one, has no section `[1.2.3]` in `CHANGELOG.md`, or the tests fail. Each
    refusal says what to do next.
 
 A git tag `vX.Y.Z` that matches `VERSION` runs `.github/workflows/release.yml`:

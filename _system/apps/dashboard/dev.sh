@@ -65,18 +65,21 @@ case "${1:-}" in
         stop "$new is not above $other. Try: make version V=$(next_patch "$other")"
       fi
     done
+    # The release is what [Unreleased] of CHANGELOG.md says (Keep a Changelog),
+    # so there must be something there: a line with text that is no heading.
+    ! grep -q "$(printf '\r')" CHANGELOG.md || stop "CHANGELOG.md has Windows line endings (CRLF). Convert it to LF first."
+    grep -qx '## \[Unreleased\]' CHANGELOG.md || stop "CHANGELOG.md has no line '## [Unreleased]'."
+    entries="$(awk '$0 == "## [Unreleased]" { in_part = 1; next } in_part && /^## / { exit }
+                    in_part && !/^#/ && /[[:alnum:]]/ { n++ } END { print n + 0 }' CHANGELOG.md)"
+    [ "$entries" -gt 0 ] || stop "CHANGELOG.md says nothing under [Unreleased]. Say what release $new changes there first, by pull request."
     branch="release-$new"
     git checkout -q -b "$branch" || stop "A branch $branch exists already."
     echo "$new" > "$HERE/VERSION"
-    # The changelog names the release: under the first "### Changed" of the
-    # unreleased part, or under a new one when there is none.
-    line="- Dashboard release $new (\`_system/apps/dashboard/VERSION\`)."
-    awk -v line="$line" '
-      /^## \[Unreleased\]/ { in_part = 1; print; next }
-      in_part && !done && /^### Changed/ { print; print line; done = 1; next }
-      in_part && !done && /^## \[/ { print "### Changed"; print line; print ""; done = 1 }
+    # [Unreleased] becomes the release's own section, and a new, empty
+    # [Unreleased] goes on top of it.
+    awk -v head="## [$new] - $(date +%Y-%m-%d)" '
+      !done && $0 == "## [Unreleased]" { print; print ""; print head; done = 1; next }
       { print }
-      END { if (!done) { print ""; print "### Changed"; print line } }
     ' CHANGELOG.md > CHANGELOG.md.new && mv CHANGELOG.md.new CHANGELOG.md
     git commit -q -m "Dashboard release $new" -- "$HERE/VERSION" CHANGELOG.md
     if ! git push -q -u origin "$branch"; then
@@ -96,7 +99,7 @@ case "${1:-}" in
       echo "  1. Open a pull request for the branch $branch and merge it."
     fi
     echo "  2. Then run: make publish"
-    echo "  Say what the release changes in CHANGELOG.md, on that branch, if it is not there yet."
+    echo "  CHANGELOG.md lists the release under [$new], with what [Unreleased] said."
     ;;
   rebuild)
     # Needs `dashboard_version: local` in _system/wiki.yaml to be started.
@@ -248,7 +251,9 @@ case "${1:-}" in
       stop "main names release $version, which is lower than the newest release (${newest#v}).
   $raise"
     fi
-    grep -qF "$version" CHANGELOG.md || stop "CHANGELOG.md does not name release $version. Add a line for it, by pull request."
+    # A heading line of its own, as the website reads it (site/build.py), not a mention.
+    grep -qE "^## \[${version//./\\.}\]( |$)" CHANGELOG.md \
+      || stop "CHANGELOG.md has no section '## [$version]'. make version makes it; add it by pull request."
     # ${version}, not $version: macOS bash 3.2 under a UTF-8 locale reads the
     # bytes of "…" as part of the name and stops with "unbound variable".
     echo "→ Running the tests before release ${version}…"
