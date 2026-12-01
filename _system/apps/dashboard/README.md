@@ -305,9 +305,8 @@ so neither `..` nor a symlink reaches a file outside `docs/` (404).
 
 ## Method page
 
-`/method` (footer) explains the three loops capture, inspect and clarify on one
-screen (FR-011). While `ISS-002-define-the-clarify-loop` is open, the clarify
-part says it is being defined and links that issue.
+`/method` (footer) explains the three loops capture, inspect and resolve on one
+screen (FR-011).
 
 ## Metamodel page
 

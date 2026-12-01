@@ -9,7 +9,7 @@ loop (see [[DT-003-capture]] and [[ACT-001-capture]]).
 > Humans provide raw input and trigger the AI to fill the spec.
 > 1. The input is transformed into clean, uniform markdown so the AI can process it.
 > 2a. Input that fits one or more spec chapters is put into those sections and cross-linked.
-> 2b. Input that does not fit becomes questions or Issues for a human to answer (→ clarify).
+> 2b. Input that does not fit becomes questions or Issues for a human to answer (→ resolve).
 
 Steps 1–2 below realise loop step 1, steps 3–5 realise 2a, step 6 realises 2b.
 Steps 7–9 are the bookkeeping that keeps the wiki navigable.
@@ -33,6 +33,9 @@ writing. The first gates starting a capture; the second gates filing an Issue.
 convention in `AGENTS.md`). You may grill and ask in any
 language, but every page you write below is captured **in English.**
 
+When a content type or notation becomes relevant, read its template or notation
+file and apply any Capture guidance at the step it concerns.
+
 ## Steps
 
 1. **Capture provenance.** Confirm the human's source file is in the `raw/` **inbox**
@@ -48,6 +51,11 @@ language, but every page you write below is captured **in English.**
    decided — ask before inventing a location. Already-clean markdown: no-op.
 3. **Read & discuss.** Read the source fully. Surface the key takeaways to the
    human *before* writing pages. Agree on emphasis.
+
+   A source that names a revision or a date, such as a recovery report,
+   describes that state. Before using a finding, check it against the current
+   wiki and, if the code has changed since, against the current code. Tell the
+   human which findings no longer hold before asking about them.
 4. **Extract by type.** For each piece of requirements knowledge, decide its type
    (domain-term / goal / stakeholder / context / external-interface /
    activity-model / functional-requirement with `notation:` and `level:` /
@@ -71,7 +79,7 @@ language, but every page you write below is captured **in English.**
    in `notation:` and never change it later without asking. The page is the shared
    frontmatter of `_templates/functional-requirement.md` plus the body of the
    notation file (`_system/metamodel/notations/notation-<name>.md`, or
-   `_system/notations/<name>.md` for a project notation), keeping only the
+   `custom/notations/<name>.md` for a project notation), keeping only the
    blocks whose `levels:` marker names the page's `level:`. Set
    `building-blocks:` to the blocks the requirement concerns (FR-005).
    Before changing an FR with `delivery: implemented` or `partial`, tell the
@@ -105,15 +113,33 @@ language, but every page you write below is captured **in English.**
    **Q2 — …**
    ```
 
-   Write whatever the human settles straight into the pages. Whatever they
-   decline, defer, or cannot answer becomes an `ISS-NNN` linking both sides,
-   exactly as before. **The gate is *try*, not *succeed*:** one round the human
+   Write whatever the human settles straight into the pages, and only that.
+   When a human answer adds or changes a requirement, link from the affected
+   passage to the recorded answer, such as the entry for this capture in
+   `_system/log.md`.
+   Keep the existing wording wherever the answer does not change it; add to a
+   page rather than rephrase it, above all on a page someone else wrote. Before
+   finishing this step, read the diff of every page and remove what no answer
+   asked for, including outdated text you restored.
+
+   **Closing an Issue.** A capture may resolve an open Issue only when an
+   answer settles the question the Issue asks. A related answer is not enough,
+   and neither is a page or workflow that now exists. Name the Issue in the
+   closing round and ask whether the answer closes it. Resolve it only on the
+   human's yes, and cite the answer in its resolution. Otherwise leave it open
+   and link the new evidence.
+
+   Whatever the human declines, defers, or cannot answer becomes an `ISS-NNN`
+   linking both sides. **The gate is *try*, not *succeed*:** one round the human
    leaves unanswered is enough to fall back to Issues, so a capture never
    blocks on an open question.
 
    A **recovery report** from [[ACT-005-recover|Recover]] arrives with its gaps
    marked answered or open. Ask its open gaps in this round, or file them as
-   Issues; the report itself is not edited.
+   Issues; the report itself is not edited. At the end of the capture, name
+   the report's delivery candidates whose stories exist and offer a verify
+   run of [[ACT-004-implement|Implement]] for them. Do not start it: the
+   human selects the stories.
 
    Never silently overwrite a conflicting claim, and never pick a side on your
    own. An answered question is the human deciding; an unasked one is you

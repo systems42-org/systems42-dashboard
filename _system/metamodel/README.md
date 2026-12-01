@@ -23,7 +23,7 @@ block list — the meta-meta level does not change.
 3. `types/type-*.md` — one page per content type; links to its relations and anchors.
 4. `relations/rel-*.md` — one page per frontmatter field that carries wikilinks.
 5. `projections/proj-*.md` — the derived views; what they read, never what they store.
-6. `notations/` — one file per functional-requirement notation: its levels, extra fields and anchors, and, as its body, the page template. A project's own notations live in `_system/notations/`.
+6. `notations/` — one file per functional-requirement notation: its levels, extra fields and anchors, and, as its body, the page template. A project's own notations live in `custom/notations/`.
 7. `rules/` — inspect / relations checks as data (first three extracted; more to follow).
 
 ## Consumers

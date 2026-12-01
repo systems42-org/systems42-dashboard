@@ -96,7 +96,7 @@ def test_every_row_carries_its_filter_values():
     for r in rows.values():
         assert {"status", "open", "category", "severity", "sections", "owner"} <= set(r), r
     assert rows["ISS-001"] == {"id": "ISS-001", "status": "open", "open": "yes", "category": "requirements",
-                               "severity": "major", "sections": "C1 C4",
+                               "severity": "major", "sections": "C2 C4",
                                "owner": "STK-001-produktverantwortliche"}
     assert rows["ISS-002"]["owner"] == "" and rows["ISS-002"]["status"] == "in-progress"
     assert rows["ISS-003"]["open"] == "no" and rows["ISS-003"]["owner"] == "Gernot Starke"
@@ -121,7 +121,7 @@ def test_links_to_a_filtered_list_stay_under_the_demo():
             found.add(html.unescape(href))
     # the section counts of the area pages and the open count of the home page
     assert "/demo/issues/?status=open" in found, found
-    for sid in ("C1", "C2", "C4"):
+    for sid in ("C2", "C3", "C4"):
         assert f"/demo/issues/?section={sid}" in found, found
 
 
@@ -132,10 +132,10 @@ def test_the_script_filters_as_the_server_does():
     f = demo_fixture
     queries = [urlencode({k: v for k, v in zip(("status", "category", "severity", "section", "owner"), combo) if v})
                for combo in itertools.product(f.STATUSES, f.CATEGORIES, f.SEVERITIES, f.SECTIONS, f.OWNERS)]
-    queries += ["filter=open", "status=bogus&filter=open", "status=closed&filter=open", "section=c1",
+    queries += ["filter=open", "status=bogus&filter=open", "status=closed&filter=open", "section=c2",
                 "section=XYZ", "status=bogus", "category=nope", "severity=huge", "owner=whoever",
-                "sort=severity:desc&status=open", "status=%20open%20", "section=c2&status=all&sort=id:desc",
-                "owner=none&section=C3", "status=%3Cb%3E", "section=C6", "section=C1&status=bogus"]
+                "sort=severity:desc&status=open", "status=%20open%20", "section=c3&status=all&sort=id:desc",
+                "owner=none&section=C1", "status=%3Cb%3E", "section=C7", "section=C2&status=bogus"]
     out = subprocess.run(["node", str(HARNESS)], capture_output=True, text=True, check=True,
                          input=json.dumps({"rows": [{**r, "sections": r["sections"].split()} for r in _rows()],
                                            "options": _options(), "queries": queries})).stdout

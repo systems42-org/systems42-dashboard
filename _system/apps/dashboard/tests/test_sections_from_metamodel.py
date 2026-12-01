@@ -1,5 +1,5 @@
 """Sections come from the repository's metamodel (FR-044). On a repository
-whose metamodel renames one section (C6) and adds one (A6, with a type of its
+whose metamodel renames one section (C7) and adds one (A6, with a type of its
 own), the dashboard shows both without a code change: home page, header, area
 page, section route, page breadcrumb, issue filter, View dialog. An edit to a
 framework file shows on the next request. No pytest.
@@ -29,11 +29,11 @@ for _f in ("issues", "risks", "goals", "functional-requirements"):
 _mm = _repo / "_system" / "metamodel"
 shutil.copytree(REPO / "_system" / "metamodel", _mm)
 
-# the rename: C6 gets the title req42 uses in German ("Offene Punkte")
+# the rename: C7 gets the title req42 uses in German ("Offene Punkte")
 _commons = _mm / "frameworks" / "fw-commons.md"
 _text = _commons.read_text(encoding="utf-8")
-assert 'title: "Issues"' in _text
-_commons.write_text(_text.replace('title: "Issues"', f'title: "{RENAMED}"', 1), encoding="utf-8")
+assert 'title: "Risks & Assumptions"' in _text
+_commons.write_text(_text.replace('title: "Risks & Assumptions"', f'title: "{RENAMED}"', 1), encoding="utf-8")
 
 # the addition: arc42 section 11 as A6, holding a new type
 _arc = _mm / "frameworks" / "fw-arc42.md"
@@ -84,13 +84,13 @@ def test_the_catalog_reads_both():
     # area from the framework file, colours from the area, the generic route
     assert (a6["title"], a6["area"], a6["folders"], a6["href"], a6["colors"]) == \
         (ADDED, "architecture", ["risks"], "/section/A6", ["arc"]), a6
-    assert app.catalog.SECTION_BY_ID["C6"]["title"] == RENAMED
+    assert app.catalog.SECTION_BY_ID["C7"]["title"] == RENAMED
 
 
 def test_home_page_lists_both():
     body = _get("/")
     assert f'href="/section/A6"><code class="ml-id">A6</code> {ADDED}<' in body, body
-    assert f'<code class="ml-id">C6</code> {RENAMED}<' in body, body
+    assert f'<code class="ml-id">C7</code> {RENAMED}<' in body, body
     # the architecture peak counts the added section's pages and its open issue
     with app.app.test_request_context("/"):
         arch = web.pages.build_area_tile(app.catalog.AREA_BY_KEY["architecture"])
@@ -100,7 +100,7 @@ def test_home_page_lists_both():
 def test_header_names_the_renamed_section():
     nav = re.search(r'<nav class="mainnav".*?</nav>', _get("/"), re.DOTALL).group(0)
     assert f'<a href="/issues">{RENAMED}</a>' in nav, nav
-    assert ">Issues<" not in nav
+    assert ">Risks &amp; Assumptions<" not in nav
     # the added section's pages mark their area current
     nav = re.search(r'<nav class="mainnav".*?</nav>', _get("/section/A6"), re.DOTALL).group(0)
     assert re.search(r'<a href="/arc42"[^>]*aria-current', nav), nav
@@ -126,11 +126,11 @@ def test_section_route_lists_the_pages():
     # the section belongs to its area: breadcrumb and colour bar
     assert 'href="/arc42"' in body
     assert client.get("/section/a6").status_code == 200
-    r = client.get("/section/C6")
+    r = client.get("/section/C7")
     assert r.status_code == 302 and r.headers["Location"].endswith("/issues"), r.headers
     assert client.get("/section/Z1").status_code == 404
     # an out section has no route
-    assert client.get("/section/R2").status_code == 404
+    assert client.get("/section/R4").status_code == 404
 
 
 def test_a_page_of_the_added_section_names_it():
@@ -149,7 +149,7 @@ def test_lists_offer_both():
     arch = next(a for a in data["areas"] if a["key"] == "architecture")
     assert {"id": "A6", "title": ADDED, "colors": ["arc"], "scope": "in"} in arch["sections"]
     commons = next(a for a in data["areas"] if a["key"] == "commons")
-    assert next(s for s in commons["sections"] if s["id"] == "C6")["title"] == RENAMED
+    assert next(s for s in commons["sections"] if s["id"] == "C7")["title"] == RENAMED
     # the view can hide the added section
     session.set_view(["A6"])
     try:

@@ -8,7 +8,7 @@ folder: wiki/external-interfaces
 template: _templates/external-interface.md
 label: External interface
 label_de: Externe Schnittstelle
-block: C3
+block: C1
 lifecycle: content
 stereotypes: []
 naming: "interface / neighbour name"

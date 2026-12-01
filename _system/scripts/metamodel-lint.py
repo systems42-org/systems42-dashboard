@@ -102,7 +102,12 @@ def load(construct: str, folder: str) -> dict[str, dict]:
 def load_notations() -> dict[str, dict]:
     """Built-in notation definitions plus project-specific notation pages."""
     out: dict[str, dict] = {}
-    for directory in (MM / "notations", ROOT / "_system" / "notations"):
+    old = ROOT / "_system" / "notations"
+    for p in sorted(old.glob("*.md")) if old.is_dir() else []:
+        if p.name != "README.md":
+            fail(f"{p.relative_to(ROOT)}: project notations live in custom/notations/ now "
+                 "(meta#96); move it there, or run make sync")
+    for directory in (MM / "notations", ROOT / "custom" / "notations"):
         for p in sorted(directory.glob("*.md")) if directory.is_dir() else []:
             if p.name == "README.md":
                 continue

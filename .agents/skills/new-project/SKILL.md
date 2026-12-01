@@ -80,8 +80,9 @@ If it is unclear, ask. Don't guess from the presence of a directory.
    the product's skills (turning old real `.claude/skills/` folders into links),
    `_system/anchors/`, `_system/workflows/`, `_system/scripts/`,
    `README.md`, `Makefile`, `dashboard.sh`, `.gitignore` and
-   `_system/README.md` in the target. Of `_system/notations/` only the README is
-   refreshed; the project's own notation files there are never touched. Skills and docs the project added are
+   `_system/README.md` and `_system/writing-style.md` in the target. Of `custom/notations/` only the README is
+   refreshed; the project's own notation files there are never touched. A project from before meta#96 keeps
+   them in `_system/notations/`; `sync` moves them to `custom/notations/` unchanged, and refuses if a name is in both. Skills and docs the project added are
    kept; its `wiki/` (decision records included), `raw/`, `wiki.yaml`,
    `index.md` and `log.md` are never touched. If the user edited any of the overwritten
    files in the target, those edits are lost — the fix belongs here, then sync.
@@ -138,7 +139,7 @@ a new template or content type should look like. `harvest` is the way back.
   this repository's `raw/` inbox and captured like any other source.
   `harvest` carries files; sources carry the reasoning.
 - **Project-specific FR notations stay local.** Put definitions in
-  `_system/notations/`; `sync` preserves them, while `harvest` carries only the
+  `custom/notations/`; `sync` preserves them, while `harvest` carries only the
   product README, never project-specific notation files.
 - **Never widen the allow-list ad hoc.** It lives at the top of
   `new-project.sh` and is tested by `_system/scripts/test-new-project.sh`.

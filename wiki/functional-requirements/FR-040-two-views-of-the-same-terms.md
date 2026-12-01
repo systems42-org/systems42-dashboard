@@ -4,7 +4,7 @@ type: functional-requirement
 title: Two views of the same terms
 status: draft
 created: 2026-11-14
-updated: 2026-11-19
+updated: 2026-12-01
 sources: ["[[SRC-025-domain-terms-and-their-two-views]]", "[[SRC-026-grilling-session-on-domain-terms]]"]
 related: ["[[QR-001-usable-on-phone-and-tablet]]", "[[FR-017-browse-by-area-and-section]]"]
 tags: ["functional-requirement", "domain-terms"]
@@ -27,7 +27,7 @@ As a [[STK-001-readers|business analyst]] I want **to see the whole vocabulary a
 **PROBLEM / GOAL**
 
 - **Terminology network**, in Domain Terms (C5): all terms of every kind and the links between them.
-- **Entity diagram**, the data model in Supporting Models (R4): only the structured terms, with their attributes and typed relationships.
+- **Entity diagram**, the data model in Supporting Models (R3): only the structured terms, with their attributes and typed relationships.
 - Both views read the same terms. Each links to the other.
 - The network draws a link between two terms once, without a direction, and takes it from the terms' `related:` field, never from a wikilink in the text ([[FR-051-reveal-related-page-types-layer-by-layer]]).
 - Every node opens its term page. Every node is also reachable as a text link on the same page ([[QR-001-usable-on-phone-and-tablet]]).

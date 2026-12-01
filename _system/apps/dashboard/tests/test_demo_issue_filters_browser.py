@@ -131,10 +131,10 @@ def test_filters_work_alone_combined_and_after_a_reload():
              ("severity", "", "owner=Gernot+Starke"),
              ("category", "method", "category=method&owner=Gernot+Starke"),
              ("owner", "", "category=method"),
-             ("section", "C2", "status=all&category=method&section=C2"),
-             ("status", "closed", "status=closed&category=method&section=C2"),
-             ("category", "", "status=closed&section=C2"),
-             ("status", "in-progress", "status=in-progress&section=C2")]
+             ("section", "C3", "status=all&category=method&section=C3"),
+             ("status", "closed", "status=closed&category=method&section=C3"),
+             ("category", "", "status=closed&section=C3"),
+             ("status", "in-progress", "status=in-progress&section=C3")]
     for name, value, query in steps:
         assert _choose(page, name, value) == query, (name, value, urlsplit(page.url).query)
         want = _server_ids(query)
@@ -174,20 +174,20 @@ def test_the_sort_order_survives_a_filter_change_and_a_reload():
 
 def test_a_section_issue_count_opens_that_sections_open_issues():
     page = _open("/demo/commons/")
-    link = page.locator('a.tile-flag-link[href$="issues/?section=C1"]')
-    assert link.count() == 1, "no issue count for section C1 on the commons page"
+    link = page.locator('a.tile-flag-link[href$="issues/?section=C2"]')
+    assert link.count() == 1, "no issue count for section C2 on the commons page"
     with page.expect_navigation(wait_until="load"):
         link.click()
     url = urlsplit(page.url)
-    assert (url.path, url.query) == (LIST, "section=C1"), page.url
-    want = _server_ids("section=C1")
-    assert 0 < len(want) < len(_server_ids("section=C1&status=all"))
+    assert (url.path, url.query) == (LIST, "section=C2"), page.url
+    want = _server_ids("section=C2")
+    assert 0 < len(want) < len(_server_ids("section=C2&status=all"))
     assert _visible(page) == want, (_visible(page), want)
-    assert _chosen(page) == {"status": "open", "category": "", "severity": "", "section": "C1", "owner": ""}
+    assert _chosen(page) == {"status": "open", "category": "", "severity": "", "section": "C2", "owner": ""}
     assert "Showing the issues that point at pages of Quality Requirements." in page.inner_text(".filter-note")
     # every issue of the section, then every issue
-    assert _choose(page, "status", "all") == "status=all&section=C1"
-    assert _visible(page) == _server_ids("section=C1&status=all")
+    assert _choose(page, "status", "all") == "status=all&section=C2"
+    assert _visible(page) == _server_ids("section=C2&status=all")
     with page.expect_navigation(wait_until="load"):
         page.click(".filter-note a")
     assert urlsplit(page.url).path == LIST and not urlsplit(page.url).query

@@ -345,16 +345,16 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 		}
 	}
 	rec = httptest.NewRecorder()
-	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/section/C6", nil))
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/section/C7", nil))
 	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/issues" {
-		t.Fatalf("GET /section/C6 = %d loc=%q", rec.Code, rec.Header().Get("Location"))
+		t.Fatalf("GET /section/C7 = %d loc=%q", rec.Code, rec.Header().Get("Location"))
 	}
 
-	// /method links ISS-002 while open
+	// /method explains Resolve and no longer links ISS-002 (#233)
 	rec = httptest.NewRecorder()
 	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/method", nil))
-	if !strings.Contains(rec.Body.String(), "ISS-002") {
-		t.Error("expected ISS-002 link on /method")
+	if body := rec.Body.String(); !strings.Contains(body, "<h2>Resolve</h2>") || strings.Contains(body, "ISS-002") {
+		t.Error("expected the Resolve loop and no ISS-002 link on /method")
 	}
 
 	// /issues legacy ?filter=open and case-insensitive ?section=c2
@@ -364,7 +364,7 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 		t.Fatalf("GET /issues filtered unexpected: status=%d", rec.Code)
 	}
 
-	// Custom metamodel section A6 and renamed C6 (FR-044) plus unsafe projection route check
+	// Custom metamodel section A6 and renamed C7 (FR-044) plus unsafe projection route check
 	tmp := t.TempDir()
 	for _, f := range []string{"issues", "risks", "decisions"} {
 		_ = os.MkdirAll(filepath.Join(tmp, "wiki", f), 0o755)
@@ -390,10 +390,10 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 		}
 		return os.WriteFile(dst, b, 0o644)
 	})
-	// Rename C6 and add A6 + risk type + unsafe projection route
+	// Rename C7 and add A6 + risk type + unsafe projection route
 	fwCommons := filepath.Join(dstMM, "frameworks", "fw-commons.md")
 	cb, _ := os.ReadFile(fwCommons)
-	_ = os.WriteFile(fwCommons, []byte(strings.Replace(string(cb), `title: "Issues"`, `title: "Open Points"`, 1)), 0o644)
+	_ = os.WriteFile(fwCommons, []byte(strings.Replace(string(cb), `title: "Risks & Assumptions"`, `title: "Open Points"`, 1)), 0o644)
 
 	fwArc := filepath.Join(dstMM, "frameworks", "fw-arc42.md")
 	ab, _ := os.ReadFile(fwArc)
@@ -420,7 +420,7 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 		PublicURL:   "http://127.0.0.1:8080",
 	})
 
-	// /section/A6 and lowercase /section/a6 both render RSK-001; /section/R2 is 404 (out of scope)
+	// /section/A6 and lowercase /section/a6 both render RSK-001; /section/R4 is 404 (out of scope)
 	for _, u := range []string{"/section/A6", "/section/a6"} {
 		r2 := httptest.NewRecorder()
 		customSrv.ServeHTTP(r2, httptest.NewRequest(http.MethodGet, u, nil))
@@ -429,9 +429,9 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 		}
 	}
 	rOut := httptest.NewRecorder()
-	customSrv.ServeHTTP(rOut, httptest.NewRequest(http.MethodGet, "/section/R2", nil))
+	customSrv.ServeHTTP(rOut, httptest.NewRequest(http.MethodGet, "/section/R4", nil))
 	if rOut.Code != http.StatusNotFound {
-		t.Fatalf("GET /section/R2 = %d, want 404", rOut.Code)
+		t.Fatalf("GET /section/R4 = %d, want 404", rOut.Code)
 	}
 	rArc := httptest.NewRecorder()
 	customSrv.ServeHTTP(rArc, httptest.NewRequest(http.MethodGet, "/arc42", nil))
@@ -441,7 +441,7 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 	rIss := httptest.NewRecorder()
 	customSrv.ServeHTTP(rIss, httptest.NewRequest(http.MethodGet, "/issues?section=A6", nil))
 	if !strings.Contains(rIss.Body.String(), "ISS-001") || !strings.Contains(rIss.Body.String(), ">Open Points<") {
-		t.Error("/issues missing A6 filter hit or renamed C6 nav label")
+		t.Error("/issues missing A6 filter hit or renamed C7 nav label")
 	}
 	rMM := httptest.NewRecorder()
 	customSrv.ServeHTTP(rMM, httptest.NewRequest(http.MethodGet, "/metamodel", nil))

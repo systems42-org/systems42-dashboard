@@ -23,7 +23,7 @@ delivery-checked:     # optional ISO 8601 timestamp with timezone
 
 <!-- The body comes from the notation, not from this file: the shared
      frontmatter above plus the body of `_system/metamodel/notations/notation-<notation>.md`
-     (or `_system/notations/<notation>.md` for a project notation). Copy that
+     (or `custom/notations/<notation>.md` for a project notation). Copy that
      file's body from `# {{title}}` on, keep only the blocks whose `levels:`
      marker comment names this page's level, and drop the markers.
      The notation also adds its own frontmatter fields (e.g. `primary-actor`

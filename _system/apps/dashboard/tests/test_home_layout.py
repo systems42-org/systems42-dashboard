@@ -72,7 +72,7 @@ tags: [{type}]
 """
 
 ORDER = ["area-tile-requirements", "valley", "area-tile-architecture", "area-tile-commons"]
-NAV = ["Requirements", "Architecture", "Domain Terms", "Decisions", "Issues"]
+NAV = ["Requirements", "Architecture", "Domain Terms", "Decisions", "Risks &amp; Assumptions"]
 
 
 def _home():
@@ -85,7 +85,7 @@ def test_home_shows_two_peaks_the_valley_and_commons_in_order():
     body = _home()
     positions = [body.index(k) for k in ORDER]
     assert positions == sorted(positions), positions
-    for old in ("tile-r1", "tile-c6", "tile-adrs", "tile-changes", "tile-issues", 'class="tiles"'):
+    for old in ("tile-r1", "tile-c7", "tile-adrs", "tile-changes", "tile-issues", 'class="tiles"'):
         assert old not in body, old
     for sub in ("goals, needs, constraints", "structure, interfaces, views", "shared by both areas"):
         assert sub in body, sub
@@ -106,7 +106,7 @@ def test_area_tiles_link_to_area_pages_and_list_sections():
 def test_section_lines_link_to_their_pages_and_tiles_are_not_one_big_link():
     """The upper block of a home tile (head, count, maturity) is one link to the
     area page. R1/C1/... open that section's page; a section without a page of
-    its own (R2, A1-A5) deep-links to its tile on the area page. The tile itself
+    its own (R4, A1-A5) deep-links to its tile on the area page. The tile itself
     is a section element so these inner links are valid HTML (no <a> in <a>)."""
     body = _home()
     assert not re.search(r'<a class="area-tile[ "]', body), "the tile must not be one big link"
@@ -115,14 +115,14 @@ def test_section_lines_link_to_their_pages_and_tiles_are_not_one_big_link():
     for part in ('class="tile-title"', 'class="area-subtitle"', 'class="tile-count"'):
         assert part in top, part
     assert '<a class="area-section-link" href="/goals"><code class="ml-id">R1</code>' in req, req
-    assert 'href="/req42/functional-requirements"><code class="ml-id">R3</code>' in req
-    assert 'href="/req42#tile-r2"><code class="ml-id">R2</code>' in req
+    assert 'href="/req42/functional-requirements"><code class="ml-id">R2</code>' in req
+    assert 'href="/req42#tile-r4"><code class="ml-id">R4</code>' in req
     arc = body[body.index("area-tile-architecture"):body.index("area-tile-commons")]
     assert 'href="/arc42/strategy"><code class="ml-id">A1</code>' in arc and 'href="/arc42/concepts"><code class="ml-id">A5</code>' in arc
-    assert "tile-a6" not in arc, "A6 moved to Commons as C7 Decisions (FR-009)"
+    assert "tile-a6" not in arc, "A6 moved to Commons as C6 Decisions (FR-009)"
     com = body[body.index("area-tile-commons"):]
-    for sid, href in (("C1", "/req42/quality"), ("C4", "/stakeholders"), ("C5", "/domain-terms"), ("C6", "/issues"),
-                      ("C7", "/decisions")):
+    for sid, href in (("C2", "/req42/quality"), ("C4", "/stakeholders"), ("C5", "/domain-terms"), ("C7", "/issues"),
+                      ("C6", "/decisions")):
         assert f'href="{href}"><code class="ml-id">{sid}</code>' in com, sid
     assert 'class="area-tile-top" href="/commons"' in com and 'class="tile-cta" href="/commons"' in com
     assert 'href="None"' not in body
@@ -140,14 +140,14 @@ def test_valley_carries_status_changes_issues_and_decisions_link():
 
 
 def test_hidden_area_and_section_leave_home():
-    session.set_view(["architecture", "C6"])
+    session.set_view(["architecture", "C7"])
     try:
         body = _home()
         assert "area-tile-architecture" not in body
         com = body[body.index("area-tile-commons"):]
         # The section line, not the bare text: the page's script nonce is
-        # random and holds "C6" about once in 200 renders.
-        assert '<code class="ml-id">C6</code>' not in com and '<code class="ml-id">C5</code>' in com
+        # random and holds "C7" about once in 200 renders.
+        assert '<code class="ml-id">C7</code>' not in com and '<code class="ml-id">C5</code>' in com
     finally:
         session.set_view([])
 
@@ -192,7 +192,7 @@ def test_changes_lists_a_backdated_page_with_relative_time():
         valley = body[body.index('class="valley"'):body.index("area-tile-architecture")]
         assert "QR-001" in valley and "min ago" in valley
         q = _area("/commons")
-        q = q[q.index("tile-c1"):q.index("tile-c2")]
+        q = q[q.index("tile-c2"):q.index("tile-c3")]
         assert '<span class="num">1</span>' in q, q
     finally:
         f.unlink()
@@ -234,7 +234,7 @@ def test_scope_tile_counts_interfaces_not_the_context_page():
     ]
     try:
         body = _area("/commons")
-        scope = body[body.index("tile-c3"):body.index("tile-c4")]
+        scope = body[body.index("tile-c1"):body.index("tile-c2")]
         assert '<span class="num">2</span>' in scope, scope
         assert "context described" not in scope, "count and bar only (FR-019)"
     finally:
@@ -243,12 +243,12 @@ def test_scope_tile_counts_interfaces_not_the_context_page():
 
 
 def test_supporting_models_count_model_pages():
-    """R4 counts the structured domain terms and activity models
+    """R3 counts the structured domain terms and activity models
     (`supporting_model_count()`) and names none of them (FR-019)."""
     f = _write("activity-models", "ACT-001-borrow", id="ACT-001", type="activity-model", title="Borrow a book")
     try:
         body = _area("/req42")
-        tile = body[body.index("tile-r4"):body.index("tile-r5")]
+        tile = body[body.index("tile-r3"):body.index("tile-r4")]
         with app.app.test_request_context("/req42"):
             n = project.terms.supporting_model_count()
         assert n >= 1, n
@@ -260,7 +260,7 @@ def test_supporting_models_count_model_pages():
 
 def test_use_cases_are_functional_requirements():
     """DR-038: a use case is a functional requirement in the use-case
-    notation. It counts on the R3 tile, not R4, and counts once."""
+    notation. It counts on the R2 tile, not R3, and counts once."""
     f = _write("functional-requirements", "UC-001-borrow", id="UC-001",
                type="functional-requirement", title="Borrow a book")
     f.write_text(f.read_text(encoding="utf-8").replace(
@@ -268,14 +268,14 @@ def test_use_cases_are_functional_requirements():
         encoding="utf-8")
     try:
         body = _area("/req42")
+        r2 = body[body.index("tile-r2"):body.index("tile-r3")]
         r3 = body[body.index("tile-r3"):body.index("tile-r4")]
-        r4 = body[body.index("tile-r4"):body.index("tile-r5")]
         # the headline counts all functional requirements; the tile names none (FR-019)
         n_fr = len(wiki.load_folder("functional-requirements"))
-        assert f'<span class="num">{n_fr}</span>' in r3, r3
-        assert ("requirement" if n_fr == 1 else "requirements") in r3, r3
-        assert "UC-001" not in r3 and "use case" not in r3, r3
-        assert "UC-001" not in r4 and "Use Cases" not in r4, r4
+        assert f'<span class="num">{n_fr}</span>' in r2, r2
+        assert ("requirement" if n_fr == 1 else "requirements") in r2, r2
+        assert "UC-001" not in r2 and "use case" not in r2, r2
+        assert "UC-001" not in r3 and "Use Cases" not in r3, r3
         page = app.app.test_client().get("/req42/functional-requirements").get_data(as_text=True)
         assert "UC-001" in page and "Borrow a book" in page
     finally:
@@ -332,18 +332,18 @@ def test_hero_shows_the_vision_sentence_or_the_tagline():
 
 def test_area_tiles_show_the_count_of_each_section():
     """FR-018: each area tile lists its sections with the count their section
-    tile shows. A section that is not captured (R2, A1) shows none."""
+    tile shows. A section that is not captured (R4, A1) shows none."""
     written = [_write("constraints", f"CON-00{n}-c", id=f"CON-00{n}", type="constraint", title=f"C {n}")
                for n in (1, 2)]
     try:
         body = _home()
         com = body[body.index("area-tile-commons"):]
-        assert ('<code class="ml-id">C2</code> Constraints<span class="area-section-count" '
+        assert ('<code class="ml-id">C3</code> Constraints<span class="area-section-count" '
                 'title="2 constraints">2</span>') in com, com
         assert 'title="0 terms">0</span>' in com, com
         req = body[body.index("area-tile-requirements"):body.index("valley")]
-        r2 = req[req.index("tile-r2"):req.index("</li>", req.index("tile-r2"))]
-        assert "area-section-count" not in r2, r2
+        r4 = req[req.index("tile-r4"):req.index("</li>", req.index("tile-r4"))]
+        assert "area-section-count" not in r4, r4
         arc = body[body.index("area-tile-architecture"):body.index("area-tile-commons")]
         assert 'Building Block View<span class="area-section-count" title="0 pages">0</span>' in arc, arc
     finally:
@@ -370,7 +370,7 @@ severity: minor
 
 def test_section_tiles_show_count_bar_and_issue_link_only():
     """FR-019: count, maturity bar and the open-issue link, no page names. R1
-    counts its goal pages. C6 counts every issue and flags the open ones."""
+    counts its goal pages. C7 counts every issue and flags the open ones."""
     written = [
         _wiki / "quality-requirements" / "QR-001-fast-checkout.md",
         _write("quality-requirements", "QR-002-slow", id="QR-002", type="quality-requirement",
@@ -386,20 +386,21 @@ def test_section_tiles_show_count_bar_and_issue_link_only():
                           encoding="utf-8")
     try:
         body = _area("/commons")
-        c1 = body[body.index('id="tile-c1"'):body.index('id="tile-c2"')]
-        assert '<span class="num">2</span><span class="unit">scenarios</span>' in c1, c1
-        assert 'maturity-accepted" style="flex-basis: 50%"' in c1, c1
-        assert 'maturity-draft" style="flex-basis: 50%"' in c1, c1
-        assert 'href="/issues?section=C1"' in c1 and "1 open issue<" in c1, c1
-        assert 'class="tile-stretch" href="/req42/quality"' in c1, c1
+        c2 = body[body.index('id="tile-c2"'):body.index('id="tile-c3"')]
+        assert '<span class="num">2</span><span class="unit">scenarios</span>' in c2, c2
+        assert 'maturity-accepted" style="flex-basis: 50%"' in c2, c2
+        assert 'maturity-draft" style="flex-basis: 50%"' in c2, c2
+        assert 'href="/issues?section=C2"' in c2 and "1 open issue<" in c2, c2
+        assert 'class="tile-stretch" href="/req42/quality"' in c2, c2
         for gone in ("<ul", "Fast checkout", "Slow report", "QR-001"):
-            assert gone not in c1, (gone, c1)
-        c6 = body[body.index('id="tile-c6"'):body.index('id="tile-c7"')]
-        assert '<span class="num">2</span><span class="unit">issues</span>' in c6, c6
-        assert 'href="/issues?status=open"' in c6 and "1 open issue<" in c6, c6
-        assert 'class="tile-stretch" href="/issues"' in c6, c6
+            assert gone not in c2, (gone, c2)
+        # C7 is the last tile: it ends where the tile list ends
+        c7 = body[body.index('id="tile-c7"'):body.index("</section>", body.index('id="tile-c7"'))]
+        assert '<span class="num">2</span><span class="unit">issues</span>' in c7, c7
+        assert 'href="/issues?status=open"' in c7 and "1 open issue<" in c7, c7
+        assert 'class="tile-stretch" href="/issues"' in c7, c7
         for gone in ("<ul", "Open question", "in total"):
-            assert gone not in c6, (gone, c6)
+            assert gone not in c7, (gone, c7)
         req = _area("/req42")
         r1 = req[req.index('id="tile-r1"'):req.index('id="tile-r2"')]
         assert '<span class="num">2</span><span class="unit">goals</span>' in r1, r1

@@ -60,7 +60,7 @@ def test_requirements_area_lists_its_sections_in_order():
     session.set_view([])
     code, body = _get("/req42")
     assert code == 200
-    assert _tiles(body) == ["r1", "r2", "r3", "r4", "r5", "r6"], _tiles(body)
+    assert _tiles(body) == ["r1", "r2", "r3", "r4", "r5"], _tiles(body)
     assert "goals, needs, constraints" in body
     assert "req42-block" not in body and "twelve building blocks" not in body
 
@@ -81,11 +81,11 @@ def test_commons_area_lists_c1_to_c7():
 
 
 def test_hidden_section_drops_tile_but_route_stays():
-    session.set_view(["C4", "R2"])
+    session.set_view(["C4", "R4"])
     _, body = _get("/commons")
     assert "c4" not in _tiles(body) and "c1" in _tiles(body)
     _, body = _get("/req42")
-    assert "r2" not in _tiles(body)
+    assert "r4" not in _tiles(body)
     code, _ = _get("/stakeholders")
     assert code == 200
     session.set_view([])

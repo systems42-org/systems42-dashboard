@@ -75,26 +75,26 @@ def test_nothing_is_hidden_at_the_start():
 
 
 def test_the_view_is_normalised_and_ordered():
-    session.set_view(["C6", "bogus", "architecture", "C6", "r2"])
+    session.set_view(["C7", "bogus", "architecture", "C7", "r4"])
     try:
-        assert settings.dashboard_config()["hidden"] == ["architecture", "R2", "C6"]  # catalog order, deduped
-        assert settings.is_hidden("C6") and settings.is_hidden("A3") and settings.is_hidden("architecture")
+        assert settings.dashboard_config()["hidden"] == ["architecture", "R4", "C7"]  # catalog order, deduped
+        assert settings.is_hidden("C7") and settings.is_hidden("A3") and settings.is_hidden("architecture")
         assert not settings.is_hidden("C1")
         assert [a["key"] for a in settings.visible_areas()] == ["requirements", "commons"]
-        assert [s["id"] for s in settings.visible_sections("requirements")] == ["R1", "R3", "R4", "R5", "R6"]
+        assert [s["id"] for s in settings.visible_sections("requirements")] == ["R1", "R2", "R3", "R5"]
     finally:
         session.set_view([])
 
 
 def test_the_dialog_lists_the_catalog_and_the_view():
-    session.set_view(["R2"])
+    session.set_view(["R4"])
     try:
         data = app.app.test_client().get("/settings").get_json()
     finally:
         session.set_view([])
     assert [a["key"] for a in data["areas"]] == ["requirements", "architecture", "commons"]
     assert [s["id"] for s in data["areas"][2]["sections"]] == ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
-    assert data["hidden"] == ["R2"]
+    assert data["hidden"] == ["R4"]
     # the dialog colours itself from the catalog: every area and section carries its colours
     assert data["areas"][0]["colors"] == ["req"] and data["areas"][2]["colors"] == ["fuse"]
     c3 = next(s for s in data["areas"][2]["sections"] if s["id"] == "C3")

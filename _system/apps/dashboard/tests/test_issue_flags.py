@@ -190,7 +190,7 @@ def test_scope_tile_counts_one_issue_once():
     try:
         wiki._PARSE_CACHE.clear()
         body = app.app.test_client().get("/commons").get_data(as_text=True)
-        scope = body[body.index("tile-c3"):body.index("tile-c4")]
+        scope = body[body.index("tile-c1"):body.index("tile-c2")]
         assert "1 open issue" in scope, scope
         assert "2 open issue" not in scope, scope
     finally:

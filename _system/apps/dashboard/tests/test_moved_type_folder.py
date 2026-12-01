@@ -190,7 +190,7 @@ def test_term_projections_show_the_moved_pages():
     assert "Customer" in body and "Order" in body and "places" in body, body
     assert TERM in body
     with app.app.test_request_context("/"):
-        assert app.catalog.SECTION_BY_ID["R4"] and _tile("R4")["count"] == 2
+        assert app.catalog.SECTION_BY_ID["R3"] and _tile("R3")["count"] == 2
 
 
 def test_goals_agree():

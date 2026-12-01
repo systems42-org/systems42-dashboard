@@ -56,7 +56,7 @@ def _lint_copy(setup) -> subprocess.CompletedProcess:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / rel, root / rel)
         (root / "wiki" / "functional-requirements").mkdir(parents=True)
-        (root / "_system" / "notations").mkdir()
+        (root / "custom" / "notations").mkdir(parents=True)
         setup(root)
         return subprocess.run([sys.executable, str(root / LINT)], capture_output=True, text=True, cwd=root)
 
@@ -111,13 +111,24 @@ anchors:
 """
 
     def setup(root):
-        (root / "_system" / "notations" / "custom-theme-story.md").write_text(custom, encoding="utf-8")
+        (root / "custom" / "notations" / "custom-theme-story.md").write_text(custom, encoding="utf-8")
         _fr(root, "FR-001-story-under-theme", "notation: custom-theme-story\nlevel: story\n")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
     assert "anchor acceptance-criteria names unknown level epic" in r.stdout, r.stdout
     assert "body marker names unknown level feature" in r.stdout, r.stdout
     assert "FR-001-story-under-theme" not in r.stdout, r.stdout
+
+
+def test_notations_left_in_the_old_folder_are_flagged():
+    def setup(root):
+        (root / "_system" / "notations").mkdir()
+        (root / "_system" / "notations" / "README.md").write_text("old readme\n", encoding="utf-8")
+        (root / "_system" / "notations" / "shall.md").write_text("---\n---\n", encoding="utf-8")
+    r = _lint_copy(setup)
+    assert r.returncode != 0, r.stdout
+    assert "_system/notations/shall.md: project notations live in custom/notations/" in r.stdout, r.stdout
+    assert "README.md" not in r.stdout, r.stdout
 
 
 def test_domain_terms_enforce_the_structure_contract():
@@ -217,6 +228,7 @@ if __name__ == "__main__":
     test_broken_input_is_a_finding_not_a_crash()
     test_fr_pages_need_notation_level_and_filled_required_fields()
     test_custom_notation_with_level_scoped_anchors()
+    test_notations_left_in_the_old_folder_are_flagged()
     test_delivery_states_per_notation_and_strict_timestamps()
     test_use_case_implemented_only_with_its_refining_stories()
     test_use_case_delivery_ignores_withdrawn_stories_and_resolves_path_links()

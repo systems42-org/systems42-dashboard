@@ -21,27 +21,16 @@ import metamodel  # reader for _system/metamodel/ (DR-035)
 import render  # sanitizer, wikilinks and Markdown
 import settings  # wiki.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
-import project.common  # what several projections share
 import web.common  # what several route groups share
 
 bp = Blueprint("help", __name__)
 
 
-# The issue that holds the open definition of the clarify loop. Matched by
-# its full stem: a project numbers its own issues, so a bare ISS-002 there is
-# a different question.
-CLARIFY_ISSUE = "ISS-002-define-the-clarify-loop"
-
-
 @bp.route("/method")
 def method_view():
-    """The three loops, capture, inspect and clarify, by their principles
-    (FR-011). Clarify links its issue while that issue is open."""
-    issue = next((p for p in wiki.load_type("issue")
-                  if p.stem == CLARIFY_ISSUE and project.common.is_open_issue(p.status)), None)
-    clarify = ({"id": issue.id, "title": issue.title, "url": links_module._page_url(issue.folder, issue.stem)}
-               if issue else None)
-    return render_template("method.html", clarify_issue=clarify)
+    """The three loops, capture, inspect and resolve, by their principles
+    (FR-011)."""
+    return render_template("method.html")
 
 
 @bp.route("/help")

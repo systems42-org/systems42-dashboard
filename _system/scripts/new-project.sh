@@ -19,6 +19,8 @@
 #        fixes made here flow forward. It never touches wiki/, raw/, wiki.yaml,
 #        index.md or log.md (decision records are wiki content, so they never
 #        travel either way), and keeps skills and docs the project added.
+#        A project's own notations stay in custom/notations/; an older
+#        project's _system/notations/ moves there, unchanged.
 #        It overwrites (and, in the mirrored folders, deletes) the project's
 #        product files, so it refuses when a file it would change has
 #        uncommitted changes or is ignored by git (inside a submodule too), or
@@ -52,11 +54,14 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_ROOT="$(cd "$HERE/../.." && pwd)"
 
 # --- the product allow-list ---------------------------------------------------
-# Single files, copied as-is. _system/notations/ itself belongs to the project
+# Single files, copied as-is. custom/notations/ itself belongs to the project
 # (its own requirement notations, FR-023): only the README there is product,
-# so the folder is neither mirrored, merged nor harvested.
-PRODUCT_FILES=(AGENTS.md CLAUDE.md README.md CHANGELOG.md Makefile dashboard.sh .gitignore _system/README.md
-               _system/notations/README.md)
+# so the folder is neither mirrored, merged nor harvested. Projects from before
+# meta#96 kept them in _system/notations/; sync moves them (migrate_notations).
+PRODUCT_FILES=(AGENTS.md CLAUDE.md README.md CHANGELOG.md Makefile dashboard.sh .gitignore _system/README.md _system/writing-style.md
+               custom/notations/README.md)
+OLD_NOTATIONS=_system/notations
+NOTATIONS=custom/notations
 # Directories owned entirely by the product: mirrored, stale files removed on sync.
 PRODUCT_DIRS_MIRROR=(_templates _system/anchors _system/metamodel _system/workflows _system/scripts raw/examples)
 # Directories the product ships but a project may add to: merged, nothing removed.
@@ -339,7 +344,7 @@ tagline: "$tagline"  # one line, shown under the name in the dashboard hero
 # about_label: ""                  # optional: link text and page title; empty → "About <system_name>"
 # default_notation: agile          # optional: notation for new functional requirements (FR-004); empty → agile
 # brand: brand/                    # optional: a folder with this wiki's marks, favicon and intro; empty → systems42
-dashboard_version: "$version"  # the dashboard release this wiki runs; `./dashboard.sh update` names the newest
+dashboard_version: "$version"  # the dashboard release this wiki runs; \`./dashboard.sh update\` names the newest
 EOF
 }
 
@@ -458,6 +463,18 @@ Migrate them first:  $0 migrate-requirements \"$target\"   (then review, commit,
 $legacy
 Migrate it first:  $0 migrate-domain-terms \"$target\"   (then review, commit, and sync again)"
   fi
+  if [ -L "$target/_system" ] || [ -L "$target/$OLD_NOTATIONS" ]; then
+    die "sync: $target/$OLD_NOTATIONS is a symbolic link (or sits below one). sync moves the project's
+notations out of it to $NOTATIONS/ and would change the folder it points to.
+Replace the link with a real folder (or move the notations to $NOTATIONS/ yourself), commit, and sync again."
+  fi
+  local clash
+  clash="$(notation_clashes "$target")"
+  if [ -n "$clash" ]; then
+    die "sync: $target has these notations both in $OLD_NOTATIONS/ and in $NOTATIONS/:
+$(printf '%s\n' "$clash" | sed 's/^/  /')
+Keep one copy of each (in $NOTATIONS/), commit, and sync again."
+  fi
 
   # sync overwrites the project's copies of the product files and deletes
   # stale ones in the mirrored folders. Method edits made there and not yet
@@ -468,7 +485,10 @@ Migrate it first:  $0 migrate-domain-terms \"$target\"   (then review, commit, a
   # could not restore them either.
   if [ "$force" -eq 0 ]; then
     local touched dirty at_risk rc=0
-    touched="$(changed_paths "$target" | LC_ALL=C sort -u)" \
+    # The old notations README goes in the move to custom/notations/ (below).
+    touched="$({ changed_paths "$target" || exit 1
+                 if [ -f "$target/$OLD_NOTATIONS/README.md" ]; then echo "$OLD_NOTATIONS/README.md"; fi; } \
+               | LC_ALL=C sort -u)" \
       || die "sync: could not work out which files sync would change in $target"
     dirty="$(dirty_paths "$target")" || rc=$?
     if [ "$rc" -eq 2 ]; then
@@ -497,10 +517,41 @@ or run again with --force to overwrite them."
   fi
 
   echo "Syncing product files from $SRC_ROOT into $target"
+  migrate_notations "$target"
   copy_product "$target" mirror
   ensure_type_folders "$target"
   echo
   echo "Done. Review with: git -C \"$target\" status"
+}
+
+# A project from before meta#96 keeps its own notations in _system/notations/.
+# They move, unchanged, to custom/notations/; the old README is product and goes.
+old_notations() {  # <target>: every entry of the old notations folder, NUL-separated (any name)
+  find "$1/$OLD_NOTATIONS" -mindepth 1 -maxdepth 1 -print0
+}
+
+notation_clashes() {  # <target>: names in both the old and the new notations folder
+  local t="$1" f name
+  [ -d "$t/$OLD_NOTATIONS" ] && [ -d "$t/$NOTATIONS" ] || return 0
+  while IFS= read -r -d '' f; do
+    name="${f##*/}"   # not $(basename): that would drop a trailing newline of the name
+    case "$name" in README.md|.gitkeep) continue ;; esac
+    # -L too: a dangling link there would be silently replaced
+    if [ -e "$t/$NOTATIONS/$name" ] || [ -L "$t/$NOTATIONS/$name" ]; then printf -- '- %s\n' "$name"; fi   # never empty, whatever the name
+  done < <(old_notations "$t")
+}
+
+migrate_notations() {  # <target>
+  local t="$1" f moved=0
+  [ -d "$t/$OLD_NOTATIONS" ] || return 0
+  mkdir -p "$t/$NOTATIONS"
+  while IFS= read -r -d '' f; do
+    case "${f##*/}" in README.md|.gitkeep) rm -f "$f"; continue ;; esac
+    mv "$f" "$t/$NOTATIONS/"
+    moved=$((moved + 1))
+  done < <(old_notations "$t")
+  rmdir "$t/$OLD_NOTATIONS"
+  echo "  moved $moved project notation(s) from $OLD_NOTATIONS/ to $NOTATIONS/ (meta#96)"
 }
 
 ensure_type_folders() {  # <target>: every content type's wiki folder exists (a new type added since)

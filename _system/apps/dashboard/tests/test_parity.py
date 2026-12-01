@@ -524,11 +524,11 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     # block entry that is plain text (issue #205).
     fw_req42 = moved / "_system" / "metamodel" / "frameworks" / "fw-req42.md"
     text = fw_req42.read_text(encoding="utf-8")
-    m = re.search(r"^  - \{id: R4,.*\}\n", text, re.MULTILINE)
-    assert m, "fw-req42.md declares no block R4"
+    m = re.search(r"^  - \{id: R3,.*\}\n", text, re.MULTILINE)
+    assert m, "fw-req42.md declares no block R3"
     fw_req42.write_text(text.replace(
         m.group(0),
-        "  - {id: R4, types: [activity-model], scope: in}\n"
+        "  - {id: R3, types: [activity-model], scope: in}\n"
         '  - {number: "98", title: "Block without an ID", types: [], scope: in}\n'
         "  - a block that is plain text\n", 1), encoding="utf-8")
     wikis.append((
@@ -839,9 +839,9 @@ def main() -> int:
                                           ("/goals", "/page/moved-goals/"),
                                           ("/stakeholders", "/page/moved-stakeholders/"),
                                           # a block without a title shows its ID (issue #205)
-                                          ("/req42", '<h2 class="tile-title">R4</h2>'),
-                                          ("/metamodel", '<span class="mm-block-title">R4</span>'),
-                                          ("/metamodel", '"label": "R4 \\u00b7 R4"')):
+                                          ("/req42", '<h2 class="tile-title">R3</h2>'),
+                                          ("/metamodel", '<span class="mm-block-title">R3</span>'),
+                                          ("/metamodel", '"label": "R3 \\u00b7 R3"')):
                         body = _fetch(f"http://127.0.0.1:{py_port}{route}")[2].decode("utf-8", "replace")
                         if needle not in body:
                             failures.append(f"[{label}] {route}: does not contain {needle}")

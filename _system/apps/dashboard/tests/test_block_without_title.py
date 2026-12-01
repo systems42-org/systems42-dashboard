@@ -29,23 +29,23 @@ shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
     "---\nid: ACT-001\ntype: activity-model\ntitle: Order\nstatus: draft\nrelated: []\n---\n\n# Order\n",
     encoding="utf-8")
 
-# R4 is the block the type activity-model names (`block: R4`).
+# R3 is the block the type activity-model names (`block: R3`).
 _FW = _mm / "frameworks" / "fw-req42.md"
-_R4 = re.compile(r"^  - \{id: R4,.*\}\n", re.MULTILINE)
+_R3 = re.compile(r"^  - \{id: R3,.*\}\n", re.MULTILINE)
 _ORIGINAL = _FW.read_text(encoding="utf-8")
-assert _R4.search(_ORIGINAL), "fw-req42.md declares no block R4"
-assert "block: R4\n" in (_mm / "types" / "type-activity-model.md").read_text(encoding="utf-8")
+assert _R3.search(_ORIGINAL), "fw-req42.md declares no block R3"
+assert "block: R3\n" in (_mm / "types" / "type-activity-model.md").read_text(encoding="utf-8")
 
 
-def _declare(r4: str) -> None:
-    """Write the framework with `r4` as its block R4, followed by a block
+def _declare(r3: str) -> None:
+    """Write the framework with `r3` as its block R3, followed by a block
     without an ID and a block entry that is plain text."""
-    _FW.write_text(_R4.sub(lambda m: f"  - {r4}\n"
+    _FW.write_text(_R3.sub(lambda m: f"  - {r3}\n"
                            '  - {number: "98", title: "Block without an ID", types: [], scope: in}\n'
                            "  - a block that is plain text\n", _ORIGINAL, count=1), encoding="utf-8")
 
 
-_declare("{id: R4, types: [activity-model], scope: in}")
+_declare("{id: R3, types: [activity-model], scope: in}")
 
 os.environ["REPO_DIR"] = str(_repo)
 for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "DOCS_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
@@ -69,9 +69,9 @@ def _get(route: str) -> str:
 
 
 def _tile_title(html: str) -> str:
-    """The name on the tile of section R4, the entry in the section navigation."""
-    m = re.search(r'<a id="tile-r4".*?<h2 class="tile-title">(.*?)</h2>', html, re.DOTALL)
-    assert m, "no tile for section R4"
+    """The name on the tile of section R3, the entry in the section navigation."""
+    m = re.search(r'<a id="tile-r3".*?<h2 class="tile-title">(.*?)</h2>', html, re.DOTALL)
+    assert m, "no tile for section R3"
     return m.group(1).strip()
 
 
@@ -84,24 +84,24 @@ def _graph_labels(html: str) -> dict[str, str]:
 
 
 def _shown(name: str) -> None:
-    """`name` is what every view shows for block R4."""
-    assert metamodel.block_title({"id": "R4", "title": name if name != "R4" else None}) == name
-    section = next(s for s in catalog.build(metamodel.blocks()) if s["id"] == "R4")
+    """`name` is what every view shows for block R3."""
+    assert metamodel.block_title({"id": "R3", "title": name if name != "R3" else None}) == name
+    section = next(s for s in catalog.build(metamodel.blocks()) if s["id"] == "R3")
     assert section["title"] == name, section
-    loaded = next(b for b in metamodel.load()["blocks"] if b["id"] == "R4")
+    loaded = next(b for b in metamodel.load()["blocks"] if b["id"] == "R3")
     assert loaded["title"] == name, loaded
 
     assert _tile_title(_get("/req42")) == name, _tile_title(_get("/req42"))
-    assert f"<h1 class=\"page-h1\"><span class=\"req42-num\">R4</span> {name} " in _get("/req42/models")
+    assert f"<h1 class=\"page-h1\"><span class=\"req42-num\">R3</span> {name} " in _get("/req42/models")
 
     page = _get("/metamodel")
-    assert ('<span class="mm-block-chip">R4</span> '
+    assert ('<span class="mm-block-chip">R3</span> '
             f'<span class="mm-block-title">{name}</span>') in page, name
-    assert _graph_labels(page)["block:R4"] == f"R4 · {name}", _graph_labels(page)
+    assert _graph_labels(page)["block:R3"] == f"R3 · {name}", _graph_labels(page)
 
 
 def test_a_block_without_a_title_shows_its_id():
-    _shown("R4")
+    _shown("R3")
 
 
 def test_blocks_without_an_id_or_as_plain_text_are_left_out():
@@ -117,7 +117,7 @@ def test_blocks_without_an_id_or_as_plain_text_are_left_out():
 
 
 def test_a_title_shows_in_both_views():
-    _declare('{id: R4, title: "Helper Models", types: [activity-model], scope: in}')
+    _declare('{id: R3, title: "Helper Models", types: [activity-model], scope: in}')
     _shown("Helper Models")
 
 

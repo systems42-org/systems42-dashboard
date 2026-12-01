@@ -62,7 +62,7 @@ that only imports it (`@AGENTS.md`), and `_system/`.
 - **Inspect** (formerly audit) — health-check: contradictions, stale claims, requirement delivery drift, orphans, broken links,
   untestable quality requirements, unsourced claims, source drift, coverage gaps.
   Auto-fix only mechanical issues; queue judgment calls as Issues.
-- **Clarify** — resolve an open Issue with the human; warn before changing a
+- **Resolve** (formerly clarify) — decide an open Issue with the human; warn before changing a
   requirement with an active delivery record and inspect for drift afterwards.
 - **Implement** — use `.agents/skills/implement/SKILL.md` and
   `_system/workflows/implement.md` for the approved-plan, evidence-based delivery

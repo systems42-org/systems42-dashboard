@@ -17,6 +17,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Changed
 - Dashboard: area and section colours follow the systems42.org palette, like the sections graphic on the help page ([#232](https://github.com/systems42-org/systems42-dashboard/issues/232)). Requirements are green, architecture blue, and Commons and all its sections one teal (`fuse`). Shared sections no longer show two colour halves. The organisation and project sections of req42 stay red. Python and Go dashboards alike; the macOS app keeps its own colours.
+- Dashboard: `/method` calls the third loop Resolve, no longer Clarify, and explains it by its principle like the other two ([#233](https://github.com/systems42-org/systems42-dashboard/issues/233), [meta#75](https://github.com/systems42-org/meta/issues/75)). The link to the open ISS-002 is gone with the "being defined" text. Python and Go dashboards alike.
+- Method: synced from meta at `668fc8d` ([meta#112](https://github.com/systems42-org/meta/pull/112), [meta#114](https://github.com/systems42-org/meta/issues/114)). The Clarify workflow is now `resolve.md`, with a `clarify.md` stub for one release. The sections are renumbered: R2 Functional Requirements, R3 Supporting Models, R4 Resources & Team(s), R5 Roadmap, C1 Scope & Context, C2 Quality Requirements, C3 Constraints, C6 Decisions, C7 Risks & Assumptions. Project notations move to `custom/notations/`. This wiki keeps Q42 for quality requirements ([meta#35](https://github.com/systems42-org/meta/issues/35)), its own writing style and its own `AGENTS.md` conventions.
 
 ## [0.17.0] - 2026-12-01
 
