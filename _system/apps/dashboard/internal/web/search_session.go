@@ -86,7 +86,7 @@ func (s *Server) handleHelp(w http.ResponseWriter, r *http.Request) {
 		text = "# Help\n\nhelp.md is missing from the image."
 	}
 	img := fmt.Sprintf(
-		`<figure class="help-diagram"><img src="%s" alt="Systems42 sections: req42, arc42 and Common" width="660" height="608"></figure>`,
+		`<figure class="help-diagram"><img src="%s" alt="systems42 sections: req42, arc42 and commons" width="820" height="652"></figure>`,
 		s.staticURL("systems42-sections.svg"),
 	)
 	rendered := render.RenderHelpMarkdown(strings.ReplaceAll(text, "{{DIAGRAM}}", img))

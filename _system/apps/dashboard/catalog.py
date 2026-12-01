@@ -1,6 +1,7 @@
 """The Systems42 section catalog: three areas and the sections the
-repository's metamodel declares (FR-044, CON-006), following
-`systems42-sections-en-v2.svg` (R = req42, A = arc42, C = common).
+repository's metamodel declares (FR-044, CON-006), following the sections
+graphic `static/systems42-sections.svg` (R = req42, A = arc42, C = common). Its
+source and generator live in meta, `docs/sections/`.
 
 Each section's id, title, folders, scope and note come from the framework
 blocks in `_system/metamodel/frameworks/` (via `metamodel.blocks()`), its area
@@ -11,7 +12,8 @@ and colours. A section it does not know gets the generic route
 
 Colours mean *place*, never action: "req" green = requirements (req42's colour,
 problem space), "arc" blue = architecture (arc42's colour, solution space), "org" red = organisation
-and project. A section drawn with a blend in the diagram lists two colours.
+and project. A section that belongs to two places lists two colours. The chips
+keep these colours; the sections graphic uses the systems42.org palette instead.
 
 `scope`: "in" = captured in wiki folders · "out" = deliberately not captured
 (no route) · "planned" = no wiki folders yet. Only an "in" section has a route.

@@ -53,7 +53,7 @@ def help_view():
     except OSError:
         text = "# Help\n\nhelp.md is missing from the image."
     img = (f'<figure class="help-diagram"><img src="{web.common.static_url("systems42-sections.svg")}" '
-           f'alt="Systems42 sections: req42, arc42 and Common" width="660" height="608"></figure>')
+           f'alt="systems42 sections: req42, arc42 and commons" width="820" height="652"></figure>')
     html = render.wrap_tables(md.markdown(text.replace("{{DIAGRAM}}", img), extensions=["extra", "sane_lists"]))
     return render_template("help.html", html=html)
 

@@ -1326,7 +1326,7 @@ html.etsu-disconnected {
 /* Help page (rendered from help.md) */
 .help-prose { max-width: 46rem; }
 .help-diagram { margin: var(--space-3) 0; padding: var(--space-3); background: var(--plate); border-radius: var(--radius); }
-.help-diagram img { display: block; width: 100%; height: auto; max-width: 660px; }
+.help-diagram img { display: block; width: 100%; height: auto; max-width: 820px; }
 
 /* ---- /metamodel: the explicit metamodel as a help page (DR-035) ---- */
 .mm-toc { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 var(--space-5); position: sticky;
