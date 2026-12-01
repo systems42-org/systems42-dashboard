@@ -133,7 +133,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[FR-062-the-website-is-built-and-published-from-the-repository]] The website is built and published from the repository (feature, Should, draft)
 - [[FR-063-manage-development-with-make]] Manage development with make (feature, Should, draft)
 - [[FR-064-install-the-app-with-homebrew]] Install the app with Homebrew (story, Could, draft)
-- [[FR-065-a-mac-native-dashboard-app]] A Mac-native dashboard app (feature, Should, draft)
+- [[FR-065-a-mac-native-dashboard-app]] A Mac-native dashboard app (feature, Should, deprecated)
 - [[FR-066-see-the-architecture-views]] See the architecture views (feature, Must, draft)
 - [[FR-067-read-the-project-about-page]] Read the project About page (feature, Should, draft)
 - [[FR-068-read-the-metamodel-as-a-reference]] Read the metamodel as a reference (feature, Should, draft)
@@ -173,7 +173,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[BB-004-macos-menu-bar-app]] macOS menu-bar app (level 1, current, draft)
 - [[BB-005-wiki-launcher-and-make-facade]] Wiki launcher and Make facade (level 1, current, draft)
 - [[BB-006-public-website-builder]] Public website builder (level 1, current, draft)
-- [[BB-007-mac-native-dashboard-app]] Mac-native dashboard app (level 1, planned, draft)
+- [[BB-007-mac-native-dashboard-app]] Mac-native dashboard app (level 1, planned, deprecated)
 
 ## Crosscutting concepts
 
@@ -266,3 +266,4 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[SRC-056-closing-round-on-recovery-report]] Closing round on the recovery report (interview)
 - [[SRC-057-github-issue-232-area-and-section-colours]] GitHub issue #232: area and section colours (ticket)
 - [[SRC-058-grilling-session-on-area-colours]] Grilling session on area colours (interview)
+- [[SRC-059-dropping-the-mac-native-app]] Dropping the Mac-native app (interview)

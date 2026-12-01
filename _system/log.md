@@ -514,3 +514,9 @@ greppable: `grep '^## \[' _system/log.md | tail -5`.
 ## [2026-12-01] resolve | Is the organisation colour still needed?
 - [[ISS-012-is-the-organisation-colour-still-needed]] resolved: the organisation colour goes, req42 is one colour.
 - Updated: [[FR-069-area-colours-show-where-a-section-belongs]] drops the criterion for a colour of its own; every section has its area's colour.
+
+## [2026-12-01] update | Drop the Mac-native app
+- Source: [[SRC-059-dropping-the-mac-native-app]]. Gernot Starke removed the Swift app for now, for lack of capacity. The Python and the Go dashboard stay.
+- Deprecated: [[FR-065-a-mac-native-dashboard-app]], [[BB-007-mac-native-dashboard-app]].
+- Updated: [[FR-029-the-dashboard-as-a-product]], [[FR-055-an-installable-dashboard-app]], [[FR-069-area-colours-show-where-a-section-belongs]], [[CON-003-docker-is-the-supported-way-to-run-it]], [[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]], [[SOL-002-three-ways-to-run-the-dashboard]], [[BB-004-macos-menu-bar-app]], [[DR-009-pages-are-rendered-on-the-server-from-html-templates]]; [[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]] notes that part C is dropped.
+- Kept: [[BB-004-macos-menu-bar-app]], the macOS app around the Go dashboard.

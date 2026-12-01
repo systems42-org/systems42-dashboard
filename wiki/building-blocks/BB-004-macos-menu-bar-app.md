@@ -4,9 +4,9 @@ type: building-block
 title: macOS menu-bar app
 status: draft
 created: 2026-11-22
-updated: 2026-11-22
-sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]"]
-related: ["[[FR-064-install-the-app-with-homebrew]]", "[[SOL-002-three-ways-to-run-the-dashboard]]", "[[SOL-005-local-and-offline-execution]]", "[[BB-007-mac-native-dashboard-app]]"]
+updated: 2026-12-01
+sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
+related: ["[[FR-064-install-the-app-with-homebrew]]", "[[SOL-002-three-ways-to-run-the-dashboard]]", "[[SOL-005-local-and-offline-execution]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-dashboard-context]]"
 drivers: ["[[GOAL-008-one-way-into-every-systems42-wiki]]", "[[FR-055-an-installable-dashboard-app]]", "[[QR-004-the-wikis-content-stays-on-the-machine]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]"]
@@ -37,4 +37,3 @@ Runs fully offline on macOS with no container engine or Python runtime required 
 ## Open issues
 
 - Signing and notarization with an Apple Developer ID certificate is not yet active on releases ([[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]).
-- This app keeps showing pages in the default browser. An app with its own window is [[BB-007-mac-native-dashboard-app]] ([[SRC-049-grilling-session-on-the-mac-native-app]]).

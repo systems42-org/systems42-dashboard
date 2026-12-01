@@ -4,9 +4,9 @@ type: decision-record
 title: Pages are rendered on the server from HTML templates
 status: draft
 created: 2026-11-22
-updated: 2026-11-22
-sources: ["[[SRC-039-solution-strategy-of-the-dashboard]]", "[[SRC-046-grilling-session-on-modularizing-the-solution-strategy]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]"]
-related: ["[[DR-006-interactive-diagrams-are-projected-on-the-server-and-laid-out-in-the-browser]]", "[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]", "[[BB-006-public-website-builder]]", "[[QR-004-the-wikis-content-stays-on-the-machine]]", "[[FR-065-a-mac-native-dashboard-app]]"]
+updated: 2026-12-01
+sources: ["[[SRC-039-solution-strategy-of-the-dashboard]]", "[[SRC-046-grilling-session-on-modularizing-the-solution-strategy]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
+related: ["[[DR-006-interactive-diagrams-are-projected-on-the-server-and-laid-out-in-the-browser]]", "[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]", "[[BB-006-public-website-builder]]", "[[QR-004-the-wikis-content-stays-on-the-machine]]"]
 tags: [decision-record]
 aliases: []
 kind: architecture
@@ -59,7 +59,7 @@ Route-parity tests (`tests/test_parity.py`) compare rendered HTML responses of [
 
 ### Out of scope
 
-The Mac-native app draws its pages itself and serves no HTML ([[FR-065-a-mac-native-dashboard-app]]). This decision covers the Python and the Go dashboard.
+This decision covers the Python and the Go dashboard.
 
 ## More Information
 
