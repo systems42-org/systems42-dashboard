@@ -32,9 +32,8 @@ As a [[STK-001-readers|reader]] I want **every area and section to carry one col
 **Acceptance criteria.**
 
 - **Given** any area or section **when** its colour is shown **then** it is one colour, never two halves of different colours.
-- **Given** the Requirements, Architecture and Commons areas **when** they are shown **then** they are green (`req`), blue (`arc`) and teal (`fuse`), and every Commons section is teal.
+- **Given** the Requirements, Architecture and Commons areas **when** they are shown **then** they are green (`req`), blue (`arc`) and teal (`fuse`), and every section has the colour of its area.
 - **Given** the light or the dark theme **when** a page is shown **then** `req`, `arc` and `fuse` equal the tokens of that theme in `_sass/_tokens.scss` of [systems42.org-site](https://github.com/systems42-org/systems42.org-site).
-- **Given** the organisation and project sections of req42 (Vision & Goals, Resources & Team(s), Roadmap) **when** they are shown **then** they carry a colour of their own, different from the three above ([[ISS-012-is-the-organisation-colour-still-needed]]).
 - **Given** any place that shows an area or section colour **when** it is shown **then** a label next to it or the breadcrumb of [[FR-020-know-where-you-are]] names the same area or section, so colour is never the only cue.
 - **Given** the web dashboard or the macOS app **when** either shows an area **then** it uses the same colour.
 

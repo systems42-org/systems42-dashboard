@@ -511,3 +511,6 @@ greppable: `grep '^## \[' _system/log.md | tail -5`.
 - [[ISS-002-define-the-clarify-loop]] resolved: the Systems42 team renamed the loop Resolve and defined it (meta#75).
 - Updated: [[FR-011-explain-the-five-loops]] names Resolve and links [[resolve]].
 
+## [2026-12-01] resolve | Is the organisation colour still needed?
+- [[ISS-012-is-the-organisation-colour-still-needed]] resolved: the organisation colour goes, req42 is one colour.
+- Updated: [[FR-069-area-colours-show-where-a-section-belongs]] drops the criterion for a colour of its own; every section has its area's colour.

@@ -2,7 +2,7 @@
 id: ISS-012
 type: issue
 title: Is the organisation colour still needed?
-status: open
+status: resolved
 created: 2026-12-01
 updated: 2026-12-01
 sources: ["[[SRC-057-github-issue-232-area-and-section-colours]]", "[[SRC-058-grilling-session-on-area-colours]]"]
@@ -13,7 +13,7 @@ kind: question
 category: requirements
 raised-by: "[[STK-012-maintainers]]"
 owner:
-resolved: null
+resolved: 2026-12-01
 ---
 
 # Is the organisation colour still needed?
@@ -28,4 +28,4 @@ resolved: null
 1. Keep it: the colour separates project management from requirements.
 2. Drop it: req42 is one colour, like the website.
 
-**Resolution.**
+**Resolution.** Option 2. On 2026-12-01 Gernot Starke decided to drop the organisation colour: Vision & Goals, Resources & Team(s) and Roadmap are green like the rest of req42, as on the website.
