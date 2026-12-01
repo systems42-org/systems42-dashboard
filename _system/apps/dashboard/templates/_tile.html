@@ -20,9 +20,9 @@
     <div class="tile-count"><span class="num">{{ t.count }}</span><span class="unit">{{ noun(t.count, t.unit, t.unit_many) }}</span></div>
     {{ maturity_bar(t.maturity) }}
     {% if t.count == 0 %}
-      {# day one: R1 has no vision yet, so its next step is the bootstrap.
+      {# day one: Vision & Goals has no vision yet, so its next step is the bootstrap.
          The empty state names what is missing, so it needs the noun. #}
-      {% if t.id == 'R1' %}{{ empty_bootstrap("vision") }}
+      {% if t.role == 'goal' %}{{ empty_bootstrap("vision") }}
       {% else %}{{ empty_state(noun(0, t.unit, t.unit_many)) }}{% endif %}
     {% endif %}
     {% endif %}

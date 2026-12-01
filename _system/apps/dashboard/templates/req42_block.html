@@ -13,7 +13,7 @@
 {{ maturity_bar(maturity) }}
 <p class="lead">{{ block.title }} — section {{ block.id }}.{% if block.note %} {{ block.note }}{% endif %}</p>
 
-{% if block.id == "R4" %}
+{% if block.role == "activity-model" %}
 <p><a href="/entity-diagram">Entity diagram with filters</a></p>
 {% if entity_diagram %}
 <figure class="goals-diagram dm-diagram">

@@ -45,32 +45,54 @@ _OUT = "Deliberately not captured in this wiki."
 # opens (`href`), the slug of its /req42/<slug> or /arc42 view, the colours of
 # its chip, and the tile text of a section left out. The metamodel decides
 # whether a section exists, what it is called and which folders it holds.
+# Keyed by what a section holds, not by its ID (`section_role`), so a framework
+# that renumbers its blocks keeps every view (#235).
 _KNOWN: dict[str, dict] = {
-    "R1": {"href": "/goals", "colors": ["org"]},
-    "R2": {"colors": ["org"], "note": "Project resources — " + _OUT.lower()},
-    "R3": {"href": "/req42/functional-requirements", "slug": "functional-requirements", "colors": ["req"]},
-    "R4": {"href": "/req42/models", "slug": "models", "colors": ["req"]},
-    "R5": {"colors": ["org"], "note": "Organisation / team setup — " + _OUT.lower()},
-    "R6": {"colors": ["org"], "note": "Release planning — " + _OUT.lower()},
-    "A1": {"href": "/arc42/strategy", "slug": "strategy", "colors": ["arc"]},
-    "A2": {"href": "/arc42/building-blocks", "slug": "building-blocks", "colors": ["arc"]},
-    "A3": {"href": "/arc42/deployment", "slug": "deployment", "colors": ["arc"]},
-    "A4": {"href": "/arc42/runtime", "slug": "runtime", "colors": ["arc"]},
-    "A5": {"href": "/arc42/concepts", "slug": "concepts", "colors": ["arc"]},
-    "C1": {"href": "/req42/quality", "slug": "quality", "colors": ["req"]},
-    "C2": {"href": "/req42/constraints", "slug": "constraints", "colors": ["req"]},
-    "C3": {"href": "/req42/scope", "slug": "scope", "colors": ["req", "arc"]},
-    "C4": {"href": "/stakeholders", "colors": ["req", "arc"]},
-    "C5": {"href": "/domain-terms", "colors": ["req"]},
-    "C6": {"href": "/issues", "colors": ["org", "arc"]},
-    "C7": {"href": "/decisions", "colors": ["req", "arc"]},
+    "goal": {"href": "/goals", "colors": ["org"]},
+    "functional-requirement": {"href": "/req42/functional-requirements", "slug": "functional-requirements",
+                               "colors": ["req"]},
+    "activity-model": {"href": "/req42/models", "slug": "models", "colors": ["req"]},
+    "req42-09": {"colors": ["org"], "note": "Project resources — " + _OUT.lower()},
+    "req42-10": {"colors": ["org"], "note": "Organisation / team setup — " + _OUT.lower()},
+    "req42-11": {"colors": ["org"], "note": "Release planning — " + _OUT.lower()},
+    "solution-strategy": {"href": "/arc42/strategy", "slug": "strategy", "colors": ["arc"]},
+    "building-block": {"href": "/arc42/building-blocks", "slug": "building-blocks", "colors": ["arc"]},
+    "deployment-node": {"href": "/arc42/deployment", "slug": "deployment", "colors": ["arc"]},
+    "runtime-scenario": {"href": "/arc42/runtime", "slug": "runtime", "colors": ["arc"]},
+    "crosscutting-concept": {"href": "/arc42/concepts", "slug": "concepts", "colors": ["arc"]},
+    "quality-requirement": {"href": "/req42/quality", "slug": "quality", "colors": ["req"]},
+    "constraint": {"href": "/req42/constraints", "slug": "constraints", "colors": ["req"]},
+    "context": {"href": "/req42/scope", "slug": "scope", "colors": ["req", "arc"]},
+    "stakeholder": {"href": "/stakeholders", "colors": ["req", "arc"]},
+    "domain-term": {"href": "/domain-terms", "colors": ["req"]},
+    "issue": {"href": "/issues", "colors": ["org", "arc"]},
+    "decision-record": {"href": "/decisions", "colors": ["req", "arc"]},
 }
 
-def _href(sid: str, scope: str) -> str | None:
+
+def section_role(block: dict) -> str:
+    """What a block holds, independent of its ID: the first type it lists (or
+    whose folder it holds) that the dashboard has a view for; for a block
+    without types, its framework and its `number` in that framework
+    (`req42-11` for the roadmap); else its first type, else its ID. Old (R3
+    Functional Requirements) and new (R2) numbering get the same role."""
+    types = block.get("types") or []
+    types = [types] if isinstance(types, str) else [str(t) for t in types if t] if isinstance(types, list) else []
+    types = types or [t for t in (type_of(f) for f in block.get("folders") or []) if t]
+    known = next((t for t in types if t in _KNOWN), None)
+    if known:
+        return known
+    number = str(block.get("number") or "")
+    if not types and number and block.get("framework"):
+        return f"{block['framework']}-{number.zfill(2) if number.isdigit() else number}"
+    return types[0] if types else str(block["id"])
+
+
+def _href(sid: str, role: str, scope: str) -> str | None:
     """The page an "in" section opens: its own view, else the generic list."""
     if scope != "in":
         return None
-    return _KNOWN.get(sid, {}).get("href") or f"/section/{sid}"
+    return _KNOWN.get(role, {}).get("href") or f"/section/{sid}"
 
 
 def build(blocks: list[dict]) -> list[dict]:
@@ -84,12 +106,13 @@ def build(blocks: list[dict]) -> list[dict]:
         if area not in AREA_BY_KEY or sid in seen:
             continue
         seen.add(sid)
-        known = _KNOWN.get(sid, {})
+        role = section_role(b)
+        known = _KNOWN.get(role, {})
         scope = str(b.get("scope") or "in")
         out.append({
-            "id": sid, "area": area, "title": metamodel.block_title(b),
+            "id": sid, "role": role, "area": area, "title": metamodel.block_title(b),
             "folders": list(b.get("folders") or []),
-            "href": _href(sid, scope), "slug": known.get("slug"),
+            "href": _href(sid, role, scope), "slug": known.get("slug"),
             "scope": scope, "colors": list(known.get("colors") or AREA_BY_KEY[area]["colors"]),
             "note": known.get("note") or str(b.get("note") or ""),
             "framework": b.get("framework"),
@@ -240,6 +263,7 @@ def prefix_order() -> list[str]:
 
 SECTIONS: list[dict] = []
 SECTION_BY_ID: dict[str, dict] = {}
+SECTION_BY_ROLE: dict[str, dict] = {}
 SECTION_BY_SLUG: dict[str, dict] = {}
 _SECTION_BY_FOLDER: dict[str, dict] = {}
 
@@ -247,7 +271,7 @@ _SECTION_BY_FOLDER: dict[str, dict] = {}
 def refresh() -> None:
     """Read the types and the sections from the metamodel again. The lookups
     change only when the declarations do."""
-    global SECTIONS, SECTION_BY_ID, SECTION_BY_SLUG, _SECTION_BY_FOLDER
+    global SECTIONS, SECTION_BY_ID, SECTION_BY_ROLE, SECTION_BY_SLUG, _SECTION_BY_FOLDER
     _refresh_types()
     sections = build(metamodel.blocks())
     if sections == SECTIONS:
@@ -258,6 +282,9 @@ def refresh() -> None:
             folder_owner.setdefault(f, s)
     SECTIONS = sections
     SECTION_BY_ID = {s["id"]: s for s in sections}
+    SECTION_BY_ROLE = {}
+    for s in sections:
+        SECTION_BY_ROLE.setdefault(s["role"], s)
     SECTION_BY_SLUG = {s["slug"]: s for s in sections if s["slug"]}
     _SECTION_BY_FOLDER = folder_owner
 
@@ -272,11 +299,12 @@ _EXTRA_PATH_PREFIXES: dict[str, str] = {
 }
 
 
-# Routes that are not a section href but still belong to a section.
+# Routes that are not a section href but still belong to a section, by the
+# section's role.
 _EXTRA_SECTION_PREFIXES: dict[str, str] = {
-    "/functional-requirements/": "R3",
-    "/entity-diagram": "R4",
-    "/graph/domain-terms": "C5",
+    "/functional-requirements/": "functional-requirement",
+    "/entity-diagram": "activity-model",
+    "/graph/domain-terms": "domain-term",
 }
 
 
@@ -292,9 +320,9 @@ def section_for_path(path: str) -> dict | None:
     if path.startswith("/page/"):
         parts = path.split("/", 3)          # ['', 'page', folder, stem]
         return section_for_folder(parts[2]) if len(parts) > 2 else None
-    for prefix, sid in _EXTRA_SECTION_PREFIXES.items():
+    for prefix, role in _EXTRA_SECTION_PREFIXES.items():
         if path.startswith(prefix):
-            return SECTION_BY_ID.get(sid)
+            return SECTION_BY_ROLE.get(role)
     for s in sorted((s for s in SECTIONS if s["href"]), key=lambda s: -len(s["href"])):
         if path == s["href"] or path.startswith(s["href"] + "/") or path.startswith(s["href"] + "?"):
             return s

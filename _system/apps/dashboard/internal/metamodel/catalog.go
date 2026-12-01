@@ -58,25 +58,56 @@ type knownMeta struct {
 
 const outNote = "deliberately not captured in this wiki."
 
+// knownSections is keyed by what a section holds (SectionRole), not by its
+// ID, so a framework that renumbers its blocks keeps every view (#235).
 var knownSections = map[string]knownMeta{
-	"R1": {href: "/goals", colors: []string{"org"}},
-	"R2": {colors: []string{"org"}, note: "Project resources — " + outNote},
-	"R3": {href: "/req42/functional-requirements", slug: "functional-requirements", colors: []string{"req"}},
-	"R4": {href: "/req42/models", slug: "models", colors: []string{"req"}},
-	"R5": {colors: []string{"org"}, note: "Organisation / team setup — " + outNote},
-	"R6": {colors: []string{"org"}, note: "Release planning — " + outNote},
-	"A1": {href: "/arc42/strategy", slug: "strategy", colors: []string{"arc"}},
-	"A2": {href: "/arc42/building-blocks", slug: "building-blocks", colors: []string{"arc"}},
-	"A3": {href: "/arc42/deployment", slug: "deployment", colors: []string{"arc"}},
-	"A4": {href: "/arc42/runtime", slug: "runtime", colors: []string{"arc"}},
-	"A5": {href: "/arc42/concepts", slug: "concepts", colors: []string{"arc"}},
-	"C1": {href: "/req42/quality", slug: "quality", colors: []string{"req"}},
-	"C2": {href: "/req42/constraints", slug: "constraints", colors: []string{"req"}},
-	"C3": {href: "/req42/scope", slug: "scope", colors: []string{"req", "arc"}},
-	"C4": {href: "/stakeholders", colors: []string{"req", "arc"}},
-	"C5": {href: "/domain-terms", colors: []string{"req"}},
-	"C6": {href: "/issues", colors: []string{"org", "arc"}},
-	"C7": {href: "/decisions", colors: []string{"req", "arc"}},
+	"goal":                   {href: "/goals", colors: []string{"org"}},
+	"functional-requirement": {href: "/req42/functional-requirements", slug: "functional-requirements", colors: []string{"req"}},
+	"activity-model":         {href: "/req42/models", slug: "models", colors: []string{"req"}},
+	"req42-09":               {colors: []string{"org"}, note: "Project resources — " + outNote},
+	"req42-10":               {colors: []string{"org"}, note: "Organisation / team setup — " + outNote},
+	"req42-11":               {colors: []string{"org"}, note: "Release planning — " + outNote},
+	"solution-strategy":      {href: "/arc42/strategy", slug: "strategy", colors: []string{"arc"}},
+	"building-block":         {href: "/arc42/building-blocks", slug: "building-blocks", colors: []string{"arc"}},
+	"deployment-node":        {href: "/arc42/deployment", slug: "deployment", colors: []string{"arc"}},
+	"runtime-scenario":       {href: "/arc42/runtime", slug: "runtime", colors: []string{"arc"}},
+	"crosscutting-concept":   {href: "/arc42/concepts", slug: "concepts", colors: []string{"arc"}},
+	"quality-requirement":    {href: "/req42/quality", slug: "quality", colors: []string{"req"}},
+	"constraint":             {href: "/req42/constraints", slug: "constraints", colors: []string{"req"}},
+	"context":                {href: "/req42/scope", slug: "scope", colors: []string{"req", "arc"}},
+	"stakeholder":            {href: "/stakeholders", colors: []string{"req", "arc"}},
+	"domain-term":            {href: "/domain-terms", colors: []string{"req"}},
+	"issue":                  {href: "/issues", colors: []string{"org", "arc"}},
+	"decision-record":        {href: "/decisions", colors: []string{"req", "arc"}},
+}
+
+// SectionRole is what a block holds, independent of its ID, matching
+// catalog.py's section_role(): the first type it lists that the dashboard
+// has a view for; for a block without types, its framework and `number`
+// ("req42-11" for the roadmap); else its first type, else its ID. A block
+// without types falls back on the types of its folders.
+func SectionRole(b Block) string {
+	types := b.Types
+	if len(types) == 0 {
+		for _, f := range b.Folders {
+			if t := TypeOf(f); t != "" {
+				types = append(types, t)
+			}
+		}
+	}
+	b.Types = types
+	for _, t := range b.Types {
+		if _, ok := knownSections[t]; ok {
+			return t
+		}
+	}
+	if len(b.Types) == 0 && b.Number != "" && b.Framework != "" {
+		return b.Framework + "-" + b.Number
+	}
+	if len(b.Types) > 0 {
+		return b.Types[0]
+	}
+	return b.ID
 }
 
 var extraPathPrefixes = map[string]string{
@@ -85,16 +116,18 @@ var extraPathPrefixes = map[string]string{
 	"/graph/domain-terms":       "commons",
 }
 
+// extraSectionPrefixes maps a route to the role of the section it belongs to.
 var extraSectionPrefixes = map[string]string{
-	"/functional-requirements/": "R3",
-	"/entity-diagram":           "R4",
-	"/graph/domain-terms":       "C5",
+	"/functional-requirements/": "functional-requirement",
+	"/entity-diagram":           "activity-model",
+	"/graph/domain-terms":       "domain-term",
 }
 
 // Section combines a metamodel framework block with dashboard presentation
 // metadata (route, slug, colours, note).
 type Section struct {
 	ID        string
+	Role      string
 	Area      string
 	Title     string
 	Folders   []string
@@ -122,6 +155,7 @@ func (s Section) ToMap() map[string]any {
 	}
 	return map[string]any{
 		"id":        s.ID,
+		"role":      s.Role,
 		"area":      s.Area,
 		"title":     s.Title,
 		"folders":   folders,
@@ -138,16 +172,17 @@ func (s Section) ToMap() map[string]any {
 type Catalog struct {
 	Sections        []Section
 	ByID            map[string]Section
+	ByRole          map[string]Section
 	BySlug          map[string]Section
 	ByFolder        map[string]Section
 	sectionsByHrefD []Section // sections with non-empty Href sorted longest Href first
 }
 
-func sectionHrefForScope(sid, scope string) string {
+func sectionHrefForScope(sid, role, scope string) string {
 	if scope != "in" {
 		return ""
 	}
-	if k, ok := knownSections[sid]; ok && k.href != "" {
+	if k, ok := knownSections[role]; ok && k.href != "" {
 		return k.href
 	}
 	return "/section/" + sid
@@ -163,7 +198,8 @@ func BuildCatalog(blocks []Block) *Catalog {
 			continue
 		}
 		seen[b.ID] = true
-		known := knownSections[b.ID]
+		role := SectionRole(b)
+		known := knownSections[role]
 		scope := b.Scope
 		if scope == "" {
 			scope = "in"
@@ -182,10 +218,11 @@ func BuildCatalog(blocks []Block) *Catalog {
 		}
 		sections = append(sections, Section{
 			ID:        b.ID,
+			Role:      role,
 			Area:      b.Area,
 			Title:     BlockTitle(b.Title, b.ID),
 			Folders:   foldersCopy,
-			Href:      sectionHrefForScope(b.ID, scope),
+			Href:      sectionHrefForScope(b.ID, role, scope),
 			Slug:      known.slug,
 			Scope:     scope,
 			Colors:    colorsCopy,
@@ -200,11 +237,15 @@ func BuildCatalog(blocks []Block) *Catalog {
 	cat := &Catalog{
 		Sections: sections,
 		ByID:     make(map[string]Section, len(sections)),
+		ByRole:   make(map[string]Section, len(sections)),
 		BySlug:   make(map[string]Section, len(sections)),
 		ByFolder: make(map[string]Section),
 	}
 	for _, s := range sections {
 		cat.ByID[s.ID] = s
+		if _, exists := cat.ByRole[s.Role]; !exists {
+			cat.ByRole[s.Role] = s
+		}
 		if s.Slug != "" {
 			cat.BySlug[s.Slug] = s
 		}
@@ -255,9 +296,9 @@ func (c *Catalog) SectionForPath(path string) (Section, bool) {
 		}
 		return Section{}, false
 	}
-	for prefix, sid := range extraSectionPrefixes {
+	for prefix, role := range extraSectionPrefixes {
 		if strings.HasPrefix(path, prefix) {
-			s, ok := c.ByID[sid]
+			s, ok := c.ByRole[role]
 			return s, ok
 		}
 	}
