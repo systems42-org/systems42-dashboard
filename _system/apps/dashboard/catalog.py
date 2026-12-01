@@ -10,10 +10,11 @@ presentation: the areas, and for the sections the dashboard knows, their route
 and colours. A section it does not know gets the generic route
 `/section/<id>` and its area's colours.
 
-Colours mean *place*, never action: "req" green = requirements (req42's colour,
-problem space), "arc" blue = architecture (arc42's colour, solution space), "org" red = organisation
-and project. A section that belongs to two places lists two colours. The chips
-keep these colours; the sections graphic uses the systems42.org palette instead.
+Colours mean *place*, never action, in the systems42.org palette: "req" green =
+requirements (req42), "arc" blue = architecture (arc42), "fuse" teal = commons,
+shared by both. "org" red marks the organisation and project sections of req42.
+Every area and section has one colour. A commons section takes its area's
+colour, so it names none of its own.
 
 `scope`: "in" = captured in wiki folders · "out" = deliberately not captured
 (no route) · "planned" = no wiki folders yet. Only an "in" section has a route.
@@ -36,7 +37,7 @@ AREAS: list[dict] = [
     {"key": "architecture", "label": "Architecture", "subtitle": "structure, interfaces, views",
      "href": "/arc42", "colors": ["arc"]},
     {"key": "commons", "label": "Commons", "subtitle": "shared by both areas",
-     "href": "/commons", "colors": ["req", "arc"]},
+     "href": "/commons", "colors": ["fuse"]},
 ]
 
 AREA_BY_KEY: dict[str, dict] = {a["key"]: a for a in AREAS}
@@ -45,7 +46,8 @@ _OUT = "Deliberately not captured in this wiki."
 
 # How the dashboard shows the sections it has views for: the page a section
 # opens (`href`), the slug of its /req42/<slug> or /arc42 view, the colours of
-# its chip, and the tile text of a section left out. The metamodel decides
+# its chip (a commons section has its area's), and the tile text of a section
+# left out. The metamodel decides
 # whether a section exists, what it is called and which folders it holds.
 # Keyed by what a section holds, not by its ID (`section_role`), so a framework
 # that renumbers its blocks keeps every view (#235).
@@ -62,13 +64,13 @@ _KNOWN: dict[str, dict] = {
     "deployment-node": {"href": "/arc42/deployment", "slug": "deployment", "colors": ["arc"]},
     "runtime-scenario": {"href": "/arc42/runtime", "slug": "runtime", "colors": ["arc"]},
     "crosscutting-concept": {"href": "/arc42/concepts", "slug": "concepts", "colors": ["arc"]},
-    "quality-requirement": {"href": "/req42/quality", "slug": "quality", "colors": ["req"]},
-    "constraint": {"href": "/req42/constraints", "slug": "constraints", "colors": ["req"]},
-    "context": {"href": "/req42/scope", "slug": "scope", "colors": ["req", "arc"]},
-    "stakeholder": {"href": "/stakeholders", "colors": ["req", "arc"]},
-    "domain-term": {"href": "/domain-terms", "colors": ["req"]},
-    "issue": {"href": "/issues", "colors": ["org", "arc"]},
-    "decision-record": {"href": "/decisions", "colors": ["req", "arc"]},
+    "quality-requirement": {"href": "/req42/quality", "slug": "quality"},
+    "constraint": {"href": "/req42/constraints", "slug": "constraints"},
+    "context": {"href": "/req42/scope", "slug": "scope"},
+    "stakeholder": {"href": "/stakeholders"},
+    "domain-term": {"href": "/domain-terms"},
+    "issue": {"href": "/issues"},
+    "decision-record": {"href": "/decisions"},
 }
 
 

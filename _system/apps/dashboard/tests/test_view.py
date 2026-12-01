@@ -96,9 +96,9 @@ def test_the_dialog_lists_the_catalog_and_the_view():
     assert [s["id"] for s in data["areas"][2]["sections"]] == ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
     assert data["hidden"] == ["R2"]
     # the dialog colours itself from the catalog: every area and section carries its colours
-    assert data["areas"][0]["colors"] == ["req"] and data["areas"][2]["colors"] == ["req", "arc"]
+    assert data["areas"][0]["colors"] == ["req"] and data["areas"][2]["colors"] == ["fuse"]
     c3 = next(s for s in data["areas"][2]["sections"] if s["id"] == "C3")
-    assert c3["colors"] == ["req", "arc"] and c3["scope"] == "in"
+    assert c3["colors"] == ["fuse"] and c3["scope"] == "in"
 
 
 def test_only_the_keyholder_changes_the_view():

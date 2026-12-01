@@ -40,8 +40,9 @@ def test_bar_on_section_and_area_pages_only():
     session.set_view([])
     assert 'class="area-bar area-bar-req"' in _get("/goals")           # R1 is org-coloured, but the BAR is the area's
     assert 'class="area-bar area-bar-req"' in _get("/req42/functional-requirements")
-    assert 'class="area-bar area-bar-2 area-bar-req area-bar-arc"' in _get("/stakeholders")
-    assert 'class="area-bar area-bar-2 area-bar-req area-bar-arc"' in _get("/commons")
+    assert 'class="area-bar area-bar-fuse"' in _get("/stakeholders")
+    assert 'class="area-bar area-bar-fuse"' in _get("/commons")
+    assert "area-bar-2" not in _get("/commons")                          # no two-colour bar any more (#232)
     for path in ("/", "/search", "/join"):
         assert 'class="area-bar' not in _get(path), path
 

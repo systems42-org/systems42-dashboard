@@ -15,6 +15,9 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+- Dashboard: area and section colours follow the systems42.org palette, like the sections graphic on the help page ([#232](https://github.com/systems42-org/systems42-dashboard/issues/232)). Requirements are green, architecture blue, and Commons and all its sections one teal (`fuse`). Shared sections no longer show two colour halves. The organisation and project sections of req42 stay red. Python and Go dashboards alike; the macOS app keeps its own colours.
+
 ## [0.17.0] - 2026-12-01
 
 ### Changed

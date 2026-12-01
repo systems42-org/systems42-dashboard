@@ -31,7 +31,7 @@ func (a Area) ToMap() map[string]any {
 var Areas = []Area{
 	{Key: "requirements", Label: "Requirements", Subtitle: "goals, needs, constraints", Href: "/req42", Colors: []string{"req"}},
 	{Key: "architecture", Label: "Architecture", Subtitle: "structure, interfaces, views", Href: "/arc42", Colors: []string{"arc"}},
-	{Key: "commons", Label: "Commons", Subtitle: "shared by both areas", Href: "/commons", Colors: []string{"req", "arc"}},
+	{Key: "commons", Label: "Commons", Subtitle: "shared by both areas", Href: "/commons", Colors: []string{"fuse"}},
 }
 
 // AreaByKey indexes Areas by Key.
@@ -60,6 +60,7 @@ const outNote = "deliberately not captured in this wiki."
 
 // knownSections is keyed by what a section holds (SectionRole), not by its
 // ID, so a framework that renumbers its blocks keeps every view (#235).
+// A commons section names no colour: it takes its area's (see catalog.py).
 var knownSections = map[string]knownMeta{
 	"goal":                   {href: "/goals", colors: []string{"org"}},
 	"functional-requirement": {href: "/req42/functional-requirements", slug: "functional-requirements", colors: []string{"req"}},
@@ -72,13 +73,13 @@ var knownSections = map[string]knownMeta{
 	"deployment-node":        {href: "/arc42/deployment", slug: "deployment", colors: []string{"arc"}},
 	"runtime-scenario":       {href: "/arc42/runtime", slug: "runtime", colors: []string{"arc"}},
 	"crosscutting-concept":   {href: "/arc42/concepts", slug: "concepts", colors: []string{"arc"}},
-	"quality-requirement":    {href: "/req42/quality", slug: "quality", colors: []string{"req"}},
-	"constraint":             {href: "/req42/constraints", slug: "constraints", colors: []string{"req"}},
-	"context":                {href: "/req42/scope", slug: "scope", colors: []string{"req", "arc"}},
-	"stakeholder":            {href: "/stakeholders", colors: []string{"req", "arc"}},
-	"domain-term":            {href: "/domain-terms", colors: []string{"req"}},
-	"issue":                  {href: "/issues", colors: []string{"org", "arc"}},
-	"decision-record":        {href: "/decisions", colors: []string{"req", "arc"}},
+	"quality-requirement":    {href: "/req42/quality", slug: "quality"},
+	"constraint":             {href: "/req42/constraints", slug: "constraints"},
+	"context":                {href: "/req42/scope", slug: "scope"},
+	"stakeholder":            {href: "/stakeholders"},
+	"domain-term":            {href: "/domain-terms"},
+	"issue":                  {href: "/issues"},
+	"decision-record":        {href: "/decisions"},
 }
 
 // SectionRole is what a block holds, independent of its ID, matching
