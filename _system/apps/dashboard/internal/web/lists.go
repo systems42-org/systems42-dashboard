@@ -11,8 +11,6 @@ import (
 	"github.com/systems42-org/systems42-dashboard/_system/apps/dashboard/internal/wiki"
 )
 
-const clarifyIssueStem = "ISS-002-define-the-clarify-loop"
-
 var (
 	decisionKinds  = []string{"architecture", "business", "undefined"}
 	decisionLabels = map[string]string{
@@ -202,22 +200,7 @@ func (s *Server) handleSection(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleMethod(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
 	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
-	sn := newSnapshot(s.Store)
-
-	var clarify any
-	for _, p := range sn.typed("issue") {
-		if p.Stem == clarifyIssueStem && wiki.IsOpenIssue(p.Status()) {
-			clarify = map[string]any{
-				"id":    p.ID(),
-				"title": p.Title(),
-				"url":   wiki.PageURL(p.Folder, p.Stem),
-			}
-			break
-		}
-	}
-	s.renderHTML(w, r, http.StatusOK, "method.html", cat, map[string]any{
-		"clarify_issue": clarify,
-	}, now)
+	s.renderHTML(w, r, http.StatusOK, "method.html", cat, map[string]any{}, now)
 }
 
 func (s *Server) handleChanges(w http.ResponseWriter, r *http.Request) {

@@ -2,9 +2,9 @@
 id: ISS-002
 type: issue
 title: Define the clarify loop
-status: open
+status: resolved
 created: 2026-11-11
-updated: 2026-11-24
+updated: 2026-12-01
 sources: ["[[SRC-008-grilling-session-on-showing-the-method]]", "[[SRC-056-closing-round-on-recovery-report]]"]
 related: ["[[FR-011-explain-the-five-loops]]"]
 tags: [issue]
@@ -13,7 +13,7 @@ kind: gap
 category: method
 raised-by: Gernot Starke
 owner: "[[STK-012-maintainers]]"
-resolved: null
+resolved: 2026-12-01
 ---
 
 # Define the clarify loop
@@ -32,3 +32,5 @@ resolved: null
 2. The Systems42 team writes its own definition.
 
 **Resolution.** Reopened on 2026-11-24: the earlier closure assumed that the workflow's existence settled the issue. The team has not confirmed that decision.
+
+Resolved on 2026-12-01 by the Systems42 team in Munich, on 2026-11-30 ([meta#75](https://github.com/systems42-org/meta/issues/75#issuecomment-7286026033)). The loop is renamed **Resolve** and defined by its principle: a human picks an open Issue, discusses it with the AI and decides it, and the AI applies the decision. The Issue ends `resolved` or `wontfix`. The workflow is [[resolve]]. The title stays as it was, for the record.

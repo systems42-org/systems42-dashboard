@@ -500,3 +500,14 @@ greppable: `grep '^## \[' _system/log.md | tail -5`.
 - Created: [[FR-069-area-colours-show-where-a-section-belongs]] (story under [[FR-020-know-where-you-are]]), [[ISS-012-is-the-organisation-colour-still-needed]].
 - Updated: [[FR-020-know-where-you-are]] lists its new child.
 - Gernot Starke decided: a story, not a constraint; actor [[STK-001-readers]] ("important for everybody"); `Should`; the organisation colour stays for now, without naming a hue, and [[ISS-012-is-the-organisation-colour-still-needed]] keeps the "for now" visible; the palette is referenced by the website's token file, not copied; colour is never the only cue; the macOS app follows the same colours. No decision record: the change is cheap to reverse.
+
+## [2026-12-01] sync | Systems42 method from meta (668fc8d)
+- Ran meta's `new-project.sh sync`: Clarify renamed Resolve (meta#112), sections renumbered (meta#114), project notations in `custom/notations/` (meta#96), `docs/FIRST-STEPS.md` and `docs/sections/` added.
+- Kept, not overwritten: README, CHANGELOG, Makefile, `dashboard.sh`, `.gitignore`, `.obsidian/`, `CLAUDE.md`, `_system/README.md` (only its loop list changed), `_system/writing-style.md`; the language, writing-style and Q42 text in `AGENTS.md` (only the entity diagram's section ID changed).
+- Kept Q42, as Gernot Starke decided: `_system/anchors/q42.md`, the `dimensions:` field and template of quality requirements, renumbered to C2.
+- App tests that pinned the old section IDs follow the new ones. [[FR-037-domain-terms]] and [[FR-040-two-views-of-the-same-terms]] name Supporting Models R3; the dashboard help text follows the new sections.
+
+## [2026-12-01] resolve | Define the clarify loop
+- [[ISS-002-define-the-clarify-loop]] resolved: the Systems42 team renamed the loop Resolve and defined it (meta#75).
+- Updated: [[FR-011-explain-the-five-loops]] names Resolve and links [[resolve]].
+
