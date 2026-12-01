@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-01
+
 ### Changed
 - Dashboard: a section's page, chip colours, tile, header entry and the issue filter follow what the section holds, not its ID ([#235](https://github.com/systems42-org/systems42-dashboard/issues/235)). A section that lists the functional requirement type opens the requirements list whatever its ID, and a req42 section without types is known by its req42 block number. So both the current numbering and the renumbered sections of [meta#114](https://github.com/systems42-org/meta/issues/114) (R2 Functional Requirements, C1 Scope & Context, C6 Decisions, C7 Risks & Assumptions) show every section with its own view. A project can sync the renumbered method once it runs this release. Python and Go dashboards alike.
 
