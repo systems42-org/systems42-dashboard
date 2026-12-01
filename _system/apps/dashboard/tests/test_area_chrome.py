@@ -38,7 +38,7 @@ def _get(path):
 
 def test_bar_on_section_and_area_pages_only():
     session.set_view([])
-    assert 'class="area-bar area-bar-req"' in _get("/goals")           # R1 is org-coloured, but the BAR is the area's
+    assert 'class="area-bar area-bar-req"' in _get("/goals")
     assert 'class="area-bar area-bar-req"' in _get("/req42/functional-requirements")
     assert 'class="area-bar area-bar-fuse"' in _get("/stakeholders")
     assert 'class="area-bar area-bar-fuse"' in _get("/commons")

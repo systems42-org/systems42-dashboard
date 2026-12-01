@@ -75,12 +75,10 @@
   --layer-dn-ink: #e3a0d8;
   --layer-sol-ink: #9fd0ff;
   /* area colours: place, not action. req green (req42), arc blue (arc42) and
-     fuse teal (commons) are the systems42.org palette; org red marks the
-     organisation and project sections of req42 */
+     fuse teal (commons) are the systems42.org palette */
   --area-req: #92E7CC;
   --area-arc: #97C4FF;
   --area-fuse: #7ED6EA;
-  --area-org: #f09a9a;
   /* home peak tints: --area-req and --area-arc dimmed to a wash over --card;
      Commons stays untinted */
   --tint-req: rgba(146,231,204,.10);
@@ -144,7 +142,6 @@
   --area-req: #0F7F66;
   --area-arc: #1667C4;
   --area-fuse: #007B8F;
-  --area-org: #b03a3a;
   --tint-req: rgba(15,127,102,.11);
   --tint-arc: rgba(22,103,196,.10);
   --on-area: #ffffff;          /* the light theme's area colours are deep, so
@@ -248,12 +245,10 @@ h2 { letter-spacing: -.01em; }
 .settings-id-req { background: var(--area-req); }
 .settings-id-arc { background: var(--area-arc); }
 .settings-id-fuse { background: var(--area-fuse); }
-.settings-id-org { background: var(--area-org); }
 .settings-section input { accent-color: var(--accent); }
 .settings-section-req input { accent-color: var(--area-req); }
 .settings-section-arc input { accent-color: var(--area-arc); }
 .settings-section-fuse input { accent-color: var(--area-fuse); }
-.settings-section-org input { accent-color: var(--area-org); }
 .settings-section.is-out { color: var(--ink-dim); }
 .btn { padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: 6px; background: var(--card-2);
   color: var(--ink); font: inherit; cursor: pointer; }
@@ -296,7 +291,6 @@ h2 { letter-spacing: -.01em; }
 .area-bar-req { background: var(--area-req); }
 .area-bar-arc { background: var(--area-arc); }
 .area-bar-fuse { background: var(--area-fuse); }
-.area-bar-org { background: var(--area-org); }
 
 /* This tab's own name — "Welcome, Yoda" for the facilitator, "You are
    <nickname>" for everyone else (see /who). Last item in the topbar on
@@ -388,7 +382,6 @@ h2 { letter-spacing: -.01em; }
 .area-head-req { border-left-color: var(--area-req); }
 .area-head-arc { border-left-color: var(--area-arc); }
 .area-head-fuse { border-left-color: var(--area-fuse); }
-.area-head-org { border-left-color: var(--area-org); }
 
 /* ---- global search results ---- */
 .search-results { list-style: none; margin: 0; padding: 0; }
@@ -1284,7 +1277,6 @@ html.etsu-disconnected {
 .eyebrow-req { color: var(--area-req); }
 .eyebrow-arc { color: var(--area-arc); }
 .eyebrow-fuse { color: var(--area-fuse); }
-.eyebrow-org { color: var(--area-org); }
 
 /* Home: two peaks, the valley between them, Commons as the ground */
 .home-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-4); }
@@ -1303,7 +1295,6 @@ html.etsu-disconnected {
 .area-req { border-top-color: var(--area-req); }
 .area-arc { border-top-color: var(--area-arc); }
 .area-fuse { border-top-color: var(--area-fuse); }
-.area-org { border-top-color: var(--area-org); }
 .area-tile-requirements { background: linear-gradient(var(--tint-req), var(--tint-req)), var(--card); }
 .area-tile-architecture { background: linear-gradient(var(--tint-arc), var(--tint-arc)), var(--card); }
 .area-tile-wide { grid-column: 1 / -1; }

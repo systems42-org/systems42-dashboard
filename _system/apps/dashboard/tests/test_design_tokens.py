@@ -133,7 +133,7 @@ def _contrast(a, b):
 def test_area_tokens_exist_and_pass_aa_on_cards():
     for theme_block in (_block(":root"), _block(':root[data-theme="light"]')):
         card = _hex("--card", theme_block)
-        for tok in ("--area-req", "--area-arc", "--area-org"):
+        for tok in ("--area-req", "--area-arc", "--area-fuse"):
             ratio = _contrast(_hex(tok, theme_block), card)
             assert ratio >= 4.5, f"{tok} on --card is {ratio:.2f}:1"
 
@@ -144,7 +144,7 @@ def test_chip_text_passes_aa_on_every_chip_background():
     text needs its own per-theme token rather than the QR plate's ink."""
     for theme_block in (_block(":root"), _block(':root[data-theme="light"]')):
         ink = _hex("--on-area", theme_block)
-        for tok in ("--area-req", "--area-arc", "--area-org", "--ink-soft"):
+        for tok in ("--area-req", "--area-arc", "--area-fuse", "--ink-soft"):
             ratio = _contrast(ink, _hex(tok, theme_block))
             assert ratio >= 4.5, f"--on-area on {tok} is {ratio:.2f}:1"
 

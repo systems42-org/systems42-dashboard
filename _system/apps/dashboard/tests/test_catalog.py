@@ -34,9 +34,7 @@ def test_seventeen_sections_with_diagram_ids():
     for s in catalog.SECTIONS:
         assert s["area"] in catalog.AREA_BY_KEY, s["id"]
         assert s["scope"] in ("in", "out", "planned"), s["id"]
-        assert len(s["colors"]) == 1 and s["colors"][0] in {"req", "arc", "fuse", "org"}, s["id"]
-        if s["area"] == "commons":
-            assert s["colors"] == ["fuse"], s["id"]                     # one teal for all of commons (#232)
+        assert s["colors"] == catalog.AREA_BY_KEY[s["area"]]["colors"], s["id"]  # a section has its area's colour (#232)
 
 
 def test_every_wiki_folder_belongs_to_exactly_one_section():

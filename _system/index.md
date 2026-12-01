@@ -204,7 +204,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (open, method)
 - [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (open, architecture)
 - [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (open, architecture)
-- [[ISS-012-is-the-organisation-colour-still-needed]] Is the organisation colour still needed? (open, requirements)
+- [[ISS-012-is-the-organisation-colour-still-needed]] Is the organisation colour still needed? (resolved, requirements)
 
 ## Sources
 

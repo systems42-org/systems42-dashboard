@@ -34,7 +34,7 @@ dashboard logs a warning.
 
 An `<img>` cannot use the page's CSS variables, which is why the marks come in two
 colourings. Take the colours from the theme tokens in `../static/style.css`
-(`--area-req`, `--area-arc`, `--area-org`, `--ink`, `--accent`, in their dark and
+(`--area-req`, `--area-arc`, `--area-fuse`, `--ink`, `--accent`, in their dark and
 light values) so the mark belongs to the page.
 
 ## Intro animation (optional)
