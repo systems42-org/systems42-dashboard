@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-01
+
 ### Changed
 - Dashboard: area and section colours follow the systems42.org palette, like the sections graphic on the help page ([#232](https://github.com/systems42-org/systems42-dashboard/issues/232)). Requirements are green, architecture blue, and Commons and all its sections one teal (`fuse`). Shared sections no longer show two colour halves. The organisation and project sections of req42 stay red. Python and Go dashboards alike; the macOS app keeps its own colours.
 - Dashboard: `/method` calls the third loop Resolve, no longer Clarify, and explains it by its principle like the other two ([#233](https://github.com/systems42-org/systems42-dashboard/issues/233), [meta#75](https://github.com/systems42-org/meta/issues/75)). The link to the open ISS-002 is gone with the "being defined" text. Python and Go dashboards alike.
