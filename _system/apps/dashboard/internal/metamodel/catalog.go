@@ -50,29 +50,28 @@ var areaOrder = map[string]int{
 }
 
 type knownMeta struct {
-	href   string
-	slug   string
-	colors []string
-	note   string
+	href string
+	slug string
+	note string
 }
 
 const outNote = "deliberately not captured in this wiki."
 
 // knownSections is keyed by what a section holds (SectionRole), not by its
 // ID, so a framework that renumbers its blocks keeps every view (#235).
-// A commons section names no colour: it takes its area's (see catalog.py).
+// Every section takes its area's colour (see catalog.py).
 var knownSections = map[string]knownMeta{
-	"goal":                   {href: "/goals", colors: []string{"org"}},
-	"functional-requirement": {href: "/req42/functional-requirements", slug: "functional-requirements", colors: []string{"req"}},
-	"activity-model":         {href: "/req42/models", slug: "models", colors: []string{"req"}},
-	"req42-09":               {colors: []string{"org"}, note: "Project resources — " + outNote},
-	"req42-10":               {colors: []string{"org"}, note: "Organisation / team setup — " + outNote},
-	"req42-11":               {colors: []string{"org"}, note: "Release planning — " + outNote},
-	"solution-strategy":      {href: "/arc42/strategy", slug: "strategy", colors: []string{"arc"}},
-	"building-block":         {href: "/arc42/building-blocks", slug: "building-blocks", colors: []string{"arc"}},
-	"deployment-node":        {href: "/arc42/deployment", slug: "deployment", colors: []string{"arc"}},
-	"runtime-scenario":       {href: "/arc42/runtime", slug: "runtime", colors: []string{"arc"}},
-	"crosscutting-concept":   {href: "/arc42/concepts", slug: "concepts", colors: []string{"arc"}},
+	"goal":                   {href: "/goals"},
+	"functional-requirement": {href: "/req42/functional-requirements", slug: "functional-requirements"},
+	"activity-model":         {href: "/req42/models", slug: "models"},
+	"req42-09":               {note: "Project resources — " + outNote},
+	"req42-10":               {note: "Organisation / team setup — " + outNote},
+	"req42-11":               {note: "Release planning — " + outNote},
+	"solution-strategy":      {href: "/arc42/strategy", slug: "strategy"},
+	"building-block":         {href: "/arc42/building-blocks", slug: "building-blocks"},
+	"deployment-node":        {href: "/arc42/deployment", slug: "deployment"},
+	"runtime-scenario":       {href: "/arc42/runtime", slug: "runtime"},
+	"crosscutting-concept":   {href: "/arc42/concepts", slug: "concepts"},
 	"quality-requirement":    {href: "/req42/quality", slug: "quality"},
 	"constraint":             {href: "/req42/constraints", slug: "constraints"},
 	"context":                {href: "/req42/scope", slug: "scope"},
@@ -205,12 +204,8 @@ func BuildCatalog(blocks []Block) *Catalog {
 		if scope == "" {
 			scope = "in"
 		}
-		colors := known.colors
-		if len(colors) == 0 {
-			colors = area.Colors
-		}
-		colorsCopy := make([]string, len(colors))
-		copy(colorsCopy, colors)
+		colorsCopy := make([]string, len(area.Colors))
+		copy(colorsCopy, area.Colors)
 		foldersCopy := make([]string, len(b.Folders))
 		copy(foldersCopy, b.Folders)
 		note := known.note

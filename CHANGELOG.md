@@ -15,6 +15,13 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- Dashboard: the organisation and project sections of req42 (Vision & Goals,
+  Resources & Team(s), Roadmap) are green like the rest of Requirements. The
+  red organisation colour is gone, and every section has its area's colour
+  ([#232](https://github.com/systems42-org/systems42-dashboard/issues/232)).
+
 ## [0.18.0] - 2026-12-01
 
 ### Changed

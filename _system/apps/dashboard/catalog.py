@@ -12,9 +12,8 @@ and colours. A section it does not know gets the generic route
 
 Colours mean *place*, never action, in the systems42.org palette: "req" green =
 requirements (req42), "arc" blue = architecture (arc42), "fuse" teal = commons,
-shared by both. "org" red marks the organisation and project sections of req42.
-Every area and section has one colour. A commons section takes its area's
-colour, so it names none of its own.
+shared by both. Every area has one colour, and every section takes its area's
+colour (#232).
 
 `scope`: "in" = captured in wiki folders · "out" = deliberately not captured
 (no route) · "planned" = no wiki folders yet. Only an "in" section has a route.
@@ -45,25 +44,23 @@ AREA_BY_KEY: dict[str, dict] = {a["key"]: a for a in AREAS}
 _OUT = "Deliberately not captured in this wiki."
 
 # How the dashboard shows the sections it has views for: the page a section
-# opens (`href`), the slug of its /req42/<slug> or /arc42 view, the colours of
-# its chip (a commons section has its area's), and the tile text of a section
-# left out. The metamodel decides
+# opens (`href`), the slug of its /req42/<slug> or /arc42 view and the tile
+# text of a section left out. The metamodel decides
 # whether a section exists, what it is called and which folders it holds.
 # Keyed by what a section holds, not by its ID (`section_role`), so a framework
 # that renumbers its blocks keeps every view (#235).
 _KNOWN: dict[str, dict] = {
-    "goal": {"href": "/goals", "colors": ["org"]},
-    "functional-requirement": {"href": "/req42/functional-requirements", "slug": "functional-requirements",
-                               "colors": ["req"]},
-    "activity-model": {"href": "/req42/models", "slug": "models", "colors": ["req"]},
-    "req42-09": {"colors": ["org"], "note": "Project resources — " + _OUT.lower()},
-    "req42-10": {"colors": ["org"], "note": "Organisation / team setup — " + _OUT.lower()},
-    "req42-11": {"colors": ["org"], "note": "Release planning — " + _OUT.lower()},
-    "solution-strategy": {"href": "/arc42/strategy", "slug": "strategy", "colors": ["arc"]},
-    "building-block": {"href": "/arc42/building-blocks", "slug": "building-blocks", "colors": ["arc"]},
-    "deployment-node": {"href": "/arc42/deployment", "slug": "deployment", "colors": ["arc"]},
-    "runtime-scenario": {"href": "/arc42/runtime", "slug": "runtime", "colors": ["arc"]},
-    "crosscutting-concept": {"href": "/arc42/concepts", "slug": "concepts", "colors": ["arc"]},
+    "goal": {"href": "/goals"},
+    "functional-requirement": {"href": "/req42/functional-requirements", "slug": "functional-requirements"},
+    "activity-model": {"href": "/req42/models", "slug": "models"},
+    "req42-09": {"note": "Project resources — " + _OUT.lower()},
+    "req42-10": {"note": "Organisation / team setup — " + _OUT.lower()},
+    "req42-11": {"note": "Release planning — " + _OUT.lower()},
+    "solution-strategy": {"href": "/arc42/strategy", "slug": "strategy"},
+    "building-block": {"href": "/arc42/building-blocks", "slug": "building-blocks"},
+    "deployment-node": {"href": "/arc42/deployment", "slug": "deployment"},
+    "runtime-scenario": {"href": "/arc42/runtime", "slug": "runtime"},
+    "crosscutting-concept": {"href": "/arc42/concepts", "slug": "concepts"},
     "quality-requirement": {"href": "/req42/quality", "slug": "quality"},
     "constraint": {"href": "/req42/constraints", "slug": "constraints"},
     "context": {"href": "/req42/scope", "slug": "scope"},
@@ -117,7 +114,7 @@ def build(blocks: list[dict]) -> list[dict]:
             "id": sid, "role": role, "area": area, "title": metamodel.block_title(b),
             "folders": list(b.get("folders") or []),
             "href": _href(sid, role, scope), "slug": known.get("slug"),
-            "scope": scope, "colors": list(known.get("colors") or AREA_BY_KEY[area]["colors"]),
+            "scope": scope, "colors": list(AREA_BY_KEY[area]["colors"]),
             "note": known.get("note") or str(b.get("note") or ""),
             "framework": b.get("framework"),
         })
