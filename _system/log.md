@@ -494,3 +494,9 @@ greppable: `grep '^## \[' _system/log.md | tail -5`.
 ## [2026-11-24] inspect | Python dashboard code review follow-up
 - Created: [[ISS-011-modularize-the-python-dashboard-application-module]] for the 5,342-line application module.
 - The prior review findings were not present in the accessible conversation or repository, so no additional finding issues were created from that list.
+
+## [2026-12-01] capture | Area colours (#232)
+- Sources: [[SRC-057-github-issue-232-area-and-section-colours]], [[SRC-058-grilling-session-on-area-colours]].
+- Created: [[FR-069-area-colours-show-where-a-section-belongs]] (story under [[FR-020-know-where-you-are]]), [[ISS-012-is-the-organisation-colour-still-needed]].
+- Updated: [[FR-020-know-where-you-are]] lists its new child.
+- Gernot Starke decided: a story, not a constraint; actor [[STK-001-readers]] ("important for everybody"); `Should`; the organisation colour stays for now, without naming a hue, and [[ISS-012-is-the-organisation-colour-still-needed]] keeps the "for now" visible; the palette is referenced by the website's token file, not copied; colour is never the only cue; the macOS app follows the same colours. No decision record: the change is cheap to reverse.
