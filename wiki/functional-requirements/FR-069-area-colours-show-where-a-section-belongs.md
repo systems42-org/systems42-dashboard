@@ -5,7 +5,7 @@ title: Area colours show where a section belongs
 status: draft
 created: 2026-12-01
 updated: 2026-12-01
-sources: ["[[SRC-057-github-issue-232-area-and-section-colours]]", "[[SRC-058-grilling-session-on-area-colours]]", "[[SRC-059-dropping-the-mac-native-app]]"]
+sources: ["[[SRC-057-github-issue-232-area-and-section-colours]]", "[[SRC-058-grilling-session-on-area-colours]]", "[[SRC-059-dropping-the-mac-native-app]]", "[[SRC-060-github-issue-242-colour-legibility-check]]"]
 related: ["[[STK-001-readers]]", "[[DT-005-area]]", "[[DT-006-section]]", "[[FR-044-sections-come-from-the-repositorys-metamodel]]", "[[ISS-012-is-the-organisation-colour-still-needed]]"]
 tags: ["functional-requirement", "navigation"]
 notation: agile
@@ -44,5 +44,5 @@ As a [[STK-001-readers|reader]] I want **every area and section to carry one col
 - **Parent:** [[FR-020-know-where-you-are]]
 - **Children:** none.
 
-> [!note] Open points
-> Whether `fuse` and `req` can be told apart, also with colour blindness, is checked in a separate GitHub issue.
+> [!note] Colour blindness
+> Under tritanopia `req` and `fuse` look alike, and in the dark theme `arc` and `fuse` are hard to tell apart for every type of colour blindness. Gernot Starke accepted this on 2026-12-01, because the label or breadcrumb of the fifth criterion names the area wherever a colour shows ([[SRC-060-github-issue-242-colour-legibility-check]]).

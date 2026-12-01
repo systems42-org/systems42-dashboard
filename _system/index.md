@@ -267,3 +267,4 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[SRC-057-github-issue-232-area-and-section-colours]] GitHub issue #232: area and section colours (ticket)
 - [[SRC-058-grilling-session-on-area-colours]] Grilling session on area colours (interview)
 - [[SRC-059-dropping-the-mac-native-app]] Dropping the Mac-native app (interview)
+- [[SRC-060-github-issue-242-colour-legibility-check]] GitHub issue #242: colour legibility check (ticket)

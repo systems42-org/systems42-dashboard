@@ -520,3 +520,7 @@ greppable: `grep '^## \[' _system/log.md | tail -5`.
 - Deprecated: [[FR-065-a-mac-native-dashboard-app]], [[BB-007-mac-native-dashboard-app]].
 - Updated: [[FR-029-the-dashboard-as-a-product]], [[FR-055-an-installable-dashboard-app]], [[FR-069-area-colours-show-where-a-section-belongs]], [[CON-003-docker-is-the-supported-way-to-run-it]], [[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]], [[SOL-002-three-ways-to-run-the-dashboard]], [[BB-004-macos-menu-bar-app]], [[DR-009-pages-are-rendered-on-the-server-from-html-templates]]; [[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]] notes that part C is dropped.
 - Kept: [[BB-004-macos-menu-bar-app]], the macOS app around the Go dashboard.
+
+## [2026-12-01] update | Colour legibility of the area colours
+- Source: [[SRC-060-github-issue-242-colour-legibility-check]]. Under tritanopia req and fuse look alike; arc and fuse are weak in the dark theme.
+- Updated: [[FR-069-area-colours-show-where-a-section-belongs]] records the decision to accept the palette, because text names the area wherever a colour shows.
