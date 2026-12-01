@@ -202,6 +202,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-008-q42-dimensions-belong-in-meta]] Q42 dimensions for quality requirements belong in meta (open, method, meta #35)
 - [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (open, method)
 - [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (open, architecture)
+- [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (open, architecture)
 
 ## Sources
 

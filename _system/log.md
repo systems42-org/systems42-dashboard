@@ -490,3 +490,7 @@ greppable: `grep '^## \[' _system/log.md | tail -5`.
 
 ## [2026-11-24] correction | Drop the guided path
 - Gernot Starke decided not to build the guided path for now. [[FR-012-guided-path-through-the-wiki]] is deprecated. [[FR-018-orientation-on-the-first-page]], [[FR-023-areas-and-sections-follow-the-tailoring]], [[FR-010-show-the-method]] and [[QR-005-the-dashboard-supports-learning]] no longer name it.
+
+## [2026-11-24] inspect | Python dashboard code review follow-up
+- Created: [[ISS-011-modularize-the-python-dashboard-application-module]] for the 5,342-line application module.
+- The prior review findings were not present in the accessible conversation or repository, so no additional finding issues were created from that list.
