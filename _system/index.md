@@ -137,6 +137,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[FR-066-see-the-architecture-views]] See the architecture views (feature, Must, draft)
 - [[FR-067-read-the-project-about-page]] Read the project About page (feature, Should, draft)
 - [[FR-068-read-the-metamodel-as-a-reference]] Read the metamodel as a reference (feature, Should, draft)
+- [[FR-069-area-colours-show-where-a-section-belongs]] Area colours show where a section belongs (story, Should, draft)
 
 ## Quality requirements
 
@@ -203,6 +204,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (open, method)
 - [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (open, architecture)
 - [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (open, architecture)
+- [[ISS-012-is-the-organisation-colour-still-needed]] Is the organisation colour still needed? (open, requirements)
 
 ## Sources
 
@@ -262,3 +264,5 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[SRC-054-grilling-session-on-the-chart-mark]] Grilling session on the Chart mark (interview)
 - [[SRC-055-recovery-report-systems42-dashboard]] Recovery report — systems42-dashboard at 8b98d1a (document)
 - [[SRC-056-closing-round-on-recovery-report]] Closing round on the recovery report (interview)
+- [[SRC-057-github-issue-232-area-and-section-colours]] GitHub issue #232: area and section colours (ticket)
+- [[SRC-058-grilling-session-on-area-colours]] Grilling session on area colours (interview)

@@ -4,7 +4,7 @@ type: functional-requirement
 title: Know where you are
 status: draft
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-01
 sources: ["[[SRC-013-browse-by-area-and-section]]", "[[SRC-014-grilling-session-on-browsing]]"]
 related: ["[[FR-001-search-the-wiki]]"]
 tags: ["functional-requirement", "navigation"]
@@ -37,7 +37,7 @@ As a [[STK-008-workshop-participants-and-facilitators|workshop participant]] I w
 ## Hierarchy
 
 - **Parent:** [[FR-017-browse-by-area-and-section]]
-- **Children:** none.
+- **Children:** [[FR-069-area-colours-show-where-a-section-belongs]]
 
 > [!note] Open points
 > None.
