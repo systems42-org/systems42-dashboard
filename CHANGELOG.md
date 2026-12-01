@@ -22,6 +22,13 @@ Unreleased changes sit at the top until the next dashboard release:
   red organisation colour is gone, and every section has its area's colour
   ([#232](https://github.com/systems42-org/systems42-dashboard/issues/232)).
 - This wiki uses dashboard 0.18.0.
+- macOS app: the app icon, the menu-bar icon and the DMG header show the helix
+  instead of the Peaks mark
+  ([#172](https://github.com/systems42-org/systems42-dashboard/issues/172)).
+  `macos/build-app.sh` draws them from `brands/systems42/mark-light.svg` and,
+  for the menu bar, the reduced `favicon.svg`, so the icon follows the brand.
+  The DMG's top bar takes the green, blue and teal of the area colours, and
+  the old red is gone.
 
 ### Removed
 
