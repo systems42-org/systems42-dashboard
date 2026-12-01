@@ -101,7 +101,7 @@ def test_every_section_opens_its_own_view():
     assert [s["id"] for s in app.catalog.sections_of("requirements")] == ["R1", "R2", "R3", "R4", "R5"]
     assert BY_ID["R4"]["note"].startswith("Project resources"), BY_ID["R4"]
     assert BY_ID["R5"]["note"].startswith("Release planning"), BY_ID["R5"]
-    assert BY_ID["C7"]["colors"] == ["org", "arc"] and BY_ID["C6"]["colors"] == ["req", "arc"]
+    assert BY_ID["C7"]["colors"] == ["fuse"] and BY_ID["C6"]["colors"] == ["fuse"]
 
 
 def test_routes_belong_to_the_right_section():

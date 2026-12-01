@@ -42,7 +42,7 @@
     data.hidden.forEach(function (k) { hidden[k] = true; });
     groups.textContent = "";
     data.areas.forEach(function (a) {
-      var tone = a.key === "commons" ? "commons" : a.colors[0];
+      var tone = a.colors[0];
       var fs = el("fieldset", "settings-group settings-group-" + tone);
       var lg = el("label", "settings-area settings-area-" + tone);
       lg.append(checkbox("area", a.key, !hidden[a.key]), " ", el("strong", "", a.label));

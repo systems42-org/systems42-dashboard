@@ -103,7 +103,7 @@ func TestSpikeDetailAndBaseTemplate(t *testing.T) {
 			{"/issues", "Issues", true},
 		},
 		"current_area": map[string]any{
-			"key": "commons", "label": "Commons", "href": "/commons", "colors": []string{"req", "arc"},
+			"key": "commons", "label": "Commons", "href": "/commons", "colors": []string{"fuse"},
 		},
 		"refreshed_at":              "2026-11-21 15:00:00h",
 		"dashboard_version_own":     "0.12.0",
@@ -183,7 +183,7 @@ func TestSpikeDetailAndBaseTemplate(t *testing.T) {
 		`Dashboard 0.12.0 supports 0.1.`,
 		`nonce="NONCE123"`,
 		`aria-current="page"`,
-		`area-bar-2 area-bar-req area-bar-arc`,
+		`class="area-bar area-bar-fuse"`,
 	}
 	for _, want := range mustContain {
 		if !strings.Contains(out, want) {

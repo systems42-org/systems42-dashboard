@@ -21,7 +21,8 @@ def test_three_areas_in_diagram_order():
     assert [a["key"] for a in catalog.AREAS] == ["requirements", "architecture", "commons"]
     assert [a["href"] for a in catalog.AREAS] == ["/req42", "/arc42", "/commons"]
     for a in catalog.AREAS:
-        assert a["subtitle"] and 1 <= len(a["colors"]) <= 2
+        assert a["subtitle"] and len(a["colors"]) == 1
+    assert [a["colors"] for a in catalog.AREAS] == [["req"], ["arc"], ["fuse"]]
 
 
 def test_eighteen_sections_with_diagram_ids():
@@ -33,7 +34,9 @@ def test_eighteen_sections_with_diagram_ids():
     for s in catalog.SECTIONS:
         assert s["area"] in catalog.AREA_BY_KEY, s["id"]
         assert s["scope"] in ("in", "out", "planned"), s["id"]
-        assert set(s["colors"]) <= {"req", "arc", "org"} and s["colors"], s["id"]
+        assert len(s["colors"]) == 1 and s["colors"][0] in {"req", "arc", "fuse", "org"}, s["id"]
+        if s["area"] == "commons":
+            assert s["colors"] == ["fuse"], s["id"]                     # one teal for all of commons (#232)
 
 
 def test_every_wiki_folder_belongs_to_exactly_one_section():
