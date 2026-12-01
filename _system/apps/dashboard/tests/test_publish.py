@@ -9,10 +9,12 @@ Run from the dashboard dir:
     .venv/bin/python tests/test_publish.py
 """
 import os
+import re
 import shutil
 import stat
 import subprocess
 import tempfile
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
@@ -27,7 +29,7 @@ def git(cwd, *args):
     return run.stdout.strip()
 
 
-def repo(tmp: Path, version="1.2.0", changelog="Dashboard release 1.2.0", tags=()):
+def repo(tmp: Path, version="1.2.0", changelog="## [Unreleased]\n\n## [1.2.0] - 2026-01-01\n", tags=()):
     """A clone on main, equal to its origin, with dev.sh, VERSION and a changelog."""
     origin, work = tmp / "origin.git", tmp / "work"
     git(tmp, "init", "-q", "--bare", "-b", "main", str(origin))
@@ -124,11 +126,11 @@ def test_only_main_without_changes_of_its_own_is_published():
 def test_a_main_that_is_only_behind_is_brought_up_to_date():
     """The usual case after merging the version pull request on GitHub."""
     with tempfile.TemporaryDirectory() as d:
-        origin, work = repo(Path(d), version="1.1.0", changelog="Dashboard release 1.1.0", tags=("v1.1.0",))
+        origin, work = repo(Path(d), version="1.1.0", changelog="## [1.1.0] - 2026-01-01\n", tags=("v1.1.0",))
         other = Path(d) / "other"
         git(Path(d), "clone", "-q", str(origin), str(other))
         (other / "_system/apps/dashboard/VERSION").write_text("1.2.0\n", encoding="utf-8")
-        (other / "CHANGELOG.md").write_text("Dashboard release 1.2.0\n", encoding="utf-8")
+        (other / "CHANGELOG.md").write_text("## [1.2.0] - 2026-01-02\n## [1.1.0] - 2026-01-01\n", encoding="utf-8")
         git(other, "commit", "-q", "-am", "Dashboard release 1.2.0")
         git(other, "push", "-q", "origin", "main")
         run = publish(Path(d), work)
@@ -139,7 +141,8 @@ def test_a_main_that_is_only_behind_is_brought_up_to_date():
 
 def test_version_raises_it_on_a_branch_with_a_pull_request():
     with tempfile.TemporaryDirectory() as d:
-        log = "# Changelog\n\n## [Unreleased]\n\n### Added\n- A thing.\n\n### Changed\n- Older.\n\n## [0.1]\n\n### Changed\n- Old.\n"
+        log = ("# Changelog\n\n## [Unreleased]\n\n### Added\n- A thing.\n\n### Changed\n- Older.\n\n"
+               "## [0.1] - 2026-01-01\n\n### Changed\n- Old.\n")
         origin, work = repo(Path(d), version="1.2.0", changelog=log, tags=("v1.2.0",))
         run = dev(Path(d), work, "version", "1.3.0")
         assert run.returncode == 0, (run.stdout, run.stderr)
@@ -147,9 +150,13 @@ def test_version_raises_it_on_a_branch_with_a_pull_request():
         assert git(work, "show", "main:_system/apps/dashboard/VERSION") == "1.2.0", "main is untouched"
         assert git(origin, "show", "release-1.3.0:_system/apps/dashboard/VERSION") == "1.3.0"
         changed = git(origin, "show", "release-1.3.0:CHANGELOG.md")
-        want = "### Changed\n- Dashboard release 1.3.0 (`_system/apps/dashboard/VERSION`).\n- Older."
-        assert want in changed and changed.count("Dashboard release 1.3.0") == 1, changed
-        assert changed.count("### Changed") == 2, "no new heading when the unreleased part has one"
+        # [Unreleased] becomes the release's section, under a new, empty [Unreleased]
+        head = re.search(r"^## \[1\.3\.0\] - (\d{4}-\d{2}-\d{2})$", changed, re.M)
+        assert head and head.group(1) == date.today().isoformat(), changed
+        want = ("## [Unreleased]\n\n" + head.group(0) + "\n\n### Added\n- A thing.\n\n### Changed\n- Older.\n\n"
+                "## [0.1] - 2026-01-01")
+        assert want in changed, changed
+        assert "Dashboard release" not in changed, changed
         assert git(origin, "diff", "--name-only", "main", "release-1.3.0").split() == \
             ["CHANGELOG.md", "_system/apps/dashboard/VERSION"]
         # the pull request is opened, and the next two steps are named
@@ -157,17 +164,30 @@ def test_version_raises_it_on_a_branch_with_a_pull_request():
         assert "https://example.org/pull/7" in run.stdout and "make publish" in run.stdout, run.stdout
 
 
-def test_version_adds_the_changelog_heading_when_there_is_none():
-    for log in ("# Changelog\n\n## [Unreleased]\n\n### Added\n- A thing.\n\n## [0.1]\n\n### Changed\n- Old.\n",
-                "# Changelog\n\n## [Unreleased]\n\n### Added\n- A thing.\n"):
+def test_version_refuses_an_empty_unreleased_part():
+    for log, hint in (("# Changelog\n\n## [Unreleased]\n\n## [0.1] - 2026-01-01\n\n### Changed\n- Old.\n",
+                       "nothing under [Unreleased]"),
+                      ("# Changelog\n\n## [Unreleased]\n\n### Added\n- \n\n## [0.1] - 2026-01-01\n",
+                       "nothing under [Unreleased]"),
+                      ("# Changelog\n\n## [0.1] - 2026-01-01\n\n### Changed\n- Old.\n", "no line '## [Unreleased]'"),
+                      ("# Changelog\r\n\r\n## [Unreleased]\r\n\r\n- A thing.\r\n", "CRLF")):
         with tempfile.TemporaryDirectory() as d:
             origin, work = repo(Path(d), version="1.2.0", changelog=log)
-            assert dev(Path(d), work, "version", "1.2.1").returncode == 0
-            changed = git(origin, "show", "release-1.2.1:CHANGELOG.md")
-            new = "### Changed\n- Dashboard release 1.2.1 (`_system/apps/dashboard/VERSION`)."
-            assert changed.count(new) == 1, changed
-            if "## [0.1]" in log:
-                assert changed.index(new) < changed.index("## [0.1]"), changed
+            run = dev(Path(d), work, "version", "1.2.1")
+            assert run.returncode == 1 and hint in run.stderr, run.stderr
+            assert git(origin, "branch", "--list", "release-*") == "", "a refusal makes no branch"
+            assert git(work, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+
+
+def test_version_takes_any_text_under_unreleased():
+    """Prose or `*` bullets are content too, not only `- ` bullets."""
+    with tempfile.TemporaryDirectory() as d:
+        log = "# Changelog\n\n## [Unreleased]\n\nA release that only rebuilds the image.\n\n## [0.1] - 2026-01-01\n"
+        origin, work = repo(Path(d), version="1.2.0", changelog=log)
+        run = dev(Path(d), work, "version", "1.2.1")
+        assert run.returncode == 0, (run.stdout, run.stderr)
+        changed = git(origin, "show", "release-1.2.1:CHANGELOG.md")
+        assert re.search(r"## \[1\.2\.1\] - [0-9-]+\n\nA release that only rebuilds", changed), changed
 
 
 def test_version_refuses_what_is_not_a_step_up():
@@ -192,8 +212,15 @@ def test_version_without_a_number_says_which_is_next():
 
 def test_a_release_the_changelog_does_not_name_is_refused():
     with tempfile.TemporaryDirectory() as d:
-        origin, work = repo(Path(d), changelog="Dashboard release 1.1.0")
+        origin, work = repo(Path(d), changelog="## [1.1.0] - 2026-01-01\n")
         refused(publish(Path(d), work), origin, "CHANGELOG.md")
+    for log in ("## [Unreleased]\n\n- Needs 1.2.0 or later.\n",      # a mention is not a section,
+                "## [Unreleased]\n\n- Example: ## [1.2.0] - x\n",    # nor is a heading quoted in a bullet,
+                "## [Unreleased]\n\n### [1.2.0]\n",                   # a heading of another level,
+                "## [Unreleased]\n\n## [1.2.0.1] - x\n"):             # or another release
+        with tempfile.TemporaryDirectory() as d:
+            origin, work = repo(Path(d), changelog=log)
+            refused(publish(Path(d), work), origin, "CHANGELOG.md")
     with tempfile.TemporaryDirectory() as d:
         origin, work = repo(Path(d), version="1.2", changelog="1.2")
         refused(publish(Path(d), work), origin, "not a release number")

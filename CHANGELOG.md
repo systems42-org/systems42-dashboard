@@ -8,61 +8,111 @@ here as DR-NNN; they do not ship); day-to-day operations on *this* wiki's conten
 `_system/log.md`, not here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Unreleased changes sit at the top until the next Starter Kit release.
+Unreleased changes sit at the top until the next dashboard release:
+`make version` turns them into that release's own section.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-01
+
 ### Changed
-- Dashboard release 0.16.0 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.15.0 (`_system/apps/dashboard/VERSION`).
-- Dashboard brand: the helix of the systems42 logo replaces the Chart mark (FR-032). Marks and favicon come unchanged from the Systems42 meta repository (meta#73). The intro winds the helix up, lets "systems42" rise in letter by letter and then "dashboard" below it, about 2.4 s. The brand contract and the website's docs now ask an intro to end within about 2.5 seconds instead of two. `docs/brand/` describes the helix and holds new lockups with "systems42" over "dashboard". Every wiki without a brand of its own shows the helix after its next update. The Chart mark is kept as a complete brand folder in `docs/brand/archive/chart/`: copy it to a wiki's `brand/` and set `brand: brand/` to keep it. Still open: the Mac app icon shows the peaks ([#172](https://github.com/systems42-org/systems42-dashboard/issues/172)).
 - Dashboard: a project's own requirement notations are read from `custom/notations/` ([meta#96](https://github.com/systems42-org/meta/issues/96)). A project that has not been synced since keeps them in `_system/notations/`, which the dashboard reads while `custom/notations/` is absent. The folder is checked on every read, so a sync while the dashboard runs is picked up. `NOTATIONS_DIR` still overrides both. Python and Go dashboards alike.
+
+## [0.15.0] - 2026-11-26
+
+### Added
+- Dashboard: a requirement page shows the requirement's delivery status as a badge next to its status, with the day it was last checked: implemented, partly implemented, implementation outdated or implementation removed. The list of all requirements gets a Delivery column and a delivery filter (`?delivery=implemented`, `?delivery=none` for requirements without a delivery record). The filter runs in the browser, combines with the status filter and the sort, and works in the exported demo. Column and filter show only when at least one requirement has a `delivery:` value. The states come from the repository's metamodel. A value it does not allow on that page, such as `implemented` on an epic, shows as written without a state's colour (FR-048, #91).
+- Dashboard: a link to a domain term shows the term's definition in place: on hover, on keyboard focus and at the first tap, where an "Open the page" link and a second tap open the term page. Esc or a tap elsewhere closes it. The text is the term's **Definition.** paragraph as plain text, at most 300 characters. A term without that paragraph gets a plain link. Links to method terms (`[[MADR]]`, the "Format:" label) show their definition the same way. Without scripts, and in the exported demo, the browser's own tooltip shows it (FR-041, #62).
+
+### Changed
+- Dashboard brand: the helix of the systems42 logo replaces the Chart mark (FR-032). Marks and favicon come unchanged from the Systems42 meta repository (meta#73). The intro winds the helix up, lets "systems42" rise in letter by letter and then "dashboard" below it, about 2.4 s. The brand contract and the website's docs now ask an intro to end within about 2.5 seconds instead of two. `docs/brand/` describes the helix and holds new lockups with "systems42" over "dashboard". Every wiki without a brand of its own shows the helix after its next update. The Chart mark is kept as a complete brand folder in `docs/brand/archive/chart/`: copy it to a wiki's `brand/` and set `brand: brand/` to keep it. Still open: the Mac app icon shows the peaks ([#172](https://github.com/systems42-org/systems42-dashboard/issues/172)).
 - Website: the hero and the page headers of dashboard.systems42.org show the helix instead of the Chart columns. On the home page it winds itself up as in the dashboard's intro, not under reduced motion. Header mark and favicon come from the shipped brand as before.
+- Dashboard: `create_app()` in `app.py` builds the Flask app. It registers the request hooks, the template context, the 404 page, the template globals, the blueprints and the request cache. `app.app` stays the app that Gunicorn, the site export and the tests use. No behaviour change (#185).
+- Dashboard: the help page, the method page and the metamodel page move from `app.py` into the Flask blueprint `web/help.py`, the brand routes and the about page into `web/brand.py`. The path of `help.md` moves into `settings.py`. `app.py` holds no route any more. No URL changes. No behaviour change (#185).
+- Dashboard: the search, the join page, the heartbeat and presence endpoints, the reload, the View dialog's endpoints and Disconnect all move from `app.py` into the Flask blueprint `web/search_session.py`. No URL changes. No behaviour change (#185).
+- Dashboard: the goals, the functional requirements, the term list, the term network, the entity diagram, the arc42 views, the decisions, the stakeholders and the issue list move from `app.py` into the Flask blueprint `web/projections.py`. No URL changes. No behaviour change (#185).
+- Dashboard: the home page, the area pages, the section lists, the page and source detail and the changes move from `app.py` into the new package `web/` as the Flask blueprint `web/pages.py`. What several route groups share moves into `web/common.py`. No URL changes. No behaviour change (#185).
+- Dashboard: `wiki_config()`, the config warning, the about page lookup, the brand folders and what the view hides moved from `app.py` into `settings.py`. The config warning is logged on `systems42.settings`. No behaviour change (#185).
+- Dashboard: the context diagram moves from `app.py` into `project/context.py` and the goal tree into `project/goals.py`. Both take the system's name as an argument. The watchdog, the shutdown and their flags move into `session.py`, which logs the shutdown through its own logger `systems42.session`. No behaviour change (#185).
+- Dashboard: the view, the grace periods, the presence of the connected tabs, their names and the Keyholder role move from `app.py` into the new module `session.py`, which imports neither Flask nor `app`. The watchdog and the shutdown stay in `app.py`. No behaviour change (#185).
+- Dashboard: the decision records, the building block levels and white box, the runtime scenarios, the deployment diagram, the drivers and the trace panels move from `app.py` into the new module `project/architecture.py`. No behaviour change (#185).
+- Dashboard: the vision, the objectives, the enabler lanes and the goal coverage move from `app.py` into the new module `project/goals.py`. No behaviour change (#185).
+- Dashboard: the requirement hierarchy with the story map, its Mermaid trees and the quality scenarios move from `app.py` into the new module `project/requirements.py`. No behaviour change (#185).
+- Dashboard: the term network, the links of a page, the term fields and the entity diagram move from `app.py` into the new module `project/terms.py`, and the search synonyms and the search index into `search.py`. No behaviour change (#185).
+- Dashboard: the context flows and the helpers several projections share (open issues, the maturity bar, provenance, diagram labels and node ids) move from `app.py` into the new package `project/`, modules `context.py` and `common.py`, which import neither Flask nor `app`. No behaviour change (#185).
+- Dashboard: the search records, with the searched fields and a page's text for search, move from `app.py` into the new module `search.py`, which imports neither Flask nor `app`. No behaviour change (#185).
+- Dashboard: the sanitizer, the wikilink, method-anchor and "follows" helpers, callouts and the Markdown rendering move from `app.py` into the new module `render.py`, which imports neither Flask nor `app`. No behaviour change (#185).
+- Dashboard: the link resolver, the title, page, link and source indexes and the page URL move from `app.py` into the new module `links.py`, which imports neither Flask nor `app`. No behaviour change (#185).
+- Dashboard: the repository paths, the `Page` class, parsing, the parse cache, the folder loaders and the per-request memo move from `app.py` into the new module `wiki.py`, which imports neither Flask nor `app`. No behaviour change (#185).
 
 ### Fixed
 - Dashboard: the specialized views read each type's folder, ID prefix and label from the type pages of the repository's metamodel. A repository that declares `folder: wiki/terms` for domain terms gets the same pages in the tile count, the term list, the search, the detail pages and the term network, and a page's address names the folder it lives in (`/page/terms/<stem>`). Before, only the tile followed the declaration, so it counted pages the list behind it did not show (#180).
 - Dashboard: a framework block without `title:` shows its ID wherever a block's name shows, in the section navigation and on `/metamodel`. Before, the navigation showed the ID and `/metamodel` answered with a server error. A block without an ID and a block entry that is no mapping are left out of `/metamodel` as they are left out of the navigation (#205).
 - Dashboard: a date that is none (`created: 2026-13-01`, `2026-02-30`) in one wiki page, in `wiki.yaml` or in a metamodel file no longer answers every route with an error. The value stays as the text that was written, and the other fields of the file count. Bytes that are not UTF-8 in `wiki.yaml`, a metamodel file or an anchor no longer do so either: that file is ignored. For each such file the log names the file and the problem, and it now does so for malformed YAML and for wiki pages that are not UTF-8 as well (#176).
 - Dashboard: a request walks the full list of wiki pages a fixed number of times, however many building blocks the wiki has. Before, every read of a link field (`parent:`, `drivers:`, `uses:`) built a set of all file names, so the block tree walked the list once per block: 18 times with 5 blocks, 54 times with 23. The pages show the same links as before (#206).
-- Dashboard: the term network lists the page types behind its "More" button in alphabetical order, as the Go dashboard does. Before, the order followed the links of the terms, so the two dashboards differed.
 - Dashboard: a term page shows the term's kind and aliases, and for a structured term its attributes and its relationships with type, linked target and multiplicity. The term list has a Kind column and a kind filter (`?kind=entity`, `?kind=none`). The filter runs in the browser like the status filter, combines with it and with the sort, and works in the exported demo. Before, both pages left these frontmatter fields out (#177).
-- Dashboard: `search_plain()` in `app.py` now strips Markdown emphasis and backticks as intended instead of matching the later `_emphasis()` regex of the same name.
-- Launcher: `./dashboard.sh uv` loads only the dashboard's own modules. Started from a folder that holds an `app.py` or `preflight.py`, it used to load those instead. Relative path settings such as `WIKI_CONFIG` still mean the folder they were given in. When the port is busy, the message names Ctrl+C for a uv start, not only `./dashboard.sh down`, which needs Docker.
-- Dashboard: a wikilink inside inline code or a fenced code block shows as written, on wiki pages and on /metamodel, instead of as an escaped link tag. A `~~~` fence renders as code instead of being joined into the paragraph around it.
 - Dashboard: a link counts the same wherever it is read. `[[GOAL-002]]`, the full file name, a path, an alias and a heading all name the same page in the text, under "Links to" and "Linked from", in the goal coverage and in `parent:`, `drivers:`, `realizes:`, `uses:` and `steps:`, and a page linked twice in two spellings is listed once. Two pages that link each other now show each other under "Linked from" as well. Before, only the text followed a link by ID alone, so a goal served by `goal: [[GOAL-002]]` showed as a gap, and "Linked from" left out every page the page itself links to (#178).
-- Dashboard: Reload now also clears the cached metamodel and anchor pages, and a wiki page rewritten with the same mtime but a different size is read again without a reload (#58).
-- Dashboard: a functional requirement page renders in 12 ms instead of 35 ms, because each page's links are worked out once. Deleted pages and anchors leave the parse caches, the caches take a lock under gunicorn's four threads, and link titles come from the same pages the lists show (#68).
-- Dashboard: the Keyholder keeps the rights while their tab is in the background. Only a tab that closes or stops pinging for 90 s hands them on.
 - Dashboard: `DASH_NO_SHUTDOWN=1` keeps the dashboard running after the last browser tab has closed, in the Python and the Go dashboard, and `dashboard.sh` hands it to the container. The watchdog now starts with the server (`gunicorn.conf.py`, `python app.py`) and stops only the Gunicorn master that started it. Before, `import app` started it, so a site export or a test that ran longer than 90 s sent SIGTERM to itself and to its parent process (#182).
-- Launcher: `dashboard.sh` names the container after the wiki's folder plus a checksum of its path, so two wikis in folders of the same name no longer stop each other. `down`, `logs`, `clean` and a new start also handle this wiki's container under the old name.
-- Dashboard: `/goals` shows the objective cards and the goal coverage matrix when no vision page exists yet.
 - Dashboard: the requirement hierarchy shows every live Agile feature and story once. A feature the story map cannot place under an epic or a use case is listed under "Orphaned requirements" with its stories, and its page shows them in the breakdown and the detail diagram. Before, the story of a feature without a parent showed nowhere but the flat list, and so did features and stories in a `parent:` cycle or under a page that takes no such child (#179).
-- Dashboard: `*emphasis*` in a quality scenario no longer breaks a link that contains a `*`.
-- Dashboard: the view dialog can save when the browser blocks session storage.
-- Dashboard: the "Disconnect all" question counts the other clients, without the facilitator's own tab.
 - Dashboard: `/ping`, `/leaving`, `/settings` and `/disconnect-all` answer 400 to a JSON body that is not an object, and the session stays as it was. An array, a string, a number or a boolean ended in HTTP 500 in the Python dashboard, and the Go dashboard read it as an empty body (#184).
-- Dashboard: `/req42/<slug>` answers 404 for the arc42 sections, which live under `/arc42/`.
-- Dashboard: `/issues?section=` ignores case, so `c2` filters like `C2`.
 - Dashboard: the issue filters work in the static demo of the website. A changed filter stays on the demo's issue list, the list shows the issues the address asks for, also after a reload and with a sort order, and a section's issue count opens that section's open issues. Before, a changed filter led to `/issues` outside `/demo/`, a page that does not exist, and every address showed all issues. The site build now fails on a demo script that leaves `/demo/` (#181).
-- Dashboard: the metamodel page links a projection's route only when it is a path on this site.
-- Dashboard: the View dialog puts section ids and titles in as text, so
-  markup in a framework file cannot reach the page.
-- Dashboard: no page scrolls sideways on a 320 px phone screen (QR-001,
-  issue #64). Below 640 px the nav entries move into the menu. Tables in page
-  text and diagrams scroll inside their own box. `/metamodel`, `/join` and the
-  About page fit the screen.
-- Dashboard: on a functional requirement page the sources row no longer overlaps the row of pills above it.
 - Dashboard: a functional requirement page shows its created date, updated date and tags under the title, like every other page. The requirement view left them out. A blank `created:` or `updated:` no longer shows as "None" (#183).
 
+## [0.14.3] - 2026-11-23
+
+### Changed
+- Dashboard: the home page, Help and the README no longer call Requirements and Architecture "peaks" or the column between them the "valley", since the Chart mark replaced the Peaks mark. Commons is "shared by both areas" (Python and Go).
+- Website: the line under the hero buttons says how many pages of requirements and architecture the demo holds. It no longer counts "views", the exported HTML files.
+
+## [0.14.2] - 2026-11-23
+
 ### Added
-- Dashboard: a requirement page shows the requirement's delivery status as a badge next to its status, with the day it was last checked: implemented, partly implemented, implementation outdated or implementation removed. The list of all requirements gets a Delivery column and a delivery filter (`?delivery=implemented`, `?delivery=none` for requirements without a delivery record). The filter runs in the browser, combines with the status filter and the sort, and works in the exported demo. Column and filter show only when at least one requirement has a `delivery:` value. The states come from the repository's metamodel. A value it does not allow on that page, such as `implemented` on an epic, shows as written without a state's colour (FR-048, #91).
 - Website: a "42" button in the header opens the 42 family, as on systems42.org: arc42, req42 and Systems42, each with its link. On a phone the three links are in the menu.
-- Dashboard: a link to a domain term shows the term's definition in place: on hover, on keyboard focus and at the first tap, where an "Open the page" link and a second tap open the term page. Esc or a tap elsewhere closes it. The text is the term's **Definition.** paragraph as plain text, at most 300 characters. A term without that paragraph gets a plain link. Links to method terms (`[[MADR]]`, the "Format:" label) show their definition the same way. Without scripts, and in the exported demo, the browser's own tooltip shows it (FR-041, #62).
 - Method: the Recover loop from meta (alias archeology). The `recover` skill and `_system/workflows/recover.md` recover the abstractions of existing code into a report for Capture, and write no wiki pages. `capture.md` says how a recovery report's open gaps are handled.
+
+### Changed
+- Website: the hero and the page headers show the Chart mark's six columns in mint and sky instead of the two peaks. The columns grow from left to right as in the dashboard's intro, not under reduced motion. On a phone all six columns show. The card titles carry a small column instead of a triangle.
+- Dashboard brand: the Chart mark replaces the Peaks mark (FR-032). An axis with six columns, each a green Requirements block and a blue Architecture block, coloured by `--area-req`, `--area-arc` and `--ink`. Commons red is gone. The favicon is a reduced mark with three solid columns. The intro draws the axis, then grows the columns from left to right, about 2 s. `docs/brand/` adds a lockup with the wordmark "systems42 DASHBOARD" for use outside the dashboard. The Mac app icon still shows the peaks ([#172](https://github.com/systems42-org/systems42-dashboard/issues/172)).
+- Website: the home page drops the card with four numbers, among them "0 install steps". The two peaks now stand free in the hero, and one line under the buttons says what the demo shows.
+- Website: dashboard.systems42.org uses the colours of the Systems42 logo on large areas. Header, hero and page headers are navy with the two peaks in mint green and sky blue, the section on getting started is mint, and headings use the dashboard's display face. On a phone the home page no longer scrolls sideways.
+- Docs: the dashboard README and the Go summary no longer name a Homebrew cask as a way to install the app. The cask file is prepared, but no tap offers it yet.
+
+### Fixed
+- Dashboard: the term network lists the page types behind its "More" button in alphabetical order, as the Go dashboard does. Before, the order followed the links of the terms, so the two dashboards differed.
+
+## [0.14.0] - 2026-11-22
+
+### Added
 - Docs: `docs/INSTALL.md` says the app is supported on macOS and the programs for Linux and Windows come without support.
 - Dashboard: `/arc42/strategy` shows arc42 section 4 (A1): the pages in `wiki/solution-strategy/` (type `solution-strategy`, prefix `SOL`), each with its state, its successor, its `drivers:` and the decisions it summarises. A1 links there once the metamodel captures the section. Strategy pages count under *Addressed by* like the other architecture pages (DR-040, issue #101).
 - Docs: `docs/INSTALL.md` says step by step how to install, start, stop, update and remove the dashboard in its three forms (Docker, uv, app). The website shows it at `/docs/install/`.
 - Docs: `site/README.md` says how the website is built.
+
+### Changed
+- `make` lists its targets in two groups: those for every Systems42 wiki and those for the dashboard's repository only.
+- This repository's own wiki follows meta's current method ([#103](https://github.com/systems42-org/systems42-dashboard/issues/103)): domain terms, requirement notations, the arc42 types of meta DR-040. Q42 quality requirements and C6 named "Issues" stay until [meta#35](https://github.com/systems42-org/meta/issues/35) settles them. The entity diagram takes its section from its route, so its breadcrumb works without a `data-models/` folder (Python and Go).
+- Dashboard: crosscutting concepts are read from `wiki/crosscutting-concepts/` (type `crosscutting-concept`), no longer from `wiki/concepts/`. Move your `CC-` pages to the new folder (DR-040, issue #100).
+- Dashboard: a runtime scenario names the functional requirement or activity model it carries out in `realizes:`, no longer in `drivers:`. The scenario page lists them under *Realizes*, the requirement or activity model page lists the scenario under *Realized by*, and a scenario no longer shows under *Addressed by*. Rename `drivers:` to `realizes:` in your runtime scenarios (DR-040, issue #102).
+- Dashboard: a use case page lists the features and stories under it as *Refined by*, not *Realized by*. *Realized by* now always means the runtime scenarios that carry it out.
+
+### Removed
+- Dashboard: wikis on the old schema are no longer supported. Migrate them
+  with meta's `migrate-requirements` and `migrate-domain-terms` first. The
+  dashboard no longer reads `wiki/glossary/`, `wiki/data-models/` or
+  `wiki/use-cases/`, knows no `GLO-` or `DM-` pages, and draws no `<<term>>`
+  stubs in the entity diagram. Entity attributes come from `attributes:`
+  only, relationships from `to`, `label` and `multiplicity` only (the
+  `**Attributes.**` bullet list and the `target`, `verb` and `cardinality`
+  keys are gone). `/glossary`, `/graph/glossary`, `/data-model` and
+  `/page/use-cases/<id>` answer 404 instead of redirecting. Use cases with a
+  `UC-` ID in `wiki/functional-requirements/` still work (DR-038, DR-039).
+- Dashboard: the old redirects `/adrs`, `/page/adr/<stem>` and `/req42/backlog`
+  are gone and answer 404. Use `/decisions`, `/page/decisions/<DR>` and
+  `/req42/functional-requirements`.
+
+## [0.13.0] - 2026-11-22
+
+### Added
 - Distribution: branded macOS `.dmg` installer with Systems42 volume icon and drag-to-Applications Finder layout (`_system/apps/dashboard/macos/build-app.sh`), standalone static Go release binaries for Linux (`amd64`, `arm64`) and Windows (`amd64`) in `.github/workflows/release.yml`, and macOS `.dmg` plus Go binary download cards on `dashboard.systems42.org/downloads/`.
 - Dashboard (Go, Phases 6 to 8): universal macOS desktop app (`Systems42 Dashboard.app` and `.dmg`, `make app-bundle`) with native AppKit menu-bar launcher, folder picker, Finder drag-and-drop, recent wikis in `~/Library/Application Support/Systems42 Dashboard/recent.json`, free port per wiki (`--port 0 --ready-json`), `--check` CON-005 preflight JSON, Homebrew cask (`_system/apps/dashboard/macos/Casks/systems42-dashboard.rb`), GitHub Actions macOS release packaging with optional Apple Developer ID signing and notarisation (`.github/workflows/release.yml`), PR parity checklist (`.github/PULL_REQUEST_TEMPLATE.md`), three-way startup documentation (`README.md`, `docs/GETTING-STARTED.md`, `help.md`), and the Go app requirements summary (`docs/go-dashboard-requirements-summary.md`) (FR-055, DR-007, issue #80).
 - Dashboard (Go, footer): replaced the duplicate "Go" text next to the Go logo with "Built with" followed by the Go logo.
@@ -88,75 +138,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
 - Dashboard: `/method` explains the three loops capture, inspect and clarify
   on one screen (FR-011). The footer of every page links it. While ISS-002 is
   open, the clarify part says the loop is being defined and links that issue.
-- Dashboard repository: a release takes `make version V=1.2.3`, a merge and
-  `make publish`. `version` raises `VERSION` and opens the pull request.
-  `publish` sets and pushes the tag only when the release does not exist yet
-  and is not lower than the newest one, `CHANGELOG.md` names it and the tests
-  pass. Both bring `main` up to date first, and every refusal says what to do
-  next.
 
 ### Changed
-- Dashboard release 0.14.31 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.30 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.29 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.28 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.27 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.26 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.25 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.24 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.23 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.22 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.21 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.20 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.19 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.18 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.17 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.16 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.15 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.14 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.13 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.12 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.11 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.10 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.9 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.8 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.7 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.6 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.5 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.4 (`_system/apps/dashboard/VERSION`).
-- Dashboard release 0.14.3 (`_system/apps/dashboard/VERSION`).
-- Dashboard: `create_app()` in `app.py` builds the Flask app. It registers the request hooks, the template context, the 404 page, the template globals, the blueprints and the request cache. `app.app` stays the app that Gunicorn, the site export and the tests use. No behaviour change (#185).
-- Dashboard: the help page, the method page and the metamodel page move from `app.py` into the Flask blueprint `web/help.py`, the brand routes and the about page into `web/brand.py`. The path of `help.md` moves into `settings.py`. `app.py` holds no route any more. No URL changes. No behaviour change (#185).
-- Dashboard: the search, the join page, the heartbeat and presence endpoints, the reload, the View dialog's endpoints and Disconnect all move from `app.py` into the Flask blueprint `web/search_session.py`. No URL changes. No behaviour change (#185).
-- Dashboard: the goals, the functional requirements, the term list, the term network, the entity diagram, the arc42 views, the decisions, the stakeholders and the issue list move from `app.py` into the Flask blueprint `web/projections.py`. No URL changes. No behaviour change (#185).
-- Dashboard: the home page, the area pages, the section lists, the page and source detail and the changes move from `app.py` into the new package `web/` as the Flask blueprint `web/pages.py`. What several route groups share moves into `web/common.py`. No URL changes. No behaviour change (#185).
-- Dashboard: `wiki_config()`, the config warning, the about page lookup, the brand folders and what the view hides moved from `app.py` into `settings.py`. The config warning is logged on `systems42.settings`. No behaviour change (#185).
-- Dashboard: the context diagram moves from `app.py` into `project/context.py` and the goal tree into `project/goals.py`. Both take the system's name as an argument. The watchdog, the shutdown and their flags move into `session.py`, which logs the shutdown through its own logger `systems42.session`. No behaviour change (#185).
-- Dashboard: the view, the grace periods, the presence of the connected tabs, their names and the Keyholder role move from `app.py` into the new module `session.py`, which imports neither Flask nor `app`. The watchdog and the shutdown stay in `app.py`. No behaviour change (#185).
-- Dashboard: the decision records, the building block levels and white box, the runtime scenarios, the deployment diagram, the drivers and the trace panels move from `app.py` into the new module `project/architecture.py`. No behaviour change (#185).
-- Dashboard: the vision, the objectives, the enabler lanes and the goal coverage move from `app.py` into the new module `project/goals.py`. No behaviour change (#185).
-- Dashboard: the requirement hierarchy with the story map, its Mermaid trees and the quality scenarios move from `app.py` into the new module `project/requirements.py`. No behaviour change (#185).
-- Dashboard: the term network, the links of a page, the term fields and the entity diagram move from `app.py` into the new module `project/terms.py`, and the search synonyms and the search index into `search.py`. No behaviour change (#185).
-- Dashboard: the context flows and the helpers several projections share (open issues, the maturity bar, provenance, diagram labels and node ids) move from `app.py` into the new package `project/`, modules `context.py` and `common.py`, which import neither Flask nor `app`. No behaviour change (#185).
-- Dashboard: the search records, with the searched fields and a page's text for search, move from `app.py` into the new module `search.py`, which imports neither Flask nor `app`. No behaviour change (#185).
-- Dashboard: the sanitizer, the wikilink, method-anchor and "follows" helpers, callouts and the Markdown rendering move from `app.py` into the new module `render.py`, which imports neither Flask nor `app`. No behaviour change (#185).
-- Dashboard: the link resolver, the title, page, link and source indexes and the page URL move from `app.py` into the new module `links.py`, which imports neither Flask nor `app`. No behaviour change (#185).
-- Dashboard: the repository paths, the `Page` class, parsing, the parse cache, the folder loaders and the per-request memo move from `app.py` into the new module `wiki.py`, which imports neither Flask nor `app`. No behaviour change (#185).
-- Dashboard: the home page, Help and the README no longer call Requirements and Architecture "peaks" or the column between them the "valley", since the Chart mark replaced the Peaks mark. Commons is "shared by both areas" (Python and Go).
-- Website: the line under the hero buttons says how many pages of requirements and architecture the demo holds. It no longer counts "views", the exported HTML files.
-- Dashboard release 0.14.2 (`_system/apps/dashboard/VERSION`).
-- Website: the hero and the page headers show the Chart mark's six columns in mint and sky instead of the two peaks. The columns grow from left to right as in the dashboard's intro, not under reduced motion. On a phone all six columns show. The card titles carry a small column instead of a triangle.
-- Dashboard brand: the Chart mark replaces the Peaks mark (FR-032). An axis with six columns, each a green Requirements block and a blue Architecture block, coloured by `--area-req`, `--area-arc` and `--ink`. Commons red is gone. The favicon is a reduced mark with three solid columns. The intro draws the axis, then grows the columns from left to right, about 2 s. `docs/brand/` adds a lockup with the wordmark "systems42 DASHBOARD" for use outside the dashboard. The Mac app icon still shows the peaks ([#172](https://github.com/systems42-org/systems42-dashboard/issues/172)).
-- Website: the home page drops the card with four numbers, among them "0 install steps". The two peaks now stand free in the hero, and one line under the buttons says what the demo shows.
-- Website: dashboard.systems42.org uses the colours of the Systems42 logo on large areas. Header, hero and page headers are navy with the two peaks in mint green and sky blue, the section on getting started is mint, and headings use the dashboard's display face. On a phone the home page no longer scrolls sideways.
-- Docs: the dashboard README and the Go summary no longer name a Homebrew cask as a way to install the app. The cask file is prepared, but no tap offers it yet.
-- Dashboard release 0.14.0 (`_system/apps/dashboard/VERSION`).
-- `make` lists its targets in two groups: those for every Systems42 wiki and those for the dashboard's repository only.
-- This repository's own wiki follows meta's current method ([#103](https://github.com/systems42-org/systems42-dashboard/issues/103)): domain terms, requirement notations, the arc42 types of meta DR-040. Q42 quality requirements and C6 named "Issues" stay until [meta#35](https://github.com/systems42-org/meta/issues/35) settles them. The entity diagram takes its section from its route, so its breadcrumb works without a `data-models/` folder (Python and Go).
-- Dashboard: crosscutting concepts are read from `wiki/crosscutting-concepts/` (type `crosscutting-concept`), no longer from `wiki/concepts/`. Move your `CC-` pages to the new folder (DR-040, issue #100).
-- Dashboard: a runtime scenario names the functional requirement or activity model it carries out in `realizes:`, no longer in `drivers:`. The scenario page lists them under *Realizes*, the requirement or activity model page lists the scenario under *Realized by*, and a scenario no longer shows under *Addressed by*. Rename `drivers:` to `realizes:` in your runtime scenarios (DR-040, issue #102).
-- Dashboard: a use case page lists the features and stories under it as *Refined by*, not *Realized by*. *Realized by* now always means the runtime scenarios that carry it out.
-- Dashboard release 0.13.0 (`_system/apps/dashboard/VERSION`).
 - Dashboard: the multi-column sort presets of the section lists (FR-021) live in the dashboard (`SORT_PRESETS` in `app.py`), not in the metamodel (CON-006). The Domain Terms list takes `domain-term` when the metamodel has that type. The type key `sort_orders:` and its lint check are gone from `_system/metamodel/`, as in the Systems42 meta repository; delete it from your type pages if you added it.
 - Issues: `category:` and `owner:` follow the Systems42 metamodel (meta pull request 55). The category `systems42` is now `method`, both fields are optional, and `owner:` takes a `[[STK-...]]` link only. Rename `category: systems42` to `method` in your issues. The dashboard still shows an owner written as a plain name.
 - Dashboard: the sections come from the repository's metamodel
@@ -168,30 +151,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
   framework file. Pages in `wiki/use-cases/` now count in R3.
 - Metamodel lint: it no longer imports the dashboard's `catalog.py` and runs
   without dashboard code (ISS-005).
-
-### Removed
-- Wiki: 23 stakeholders merged into 7 (meta issue #38). Retired IDs, never
-  reused: STK-002, STK-003, STK-004, STK-005, STK-006, STK-007, STK-009,
-  STK-011, STK-014, STK-015, STK-016, STK-017, STK-018, STK-019, STK-021,
-  STK-022.
-- This repository no longer creates project wikis: `_system/scripts/new-project.sh`,
-  its test `test-new-project.sh`, `migrate-decisions.py` and the `new-project`
-  skill are gone. New projects come from the Systems42 meta repository.
-- Dashboard: wikis on the old schema are no longer supported. Migrate them
-  with meta's `migrate-requirements` and `migrate-domain-terms` first. The
-  dashboard no longer reads `wiki/glossary/`, `wiki/data-models/` or
-  `wiki/use-cases/`, knows no `GLO-` or `DM-` pages, and draws no `<<term>>`
-  stubs in the entity diagram. Entity attributes come from `attributes:`
-  only, relationships from `to`, `label` and `multiplicity` only (the
-  `**Attributes.**` bullet list and the `target`, `verb` and `cardinality`
-  keys are gone). `/glossary`, `/graph/glossary`, `/data-model` and
-  `/page/use-cases/<id>` answer 404 instead of redirecting. Use cases with a
-  `UC-` ID in `wiki/functional-requirements/` still work (DR-038, DR-039).
-- Dashboard: the old redirects `/adrs`, `/page/adr/<stem>` and `/req42/backlog`
-  are gone and answer 404. Use `/decisions`, `/page/decisions/<DR>` and
-  `/req42/functional-requirements`.
-
-### Changed
 - Dashboard: the first page shows the first sentence of the vision under the
   system's name, and the tagline only when there is no vision (FR-018). Each
   area tile lists its sections with their counts.
@@ -206,7 +165,38 @@ Unreleased changes sit at the top until the next Starter Kit release.
   The term network, the deployment view and node pages, the functional
   requirements and the scope page list every page their diagram draws as a
   text link under it.
-- Dashboard release 0.12.0 (`_system/apps/dashboard/VERSION`).
+
+### Removed
+- Wiki: 23 stakeholders merged into 7 (meta issue #38). Retired IDs, never
+  reused: STK-002, STK-003, STK-004, STK-005, STK-006, STK-007, STK-009,
+  STK-011, STK-014, STK-015, STK-016, STK-017, STK-018, STK-019, STK-021,
+  STK-022.
+
+### Fixed
+- Dashboard: `search_plain()` in `app.py` now strips Markdown emphasis and backticks as intended instead of matching the later `_emphasis()` regex of the same name.
+- Launcher: `./dashboard.sh uv` loads only the dashboard's own modules. Started from a folder that holds an `app.py` or `preflight.py`, it used to load those instead. Relative path settings such as `WIKI_CONFIG` still mean the folder they were given in. When the port is busy, the message names Ctrl+C for a uv start, not only `./dashboard.sh down`, which needs Docker.
+- Dashboard: a wikilink inside inline code or a fenced code block shows as written, on wiki pages and on /metamodel, instead of as an escaped link tag. A `~~~` fence renders as code instead of being joined into the paragraph around it.
+- Dashboard: Reload now also clears the cached metamodel and anchor pages, and a wiki page rewritten with the same mtime but a different size is read again without a reload (#58).
+- Dashboard: a functional requirement page renders in 12 ms instead of 35 ms, because each page's links are worked out once. Deleted pages and anchors leave the parse caches, the caches take a lock under gunicorn's four threads, and link titles come from the same pages the lists show (#68).
+- Dashboard: the Keyholder keeps the rights while their tab is in the background. Only a tab that closes or stops pinging for 90 s hands them on.
+- Launcher: `dashboard.sh` names the container after the wiki's folder plus a checksum of its path, so two wikis in folders of the same name no longer stop each other. `down`, `logs`, `clean` and a new start also handle this wiki's container under the old name.
+- Dashboard: `/goals` shows the objective cards and the goal coverage matrix when no vision page exists yet.
+- Dashboard: `*emphasis*` in a quality scenario no longer breaks a link that contains a `*`.
+- Dashboard: the view dialog can save when the browser blocks session storage.
+- Dashboard: the "Disconnect all" question counts the other clients, without the facilitator's own tab.
+- Dashboard: `/req42/<slug>` answers 404 for the arc42 sections, which live under `/arc42/`.
+- Dashboard: `/issues?section=` ignores case, so `c2` filters like `C2`.
+- Dashboard: the metamodel page links a projection's route only when it is a path on this site.
+- Dashboard: the View dialog puts section ids and titles in as text, so
+  markup in a framework file cannot reach the page.
+- Dashboard: no page scrolls sideways on a 320 px phone screen (QR-001,
+  issue #64). Below 640 px the nav entries move into the menu. Tables in page
+  text and diagrams scroll inside their own box. `/metamodel`, `/join` and the
+  About page fit the screen.
+
+## [0.12.0] - 2026-11-19
+
+### Changed
 - Dashboard: the Configure dialog is now called View, and the view lives in
   the running dashboard only (FR-046, DR-002). The dashboard writes no file
   any more. After a restart everything the project uses shows again.
@@ -214,20 +204,69 @@ Unreleased changes sit at the top until the next Starter Kit release.
   newer one can delete the file. The launcher creates it no longer and mounts
   it only where it exists, for releases up to 0.11.4. The variable
   `DASHBOARD_CONFIG` is gone.
-- Dashboard release 0.11.4 (`_system/apps/dashboard/VERSION`).
+
+### Removed
+- This repository no longer creates project wikis: `_system/scripts/new-project.sh`,
+  its test `test-new-project.sh`, `migrate-decisions.py` and the `new-project`
+  skill are gone. New projects come from the Systems42 meta repository.
+
+### Fixed
+- Dashboard: on a functional requirement page the sources row no longer overlaps the row of pills above it.
+
+## [0.11.4] - 2026-11-19
+
+### Changed
 - Dashboard: the shipped brand shows the Peaks intro again (FR-032). Release
   0.11.3 had replaced it with the systems42 logo and a fly-in wordmark, which
   changed every wiki without a brand of its own. That intro now lives in the
   Systems42 meta repository's own brand folder. A wiki that wants another look
   names its own folder in `brand:` (FR-031).
-- Dashboard release 0.11.3 (`_system/apps/dashboard/VERSION`).
+
+## [0.11.3] - 2026-11-19
+
+### Changed
 - Dashboard: the systems42 brand has a new intro. The systems42 logo builds
   itself (the arches swing in, the ribbon twists into place), then the letters
   of the wordmark "systems42" fly in, spinning, and land; about 2 s, then a
   fade. The earlier intro, in which the Peaks mark builds itself, is kept as
   `brands/systems42/intro-peaks.html`; the dashboard reads only `intro.html`,
   so renaming it back restores it.
-- Dashboard release 0.11.2 (`_system/apps/dashboard/VERSION`).
+
+## [0.11.2] - 2026-11-18
+
+### Added
+- Dashboard repository: a release takes `make version V=1.2.3`, a merge and
+  `make publish`. `version` raises `VERSION` and opens the pull request.
+  `publish` sets and pushes the tag only when the release does not exist yet
+  and is not lower than the newest one, `CHANGELOG.md` names it and the tests
+  pass. Both bring `main` up to date first, and every refusal says what to do
+  next.
+
+## [0.11.1] - 2026-11-18
+
+### Security
+- Dashboard release 0.11.1 (`_system/apps/dashboard/VERSION`): hardening
+  after 0.10.1 (issue #34):
+  - A brand's `intro.html` runs in a sandboxed frame, in an origin of its
+    own. It cannot read the page, call the dashboard, use the viewer's
+    storage or load anything. Existing intros keep working. The home page
+    now decides when an intro shows (once per tab, never under reduced
+    motion) and removes it after 4 seconds at the latest. See
+    `brands/README.md`.
+  - Wiki content can no longer make a viewer's browser fetch from outside. An
+    image with a remote `src` loses it and shows its alt text. On the About
+    page a style with `url()` is dropped.
+  - Every HTML page carries a Content Security Policy: script only from the
+    dashboard's files and its templates' own inline blocks, nothing loaded
+    from outside.
+  - The build is pinned: Flask's own dependencies by version, the base image
+    by digest. The container no longer runs as root. `dashboard.sh` starts it
+    as the calling user. A wiki with an older `dashboard.sh` on Linux should
+    take the new one, or the Configure dialog may fail to save.
+
+## [0.11.0] - 2026-11-18
+
+### Changed
 - Dashboard release 0.11.0 (`_system/apps/dashboard/VERSION`): requirement
   notations (DR-038), ported from the Systems42 meta repository.
 - Dashboard: functional requirements follow requirement notations (DR-038).
@@ -265,25 +304,33 @@ Unreleased changes sit at the top until the next Starter Kit release.
   outside the Functional Requirements section, and `/metamodel` shows no
   notations. This repository's own wiki and schema are migrated separately.
 
+## [0.10.1] - 2026-11-18
+
+### Added
+- Dashboard browser test `tests/test_mermaid_browser.py`: checks in headless
+  Chromium that the vendored mermaid draws the context diagram, the entity
+  diagram and fenced blocks, re-renders on a theme switch without JavaScript
+  errors, and matches the version in `static/vendor/README.md`. Its Playwright
+  dependency is in the new development-only `requirements-dev.txt`; without it
+  the test skips.
+
+### Fixed
+- Dashboard: one broken page no longer takes every page down. Frontmatter
+  that is not a mapping counts as empty, a blank `title:` falls back to the
+  file name, a single value where a list belongs (`parent: 7`, `tags: draft`,
+  `beneficiary: "[[STK-…]]"`) is read as a one-item list, and bytes that are
+  not UTF-8 show as U+FFFD.
+- Dashboard: a method anchor's definition as a link title dropped its
+  markdown links into the page text (DR-003, QR-001, QR-002, `/metamodel`).
+- `./dashboard.sh local` installs the requirements again when
+  `requirements.txt` changed (an existing `.venv` started without `nh3`),
+  Ctrl+C stops the server instead of leaving it running, and a port that
+  already answers is refused instead of reported as a fresh start.
+- The disconnect test no longer SIGTERMs its parent (a test runner);
+  `tests/conftest.py` stops pytest from running several test scripts in one
+  process.
+
 ### Security
-- Dashboard release 0.11.1 (`_system/apps/dashboard/VERSION`): hardening
-  after 0.10.1 (issue #34):
-  - A brand's `intro.html` runs in a sandboxed frame, in an origin of its
-    own. It cannot read the page, call the dashboard, use the viewer's
-    storage or load anything. Existing intros keep working. The home page
-    now decides when an intro shows (once per tab, never under reduced
-    motion) and removes it after 4 seconds at the latest. See
-    `brands/README.md`.
-  - Wiki content can no longer make a viewer's browser fetch from outside. An
-    image with a remote `src` loses it and shows its alt text. On the About
-    page a style with `url()` is dropped.
-  - Every HTML page carries a Content Security Policy: script only from the
-    dashboard's files and its templates' own inline blocks, nothing loaded
-    from outside.
-  - The build is pinned: Flask's own dependencies by version, the base image
-    by digest. The container no longer runs as root. `dashboard.sh` starts it
-    as the calling user. A wiki with an older `dashboard.sh` on Linux should
-    take the new one, or the Configure dialog may fail to save.
 - Dashboard release 0.10.1 (`_system/apps/dashboard/VERSION`): the security
   fixes of the Systems42 meta repository's dashboard, ported to this copy.
 - Dashboard dependencies updated past published advisories: Markdown 3.7 →
@@ -326,6 +373,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
   as `brands/README.md` specifies; it stays trusted content, to be reviewed
   like code.
 
+## [0.10.0] - 2026-11-18
+
 ### Changed
 - Dashboard release 0.10.0 (`_system/apps/dashboard/VERSION`): unified
   domain terms with the terminology graph and entity diagram (meta #36), the
@@ -341,6 +390,171 @@ Unreleased changes sit at the top until the next Starter Kit release.
 - Domain Terms shows the terminology graph and Supporting Models shows the
   entity diagram from the same pages. Vaults using the previous glossary
   and data-model folders still open (meta #36).
+
+## [0.9.0] - 2026-11-18
+
+### Added
+- Dashboard: a release workflow. A git tag `vX.Y.Z` that matches `VERSION`
+  runs the tests, publishes the image for amd64 and arm64 and creates the
+  GitHub release (DR-004, FR-030).
+- Dashboard: `make test` (`./dashboard.sh test`) runs the dashboard's test
+  scripts in Docker, on the Python and the libraries of the shipped image. It
+  lists the scripts that failed and exits 1 if any did. No local Python is
+  needed. The `Dockerfile` has a `test` stage for it, and the shipped image is
+  unchanged.
+- `/metamodel` has an Anchors section: one entry per file in
+  `_system/anchors/` (`#anchor-madr`) with its name, short definition, the
+  types it applies to and its outside reference. Every wikilink to an anchor's
+  title or alias, in any case, leads to its entry, with the definition as the
+  link's title. On `/metamodel` the "Standards" chips lead there too (FR-035).
+- Branding is configuration. Three optional keys in `_system/wiki.yaml`:
+  `brand:` names an example brand (`systems42`, the default, or `atrium`) or a
+  folder of the wiki repository such as `brand/`, `intro: off` hides the home
+  page intro, `dashboard_version:` names the dashboard release the wiki uses.
+  Switching brands is one changed key and a reload. The dashboard only reads a
+  wiki's brand folder (mounted at `/repo`, read-only, under Docker). A folder
+  outside the repository, missing or incomplete shows `systems42` and logs a
+  warning.
+- The dashboard has a release number, `_system/apps/dashboard/VERSION`
+  (0.9.0), shown in the footer. When `dashboard_version:` names another release,
+  one footer line says so.
+- Every wiki page lists the issues that link to it, open ones first and then
+  by severity, each with status and severity (FR-027). A page without an open
+  issue says "No open issues point at this page." Functional requirement
+  pages included.
+- The shared list layer `static/list-view.js` replaces `table-sort.js`
+  (FR-021, FR-022). A list sorts by several columns: shift-click a header to
+  add it as the next key. A list can offer its type's sort orders and an
+  "Agreed only" filter. The address keeps both, as `?sort=priority:asc,order:asc`
+  and `?status=accepted`, so a copied link shows the same list.
+- `sort_orders:` on metamodel type pages (FR-021): the useful orders for a
+  list of that type, such as priority › release › order for functional
+  requirements and status › severity for issues. The lint checks that every
+  key is a field of the type.
+- `/changes`: every wiki page, most recently changed first (FR-018).
+- `/issues?section=<ID>`: only the open issues that point at that section's
+  pages. A section tile's open issue count links there (FR-019).
+- A 404 page with header and footer (FR-013).
+- Issue fields `category:` (requirements, architecture, commons,
+  content, orga, systems42; exactly one) and `owner:` (who is expected to
+  answer; empty means nobody yet), in the issue template and the metamodel,
+  with the new relation `owner`. No due date field. Asked for by FR-026 and
+  FR-028.
+- Writing style guide: `_system/writing-style.md` is binding for every text in
+  the repository. `AGENTS.md` points to it, `CLAUDE.md` imports it, and
+  `new-project.sh` ships it. The page size of about 300 words is a suggestion,
+  not a limit.
+- `make clean` (`./dashboard.sh clean`) removes what can be rebuilt: this wiki's
+  dashboard container and image, `.venv`, `__pycache__` and `.DS_Store`. It never
+  touches `wiki/`, `raw/`, `docs/`, `sandbox/`, settings or harvest patches.
+- Sortable tables: click a column header on Stakeholders, Quality, Constraints,
+  Scope, Glossary, Decisions and Issues to sort, click again to flip. IDs sort
+  naturally, influence, interest and severity by rank (first click: highest
+  first), status by lifecycle, and empty cells stay last. `static/table-sort.js`, which also
+  replaces the data-model page's own sort script.
+- atrium logo intro: the lockup's twelve pieces (rooms, courtyard, letters,
+  i-dot) spiral in from the edges and form the logo in about a second. Shown as
+  a splash on the home page once per browser tab (click or any key skips it),
+  and in place of the static lockup image on `/about` (plays when scrolled into
+  view, click replays). Off under `prefers-reduced-motion`.
+  `static/atrium-intro.js`, `templates/_atrium_lockup.html`.
+- Incremental search in the topbar: typing shows the top 8 ranked matches in a
+  popup (↑/↓ to move, Enter opens the highlighted result, Enter with none
+  highlighted or Cmd/Ctrl-Enter opens the full `/search` page, Esc closes).
+  Index served at `/search.json`; ranking shared with `/search` in
+  `static/search-rank.js`.
+- arc42 Deployment View (A3), Runtime View (A4), Crosscutting Concepts (A5):
+  content types **deployment node** (`DN`, `wiki/deployment-nodes/`), **runtime
+  scenario** (`RS`, `wiki/runtime-scenarios/`), **crosscutting concept** (`CC`,
+  `wiki/concepts/`) with templates; `/arc42/deployment` (one lifecycle-marked diagram),
+  `/arc42/runtime`, `/arc42/concepts`; sequence diagram and `uses:` consistency
+  hints on scenario pages, deployment subtree on node pages; *Governed by*,
+  *Deployed on*, *Takes part in*, *Replaced by* / *Replaces* panels. Metamodel
+  relations `applies-to`, `steps`, `hosts`, `connects`; projections
+  `sequence-diagram`, `deployment-diagram`, `governed-by`; rule
+  `runtime-matches-uses`. (DR-010)
+- `state: current | target` and `superseded-by:` on every architecture page
+  (A2–A5), so today's landscape and the target live side by side. (DR-010)
+- arc42 diagrams drop nothing silently: malformed `steps:` / `connects:` entries,
+  empty or dangling ends, cross-state edges and non-block `hosts:` show as hints
+  on the scenario page, the node page and `/arc42/deployment`. Concept
+  `category` matches ignoring case; an unknown value is shown. Plain-text step
+  ends keep `/`. The `connects:` note appears on the edge label.
+- `state: outdated | current | planned | target`. The deployment and
+  building-block views draw all states in one picture: current plain, planned
+  and target dashed, outdated or deprecated grey, a dotted *replaced by* edge,
+  with a legend. Decision records show *Replaced by* / *Replaces*. DR-004
+  amended: historical architecture stays on record. (DR-010)
+- arc42 Building Block View (A2): content type **building block** (`BB`,
+  `wiki/building-blocks/`, `_templates/building-block.md`) — one page per block,
+  levels via `parent:`, dependencies via `uses:`, `decisions:`, `location`;
+  `/arc42/building-blocks` with the level tree and the level-1 white box; block
+  pages with their projected white box. New `arc42` anchor. (DR-009)
+- `drivers:` on decision records and building blocks: the goals, use cases, FRs,
+  QRs and constraints they rest on; requirement pages show the inverse as
+  **Addressed by**. Metamodel relations `drivers`, `uses`, `shaped-by`;
+  projections `bb-tree`, `whitebox`, `addressed-by`. Building blocks are a
+  layer in the glossary term network.
+- `_system/metamodel/`: the wiki's metamodel made explicit (DR-035). A
+  framework-agnostic meta-meta language (`meta-metamodel.md`: type, relation,
+  framework, projection, anchor, altitude-scale, rule) and its instances as one
+  markdown page each with machine-readable frontmatter: 14 types, 12 relations,
+  3 frameworks (req42 / arc42 / commons, 18 sections), 6 projections, an
+  altitude scale that records the open use-case ↔ epic question, 3 rules.
+  `_system/scripts/metamodel-lint.py` diffs it against `_templates/`, the wiki
+  folders, the anchors and the dashboard catalog; shipped as a product path.
+  (Harvested from isaqb-atrium.)
+- Dashboard `/metamodel` (menu, footer, `/help`): the metamodel explained — the
+  types as a cytoscape network grouped by section with the relations as
+  labelled arrows, and tables for types (definition, fields, a live example page
+  from the vault), relations, projections, the granularity scale with its open
+  use-case ↔ epic question, rules and the meta-meta language. Read live from
+  `_system/metamodel/` (`metamodel.py`); mounted into the container. Colour
+  tokens for the types the term network has none for. (Harvested from
+  isaqb-atrium.)
+- `new-project.sh migrate-decisions` / `make migrate-decisions TARGET=<dir>`:
+  moves an older project's own ADRs from `_system/adr/` to
+  `wiki/decisions/DR-NNN` (same number, `aliases: [ADR-NNNN]`, MADR sections),
+  drops the inherited ADR-0001 to 0003, rewrites links and the index, and
+  removes `_system/adr/`, uncommitted for review. `sync` refuses a project
+  that still has `_system/adr/` and names the command. (DR-034)
+- Decision records as a content type: `wiki/decisions/`, IDs `DR-NNN`,
+  template `_templates/decision-record.md`, shape per the new `[[MADR]]` anchor
+  (`_system/anchors/madr.md`). Fields `kind` (architecture | business |
+  undefined), `decided`, optional `decision-makers` / `consulted` / `informed`,
+  `amends`, `superseded-by`. (FR-009, DR-034)
+- `CLAUDE.md` convention **Decisions**: a record qualifies only if it is
+  cross-cutting, expensive to reverse and a real choice among named
+  alternatives; standing rules are requirements, field additions and renames
+  are changelog entries. Replaces "never invent fields without an ADR". (DR-034)
+- Dashboard: section C7 *Decisions* in Commons at `/decisions`, filterable by
+  kind and searchable by former ADR number. (FR-009)
+- Dashboard: an optional `/about` page. `about:` in `_system/wiki.yaml` names a
+  markdown page under `docs/` (e.g. a brand guide); the hero mark and a text
+  link under the tagline lead there, and the files it links to under `docs/`
+  (`../` included) are served with it. `about_label:` sets the link text.
+  `docs/` is mounted read-only; paths leading out of it, by `..` or by symlink,
+  are refused. Harvested from isaqb-atrium.
+- `new-project.sh harvest` / `make harvest TARGET=<dir>`: the way back from a
+  spawned project. Diffs the product paths into a git-applicable patch here,
+  lists the project's new `wiki/` folders and its own ADRs with the next free
+  number; writes nothing else. Documented in the skill, the guide and the
+  READMEs (DR-031 amendment).
+- `_system/scripts/new-project.sh` and the `new-project` skill: create a fresh
+  wiki from this one (`new`) carrying the method files and none of the content,
+  or refresh those method files in a wiki created that way (`sync`). ADRs are
+  inherited on creation and never synced. Tested by
+  `_system/scripts/test-new-project.sh`. (DR-031, resolves ISS-006)
+- `make new TARGET=<dir> NAME="<System>" [TAGLINE="..."]` and
+  `make sync TARGET=<dir>`, wrapping the script.
+- `CHANGELOG.md` (this file), shipped with every project.
+- Dashboard: Configure dialog (facilitator only) writes a hide list to
+  `_system/dashboard.yaml`, which is hand-editable; hidden sections keep their
+  routes and search hits. `make new` creates the file, `make sync` leaves it
+  alone. The dashboard is no longer strictly read-only: this is the one file it
+  writes. (DR-033)
+
+### Changed
 - Dashboard: `dashboard.sh` is now a launcher (FR-042). It starts the
   published image that `dashboard_version:` in `_system/wiki.yaml` names,
   `ghcr.io/systems42-org/dashboard:<version>`, instead of building the code
@@ -460,103 +674,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
 - A wikilink to a source record in the text (`[[SRC-022-…]]`) leads to its
   record under `/source/`, titled by the record. It used to be plain text.
   A link to a source that does not exist stays plain text (FR-034).
-
-### Added
-- Dashboard browser test `tests/test_mermaid_browser.py`: checks in headless
-  Chromium that the vendored mermaid draws the context diagram, the entity
-  diagram and fenced blocks, re-renders on a theme switch without JavaScript
-  errors, and matches the version in `static/vendor/README.md`. Its Playwright
-  dependency is in the new development-only `requirements-dev.txt`; without it
-  the test skips.
-- Dashboard: a release workflow. A git tag `vX.Y.Z` that matches `VERSION`
-  runs the tests, publishes the image for amd64 and arm64 and creates the
-  GitHub release (DR-004, FR-030).
-- Dashboard: `make test` (`./dashboard.sh test`) runs the dashboard's test
-  scripts in Docker, on the Python and the libraries of the shipped image. It
-  lists the scripts that failed and exits 1 if any did. No local Python is
-  needed. The `Dockerfile` has a `test` stage for it, and the shipped image is
-  unchanged.
-- `/metamodel` has an Anchors section: one entry per file in
-  `_system/anchors/` (`#anchor-madr`) with its name, short definition, the
-  types it applies to and its outside reference. Every wikilink to an anchor's
-  title or alias, in any case, leads to its entry, with the definition as the
-  link's title. On `/metamodel` the "Standards" chips lead there too (FR-035).
-- Branding is configuration. Three optional keys in `_system/wiki.yaml`:
-  `brand:` names an example brand (`systems42`, the default, or `atrium`) or a
-  folder of the wiki repository such as `brand/`, `intro: off` hides the home
-  page intro, `dashboard_version:` names the dashboard release the wiki uses.
-  Switching brands is one changed key and a reload. The dashboard only reads a
-  wiki's brand folder (mounted at `/repo`, read-only, under Docker). A folder
-  outside the repository, missing or incomplete shows `systems42` and logs a
-  warning.
-- The dashboard has a release number, `_system/apps/dashboard/VERSION`
-  (0.9.0), shown in the footer. When `dashboard_version:` names another release,
-  one footer line says so.
-- Every wiki page lists the issues that link to it, open ones first and then
-  by severity, each with status and severity (FR-027). A page without an open
-  issue says "No open issues point at this page." Functional requirement
-  pages included.
-- The shared list layer `static/list-view.js` replaces `table-sort.js`
-  (FR-021, FR-022). A list sorts by several columns: shift-click a header to
-  add it as the next key. A list can offer its type's sort orders and an
-  "Agreed only" filter. The address keeps both, as `?sort=priority:asc,order:asc`
-  and `?status=accepted`, so a copied link shows the same list.
-- `sort_orders:` on metamodel type pages (FR-021): the useful orders for a
-  list of that type, such as priority › release › order for functional
-  requirements and status › severity for issues. The lint checks that every
-  key is a field of the type.
-- `/changes`: every wiki page, most recently changed first (FR-018).
-- `/issues?section=<ID>`: only the open issues that point at that section's
-  pages. A section tile's open issue count links there (FR-019).
-- A 404 page with header and footer (FR-013).
-- Issue fields `category:` (requirements, architecture, commons,
-  content, orga, systems42; exactly one) and `owner:` (who is expected to
-  answer; empty means nobody yet), in the issue template and the metamodel,
-  with the new relation `owner`. No due date field. Asked for by FR-026 and
-  FR-028.
-- Writing style guide: `_system/writing-style.md` is binding for every text in
-  the repository. `AGENTS.md` points to it, `CLAUDE.md` imports it, and
-  `new-project.sh` ships it. The page size of about 300 words is a suggestion,
-  not a limit.
-
-### Fixed
-- Dashboard: one broken page no longer takes every page down. Frontmatter
-  that is not a mapping counts as empty, a blank `title:` falls back to the
-  file name, a single value where a list belongs (`parent: 7`, `tags: draft`,
-  `beneficiary: "[[STK-…]]"`) is read as a one-item list, and bytes that are
-  not UTF-8 show as U+FFFD.
-- Dashboard: a method anchor's definition as a link title dropped its
-  markdown links into the page text (DR-003, QR-001, QR-002, `/metamodel`).
-- `./dashboard.sh local` installs the requirements again when
-  `requirements.txt` changed (an existing `.venv` started without `nh3`),
-  Ctrl+C stops the server instead of leaving it running, and a port that
-  already answers is refused instead of reported as a fresh start.
-- The disconnect test no longer SIGTERMs its parent (a test runner);
-  `tests/conftest.py` stops pytest from running several test scripts in one
-  process.
-- The dashboard did not start in Docker. The anchors folder (FR-035) had no
-  mount and no variable, so the container stopped at startup while `make dev`
-  still said it was running. The anchors are now mounted at `/anchors`, and
-  `make dev` reports a container that stopped, with the end of its log.
-- `/metamodel`: a row opened by its address (`#type-goal`, `#anchor-madr`)
-  stops below the sticky header instead of under it.
-- Vision & Goals: the goal coverage matrix stays inside its card. With many
-  functional requirements it scrolls inside the card, the goal column stays put,
-  and the page no longer scrolls sideways. Goal titles read in page ink instead
-  of the browser's default link blue. The matrix lead no longer cites DR-018
-  and DR-011, which this wiki does not have.
-- `/goals`: the vision card showed only the first paragraph under `## Vision`,
-  so a vision that opened with a note (`> …`) showed the note and nothing else.
-  It now shows every prose paragraph and skips notes, comments and the
-  template's hints. Each goal title links to its page, and the Vision node of
-  the goal tree is clickable. `tests/test_vision_card.py`.
-- Callouts with no title on the marker line (`> [!note]` followed by the
-  text) showed their first text line as a bold label with a stray `>`. They
-  now show the type as the label ("Note", "Assumption") and the text below.
-  This affected GOAL-003 to GOAL-007, CON-001 and five stakeholder pages.
-  `tests/test_callouts.py`.
-
-### Changed
 - Dashboard: the header nav is now Requirements · Architecture · Glossary ·
   Decisions · Issues (before: Goals · Stakeholders · Functional Reqs · Quality ·
   Issues). The footer holds formalities only: "Read-only dashboard for
@@ -586,29 +703,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
   with `.claude/skills/` compatibility symlinks. Preserve Atrium's project
   conventions in the shared file and keep project decision links out of shipped
   method documentation.
-
-### Added
-- `make clean` (`./dashboard.sh clean`) removes what can be rebuilt: this wiki's
-  dashboard container and image, `.venv`, `__pycache__` and `.DS_Store`. It never
-  touches `wiki/`, `raw/`, `docs/`, `sandbox/`, settings or harvest patches.
-- Sortable tables: click a column header on Stakeholders, Quality, Constraints,
-  Scope, Glossary, Decisions and Issues to sort, click again to flip. IDs sort
-  naturally, influence, interest and severity by rank (first click: highest
-  first), status by lifecycle, and empty cells stay last. `static/table-sort.js`, which also
-  replaces the data-model page's own sort script.
-- atrium logo intro: the lockup's twelve pieces (rooms, courtyard, letters,
-  i-dot) spiral in from the edges and form the logo in about a second. Shown as
-  a splash on the home page once per browser tab (click or any key skips it),
-  and in place of the static lockup image on `/about` (plays when scrolled into
-  view, click replays). Off under `prefers-reduced-motion`.
-  `static/atrium-intro.js`, `templates/_atrium_lockup.html`.
-- Incremental search in the topbar: typing shows the top 8 ranked matches in a
-  popup (↑/↓ to move, Enter opens the highlighted result, Enter with none
-  highlighted or Cmd/Ctrl-Enter opens the full `/search` page, Esc closes).
-  Index served at `/search.json`; ranking shared with `/search` in
-  `static/search-rank.js`.
-
-### Changed
 - Dashboard Quality section (`/req42/quality`): each quality requirement now
   shows its ISO 25010 attribute, priority and Q42 quality scenario (source, stimulus,
   environment, response, measure), and its title links to the page. Titles in
@@ -643,42 +737,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
   goals* (1.2) are the highest-priority quality requirements. The QR template
   title placeholder, metamodel naming, capture workflow and arc42 anchor say so;
   no separate `quality-goal` field and no quality-tree view are planned.
-
-### Added
-- arc42 Deployment View (A3), Runtime View (A4), Crosscutting Concepts (A5):
-  content types **deployment node** (`DN`, `wiki/deployment-nodes/`), **runtime
-  scenario** (`RS`, `wiki/runtime-scenarios/`), **crosscutting concept** (`CC`,
-  `wiki/concepts/`) with templates; `/arc42/deployment` (one lifecycle-marked diagram),
-  `/arc42/runtime`, `/arc42/concepts`; sequence diagram and `uses:` consistency
-  hints on scenario pages, deployment subtree on node pages; *Governed by*,
-  *Deployed on*, *Takes part in*, *Replaced by* / *Replaces* panels. Metamodel
-  relations `applies-to`, `steps`, `hosts`, `connects`; projections
-  `sequence-diagram`, `deployment-diagram`, `governed-by`; rule
-  `runtime-matches-uses`. (DR-010)
-- `state: current | target` and `superseded-by:` on every architecture page
-  (A2–A5), so today's landscape and the target live side by side. (DR-010)
-- arc42 diagrams drop nothing silently: malformed `steps:` / `connects:` entries,
-  empty or dangling ends, cross-state edges and non-block `hosts:` show as hints
-  on the scenario page, the node page and `/arc42/deployment`. Concept
-  `category` matches ignoring case; an unknown value is shown. Plain-text step
-  ends keep `/`. The `connects:` note appears on the edge label.
-- `state: outdated | current | planned | target`. The deployment and
-  building-block views draw all states in one picture: current plain, planned
-  and target dashed, outdated or deprecated grey, a dotted *replaced by* edge,
-  with a legend. Decision records show *Replaced by* / *Replaces*. DR-004
-  amended: historical architecture stays on record. (DR-010)
-- arc42 Building Block View (A2): content type **building block** (`BB`,
-  `wiki/building-blocks/`, `_templates/building-block.md`) — one page per block,
-  levels via `parent:`, dependencies via `uses:`, `decisions:`, `location`;
-  `/arc42/building-blocks` with the level tree and the level-1 white box; block
-  pages with their projected white box. New `arc42` anchor. (DR-009)
-- `drivers:` on decision records and building blocks: the goals, use cases, FRs,
-  QRs and constraints they rest on; requirement pages show the inverse as
-  **Addressed by**. Metamodel relations `drivers`, `uses`, `shaped-by`;
-  projections `bb-tree`, `whitebox`, `addressed-by`. Building blocks are a
-  layer in the glossary term network.
-
-### Changed
 - req42 block 04 is now named **Functional Requirements** everywhere (the 2026
   edition of req42 renamed it from "Product Backlog"; "backlog" is reserved for
   a ranked projection over the hierarchy, never stored). Touches `CLAUDE.md`,
@@ -688,68 +746,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
   page and breadcrumb titles, Python and CSS identifiers, tests. Stale type
   lists in `capture.md` and the skill (user story / feature as separate types)
   corrected to the one-type model. (Harvested from isaqb-atrium.)
-
-### Added
-- `_system/metamodel/`: the wiki's metamodel made explicit (DR-035). A
-  framework-agnostic meta-meta language (`meta-metamodel.md`: type, relation,
-  framework, projection, anchor, altitude-scale, rule) and its instances as one
-  markdown page each with machine-readable frontmatter: 14 types, 12 relations,
-  3 frameworks (req42 / arc42 / commons, 18 sections), 6 projections, an
-  altitude scale that records the open use-case ↔ epic question, 3 rules.
-  `_system/scripts/metamodel-lint.py` diffs it against `_templates/`, the wiki
-  folders, the anchors and the dashboard catalog; shipped as a product path.
-  (Harvested from isaqb-atrium.)
-- Dashboard `/metamodel` (menu, footer, `/help`): the metamodel explained — the
-  types as a cytoscape network grouped by section with the relations as
-  labelled arrows, and tables for types (definition, fields, a live example page
-  from the vault), relations, projections, the granularity scale with its open
-  use-case ↔ epic question, rules and the meta-meta language. Read live from
-  `_system/metamodel/` (`metamodel.py`); mounted into the container. Colour
-  tokens for the types the term network has none for. (Harvested from
-  isaqb-atrium.)
-- `new-project.sh migrate-decisions` / `make migrate-decisions TARGET=<dir>`:
-  moves an older project's own ADRs from `_system/adr/` to
-  `wiki/decisions/DR-NNN` (same number, `aliases: [ADR-NNNN]`, MADR sections),
-  drops the inherited ADR-0001 to 0003, rewrites links and the index, and
-  removes `_system/adr/`, uncommitted for review. `sync` refuses a project
-  that still has `_system/adr/` and names the command. (DR-034)
-- Decision records as a content type: `wiki/decisions/`, IDs `DR-NNN`,
-  template `_templates/decision-record.md`, shape per the new `[[MADR]]` anchor
-  (`_system/anchors/madr.md`). Fields `kind` (architecture | business |
-  undefined), `decided`, optional `decision-makers` / `consulted` / `informed`,
-  `amends`, `superseded-by`. (FR-009, DR-034)
-- `CLAUDE.md` convention **Decisions**: a record qualifies only if it is
-  cross-cutting, expensive to reverse and a real choice among named
-  alternatives; standing rules are requirements, field additions and renames
-  are changelog entries. Replaces "never invent fields without an ADR". (DR-034)
-- Dashboard: section C7 *Decisions* in Commons at `/decisions`, filterable by
-  kind and searchable by former ADR number. (FR-009)
-- Dashboard: an optional `/about` page. `about:` in `_system/wiki.yaml` names a
-  markdown page under `docs/` (e.g. a brand guide); the hero mark and a text
-  link under the tagline lead there, and the files it links to under `docs/`
-  (`../` included) are served with it. `about_label:` sets the link text.
-  `docs/` is mounted read-only; paths leading out of it, by `..` or by symlink,
-  are refused. Harvested from isaqb-atrium.
-- `new-project.sh harvest` / `make harvest TARGET=<dir>`: the way back from a
-  spawned project. Diffs the product paths into a git-applicable patch here,
-  lists the project's new `wiki/` folders and its own ADRs with the next free
-  number; writes nothing else. Documented in the skill, the guide and the
-  READMEs (DR-031 amendment).
-- `_system/scripts/new-project.sh` and the `new-project` skill: create a fresh
-  wiki from this one (`new`) carrying the method files and none of the content,
-  or refresh those method files in a wiki created that way (`sync`). ADRs are
-  inherited on creation and never synced. Tested by
-  `_system/scripts/test-new-project.sh`. (DR-031, resolves ISS-006)
-- `make new TARGET=<dir> NAME="<System>" [TAGLINE="..."]` and
-  `make sync TARGET=<dir>`, wrapping the script.
-- `CHANGELOG.md` (this file), shipped with every project.
-- Dashboard: Configure dialog (facilitator only) writes a hide list to
-  `_system/dashboard.yaml`, which is hand-editable; hidden sections keep their
-  routes and search hits. `make new` creates the file, `make sync` leaves it
-  alone. The dashboard is no longer strictly read-only: this is the one file it
-  writes. (DR-033)
-
-### Changed
 - A spawned project inherits no decision records (before: ADR-0001 to 0003);
   `wiki/decisions/` starts empty, `make sync` and `make harvest` no longer
   handle `_system/adr/`, and harvest lists the project's decision records
@@ -768,23 +764,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
   with a thick type-coloured frame, styled from the theme tokens in both
   themes; neighbour labels show ID plus a clipped title with the full title on
   hover; no overlapping boxes after expanding a layer.
-
-### Fixed
-- The Domain Terms tile in Commons is clickable as a whole, like its neighbours,
-  and still offers the term network link.
-- Decision and issue titles wrap, so a long one no longer pushes the Status
-  column out of the table.
-- Dashboard: the data-model class diagram drew a title with an umlaut as a
-  broken identifier (`Durchführungsart` → `DurchfHrungsart`). Identifiers are
-  now transliterated (ä→ae, ö→oe, ü→ue, ß→ss, other diacritics stripped) and
-  every class whose identifier differs from its title carries the title as a
-  mermaid class label, so multi-word titles read as written too. Harvested
-  from isaqb-atrium.
-- The Obsidian vault settings (`.obsidian/`, excluded files and themes) now
-  ship with a spawned project; the guide had relied on them without the
-  allow-list carrying them.
-
-### Changed
 - Dashboard follows the Systems42 sections diagram: one section catalog with
   three areas (Requirements, Architecture, Commons) and eighteen sections
   replaces the eleven req42-ordered home tiles. (DR-033)
@@ -819,3 +798,39 @@ Unreleased changes sit at the top until the next Starter Kit release.
   `wiki/decisions/` with their numbers (ADR-NNNN → DR-NNN, `aliases:
   [ADR-NNNN]`). (DR-034)
 - Dashboard placeholder artwork `etsu-logo.png` and `etsu-favicon.png`.
+
+### Fixed
+- The dashboard did not start in Docker. The anchors folder (FR-035) had no
+  mount and no variable, so the container stopped at startup while `make dev`
+  still said it was running. The anchors are now mounted at `/anchors`, and
+  `make dev` reports a container that stopped, with the end of its log.
+- `/metamodel`: a row opened by its address (`#type-goal`, `#anchor-madr`)
+  stops below the sticky header instead of under it.
+- Vision & Goals: the goal coverage matrix stays inside its card. With many
+  functional requirements it scrolls inside the card, the goal column stays put,
+  and the page no longer scrolls sideways. Goal titles read in page ink instead
+  of the browser's default link blue. The matrix lead no longer cites DR-018
+  and DR-011, which this wiki does not have.
+- `/goals`: the vision card showed only the first paragraph under `## Vision`,
+  so a vision that opened with a note (`> …`) showed the note and nothing else.
+  It now shows every prose paragraph and skips notes, comments and the
+  template's hints. Each goal title links to its page, and the Vision node of
+  the goal tree is clickable. `tests/test_vision_card.py`.
+- Callouts with no title on the marker line (`> [!note]` followed by the
+  text) showed their first text line as a bold label with a stray `>`. They
+  now show the type as the label ("Note", "Assumption") and the text below.
+  This affected GOAL-003 to GOAL-007, CON-001 and five stakeholder pages.
+  `tests/test_callouts.py`.
+- The Domain Terms tile in Commons is clickable as a whole, like its neighbours,
+  and still offers the term network link.
+- Decision and issue titles wrap, so a long one no longer pushes the Status
+  column out of the table.
+- Dashboard: the data-model class diagram drew a title with an umlaut as a
+  broken identifier (`Durchführungsart` → `DurchfHrungsart`). Identifiers are
+  now transliterated (ä→ae, ö→oe, ü→ue, ß→ss, other diacritics stripped) and
+  every class whose identifier differs from its title carries the title as a
+  mermaid class label, so multi-word titles read as written too. Harvested
+  from isaqb-atrium.
+- The Obsidian vault settings (`.obsidian/`, excluded files and themes) now
+  ship with a spawned project; the guide had relied on them without the
+  allow-list carrying them.
