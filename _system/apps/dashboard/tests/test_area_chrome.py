@@ -1,10 +1,13 @@
 """The area colour bar under the topbar: present on area and section pages,
-absent on home, ADRs and help; hidden areas lose it. No pytest.
+absent on home, ADRs and help; hidden areas lose it. Colour is never the only
+cue: wherever an area colour shows, text names the same area (FR-069, #242).
+No pytest.
 
 Run from the dashboard dir:
     .venv/bin/python tests/test_area_chrome.py
 """
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -55,7 +58,30 @@ def test_hidden_area_has_no_bar_but_still_renders():
     session.set_view([])
 
 
+def test_colour_is_never_the_only_cue():
+    """Under tritanopia req green and fuse teal look alike (#242), so every
+    colour use needs a text label for the same area."""
+    import catalog
+    session.set_view([])
+    letter = {"requirements": "R", "architecture": "A", "commons": "C"}
+    pages = [(a["href"], a) for a in catalog.AREAS]
+    pages += [(s["href"], catalog.AREA_BY_KEY[s["area"]]) for s in catalog.SECTIONS
+              if s["scope"] == "in" and not s["href"].startswith("/section/")]
+    for href, area in pages:
+        body = _get(href)
+        bar = re.search(r'class="area-bar area-bar-(\w+)"', body)
+        assert bar and [bar.group(1)] == area["colors"], href
+        crumbs = re.search(r'<nav class="crumbs">(.*?)</nav>', body, re.S)
+        assert crumbs and area["label"] in crumbs.group(1), href     # the bar's area, in words
+    home = _get("/")
+    for a in catalog.AREAS:                                          # home tiles: colour + area name
+        assert f'eyebrow-{a["colors"][0]}">{a["key"]}</span>' in home, a["key"]
+    for s in catalog.SECTIONS:                                       # view dialog chips show the ID
+        assert s["id"][0] == letter[s["area"]], s["id"]
+
+
 if __name__ == "__main__":
     test_bar_on_section_and_area_pages_only()
     test_hidden_area_has_no_bar_but_still_renders()
+    test_colour_is_never_the_only_cue()
     print("OK: area chrome")
