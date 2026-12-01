@@ -111,10 +111,10 @@ def test_req42_block_leads_are_populated():
     # blank and a dangling em-dash). Each must show "<Title> — section
     # <id>." with no gap before the dash.
     for slug, num, title in (
-        ("scope", "C3", "Scope &amp; Context"),
-        ("models", "R4", "Supporting Models"),
-        ("quality", "C1", "Quality Requirements"),
-        ("constraints", "C2", "Constraints"),
+        ("scope", "C1", "Scope &amp; Context"),
+        ("models", "R3", "Supporting Models"),
+        ("quality", "C2", "Quality Requirements"),
+        ("constraints", "C3", "Constraints"),
     ):
         body = app.app.test_client().get(f"/req42/{slug}").get_data(as_text=True)
         assert f"{title} — section {num}." in body, (slug, body[:400])
@@ -141,4 +141,4 @@ if __name__ == "__main__":
     test_req42_block_leads_are_populated()
     test_tile_unit_lines_agree_with_their_numbers()
     print(f"OK: {len(GET_ROUTES)} routes render on the populated fixture vault; "
-          f"no empty labels, no dangling leads, all 18 section titles present on the area pages")
+          f"no empty labels, no dangling leads, all {len(app.catalog.SECTIONS)} section titles present on the area pages")

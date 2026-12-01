@@ -18,7 +18,7 @@ REPO = HERE.parents[2]
 STATUSES = ["", "all", "open", "closed", "in-progress", "resolved", "wontfix"]
 CATEGORIES = ["", "requirements", "method", "content"]
 SEVERITIES = ["", "major", "minor"]
-SECTIONS = ["", "C1", "C2", "C4"]
+SECTIONS = ["", "C2", "C3", "C4"]
 OWNERS = ["", "none", "Gernot Starke", "STK-001-produktverantwortliche"]
 
 

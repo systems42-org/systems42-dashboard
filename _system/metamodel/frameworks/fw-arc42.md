@@ -16,4 +16,4 @@ blocks:
 
 The architecture cabinet: A1 [[type-solution-strategy]], A2 [[type-building-block]],
 A3 [[type-deployment-node]], A4 [[type-runtime-scenario]], A5
-[[type-crosscutting-concept]]. Section 9 (decisions) lives in commons C7.
+[[type-crosscutting-concept]]. Section 9 (decisions) lives in commons C6.

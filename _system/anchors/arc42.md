@@ -19,16 +19,16 @@ the architecture-only sections 4–8 as one content type each.
 | arc42 | Here |
 |-------|------|
 | 1 Introduction & Goals | commons: goals, quality goals, stakeholders |
-| 2 Constraints | commons C2 |
-| 3 Context & Scope | commons C3 — one context for requirements and architecture; technical interfaces are external interfaces |
+| 2 Constraints | commons C3 |
+| 3 Context & Scope | commons C1 — one context for requirements and architecture; technical interfaces are external interfaces |
 | 4 Solution Strategy | A1 — `solution-strategy` pages |
 | 5 Building Block View | **A2 — `building-block` pages** |
 | 6 Runtime View | A4 — `runtime-scenario` pages |
 | 7 Deployment View | A3 — `deployment-node` pages |
 | 8 Crosscutting Concepts | A5 — `crosscutting-concept` pages |
-| 9 Architecture Decisions | commons C7 — decision records with `kind: architecture` |
-| 10 Quality Requirements | commons C1 |
-| 11 Risks & Technical Debt | commons C6 (issues) |
+| 9 Architecture Decisions | commons C6 — decision records with `kind: architecture` |
+| 10 Quality Requirements | commons C2 |
+| 11 Risks & Technical Debt | commons C7 (issues) |
 | 12 Glossary | commons C5 |
 
 ## Building Block View (section 5) in short

@@ -69,9 +69,9 @@ def test_one_helper():
 
 def test_section_tile_and_section_filter_agree():
     commons = _get("/commons")
-    tile = commons[commons.index('id="tile-c1"'):commons.index('id="tile-c2"')]
+    tile = commons[commons.index('id="tile-c2"'):commons.index('id="tile-c3"')]
     assert "3 open issues" in tile, tile
-    assert _ids("?section=C1") == OPEN
+    assert _ids("?section=C2") == OPEN
 
 
 def test_issue_list_counts_and_filters_them_as_open():

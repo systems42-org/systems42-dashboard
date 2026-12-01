@@ -8,7 +8,7 @@ folder: wiki/issues
 template: _templates/issue.md
 label: Issue
 label_de: Offener Punkt
-block: C6
+block: C7
 lifecycle: issue
 stereotypes: []
 naming: "the open question in one line"

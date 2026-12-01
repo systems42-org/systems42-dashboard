@@ -42,7 +42,7 @@ A kind of page the wiki stores: one folder, one template, one ID prefix.
 | `folder` | where instances live, e.g. `wiki/functional-requirements` |
 | `template` | the `_templates/` file instances are written from |
 | `label`, `label_de` | English and German display names |
-| `block` | the framework block it belongs to (`R3`, `C4`, …) or `null` |
+| `block` | the framework block it belongs to (`R2`, `C4`, …) or `null` |
 | `lifecycle` | which status list applies: `content`, `issue`, `source` |
 | `stereotypes` | closed list of sub-kinds inside the one type, or `[]` |
 | `naming` | title grammar, in words |
@@ -99,7 +99,7 @@ The metamodel does not duplicate anchors; type pages reference them by alias.
 A subclass of a type: it adds fields and defines the page body. One file per
 notation is both the definition and the page template, so there is no second
 copy. Built-in notations ship in `_system/metamodel/notations/`; a project's
-own live in `_system/notations/`, which sync never overwrites and harvest never
+own live in `custom/notations/`, which sync never overwrites and harvest never
 carries back. A new notation needs no change to the metamodel (DR-038).
 
 | key | meaning |

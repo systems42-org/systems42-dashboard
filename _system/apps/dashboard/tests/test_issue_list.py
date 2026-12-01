@@ -109,10 +109,10 @@ def test_filters_combine():
 
 def test_section_filter_from_pr_13_keeps_working():
     # a section's open issue count opens the list with the open issues of that section
-    assert _ids("?section=C1") == ["ISS-001"]
-    assert _ids("?section=C1&status=all") == ["ISS-001", "ISS-003"]
-    assert _ids("?section=C1&severity=minor&status=all") == ["ISS-003"]
-    assert re.search(r'data-sections="[^"]*\bC1\b', _row(_body(), "ISS-001"))
+    assert _ids("?section=C2") == ["ISS-001"]
+    assert _ids("?section=C2&status=all") == ["ISS-001", "ISS-003"]
+    assert _ids("?section=C2&severity=minor&status=all") == ["ISS-003"]
+    assert re.search(r'data-sections="[^"]*\bC2\b', _row(_body(), "ISS-001"))
 
 
 def test_former_filter_parameter_still_opens_the_open_issues():
@@ -156,7 +156,7 @@ def test_filter_controls_show_the_address():
     for name in ("status", "category", "severity", "section", "owner"):
         assert f'name="{name}"' in form.group(1), name
     # section names come from the catalog
-    assert f'>{app.catalog.SECTION_BY_ID["C1"]["title"]}</option>' in form.group(1)
+    assert f'>{app.catalog.SECTION_BY_ID["C2"]["title"]}</option>' in form.group(1)
 
 
 if __name__ == "__main__":

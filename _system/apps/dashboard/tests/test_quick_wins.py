@@ -3,7 +3,7 @@
 - FR-020: a wiki page's path is Home › area › section › page, following where
   the page belongs (never "Search"). Pages outside the sections show
   Home › page.
-- FR-017: one name per section everywhere (C5 "Domain Terms", C6 "Issues").
+- FR-017: one name per section everywhere (C5 "Domain Terms", C7 "Risks & Assumptions").
 - FR-018: the center tile shows the last 4 changes, links to a changes page
   and carries no page count.
 - FR-019: a section's open issue count opens the issue list with only those
@@ -104,11 +104,11 @@ def test_pages_outside_sections_show_home_and_page():
 
 def test_one_name_per_section():
     assert app.catalog.SECTION_BY_ID["C5"]["title"] == "Domain Terms"
-    assert app.catalog.SECTION_BY_ID["C6"]["title"] == "Issues"
+    assert app.catalog.SECTION_BY_ID["C7"]["title"] == "Risks & Assumptions"
     home = client.get("/").get_data(as_text=True)
     nav = re.search(r'<nav class="mainnav".*?</nav>', home, re.S).group(0)
-    assert ">Domain Terms<" in nav and ">Issues<" in nav and "Glossary" not in nav
-    assert "Risks &amp; Assumptions" not in home and "Risks & Assumptions" not in home
+    assert ">Domain Terms<" in nav and ">Risks &amp; Assumptions<" in nav and "Glossary" not in nav
+    assert ">Issues<" not in home
     body = client.get("/domain-terms").get_data(as_text=True)
     assert _crumbs(body) == "Home › Commons › Domain Terms", _crumbs(body)
     assert '<h1 class="page-h1">Domain Terms' in body
@@ -117,7 +117,7 @@ def test_one_name_per_section():
 
 
 def test_data_model_path_names_its_section_from_the_catalog():
-    sec = app.catalog.SECTION_BY_ID["R4"]
+    sec = app.catalog.SECTION_BY_ID["R3"]
     body = client.get("/entity-diagram").get_data(as_text=True)
     assert _crumbs(body) == f"Home › Requirements › {sec['title']} › Entity diagram", _crumbs(body)
     assert f'<a href="{app.catalog.section_href(sec)}">{sec["title"]}</a>' in body
@@ -142,8 +142,8 @@ def test_changes_page_lists_every_page_newest_first():
 
 def test_section_open_issue_count_opens_only_those_issues():
     body = client.get("/commons").get_data(as_text=True)
-    assert 'href="/issues?section=C1"' in body and 'href="/issues?section=C2"' in body
-    body = client.get("/issues?section=C1").get_data(as_text=True)
+    assert 'href="/issues?section=C2"' in body and 'href="/issues?section=C3"' in body
+    body = client.get("/issues?section=C2").get_data(as_text=True)
     rows = re.findall(r'<tr class="issue-row" data-id="([^"]+)"', body)
     assert rows == ["ISS-001"], rows
     assert "Quality Requirements" in body and 'href="/issues"' in body
@@ -161,11 +161,11 @@ def test_404_has_header_and_footer():
 
 
 def test_header_marks_its_entry_on_every_page_it_covers():
-    for path, entry in (("/page/issues/ISS-001-about-qr", "Issues"),
+    for path, entry in (("/page/issues/ISS-001-about-qr", "Risks &amp; Assumptions"),
                         ("/page/decisions/DR-001-choice", "Decisions"),
                         ("/page/domain-terms/DT-001-term", "Domain Terms"),
                         ("/graph/domain-terms", "Domain Terms"),
-                        ("/issues?section=C1", "Issues")):
+                        ("/issues?section=C2", "Risks &amp; Assumptions")):
         cur = _current(client.get(path).get_data(as_text=True))
         assert cur == [entry], (path, cur)
     cur = _current(client.get("/page/quality-requirements/QR-001-fast").get_data(as_text=True))

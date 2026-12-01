@@ -8,7 +8,7 @@ folder: wiki/decisions
 template: _templates/decision-record.md
 label: Decision record
 label_de: Entscheidung
-block: C7
+block: C6
 lifecycle: content
 stereotypes: []
 naming: "the decision, as an active statement"
@@ -32,4 +32,4 @@ A choice among named alternatives that is **cross-cutting**, **expensive to
 reverse** and **a real choice** — all three tests from [[MADR]]. A standing rule
 or wanted capability is a requirement (FR, QR, CON) instead; a field addition,
 rename or naming convention is a `CHANGELOG.md` entry. `kind: architecture`
-records are the arc42 section 9 slice; both kinds live in commons block C7.
+records are the arc42 section 9 slice; both kinds live in commons block C6.

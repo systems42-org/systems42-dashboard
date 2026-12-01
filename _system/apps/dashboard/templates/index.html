@@ -89,7 +89,7 @@
   {% endif %}
   </a>
   <ul class="area-sections">
-    {# a section with a page of its own links there; one without (R2, A1-A5) links to its tile on the area page.
+    {# a section with a page of its own links there; one without (R4, A1-A5) links to its tile on the area page.
        A captured section shows its section tile's count (FR-018). #}
     {% for s in a.sections %}<li class="area-section{% if s.scope != 'in' %} is-out{% endif %}"><a class="area-section-link" href="{{ s.href or (a.href ~ '#tile-' ~ s.id|lower) }}"><code class="ml-id">{{ s.id }}</code> {{ s.title }}{% if s.count is defined %}<span class="area-section-count" title="{{ plural(s.count, s.unit, s.unit_many) }}">{{ s.count }}</span>{% endif %}</a></li>{% endfor %}
   </ul>

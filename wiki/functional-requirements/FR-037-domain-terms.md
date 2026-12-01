@@ -4,7 +4,7 @@ type: functional-requirement
 title: Domain terms
 status: draft
 created: 2026-11-14
-updated: 2026-11-14
+updated: 2026-12-01
 sources: ["[[SRC-025-domain-terms-and-their-two-views]]", "[[SRC-026-grilling-session-on-domain-terms]]"]
 related: ["[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[FR-003-related-words-from-aliases-and-glossary]]", "[[FR-017-browse-by-area-and-section]]", "[[STK-001-readers]]"]
 tags: ["functional-requirement", "domain-terms"]
@@ -31,7 +31,7 @@ Systems42 plans one type, Domain Term, for what are now glossary terms and data-
 These rules hold for every feature below:
 
 - **One set of terms.** The list, the term pages and both views read the same domain terms.
-- **Where they sit.** Domain Terms (C5) holds the list, the term pages and the terminology network. The data model, that is the entity diagram over the structured terms, stays in Supporting Models (R4). The two views link to each other.
+- **Where they sit.** Domain Terms (C5) holds the list, the term pages and the terminology network. The data model, that is the entity diagram over the structured terms, stays in Supporting Models (R3). The two views link to each other.
 - **Bridge until Systems42 has the type.** Until then, the dashboard shows glossary terms and data-model entities as one set of domain terms: a glossary term counts as a term without kind, a data-model entity as `entity`. Once Systems42 has the type, the dashboard reads it directly and the bridge goes. The wiki files are never changed by the dashboard.
 - **Found by search.** Search finds a term by its name and its aliases ([[FR-003-related-words-from-aliases-and-glossary]]).
 

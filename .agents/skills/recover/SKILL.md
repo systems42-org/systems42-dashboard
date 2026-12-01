@@ -19,7 +19,9 @@ Run `_system/workflows/recover.md` in full for one scope.
 
 1. Take the scope the human names: a repository, or a path in one. Note the
    one feature or building block they want one level deeper, if any. Ask for
-   the scope only if they named none.
+   the scope only if they named none. Before reading the code, compare the
+   revision with the default branch and, if it is behind, ask the human
+   whether to update or stay.
 2. Read what the wiki already holds for the scope before reading the code.
 3. Work top-down to the depth limit. Write abstractions, never copies of code
    or comments; code names appear only as evidence.

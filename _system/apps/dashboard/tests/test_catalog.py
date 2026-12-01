@@ -1,4 +1,4 @@
-"""Catalog contract: three areas, the eighteen sections this repository's
+"""Catalog contract: three areas, the seventeen sections this repository's
 metamodel declares (FR-044), every wiki folder owned by exactly one section.
 No pytest.
 
@@ -25,12 +25,12 @@ def test_three_areas_in_diagram_order():
     assert [a["colors"] for a in catalog.AREAS] == [["req"], ["arc"], ["fuse"]]
 
 
-def test_eighteen_sections_with_diagram_ids():
+def test_seventeen_sections_with_diagram_ids():
     ids = [s["id"] for s in catalog.SECTIONS]
-    assert ids == ["R1", "R2", "R3", "R4", "R5", "R6",
+    assert ids == ["R1", "R2", "R3", "R4", "R5",
                    "A1", "A2", "A3", "A4", "A5",
                    "C1", "C2", "C3", "C4", "C5", "C6", "C7"], ids
-    assert len(set(ids)) == 18
+    assert len(set(ids)) == 17
     for s in catalog.SECTIONS:
         assert s["area"] in catalog.AREA_BY_KEY, s["id"]
         assert s["scope"] in ("in", "out", "planned"), s["id"]
@@ -58,7 +58,7 @@ def test_sections_are_the_metamodel_blocks():
         assert (s["title"], s["folders"], s["scope"], s["area"]) == \
             (b["title"], b["folders"], b["scope"], b["area"]), sid
     # use cases are functional requirements in use-case notation (meta DR-038)
-    assert catalog.SECTION_BY_ID["R3"]["folders"] == ["functional-requirements"]
+    assert catalog.SECTION_BY_ID["R2"]["folders"] == ["functional-requirements"]
 
 
 def test_architecture_a1_to_a5_live():
@@ -74,7 +74,7 @@ def test_architecture_a1_to_a5_live():
 
 
 def test_out_of_scope_sections_have_no_folders_or_route():
-    for sid in ("R2", "R5", "R6"):
+    for sid in ("R4", "R5"):
         s = catalog.SECTION_BY_ID[sid]
         assert s["scope"] == "out" and s["folders"] == [] and s["href"] is None and s["note"]
 
@@ -82,14 +82,14 @@ def test_out_of_scope_sections_have_no_folders_or_route():
 def test_routes_are_unchanged():
     by_id = catalog.SECTION_BY_ID
     assert by_id["R1"]["href"] == "/goals"
-    assert by_id["R3"]["href"] == "/req42/functional-requirements" and by_id["R3"]["slug"] == "functional-requirements"
-    assert by_id["R4"]["href"] == "/req42/models" and by_id["R4"]["slug"] == "models"
-    assert by_id["C1"]["href"] == "/req42/quality" and by_id["C1"]["slug"] == "quality"
-    assert by_id["C2"]["href"] == "/req42/constraints" and by_id["C2"]["slug"] == "constraints"
-    assert by_id["C3"]["href"] == "/req42/scope" and by_id["C3"]["slug"] == "scope"
+    assert by_id["R2"]["href"] == "/req42/functional-requirements" and by_id["R2"]["slug"] == "functional-requirements"
+    assert by_id["R3"]["href"] == "/req42/models" and by_id["R3"]["slug"] == "models"
+    assert by_id["C2"]["href"] == "/req42/quality" and by_id["C2"]["slug"] == "quality"
+    assert by_id["C3"]["href"] == "/req42/constraints" and by_id["C3"]["slug"] == "constraints"
+    assert by_id["C1"]["href"] == "/req42/scope" and by_id["C1"]["slug"] == "scope"
     assert by_id["C4"]["href"] == "/stakeholders"
     assert by_id["C5"]["href"] == "/domain-terms"
-    assert by_id["C6"]["href"] == "/issues"
+    assert by_id["C7"]["href"] == "/issues"
     assert set(catalog.SECTION_BY_SLUG) == {"functional-requirements", "models", "quality", "constraints", "scope",
                                            "strategy", "building-blocks", "deployment", "runtime", "concepts"}
 
@@ -97,7 +97,7 @@ def test_routes_are_unchanged():
 def test_lookups():
     assert catalog.section_for_folder("stakeholders")["id"] == "C4"
     assert catalog.section_for_folder("domain-terms")["id"] == "C5"
-    assert catalog.section_for_folder("activity-models")["id"] == "R4"
+    assert catalog.section_for_folder("activity-models")["id"] == "R3"
     assert catalog.area_for_folder("external-interfaces")["key"] == "commons"
     assert catalog.area_for_folder("nope") is None
     assert catalog.area_for_path("/req42/functional-requirements")["key"] == "requirements"
@@ -116,7 +116,7 @@ def test_lookups():
 
 if __name__ == "__main__":
     test_three_areas_in_diagram_order()
-    test_eighteen_sections_with_diagram_ids()
+    test_seventeen_sections_with_diagram_ids()
     test_every_wiki_folder_belongs_to_exactly_one_section()
     test_sections_are_the_metamodel_blocks()
     test_architecture_a1_to_a5_live()

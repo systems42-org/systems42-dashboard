@@ -8,7 +8,7 @@ The *middle column* between them shows what the agent did: the vault's state,
 the latest changes, the open issues, and a link to the decisions. Click an area to open its page; each page shows that cabinet's
 sections as tiles; a tile opens the section's list; a list opens the page.
 
-**Tiles.** Each tile carries its section ID (R1…R6, A1…A5, C1…C7), a count, a
+**Tiles.** Each tile carries its section ID (R1…R5, A1…A5, C1…C7), a count, a
 **Maturity** bar (draft → review → accepted → deprecated) and, where open
 issues point at pages of that section, a flag with their number.
 
@@ -60,18 +60,17 @@ uv, Python or terminal).
 
 {{DIAGRAM}}
 
-**req42** (R1–R6) holds the requirements side: Vision & Goals, Functional
-Requirements and Supporting Models are captured here; Resources, Team and
+**req42** (R1–R5) holds the requirements side: Vision & Goals, Functional
+Requirements and Supporting Models are captured here; Resources & Team(s) and
 Roadmap are deliberately left to the organisation.
 
 **arc42** (A1–A5) holds the architecture side: Solution Strategy, Building
 Block, Deployment and Runtime views and Crosscutting Concepts.
 
-**Commons** (C1–C7) are the sections both sides depend on: Quality
-Requirements, Constraints, Scope & Context, Stakeholders, Domain Terms,
-Issues and Decisions. Architecture and business decisions share
-one list there, filterable by kind; the diagram still draws architecture
-decisions as A6.
+**Commons** (C1–C7) are the sections both sides depend on:
+Scope & Context, Quality Requirements, Constraints, Stakeholders, Domain
+Terms, Decisions, and Risks & Assumptions (the Issues). Architecture and
+business decisions share one list there, filterable by kind.
 
 ## The metamodel
 

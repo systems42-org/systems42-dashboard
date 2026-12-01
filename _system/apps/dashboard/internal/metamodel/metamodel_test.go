@@ -67,9 +67,9 @@ func TestCatalogFromRepoMetamodel(t *testing.T) {
 		t.Fatalf("domain-terms should map to C5, got %+v (%v)", s, ok)
 	}
 
-	// Longest href match: /req42/functional-requirements -> R3, /req42 -> requirements area only
-	if s, ok := cat.SectionForPath("/req42/functional-requirements"); !ok || s.ID != "R3" {
-		t.Fatalf("expected R3 for /req42/functional-requirements, got %+v (%v)", s, ok)
+	// Longest href match: /req42/functional-requirements -> R2, /req42 -> requirements area only
+	if s, ok := cat.SectionForPath("/req42/functional-requirements"); !ok || s.ID != "R2" {
+		t.Fatalf("expected R2 for /req42/functional-requirements, got %+v (%v)", s, ok)
 	}
 	if a, ok := cat.AreaForPath("/req42"); !ok || a.Key != "requirements" {
 		t.Fatalf("expected requirements for /req42, got %+v (%v)", a, ok)
@@ -103,8 +103,8 @@ func TestAnchorsVocabAndSectionHref(t *testing.T) {
 	}
 
 	cat := BuildCatalog(r.Blocks())
-	if href := SectionHref(cat.ByID["C6"]); href != "/issues" {
-		t.Fatalf("SectionHref(C6) = %q, want /issues", href)
+	if href := SectionHref(cat.ByID["C7"]); href != "/issues" {
+		t.Fatalf("SectionHref(C7) = %q, want /issues", href)
 	}
 	if href := SectionHref(Section{ID: "X9", Area: "requirements"}); href != "/req42#tile-x9" {
 		t.Fatalf("SectionHref(X9) = %q, want /req42#tile-x9", href)

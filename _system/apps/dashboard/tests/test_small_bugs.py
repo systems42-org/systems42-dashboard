@@ -144,8 +144,8 @@ def test_metamodel_route_link_stays_on_the_site():
 def test_issue_section_filter_ignores_case():
     def ids(q):
         return set(re.findall(r"ISS-00\d", client.get(f"/issues?section={q}").get_data(as_text=True)))
-    assert ids("C2") == {"ISS-001"}, ids("C2")
-    assert ids("c2") == {"ISS-001"}, ids("c2")
+    assert ids("C3") == {"ISS-001"}, ids("C3")
+    assert ids("c3") == {"ISS-001"}, ids("c3")
 
 
 def _launcher_run(root, bin_dir, *args):
