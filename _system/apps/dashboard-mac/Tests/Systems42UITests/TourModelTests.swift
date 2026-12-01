@@ -435,7 +435,7 @@ private func folder(of type: String, in s: WikiSession) -> String? {
         }
         #expect(headings[1] == ["Three loops"])
         let second = headings[2] ?? []
-        #expect(Array(second.prefix(3)) == ["Capture", "Inspect", "Clarify"])
+        #expect(Array(second.prefix(3)) == ["Capture", "Inspect", "Resolve"])
         #expect(second.count == 4)
     }
 }

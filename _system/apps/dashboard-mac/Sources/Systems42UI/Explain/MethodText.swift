@@ -1,12 +1,10 @@
 /// The text of the Method window (FR-011).
 /// Wording copied from `_system/apps/dashboard/templates/method.html`, the dashboard's /method page.
-/// The dashboard adds a link to the open Clarify issue there. This text has none, because
-/// it would need that issue's id here (CON-006).
 public enum MethodText {
     public static let markdown = """
     # Three loops
 
-    Three loops write and maintain the pages of this wiki: capture, inspect and clarify. The AI does the bookkeeping. Humans supply the sources and decide.
+    Three loops write and maintain the pages of this wiki: capture, inspect and resolve. The AI does the bookkeeping. Humans supply the sources and decide.
 
     ## Capture
 
@@ -20,12 +18,14 @@ public enum MethodText {
 
     **In:** the pages as they stand. **Out:** findings, as questions.
 
-    ## Clarify
+    ## Resolve
 
-    Being defined by the Systems42 team.
+    A human picks an open Issue, discusses it with the AI and decides it. The AI applies the decision to the pages or their rules. The Issue ends resolved, or wontfix when the human decides not to act on it.
+
+    **In:** an open Issue. **Out:** the decision, applied to the pages, and the Issue closed.
 
     ## How they feed each other
 
-    Capture and inspect feed clarify with the questions they raise. Clarify feeds the pages, and the next capture and inspection start from those pages.
+    Capture and inspect feed resolve with the questions they raise. Resolve feeds the pages, and the next capture and inspection start from those pages.
     """
 }

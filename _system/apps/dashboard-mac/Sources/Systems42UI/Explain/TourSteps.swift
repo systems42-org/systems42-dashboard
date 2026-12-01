@@ -67,6 +67,6 @@ public enum TourSteps {
         TourStep(
             id: "tour-method",
             title: "How this wiki came about",
-            text: "Three loops, capture, inspect and clarify, write and maintain these pages. Open The Method to read how."),
+            text: "Three loops, capture, inspect and resolve, write and maintain these pages. Open The Method to read how."),
     ]
 }
