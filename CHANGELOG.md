@@ -21,6 +21,10 @@ Unreleased changes sit at the top until the next dashboard release:
   Resources & Team(s), Roadmap) are green like the rest of Requirements. The
   red organisation colour is gone, and every section has its area's colour
   ([#232](https://github.com/systems42-org/systems42-dashboard/issues/232)).
+- Mac app: the Method window and the tour call the third loop Resolve, no
+  longer Clarify, with the same text as `/method`
+  ([#233](https://github.com/systems42-org/systems42-dashboard/issues/233)).
+- This wiki uses dashboard 0.18.0.
 
 ## [0.18.0] - 2026-12-01
 
