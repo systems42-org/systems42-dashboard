@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-02
+
 ### Added
 
 - Launcher: `DASH_ENGINE` names the container engine, `docker` by default.
