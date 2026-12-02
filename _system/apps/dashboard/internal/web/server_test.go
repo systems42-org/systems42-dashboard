@@ -154,7 +154,7 @@ func TestVersionAndMetamodelNoticesAndIntroOff(t *testing.T) {
 	_ = os.MkdirAll(filepath.Join(tmp, "_system", "metamodel"), 0o755)
 	_ = os.MkdirAll(filepath.Join(tmp, "_system", "anchors"), 0o755)
 	_ = os.WriteFile(filepath.Join(tmp, "_system", "wiki.yaml"), []byte("dashboard_version: \"0.1.0\"\nintro: off\n"), 0o644)
-	_ = os.WriteFile(filepath.Join(tmp, "_system", "metamodel", "meta-metamodel.md"), []byte("---\nversion: 0.2\n---\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(tmp, "_system", "metamodel", "meta-metamodel.md"), []byte("---\nversion: 0.3\n---\n"), 0o644)
 
 	paths, _ := wiki.ResolvePaths(tmp, func(string) string { return "" })
 	srv := web.NewServer(web.Options{
@@ -176,7 +176,7 @@ func TestVersionAndMetamodelNoticesAndIntroOff(t *testing.T) {
 	if !strings.Contains(body, "This wiki asks for dashboard 0.1.0. This is 0.12.0.") {
 		t.Error("expected dashboard version mismatch banner")
 	}
-	if !strings.Contains(body, "This wiki's metamodel is version 0.2.") {
+	if !strings.Contains(body, "This wiki's metamodel is version 0.3.") {
 		t.Error("expected metamodel version mismatch banner")
 	}
 	if strings.Contains(body, "brand-intro-frame") {

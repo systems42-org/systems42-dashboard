@@ -48,6 +48,11 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Changed
 
+- Dashboard: supports metamodel version 0.2, which meta declares in
+  `_system/metamodel/metamodel-version.md`
+  ([ISS-004](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-004-where-the-metamodel-declares-its-version.md),
+  [meta#126](https://github.com/systems42-org/meta/pull/126)).
+
 - Dashboard: R3 shows the entity diagram because its block lists the
   `entity-diagram` projection, no longer because it holds activity models.
   The trace panels take the types a `drivers:` or `realizes:` link may point

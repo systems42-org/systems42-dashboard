@@ -16,7 +16,7 @@ import (
 
 // SupportedVersions lists the exact metamodel versions this release supports
 // (FR-043). Matches metamodel.py.
-var SupportedVersions = []string{"0.1"}
+var SupportedVersions = []string{"0.1", "0.2"}
 
 // VersionFiles are checked in order under the metamodel directory. The first
 // file that exists supplies the declared version.
