@@ -23,7 +23,7 @@ import wiki  # paths, pages, parse cache and loaders
 #
 # One content type `functional-requirement`; every page stores its `notation:`
 # (agile, use-case, ears, prose or a project's own) and one of that notation's
-# `level:` values (DR-038). The hierarchy edge is the `parent:` wikilink field,
+# `level:` values (meta DR-038). The hierarchy edge is the `parent:` wikilink field,
 # a graph independent of notation and level. build_fr_hierarchy is the story
 # map: a pure projection over the Agile epic/feature/story pages (plus the use
 # cases Agile features and stories refine) — the single source for the
@@ -41,7 +41,7 @@ def _fr_notation(p: "wiki.Page") -> str:
 
 
 AGILE_LEVELS = ("epic", "feature", "story")
-# use-case levels an Agile feature or story may refine (DR-038 amendment): a
+# use-case levels an Agile feature or story may refine (meta DR-038 amendment): a
 # kite-level use case summarises others and takes no Agile children
 UC_REFINABLE_LEVELS = ("sea", "fish")
 
@@ -130,7 +130,7 @@ def build_fr_hierarchy() -> dict:
       total_epics / total_features / total_stories — aggregate counters:
                        every feature and story the roots and the orphans show.
       use_cases      — use cases (use-case notation, level sea or fish) that
-                       Agile features or stories name as `parent:` (DR-038
+                       Agile features or stories name as `parent:` (meta DR-038
                        amendment), shaped like an epic row (features,
                        direct_stories, counts); a use case without such
                        children stays under other_notations only.
@@ -200,7 +200,7 @@ def build_fr_hierarchy() -> dict:
                           "release": str(e.meta.get("release") or "").strip(), **b})
 
     # A use case at level sea or fish that Agile features or stories refine
-    # (DR-038 amendment) is a root beside the epics; an epic never names a use
+    # (meta DR-038 amendment) is a root beside the epics; an epic never names a use
     # case. Use cases without such children are listed under other_notations.
     uc_rows = []
     for u in sorted(uc_by_stem.values(), key=_fr_sort_key):
@@ -247,13 +247,13 @@ def build_fr_hierarchy() -> dict:
 def _mermaid_goal_epic_tree(goals: dict, hierarchy: dict,
                             links: list[dict] | None = None) -> str | None:
     """Compact top-of-hierarchy map: each Objective links down to the Epics that
-    contribute to it (FR `goal:` coverage, DR-018). Enabler epics (lane
+    contribute to it (FR `goal:` coverage, meta DR-018). Enabler epics (lane
     platform or display) hang under a shared `Platform / Enabler` node, epics
     that name no goal under `No goal`, so both stay visible. Two
     levels only — it must stay readable as the hierarchy grows, which is exactly
     why the old full Epic→Feature→Story tree was split out to the epic pages.
     Goal nodes jump to their card on /goals; epic nodes open their epic page.
-    Use cases with a `goal:` (DR-038) hang under their goals beside the epics.
+    Use cases with a `goal:` (meta DR-038) hang under their goals beside the epics.
     Returns None when there are neither epics nor goal-linked use cases.
     `links`, when given, receives every node that opens a page (QR-001)."""
     epics = hierarchy.get("epics") or []
@@ -428,7 +428,7 @@ def _fr_hierarchy_node(hierarchy: dict, stem: str) -> tuple[dict | None, str | N
 def _fr_ancestors(stem: str) -> list[dict]:
     """The parent chain for an FR (root first), walked over the first-parent
     `parent:` edge across notations (a story may sit under a use case,
-    DR-038). Powers the FR-page breadcrumb. Cycle-guarded."""
+    meta DR-038). Powers the FR-page breadcrumb. Cycle-guarded."""
     pages = {p.stem: p for p in wiki.load_type("functional-requirement")}
     out: list[dict] = []
     cur, seen = pages.get(stem), {stem}

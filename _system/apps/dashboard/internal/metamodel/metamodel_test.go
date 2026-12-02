@@ -61,7 +61,7 @@ func TestCatalogFromRepoMetamodel(t *testing.T) {
 	}
 
 	if _, ok := cat.ByFolder["glossary"]; ok {
-		t.Fatal("glossary is no folder of the metamodel (DR-039)")
+		t.Fatal("glossary is no folder of the metamodel (meta DR-039)")
 	}
 	if s, ok := cat.ByFolder["domain-terms"]; !ok || s.ID != "C5" {
 		t.Fatalf("domain-terms should map to C5, got %+v (%v)", s, ok)

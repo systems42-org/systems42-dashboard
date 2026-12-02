@@ -120,7 +120,7 @@ for n, kept in enumerate((True, False), start=1):
     meta = {k: _hostile(v, kept and k in STRUCTURAL) for k, v in _dt_fields.items()}
     meta.update(id=f"DT-00{n}", title=PAYLOAD)
     _write(_wiki / "domain-terms" / f"DT-00{n}-hostile.md", meta)
-# requirement notations (DR-038): one page per place the FR views put it —
+# requirement notations (meta DR-038): one page per place the FR views put it —
 # Agile epic → feature, a sea-level use case refined by an Agile story (a root
 # with "Refined by"), another notation, and a notation and level that are
 # the payload themselves (listed outside the Agile hierarchy)
@@ -160,7 +160,7 @@ _mm = _tmp / "metamodel"
 shutil.copytree(ROOT / "_system" / "metamodel", _mm)
 # the shipped requirement notations, plus the fixture ones
 shutil.copytree(HERE / "fixtures" / "notations", _mm / "notations", dirs_exist_ok=True)
-# a project notation that is the payload through and through (DR-038)
+# a project notation that is the payload through and through (meta DR-038)
 _own_notations = _tmp / "notations"
 _own_notations.mkdir()
 (_own_notations / "notation-hostile.md").write_text(
@@ -216,7 +216,7 @@ os.environ["DOCS_DIR"] = str(_docs)
 os.environ["METAMODEL_DIR"] = str(_mm)
 os.environ["NOTATIONS_DIR"] = str(_own_notations)
 os.environ["ANCHORS_DIR"] = str(_anchors)
-# without a browser heartbeat the watchdog SIGTERMs this process (DR-022)
+# without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 

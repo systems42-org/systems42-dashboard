@@ -3,7 +3,7 @@
 A domain term with `stereotype: entity | value-object | sum-type` is a class.
 It holds identity, `attributes:` and a `relationships:` list in frontmatter,
 which is where the edges come from. Body prose is for humans, frontmatter is
-for the projection, exactly as `flows:` works for the context diagram (DR-026).
+for the projection, exactly as `flows:` works for the context diagram (meta DR-026).
 A term without such a stereotype stays out of the model.
 
 Run from the dashboard dir:
@@ -64,7 +64,7 @@ _dt("002", "Lot", "Catalog", attributes=["id", "lot-number"])
 _dt("004", "Asset", "Catalog", attributes=["id"])
 # a second bounded context, so the filter has something to exclude
 _dt("003", "Payment", "Billing", attributes=["amount"])
-# a sum-type variant: `parent:` alone must draw the inheritance (DR-019)
+# a sum-type variant: `parent:` alone must draw the inheritance (meta DR-019)
 _dt("005", "Sold Artwork", "Catalog", parent=['"[[DT-001-artwork]]"'])
 # no stereotype -> not in the model
 _dt("006", "Tour", "Catalog", stereotype=None)

@@ -1,5 +1,5 @@
 // Package session tracks connected browser tabs, sticky nicknames, and the
-// facilitator ("Yoda") role for a running dashboard process (DR-022, FR-046).
+// facilitator ("Yoda") role for a running dashboard process (FR-046).
 package session
 
 import (

@@ -118,15 +118,6 @@ def test_refresh_time_survives_an_unusable_tz():
         app.DISPLAY_TZ = saved
 
 
-def test_dr_025_is_indexed():
-    # HERE is the dashboard dir itself (tests/test_copy.py's parent.parent),
-    # so parents[1] is _system/ (parents[0] is apps/) and parents[2] the repo.
-    # Only the Systems42 meta repository has this record; a spawned project
-    # starts with an empty wiki/decisions/ and has nothing to check here.
-    dr = HERE.parents[2] / "wiki" / "decisions" / "DR-025-dashboard-req42-home-and-visual-identity.md"
-    if not dr.is_file():
-        return
-    assert "DR-025-dashboard-req42-home-and-visual-identity" in (HERE.parents[1] / "index.md").read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -137,5 +128,4 @@ if __name__ == "__main__":
     test_search_counts_are_live()
     test_no_bare_glyph_abbreviations()
     test_refresh_time_survives_an_unusable_tz()
-    test_dr_025_is_indexed()
     print("OK: copy contract")

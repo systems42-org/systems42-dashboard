@@ -295,7 +295,7 @@ func encodeMermaidMember(name string) string {
 	return out.String()
 }
 
-// BuildDataModelFullDiagram projects the Mermaid classDiagram (DR-027),
+// BuildDataModelFullDiagram projects the Mermaid classDiagram (meta DR-027),
 // optionally filtered by bounded context and/or 1-hop focus entity.
 func BuildDataModelFullDiagram(nodes, edges []map[string]any, contextFilter, focus string) string {
 	keep := map[string]bool{}

@@ -47,7 +47,7 @@ _page("constraints", "CON-001-list-frontmatter", "- a\n- b")
 _page("domain-terms", "DT-101-blank-title", "id: DT-101\ntitle:\nstatus: draft\ntags: single\naliases: Alias\nrelated: 7",
       "**Definition.** plain.\n")
 # scalars and numbers in notation, level, parent and goal of Agile pages and
-# of a use case among the FRs (DR-038)
+# of a use case among the FRs (meta DR-038)
 _page("functional-requirements", "FR-002-agile-scalar-parent",
       "id: FR-002\ntitle: Agile story\nnotation: agile\nlevel: story\nparent: 7\ngoal: 7")
 _page("functional-requirements", "UC-002-use-case-scalars",
@@ -148,7 +148,7 @@ os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
 os.environ["DOCS_DIR"] = str(_docs)
 os.environ["METAMODEL_DIR"] = str(Path(__file__).resolve().parents[3] / "metamodel")
-# without a browser heartbeat the watchdog SIGTERMs this process (DR-022)
+# without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 

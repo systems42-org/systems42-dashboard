@@ -1,6 +1,6 @@
 """Multi-client presence tracking and the "Yoda" facilitator.
 
-Covers the addendum to DR-022: presence moved from a single "last seen"
+Presence moved from a single "last seen"
 scalar to a per-client_id dict; the facilitator ("Yoda") is whichever
 currently-connected client connected first — no token, no cookie, just
 connection order (see `_facilitator_client_id` in app.py). Names and the
@@ -30,7 +30,7 @@ for _f in WIKI_FOLDERS:
     (_wiki / _f).mkdir(parents=True)
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
-# without a browser heartbeat the watchdog SIGTERMs this process (DR-022)
+# without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 
@@ -302,7 +302,7 @@ def test_a_name_survives_eviction_and_return():
 def test_presence_count_includes_the_current_facilitator():
     # Yoda's own tab is a client like any other: a facilitator alone in the
     # room must see "1 client", not "0 clients" next to "Welcome, Yoda"
-    # (reported 2026-09-08; reverses the earlier exclusion in DR-022).
+    # (reported 2026-09-08; reverses an earlier exclusion).
     _reset_presence()
     client = app.app.test_client()
     _ping(client, "yoda")             # connects first -> becomes facilitator

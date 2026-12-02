@@ -90,7 +90,7 @@ type ctxNode struct {
 }
 
 // BuildContextDiagram projects the Mermaid system-context diagram from
-// EIF.flows + STK.provides/receives (DR-013, DR-014, DR-026). Returns "" when
+// EIF.flows + STK.provides/receives (meta DR-013, meta DR-014, meta DR-026). Returns "" when
 // no edges exist.
 func BuildContextDiagram(systemName string, eifs, stakeholders []*wiki.Page) (string, []map[string]any) {
 	center := CleanLabel(systemName, false)
@@ -255,7 +255,7 @@ func BuildContextDiagram(systemName string, eifs, stakeholders []*wiki.Page) (st
 }
 
 // BuildContextFlows returns the per-interface flow table beneath the context
-// diagram (DR-026).
+// diagram (meta DR-026).
 func BuildContextFlows(eifs []*wiki.Page) []map[string]any {
 	cell := func(v any) any {
 		s := CleanLabel(wiki.ScalarString(v), true)

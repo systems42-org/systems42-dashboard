@@ -1,4 +1,4 @@
-"""The glossary and data-model URLs of the old schema are gone (DR-039)."""
+"""The glossary and data-model URLs of the old schema are gone (meta DR-039)."""
 import os
 from pathlib import Path
 import sys

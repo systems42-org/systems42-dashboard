@@ -1,4 +1,4 @@
-"""Term-network readability contract (DR-023, 2026-10-12 amendment): the shared
+"""Term-network readability contract (2026-10-12 amendment): the shared
 graph module styles nodes from the page's theme tokens — card fill, ink text, a
 thick type-coloured frame — instead of a hard-wired dark palette, and re-styles
 when the theme toggles. No pytest.

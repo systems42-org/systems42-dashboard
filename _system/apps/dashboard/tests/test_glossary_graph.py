@@ -104,7 +104,7 @@ def test_build_glossary_graph_shape_and_invariants():
 
 
 def test_glossary_table_links_to_the_term_network():
-    """DR-023 §5: the graph is a view onto the glossary, so the table page
+    """The graph is a view onto the glossary, so the table page
     offers it; the graph page's crumbs lead back."""
     c = app.app.test_client()
     table = c.get("/domain-terms").get_data(as_text=True)

@@ -259,7 +259,7 @@ def test_supporting_models_count_model_pages():
 
 
 def test_use_cases_are_functional_requirements():
-    """DR-038: a use case is a functional requirement in the use-case
+    """meta DR-038: a use case is a functional requirement in the use-case
     notation. It counts on the R2 tile, not R3, and counts once."""
     f = _write("functional-requirements", "UC-001-borrow", id="UC-001",
                type="functional-requirement", title="Borrow a book")

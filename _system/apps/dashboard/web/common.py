@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 from flask import current_app, request, url_for
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
 import render  # Markdown and the PlantUML step of a diagram
 import wiki  # paths, pages, parse cache and loaders

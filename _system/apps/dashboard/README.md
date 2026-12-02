@@ -100,7 +100,7 @@ Every page footer shows the data-refresh timestamp (page load time, `%Y-%m-%d`,
 in `TZ` if set, else the host's local zone).
 
 The dashboard shuts itself down a few seconds after the last browser tab is
-closed (DR-022), so it never lingers as an orphan process or container.
+closed, so it never lingers as an orphan process or container.
 `DASH_NO_SHUTDOWN=1` switches this off (FR-050): the dashboard then runs until
 you stop it (`./dashboard.sh down`, Ctrl+C) or the facilitator chooses
 "Disconnect all". Any value switches it off, and both the Python and the Go
@@ -161,7 +161,7 @@ connection is lost.
 ## Visual identity
 
 Flat panels with hairline borders and one border radius — no gradients, no
-glow, no drop-shadow hover lift, no emoji anywhere (DR-025). Text, headings
+glow, no drop-shadow hover lift, no emoji anywhere. Text, headings
 and numbers use the vendored variable font **Bricolage Grotesque**; IDs, code
 and eyebrows use vendored **JetBrains Mono** — both offline (OFL-licensed
 woff2 under `static/vendor/fonts/`, see that folder's README), replacing
@@ -194,7 +194,7 @@ a path of the dashboard, and no style that loads something (`url()`).
 
 ## Home, areas and tiles
 
-The section structure follows the Systems42 sections diagram (DR-033).
+The section structure follows the Systems42 sections diagram.
 `catalog.py` holds the three areas and reads the sections from the framework
 blocks in `_system/metamodel/frameworks/` of the repository (FR-044): id,
 title, folders (from each listed type's `folder:`), scope and note. A
@@ -234,7 +234,7 @@ wiki folders), `out` (deliberately not captured, an inactive tile) or `planned`
 |----|------|------------|-------|
 | **R1** Vision & Goals | Requirements | goal count, the vision and its objectives | `/goals` |
 | **R2** Resources & Staff | Requirements | out of scope, inactive tile | — |
-| **R3** Functional Requirements | Requirements | count of all functional requirements of every notation (DR-038) | `/req42/functional-requirements` |
+| **R3** Functional Requirements | Requirements | count of all functional requirements of every notation (meta DR-038) | `/req42/functional-requirements` |
 | **R4** Supporting Models | Requirements | count of model pages: activity models and the entity diagram | `/req42/models` |
 | **R5** Team Structure | Requirements | out of scope, inactive tile | — |
 | **R6** Roadmap | Requirements | out of scope, inactive tile | — |
@@ -252,7 +252,7 @@ wiki folders), `out` (deliberately not captured, an inactive tile) or `planned`
 | **C7** Decisions | Commons | decision records (`wiki/decisions/`, MADR); filterable by kind architecture / business / undefined, expands the full text of a row | `/decisions` |
 
 The sections diagram on `/help` still draws A6 Architecture Decisions; the
-dashboard shows them as C7, together with business decisions (FR-009, DR-034).
+dashboard shows them as C7, together with business decisions (meta FR-009, meta DR-034).
 `/adrs` and `/page/adr/<stem>` redirect to `/decisions` and to the decision
 record that kept the ADR's number. A project spawned with `make new` starts
 with an empty list. Section routes are unchanged from before the
@@ -312,14 +312,14 @@ screen (FR-011).
 ## Metamodel page
 
 `/metamodel` (≡ menu, footer, linked from `/help`) explains the wiki's
-metamodel (DR-035) from `_system/metamodel/`, read live by `metamodel.py`:
+metamodel (meta DR-035) from `_system/metamodel/`, read live by `metamodel.py`:
 the content types as a cytoscape network grouped by section with every
 declared relation as a labelled arrow (`static/metamodel-graph.js`, same
 visual language as the term network), then tables — types with definition,
 fields, stereotypes and a live example page of the vault; relations with
 direction, cardinality and whether the reverse side is stored; projections
 with the fields they read and the route that renders them; the requirement
-notations (DR-038) with their levels, extra fields and level-marked page
+notations (meta DR-038) with their levels, extra fields and level-marked page
 sections, read from `_system/metamodel/notations/` and a project's own
 `custom/notations/` (`_system/notations/` before meta#96), the `default_notation:` of `wiki.yaml` first; the rules; and the meta-meta language
 (constructs, universal fields, lifecycles). Metamodel wikilinks resolve to
@@ -330,17 +330,17 @@ chips. It is the metamodel of the repository the dashboard runs on
 ## Diagrams (mermaid and PlantUML)
 
 The **system-context diagram** is not stored — it is *projected live* from the
-wiki edges (DR-013): `build_context_diagram()` reads each external interface's
+wiki edges (meta DR-013): `build_context_diagram()` reads each external interface's
 `flows:` and each stakeholder's `provides:`/`receives:` and emits a mermaid
 flowchart (centre = the system, blue box; systems and organizations = light-grey
 boxes; human roles = actor symbol 👤). Stakeholders are merged into shared
 nodes, hidden, or shaped (person vs. organization) via their `context_role` /
-`nature` frontmatter (DR-014). It is embedded on the context detail page
+`nature` frontmatter (meta DR-014). It is embedded on the context detail page
 (`/page/context/…`) and on the req42 Scope page (`/req42/scope`).
 
 The **goal tree** (vision → objectives) and the **goal/epic map** on
 `/req42/functional-requirements` are projections in the same style, built from the goal pages'
-`stereotype:`/`parent:` fields and each FR's `goal:` field (DR-016, DR-018).
+`stereotype:`/`parent:` fields and each FR's `goal:` field (meta DR-016, meta DR-018).
 
 mermaid.js is **vendored for offline use** at `static/vendor/mermaid.min.js` (no
 CDN at runtime; see that folder's README for versions and licenses) and loaded
@@ -549,7 +549,7 @@ terms, context and focus filters),
 `wiki/decisions/` and the old ADR redirects, presence and the "Yoda" facilitator, the light/dark theme
 contract, the `/reload` control (server-side caches cleared, `static_url`
 versioning), the copy contract (client wording with correct plurals, no glyph
-abbreviations, DR-025 is indexed), and two contracts that would otherwise
+abbreviations), and two contracts that would otherwise
 drift in silence — `_templates/` against `wiki.py`'s parser, and the skills the
 workflows name against the ones vendored under `.agents/skills/`. The
 three-area restructure is pinned by `test_catalog.py` (every wiki folder

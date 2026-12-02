@@ -19,7 +19,7 @@ import threading
 import time
 import zlib
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 
 log = logging.getLogger("systems42.session")
 
@@ -254,7 +254,7 @@ def _record_ping(cid: str, ua: str) -> None:
 # entirely. The grace period is generous so a tab throttled in the background
 # (browsers throttle timers to ~1x/min) stays alive; only a genuinely closed
 # tab stops pinging altogether. A single worker keeps the state
-# process-coherent (Dockerfile: --workers 1). See DR-022 and its addendum.
+# process-coherent (Dockerfile: --workers 1).
 # ---------------------------------------------------------------------------
 
 _ever_connected = False

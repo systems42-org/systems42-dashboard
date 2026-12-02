@@ -91,10 +91,10 @@ _page(_FR, "FR-013-draft-epic-for-six", "Draft epic for six", "draft",
 _page(_FR, "FR-014-agreed-feature-for-six", "Agreed feature for six", "accepted",
       notation="agile", level="feature", lane="backbone", parent='["[[FR-013-draft-epic-for-six]]"]',
       goal='["[[GOAL-006-draft-epic-agreed-feature]]"]')
-# the only requirement serving GOAL-007: another notation (DR-038), no column
+# the only requirement serving GOAL-007: another notation (meta DR-038), no column
 _page(_FR, "FR-015-ears-shall", "The system shall", "draft", notation="ears", level="requirement",
       parent="[]", goal='["[[GOAL-007-ears-only]]"]')
-# a use case is a functional requirement in the use-case notation (DR-038)
+# a use case is a functional requirement in the use-case notation (meta DR-038)
 _page(_FR, "UC-001-borrow", "Borrow", "draft", notation="use-case", level="sea",
       goal='["[[GOAL-004-draft]]"]')
 

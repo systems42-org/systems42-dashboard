@@ -35,7 +35,7 @@ import app  # noqa: E402
 
 # Same non-parametrized routes as test_empty_vault.py's GET_ROUTES.
 # /leaving is deliberately NOT exercised: it arms the self-shutdown watchdog,
-# which would SIGTERM this test process. Its behaviour is covered by DR-022.
+# which would SIGTERM this test process.
 GET_ROUTES = [
     "/", "/domain-terms", "/graph/domain-terms", "/issues", "/stakeholders", "/decisions",
     "/search", "/goals", "/entity-diagram", "/req42", "/req42/functional-requirements", "/arc42/building-blocks",

@@ -209,7 +209,7 @@ def test_unplaced_requirements_stay_visible():
 
 
 def test_features_and_stories_may_refine_a_use_case():
-    """DR-038 amendment: an Agile feature or story may name a sea- or fish-level
+    """meta DR-038 amendment: an Agile feature or story may name a sea- or fish-level
     use case as parent. The use case becomes a root beside the epics, its page
     shows what realizes it, and the children are no orphans. A kite-level use
     case takes no Agile children, so a story under one stays an orphan, and

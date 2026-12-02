@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import links as links_module  # link resolver and indexes
 import metamodel  # relation pages: which types a link field may point at
 import project.common  # what several projections share
@@ -21,7 +21,7 @@ import render  # sanitizer, wikilinks and Markdown
 import wiki  # paths, pages, parse cache and loaders
 
 
-# --- decision records (wiki/decisions/, MADR, DR-034) ----------------------
+# --- decision records (wiki/decisions/, MADR, meta DR-034) ----------------------
 
 DECISION_KINDS = ["architecture", "business", "undefined"]
 
@@ -105,7 +105,7 @@ def _bb_find(nodes: list[dict], stem: str) -> dict | None:
     return None
 
 
-# Lifecycle marks on architecture diagrams (DR-010): planned and target
+# Lifecycle marks on architecture diagrams: planned and target
 # elements dashed when the diagram also shows others, outdated or deprecated
 # ones grey, a dotted edge from a replaced element to its successor.
 _DASHED = "stroke-dasharray:5 4"
@@ -221,7 +221,7 @@ def build_drivers(stem: str) -> list[dict]:
     return _link_groups(links_module.links_of(p, "drivers")) if p else []
 
 
-# --- arc42 A1/A3/A4/A5 and `state` (DR-010) ----------------------------------
+# --- arc42 A1/A3/A4/A5 and `state` ----------------------------------
 #
 # Every architecture page says whether it describes today's landscape or the
 # target (`state:`); a replaced current-state page names its successor in
@@ -336,7 +336,7 @@ def build_trace(stem: str, folder: str) -> dict:
     if wiki._is(folder, *_targets("realizes")):
         trace["realized_by"] = build_realized_by(stem)
     # the stories that realize a use case are its breakdown on the FR page
-    # (DR-038); realized_by holds the runtime scenarios only
+    # (meta DR-038); realized_by holds the runtime scenarios only
     return trace
 
 

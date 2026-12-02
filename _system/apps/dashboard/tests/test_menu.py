@@ -1,4 +1,4 @@
-"""Hamburger menu and footer contract (DR-033). No pytest.
+"""Hamburger menu and footer contract. No pytest.
 
 Run from the dashboard dir:
     .venv/bin/python tests/test_menu.py

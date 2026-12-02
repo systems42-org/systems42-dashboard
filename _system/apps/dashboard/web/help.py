@@ -15,9 +15,9 @@ import markdown as md
 from flask import Blueprint, render_template
 from markupsafe import escape
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
-import metamodel  # reader for _system/metamodel/ (DR-035)
+import metamodel  # reader for _system/metamodel/ (meta DR-035)
 import render  # sanitizer, wikilinks and Markdown
 import settings  # wiki.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
@@ -36,7 +36,7 @@ def method_view():
 @bp.route("/help")
 def help_view():
     """Dashboard help, rendered from help.md: how to read the page, and the
-    Systems42 model in brief with the sections diagram (DR-033)."""
+    Systems42 model in brief with the sections diagram."""
     try:
         text = settings.HELP_PATH.read_text(encoding="utf-8")
     except OSError:
@@ -46,7 +46,7 @@ def help_view():
     html = render.wrap_tables(md.markdown(text.replace("{{DIAGRAM}}", img), extensions=["extra", "sane_lists"]))
     return render_template("help.html", html=html)
 
-# --- /metamodel: the explicit metamodel as a help page (DR-035) --------------
+# --- /metamodel: the explicit metamodel as a help page (meta DR-035) --------------
 #
 # The schema lives in `_system/metamodel/` (one page per type, relation,
 # framework section, projection and rule; `metamodel.py` reads it). This page
@@ -64,8 +64,8 @@ _MM_ROUTE_RE = re.compile(r"^(/(?![/\\])[^\s,;)]*)")
 def _mm_dr_link(ref: str, label: str = "") -> str:
     """A decision record a metamodel page cites, as a link to its page — only
     when the vault has a page with exactly that stem. The metamodel ships to
-    every project, but meta's decisions do not (DR-034), and a project numbers
-    its own from DR-001: a bare 'DR-013' there is a different decision. So a
+    every project, but meta's decisions do not (meta DR-034), and a project numbers
+    its own from DR-001: a bare 'meta DR-013' there is a different decision. So a
     bare ID is never linked, and a full stem ('DR-013-data-flows-as-…') the
     vault lacks stays plain text instead of a link that 404s."""
     text = escape(label or ref)
@@ -233,7 +233,7 @@ def _mm_type_label(name: object, by_name: dict) -> str:
 @bp.route("/metamodel")
 def metamodel_view():
     """The metamodel, explained: graph + tables, every cell from
-    `_system/metamodel/` and every example from the live wiki (DR-035)."""
+    `_system/metamodel/` and every example from the live wiki (meta DR-035)."""
     mm = metamodel.load()
     anchors = metamodel.anchors(mm)
     by_name = {t["name"]: t for t in mm["types"]}
@@ -296,7 +296,7 @@ def metamodel_view():
             "summary_html": _mm_inline(pr.get("_summary") or "", anchors),
         })
 
-    # requirement notations (DR-038): the default one first, then by name.
+    # requirement notations (meta DR-038): the default one first, then by name.
     # Names compare without case, as an FR's `notation:` does (_fr_notation).
     default_notation = settings.wiki_config()["default_notation"]
     notations = []
@@ -345,5 +345,5 @@ def metamodel_view():
         field_kinds=meta.get("field_kinds") or [],
         frameworks=mm["frameworks"], n_blocks_in=n_in, n_blocks=len(mm["blocks"]),
         n_examples=sum(1 for t in types if t["example"]["count"]),
-        decision_html=_mm_dr_link("DR-035-explicit-metamodel", "DR-035"),
+        decision_html=_mm_dr_link("DR-035-explicit-metamodel", "meta DR-035"),
     )

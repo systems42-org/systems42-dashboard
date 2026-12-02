@@ -15,6 +15,16 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- Dashboard code: references name what they mean. Decisions that belong to
+  meta read "meta DR-NNN", three requirement IDs that pointed at the wrong
+  local page read "meta FR-NNN", and references to decisions that exist
+  nowhere are gone
+  ([ISS-009](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-009-correct-ambiguous-code-references.md)).
+- Tests: `test_build_hardening.py` checks the build rules of
+  [CON-008](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/constraints/CON-008-builds-are-pinned-and-the-container-runs-unprivileged.md).
+
 ## [0.19.0] - 2026-12-02
 
 ### Added
