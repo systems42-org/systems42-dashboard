@@ -61,7 +61,7 @@ edges:
 """
 
 _repo = Path(tempfile.mkdtemp())
-for _f in ("functional-requirements", "diagrams", "domain-terms", "runtime-scenarios"):
+for _f in ("functional-requirements", "diagrams", "domain-terms", "runtime-scenarios", "constraints"):
     (_repo / "wiki" / _f).mkdir(parents=True)
 (_repo / "raw" / "sources").mkdir(parents=True)
 (_repo / "_system").mkdir()
@@ -85,15 +85,18 @@ def _page(folder, stem, front, body=""):
 
 
 _page("functional-requirements", "FR-001-order",
-      "id: FR-001\ntype: functional-requirement\ntitle: Order\nstatus: draft\n", "# Order\n")
+      "id: FR-001\ntype: functional-requirement\ntitle: Order\nstatus: draft\n",
+      "# Order\n\n```plantuml\n@startuml\nA -> B\n@enduml\n```\n")
 _page("diagrams", "ACT-001-capture",
       'id: ACT-001\ntype: diagram\ntitle: Capture\nstatus: draft\ndiagram-type: activity\n'
       'syntax: plantuml\nshows: ["[[FR-001-order]]"]\n',
       "# Capture\n\n```plantuml\n@startuml\nstart\n:capture;\nstop\n@enduml\n```\n")
 _page("diagrams", "DIA-001-order-states",
       'id: DIA-001\ntype: diagram\ntitle: Order states\nstatus: draft\ndiagram-type: state\n'
-      'syntax: mermaid\nshows: ["[[FR-001-order]]"]\n',
+      'syntax: mermaid\nshows: ["[[FR-001-order]]", "[[CON-001-one-currency]]"]\n',
       "# Order states\n\n```mermaid\nstateDiagram-v2\n  [*] --> open\n  open --> paid\n```\n")
+_page("constraints", "CON-001-one-currency",
+      "id: CON-001\ntype: constraint\ntitle: One currency\nstatus: draft\n", "# One currency\n")
 _page("runtime-scenarios", "RS-001-place-order",
       'id: RS-001\ntype: runtime-scenario\ntitle: Place an order\nstatus: draft\n'
       'realizes: ["[[FR-001-order]]", "[[ACT-001-capture]]"]\n', "# Place an order\n")
@@ -199,6 +202,54 @@ def test_a_plantuml_block_without_plantuml_shows_its_source_and_a_note():
     assert '<pre><code class="language-plantuml">' in body and "PlantUML diagrams render in the Docker version" in body
 
 
+def test_only_a_diagram_page_draws_plantuml():
+    """A PlantUML block on a page of another type stays a code block: no
+    image, no note, and check-diagrams leaves it alone (#250)."""
+    body = _get("/functional-requirements/FR-001-order")
+    text = body[body.index('<article class="detail-pane">'):body.index("</article>")]
+    assert '<pre><code class="language-plantuml">' in text, text
+    assert "plantuml-diagram" not in text and "PlantUML diagrams render" not in text, text
+    import check_diagrams  # noqa: E402
+    fr = (_repo / "wiki" / "functional-requirements" / "FR-001-order.md").read_text(encoding="utf-8")
+    act = (_repo / "wiki" / "diagrams" / "ACT-001-capture.md").read_text(encoding="utf-8")
+    assert not check_diagrams.is_diagram(fr) and check_diagrams.is_diagram(act)
+
+
+def _shown_in(body):
+    if 'class="shown-in"' not in body:
+        return ""
+    start = body.index('class="shown-in"')
+    return body[start:body.index("</section>", start)]
+
+
+def test_a_page_draws_the_diagrams_that_show_it():
+    """Decision 13 of meta#102: the FR draws both diagrams whose `shows:`
+    names it, in ID order, each under its linked title. PlantUML is drawn in
+    the Docker version, else its source shows with the note. The relations
+    panel no longer lists them."""
+    import plantuml  # noqa: E402
+    body = _get("/functional-requirements/FR-001-order")
+    panel = _shown_in(body)
+    assert ">Shown in</h2>" in panel, body
+    act, dia = panel.index("/page/diagrams/ACT-001-capture"), panel.index("/page/diagrams/DIA-001-order-states")
+    assert act < dia, panel
+    assert '<code class="language-mermaid">' in panel and "mermaid.min.js" in body, panel
+    if plantuml.enabled():
+        assert "plantuml-diagram" in panel, panel
+    else:
+        assert '<code class="language-plantuml">' in panel and "PlantUML diagrams render" in panel, panel
+    relations = body[body.index('class="detail-relations"'):] if 'class="detail-relations"' in body else ""
+    assert "ACT-001-capture" not in relations and "DIA-001-order-states" not in relations, relations
+    # the generic detail page of another type draws them the same way
+    con = _get("/page/constraints/CON-001-one-currency")
+    assert "/page/diagrams/DIA-001-order-states" in _shown_in(con) and "mermaid.min.js" in con, con
+
+
+def test_no_shown_in_without_a_diagram_or_on_the_diagram_itself():
+    assert 'class="shown-in"' not in _get("/page/runtime-scenarios/RS-001-place-order")
+    assert 'class="shown-in"' not in _get("/page/diagrams/ACT-001-capture")
+
+
 def test_search_finds_a_word_in_a_diagram():
     """The text of a diagram block is part of the page's searched text, so a
     label in a diagram finds its page."""
@@ -220,5 +271,8 @@ if __name__ == "__main__":
     test_a_diagram_page_names_its_type_and_syntax()
     test_r3_lists_type_syntax_and_shows_with_a_type_filter()
     test_a_plantuml_block_without_plantuml_shows_its_source_and_a_note()
+    test_only_a_diagram_page_draws_plantuml()
+    test_a_page_draws_the_diagrams_that_show_it()
+    test_no_shown_in_without_a_diagram_or_on_the_diagram_itself()
     test_search_finds_a_word_in_a_diagram()
     print("OK: diagram type")

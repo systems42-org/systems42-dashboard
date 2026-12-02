@@ -20,6 +20,7 @@ from flask import current_app, request, url_for
 
 import catalog  # the section catalog (DR-033)
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
+import render  # Markdown and the PlantUML step of a diagram
 import wiki  # paths, pages, parse cache and loaders
 import project.architecture  # decisions, building blocks, runtime, deployment, traces
 import project.common  # what several projections share
@@ -161,6 +162,27 @@ def page_head(page) -> dict:
         value = page.meta.get(key)
         return "" if value is None else str(value)
     return {"created": text("created"), "updated": text("updated"), "tags": page.as_list("tags")}
+
+
+# The one diagram block of a diagram page (meta#102): a fence of three or more
+# backticks or tildes with the language plantuml or mermaid, up to its close.
+_DIAGRAM_BLOCK_RE = re.compile(r"^(`{3,}|~{3,})[ \t]*(plantuml|mermaid)[ \t]*\n.*?^\1[ \t]*$", re.S | re.M)
+
+
+def shown_in(stem: str, titles: dict[str, str]) -> list[dict]:
+    """The diagrams whose `shows:` names this page, in ID order, each with its
+    diagram drawn the way its own page draws it (decision 13 of meta#102).
+    A diagram page does not show itself. A diagram without a diagram block
+    shows its title only."""
+    out: list[dict] = []
+    for p in sorted(wiki.load_type("diagram"), key=lambda q: q.id):
+        if p.stem == stem or stem not in links_module.links_of(p, "shows"):
+            continue
+        m = _DIAGRAM_BLOCK_RE.search(p.body)
+        html = render.render_plantuml(render.render_markdown(m.group(0), titles)) if m else ""
+        out.append({"id": p.id, "title": p.title, "stem": p.stem,
+                    "url": links_module._page_url(p.folder, p.stem), "html": html})
+    return out
 
 
 def _section_crumb(folder: str) -> dict:

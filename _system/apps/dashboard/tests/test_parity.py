@@ -620,7 +620,7 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
          'diagram-type: state\nsyntax: mermaid\nshows: ["[[FR-001-order]]"]\n',
          "# Order states\n\n```mermaid\nstateDiagram-v2\n  [*] --> open\n  open --> paid\n```\n"),
         ("diagrams", "DIA-002-hostile", 'id: DIA-002\ntype: diagram\ntitle: "\'\"><script>alert(1)</script>"\n'
-         'status: draft\ndiagram-type: sequence\nsyntax: plantuml\n',
+         'status: draft\ndiagram-type: sequence\nsyntax: plantuml\nshows: ["[[FR-001-order]]"]\n',
          "# Hostile\n\n```plantuml\n@startuml\nA -> B : </code></pre><script>alert(1)</script>\n"
          "!include /etc/passwd\n@enduml\n```\n"),
         ("runtime-scenarios", "RS-001-place-order", 'id: RS-001\ntype: runtime-scenario\ntitle: Place an order\n'

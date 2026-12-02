@@ -615,8 +615,14 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 	kind := metamodel.Label(folder)
 	body := leadingH1RE.ReplaceAllString(page.Body, "")
 	bodyHTML := render.RenderMarkdown(body, linkCtx)
+	// only a diagram page draws its PlantUML block (#250, pages.py)
+	if metamodel.IsType(folder, "diagram") {
+		bodyHTML = render.RenderPlantUML(bodyHTML)
+	}
 	trace := buildTrace(sn, stem, folder)
-	relations := buildRelationsPanel(sn, stem, traceStems(trace), vocab)
+	shown := shownIn(sn, stem, linkCtx)
+	exclude, shownMermaid := withShownIn(traceStems(trace), shown)
+	relations := buildRelationsPanel(sn, stem, exclude, vocab)
 	crumb, crumbHref := sectionCrumb(cat, folder)
 
 	var stateVal any
@@ -688,7 +694,8 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		diagramVal = diagramFields(page)
 	}
 
-	needsMermaid := contextDiagram != nil || whitebox != nil || sequence != nil || deployment != nil || strings.Contains(bodyHTML, "language-mermaid")
+	needsMermaid := contextDiagram != nil || whitebox != nil || sequence != nil || deployment != nil ||
+		strings.Contains(bodyHTML, "language-mermaid") || shownMermaid
 
 	s.renderHTML(w, r, http.StatusOK, "detail.html", cat, withPageHead(page, map[string]any{
 		"kind":            kind,
@@ -701,6 +708,7 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		"context_diagram": contextDiagram,
 		"context_flows":   contextFlows,
 		"relations":       relations,
+		"shown_in":        shown,
 		"trace":           trace,
 		"whitebox":        whitebox,
 		"state":           stateVal,
@@ -718,6 +726,67 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		"term":            termVal,
 		"diagram":         diagramVal,
 	}), now)
+}
+
+// diagramOpenRE is the opening fence of a diagram block (meta#102): three or
+// more backticks or tildes with the language plantuml or mermaid, as
+// _DIAGRAM_BLOCK_RE in web/common.py.
+var diagramOpenRE = regexp.MustCompile("^(`{3,}|~{3,})[ \t]*(plantuml|mermaid)[ \t]*$")
+
+// diagramBlock returns the first diagram block of a body, fences included,
+// or "" when there is none or it is never closed.
+func diagramBlock(body string) string {
+	lines := strings.Split(body, "\n")
+	for i, l := range lines {
+		m := diagramOpenRE.FindStringSubmatch(l)
+		if m == nil {
+			continue
+		}
+		for j := i + 1; j < len(lines); j++ {
+			rest := strings.TrimPrefix(lines[j], m[1])
+			if rest != lines[j] && strings.Trim(rest, " \t") == "" {
+				return strings.Join(lines[i:j+1], "\n")
+			}
+		}
+		return ""
+	}
+	return ""
+}
+
+// shownIn returns the diagrams whose `shows:` names the page, in ID order,
+// each with its diagram drawn the way its own page draws it (decision 13 of
+// meta#102), as shown_in in web/common.py. A diagram page does not show
+// itself.
+func shownIn(sn *requestSnapshot, stem string, linkCtx render.LinkContext) []map[string]any {
+	byStem := sn.byStem()
+	out := []map[string]any{}
+	for _, p := range sortedByID(sn.typed("diagram")) {
+		if p.Stem == stem || !containsStr(wiki.LinksOf(p, "shows", byStem), stem) {
+			continue
+		}
+		html := ""
+		if block := diagramBlock(p.Body); block != "" {
+			html = render.RenderPlantUML(render.RenderMarkdown(block, linkCtx))
+		}
+		out = append(out, map[string]any{
+			"id": p.ID(), "title": p.Title(), "stem": p.Stem,
+			"url": wiki.PageURL(p.Folder, p.Stem), "html": html,
+		})
+	}
+	return out
+}
+
+// withShownIn adds the stems of the shown-in diagrams to the stems the
+// relations panel leaves out, and reports whether one of them is Mermaid.
+func withShownIn(exclude map[string]bool, shown []map[string]any) (map[string]bool, bool) {
+	mermaid := false
+	for _, d := range shown {
+		exclude[d["stem"].(string)] = true
+		if strings.Contains(d["html"].(string), "language-mermaid") {
+			mermaid = true
+		}
+	}
+	return exclude, mermaid
 }
 
 // diagramFields is what a diagram page says about its diagram (meta#102):

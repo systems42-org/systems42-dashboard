@@ -1,0 +1,16 @@
+{# The diagrams that show this page (`shows:`), drawn here, each under its
+   title with a link to the diagram's own page (decision 13 of meta#102). The
+   source stays on the diagram page. #}
+{% macro shown_in_panel(diagrams) %}
+{% if diagrams %}
+<section class="shown-in" aria-labelledby="shown-in-h">
+  <h2 class="rel-h" id="shown-in-h">Shown in</h2>
+  {% for d in diagrams %}
+  <figure class="shown-in-diagram">
+    <figcaption><a class="wl" href="{{ d.url }}"><code>{{ d.id }}</code> {{ d.title }}</a></figcaption>
+    {{ d.html | safe }}
+  </figure>
+  {% endfor %}
+</section>
+{% endif %}
+{% endmacro %}

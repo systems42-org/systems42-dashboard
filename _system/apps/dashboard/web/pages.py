@@ -221,6 +221,9 @@ def page_detail(folder, stem):
     # drop the leading "# Title" heading from the body — shown in the page header
     body = re.sub(r"^\s*#\s+.*(?:\n|$)", "", page.body, count=1)
     body_html = render.render_markdown(body, titles)
+    # only a diagram page draws its PlantUML block (#250)
+    if wiki._is(folder, "diagram"):
+        body_html = render.render_plantuml(body_html)
     # context pages carry the system-context diagram, projected live (DR-013)
     diagram_links: list[dict] = []
     context_diagram = project.context.build_context_diagram(settings.wiki_config()["system_name"], links=diagram_links) if wiki._is(folder, "context") else None
@@ -228,6 +231,7 @@ def page_detail(folder, stem):
     # domain terms carry a focused ego-graph snippet above the definition (DR-023)
     ego_graph = project.terms.build_glossary_ego_graph(stem) if wiki._is(folder, "domain-term") else None
     trace = project.architecture.build_trace(stem, folder)
+    shown_in = web.common.shown_in(stem, titles)
     whitebox = project.architecture.build_whitebox(stem) if wiki._is(folder, "building-block") else None
     sequence = project.architecture.build_sequence_diagram(stem) if wiki._is(folder, "runtime-scenario") else None
     hints = (project.architecture.runtime_hints(stem) if wiki._is(folder, "runtime-scenario")
@@ -246,12 +250,15 @@ def page_detail(folder, stem):
         status=page.status, **web.common.page_head(page),
         body_html=body_html, **web.common._section_crumb(folder),
         context_diagram=context_diagram, context_flows=context_flows,
-        relations=project.terms.build_relations_panel(stem, exclude=project.architecture.trace_stems(trace)),
+        relations=project.terms.build_relations_panel(
+            stem, exclude=project.architecture.trace_stems(trace) | {d["stem"] for d in shown_in}),
+        shown_in=shown_in,
         trace=trace, whitebox=whitebox,
         state=project.architecture.page_state(page) if wiki._is(folder, *project.architecture.ARCH_TYPES) else None,
         sequence=sequence, hints=hints, deployment=deployment, diagram_links=diagram_links,
         ego_graph=ego_graph, ego_layers=ego_layers,
-        needs_mermaid=bool(context_diagram or whitebox or sequence or deployment) or "language-mermaid" in body_html,
+        needs_mermaid=(bool(context_diagram or whitebox or sequence or deployment) or "language-mermaid" in body_html
+                       or any("language-mermaid" in d["html"] for d in shown_in)),
         sources=project.common.provenance(page),
         issue=web.common.issue_fields(page, titles, links_module.link_index()) if wiki._is(folder, "issue") else None,
         page_issues=web.common.open_issues_for(stem),
