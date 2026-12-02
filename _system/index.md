@@ -197,7 +197,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-001-who-holds-the-keys-in-parallel-work]] Who holds the keys when two people work in parallel (resolved)
 - [[ISS-002-define-the-clarify-loop]] Define the clarify loop (resolved)
 - [[ISS-003-goal-coverage-projection-cites-decisions-from-another-wiki]] The goal coverage projection cites decisions from another wiki (in progress: no decision references in shipped pages, meta PR #127)
-- [[ISS-004-where-the-metamodel-declares-its-version]] Where the metamodel declares its version (open, method, meta #39)
+- [[ISS-004-where-the-metamodel-declares-its-version]] Where the metamodel declares its version (resolved 2026-12-02, metamodel-version.md)
 - [[ISS-005-the-method-lint-imports-dashboard-code]] The method's lint imports dashboard code (resolved 2026-12-02, meta #40)
 - [[ISS-006-other-container-engines-than-docker]] Should the dashboard run with other container engines than Docker (open, requirements, #24)
 - [[ISS-007-issue-category-and-owner-belong-in-meta]] Issue category and owner fields belong in meta (resolved, method, meta #53)

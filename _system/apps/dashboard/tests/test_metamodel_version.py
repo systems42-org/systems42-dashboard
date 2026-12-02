@@ -63,15 +63,15 @@ def version_section(page: str) -> str:
     return page.split('id="version"', 1)[1].split("</section>", 1)[0]
 
 
-def test_release_supports_exactly_0_1():
-    assert metamodel.SUPPORTED_VERSIONS == ("0.1",)
+def test_release_supports_0_1_and_0_2():
+    assert metamodel.SUPPORTED_VERSIONS == ("0.1", "0.2")
 
 
 def test_supported_version_shows_no_notice():
     use_metamodel("version: 0.1")
     check = metamodel.version_check()
     assert check == {"version": "0.1", "file": "meta-metamodel.md",
-                     "supported": ["0.1"], "state": "supported"}, check
+                     "supported": ["0.1", "0.2"], "state": "supported"}, check
     assert notice(get("/")) == ""
     section = version_section(get("/metamodel"))
     assert "<code>0.1</code>, from <code>_system/metamodel/meta-metamodel.md</code>" in section, section
@@ -118,11 +118,16 @@ def test_no_metamodel_at_all_still_renders():
 
 def test_metamodel_version_file_takes_precedence():
     # the dedicated file has no `type: metamodel` (meta issue #39, point 2)
-    use_metamodel("version: 0.1", "---\nversion: 0.2\n---\n\n# Metamodel version\n")
+    use_metamodel("version: 0.1", "---\nversion: 0.3\n---\n\n# Metamodel version\n")
     check = metamodel.version_check()
-    assert check["version"] == "0.2" and check["file"] == "metamodel-version.md", check
+    assert check["version"] == "0.3" and check["file"] == "metamodel-version.md", check
     assert check["state"] == "unsupported"
-    assert "version 0.2" in notice(get("/"))
+    assert "version 0.3" in notice(get("/"))
+    # meta's file since 0.2 (ISS-004): version quoted, with the step rule below
+    use_metamodel(None, '---\nversion: "0.2"\n---\n\n# Metamodel version\n')
+    check = metamodel.version_check()
+    assert (check["version"], check["state"]) == ("0.2", "supported"), check
+    assert notice(get("/")) == ""
     use_metamodel("version: 0.9", '---\nversion: "0.1"\n---\n')
     assert metamodel.version_check()["state"] == "supported"
     # once the file exists it is the place: no fallback to meta-metamodel.md
@@ -139,7 +144,7 @@ def test_version_is_read_as_text():
 
 if __name__ == "__main__":
     try:
-        test_release_supports_exactly_0_1()
+        test_release_supports_0_1_and_0_2()
         test_supported_version_shows_no_notice()
         test_version_outside_the_set_shows_a_notice_on_every_page()
         test_metamodel_page_names_both_versions_and_the_next_step()

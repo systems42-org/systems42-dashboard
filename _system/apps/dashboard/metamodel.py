@@ -125,13 +125,13 @@ def _parse(path: Path) -> dict | None:
 # --- metamodel version (FR-043) -----------------------------------------------
 
 # The metamodel versions this dashboard release supports, compared as text.
-# A list of exact versions, because the rule for when the version changes is
-# still open (ISS-004, meta issue #39). Once it is settled, a range can sit
-# next to the list, and `version_check` is the only place that reads it.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.1",)
+# The version goes up one step whenever a dashboard has to react to an added,
+# removed or renamed type, field, relation, block or projection (ISS-004,
+# meta's `metamodel-version.md`). 0.2: renumbered sections, `diagram`.
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.1", "0.2")
 
-# Where the repository declares its metamodel version: the file ISS-004
-# proposes, else the meta-metamodel page. The first file that exists decides.
+# Where the repository declares its metamodel version: `metamodel-version.md`
+# (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
 VERSION_FILES = ("metamodel-version.md", "meta-metamodel.md")
 
 
