@@ -896,10 +896,11 @@ func DataModelPages(domainTerms []*Page) []*Page {
 	return out
 }
 
-// SupportingModelCount returns the R4 tile headline count: structured domain
-// terms plus activity model pages.
-func SupportingModelCount(domainTerms, activityModels []*Page) int {
-	return len(DataModelPages(domainTerms)) + len(activityModels)
+// DataModelCount returns how many structured domain terms the entity diagram
+// shows: part of the headline of the section that lists the entity-diagram
+// projection (data_model_count in project/terms.py).
+func DataModelCount(domainTerms []*Page) int {
+	return len(DataModelPages(domainTerms))
 }
 
 // VisionPage returns the lowest-ID goal page with stereotype: vision, or nil.

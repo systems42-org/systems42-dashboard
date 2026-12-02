@@ -35,7 +35,7 @@ func TestTypesDefaults(t *testing.T) {
 	if ty.GroupLabel("SOL") != "Solution strategies" || ty.GroupLabel("XYZ") != "XYZ" {
 		t.Fatalf("group labels: %q %q", ty.GroupLabel("SOL"), ty.GroupLabel("XYZ"))
 	}
-	want := []string{"DT", "STK", "CTX", "EIF", "GOAL", "FR", "UC", "ACT", "QR", "CON", "DR",
+	want := []string{"DT", "STK", "CTX", "EIF", "GOAL", "FR", "UC", "ACT", "DIA", "QR", "CON", "DR",
 		"SOL", "BB", "CC", "RS", "DN", "ISS"}
 	if !reflect.DeepEqual(ty.PrefixOrder(), want) {
 		t.Fatalf("order: %v", ty.PrefixOrder())
@@ -87,5 +87,65 @@ func TestTypesFollowTheTypePages(t *testing.T) {
 	writeType(t, dir, "domain-term", "prefix: DT\nfolder: wiki/glossary\nlabel: Domain term\n")
 	if got := r.Types().Folder("domain-term"); got != "glossary" {
 		t.Fatalf("after the edit: %q (%s)", got, page)
+	}
+}
+
+// meta#102: a wiki that declares `diagram` and no `activity-model` files its
+// migrated ACT pages as diagrams. The old prefix belongs to the declared type
+// and wins over the default `activity-model`, and shows once in the order.
+func TestOldPrefixFollowsTheDeclaredType(t *testing.T) {
+	dir := t.TempDir()
+	writeType(t, dir, "diagram", "prefix: DIA\nfolder: wiki/diagrams\nlabel: Diagram\n")
+	ty := NewReader(dir, "", "").Types()
+	if ty.FolderForPrefix("ACT") != "diagrams" || ty.FolderForPrefix("DIA") != "diagrams" {
+		t.Fatalf("ACT and DIA: %q %q", ty.FolderForPrefix("ACT"), ty.FolderForPrefix("DIA"))
+	}
+	if ty.GroupLabel("ACT") != "Activity diagrams" || ty.GroupLabel("DIA") != "Diagrams" {
+		t.Fatalf("group labels: %q %q", ty.GroupLabel("ACT"), ty.GroupLabel("DIA"))
+	}
+	n := 0
+	for _, p := range ty.PrefixOrder() {
+		if p == "ACT" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("ACT shows %d times in %v", n, ty.PrefixOrder())
+	}
+
+	// a wiki that still declares activity models keeps ACT for them
+	old := t.TempDir()
+	writeType(t, old, "activity-model", "prefix: ACT\nfolder: wiki/activity-models\nlabel: Activity model\n")
+	if f := NewReader(old, "", "").Types().FolderForPrefix("ACT"); f != "activity-models" {
+		t.Fatalf("old wiki: ACT in %q", f)
+	}
+}
+
+// The trace panels ask the relation pages which types a link may point at.
+func TestRelationTargetsFromTheRelationPages(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "relations", "rel-realizes.md")
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	text := "---\ntype: metamodel\nconstruct: relation\nname: realizes\nfield: realizes\nedges:\n" +
+		"  - {from: runtime-scenario, to: functional-requirement}\n  - {from: runtime-scenario, to: functional-requirement}\n---\n"
+	if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := NewReader(dir, "", "")
+	if got := r.RelationTargets("realizes"); !reflect.DeepEqual(got, []string{"functional-requirement"}) {
+		t.Fatalf("realizes: %v", got)
+	}
+	if got := r.RelationTargets("drivers"); got != nil {
+		t.Fatalf("no drivers page: %v", got)
+	}
+	UseRelationTargets(r)
+	defer currentTargets.Store(nil)
+	if got := RelationTargets("drivers", "goal"); !reflect.DeepEqual(got, []string{"goal"}) {
+		t.Fatalf("drivers default: %v", got)
+	}
+	if got := RelationTargets("realizes", "activity-model"); !reflect.DeepEqual(got, []string{"functional-requirement"}) {
+		t.Fatalf("realizes declared: %v", got)
 	}
 }

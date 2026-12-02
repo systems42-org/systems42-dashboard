@@ -53,6 +53,7 @@ _KNOWN: dict[str, dict] = {
     "goal": {"href": "/goals"},
     "functional-requirement": {"href": "/req42/functional-requirements", "slug": "functional-requirements"},
     "activity-model": {"href": "/req42/models", "slug": "models"},
+    "diagram": {"href": "/req42/models", "slug": "models"},
     "req42-09": {"note": "Project resources — " + _OUT.lower()},
     "req42-10": {"note": "Organisation / team setup — " + _OUT.lower()},
     "req42-11": {"note": "Release planning — " + _OUT.lower()},
@@ -77,8 +78,7 @@ def section_role(block: dict) -> str:
     without types, its framework and its `number` in that framework
     (`req42-11` for the roadmap); else its first type, else its ID. Old (R3
     Functional Requirements) and new (R2) numbering get the same role."""
-    types = block.get("types") or []
-    types = [types] if isinstance(types, str) else [str(t) for t in types if t] if isinstance(types, list) else []
+    types = _names(block.get("types"))
     types = types or [t for t in (type_of(f) for f in block.get("folders") or []) if t]
     known = next((t for t in types if t in _KNOWN), None)
     if known:
@@ -94,6 +94,14 @@ def _href(sid: str, role: str, scope: str) -> str | None:
     if scope != "in":
         return None
     return _KNOWN.get(role, {}).get("href") or f"/section/{sid}"
+
+
+def _names(value) -> list[str]:
+    """A block key that lists names (`types`, `projections`) as a list of
+    strings: one name alone counts as a list of one."""
+    if isinstance(value, str):
+        return [value] if value else []
+    return [str(v) for v in value if v] if isinstance(value, list) else []
 
 
 def build(blocks: list[dict]) -> list[dict]:
@@ -117,6 +125,7 @@ def build(blocks: list[dict]) -> list[dict]:
             "scope": scope, "colors": list(AREA_BY_KEY[area]["colors"]),
             "note": known.get("note") or str(b.get("note") or ""),
             "framework": b.get("framework"),
+            "projections": _names(b.get("projections")),
         })
     order = [a["key"] for a in AREAS]
     return sorted(out, key=lambda s: order.index(s["area"]))
@@ -134,6 +143,7 @@ _DEFAULT_TYPES: dict[str, dict] = {
         ("external-interface", "external-interfaces", "EIF", "External interface"),
         ("functional-requirement", "functional-requirements", "FR", "Functional requirement"),
         ("activity-model", "activity-models", "ACT", "Activity model"),
+        ("diagram", "diagrams", "DIA", "Diagram"),
         ("quality-requirement", "quality-requirements", "QR", "Quality requirement"),
         ("constraint", "constraints", "CON", "Constraint"),
         ("domain-term", "domain-terms", "DT", "Domain term"),
@@ -155,19 +165,24 @@ _GROUP_LABELS: dict[str, str] = {
     "domain-term": "Domain terms", "stakeholder": "Stakeholders", "context": "Context",
     "external-interface": "External interfaces", "goal": "Goals",
     "functional-requirement": "Functional requirements", "activity-model": "Activity models",
-    "quality-requirement": "Quality requirements", "constraint": "Constraints",
+    "diagram": "Diagrams", "quality-requirement": "Quality requirements", "constraint": "Constraints",
     "decision-record": "Decisions", "solution-strategy": "Solution strategies",
     "building-block": "Building blocks", "crosscutting-concept": "Crosscutting concepts",
     "runtime-scenario": "Runtime scenarios", "deployment-node": "Deployment nodes",
     "issue": "Issues",
 }
 _GROUP_ORDER = ["domain-term", "stakeholder", "context", "external-interface", "goal",
-                "functional-requirement", "activity-model", "quality-requirement", "constraint",
-                "decision-record", "solution-strategy", "building-block", "crosscutting-concept",
+                "functional-requirement", "activity-model", "diagram", "quality-requirement",
+                "constraint", "decision-record", "solution-strategy", "building-block", "crosscutting-concept",
                 "runtime-scenario", "deployment-node", "issue"]
-# UC: a migrated use case keeps its ID as a functional requirement (DR-038).
-# The prefix is no type's own, so no type page declares it.
-_LEGACY_PREFIXES: dict[str, tuple[str, str]] = {"UC": ("functional-requirement", "Use cases")}
+# Old prefixes a type keeps for pages migrated into it, with the heading of
+# their group. UC: a migrated use case keeps its ID as a functional
+# requirement (DR-038). ACT: a migrated activity model keeps its ID as a
+# diagram (meta#102). No type page declares these prefixes as its own.
+_LEGACY_PREFIXES: dict[str, tuple[str, str]] = {
+    "UC": ("functional-requirement", "Use cases"),
+    "ACT": ("diagram", "Activity diagrams"),
+}
 
 TYPES: dict[str, dict] = {}
 _TYPE_DECLS: list[dict] | None = None
@@ -202,19 +217,26 @@ def _refresh_types() -> None:
     types = build_types(decls)
     by_folder: dict[str, str] = {}
     by_prefix: dict[str, str] = {}
-    # declared types first, so a declared folder or prefix wins over a default
-    for t in types.values():
-        if t["folder"]:
-            by_folder.setdefault(t["folder"], t["name"])
-        if t["prefix"]:
-            by_prefix.setdefault(t["prefix"], t["name"])
+    declared = {d["name"] for d in decls}
+    # Declared types first, so a declared folder or prefix wins over a
+    # default. The old prefix of a declared type comes next and wins over a
+    # default type that is no longer declared: ACT belongs to `diagram` in a
+    # wiki that declares `diagram` and no `activity-model`.
+    for names in (declared, set(types)):
+        for t in types.values():
+            if t["name"] not in names:
+                continue
+            if t["folder"]:
+                by_folder.setdefault(t["folder"], t["name"])
+            if t["prefix"]:
+                by_prefix.setdefault(t["prefix"], t["name"])
+        for prefix, (owner, _) in _LEGACY_PREFIXES.items():
+            if owner in names:
+                by_prefix.setdefault(prefix, owner)
     order: list[str] = []
     for name in _GROUP_ORDER:
-        order.append(types[name]["prefix"])
-        order.extend(p for p, (owner, _) in _LEGACY_PREFIXES.items()
-                     if owner == name and p not in by_prefix)
-    for prefix, (owner, _) in _LEGACY_PREFIXES.items():
-        by_prefix.setdefault(prefix, owner)
+        own = [types[name]["prefix"]] + [p for p, (owner, _) in _LEGACY_PREFIXES.items() if owner == name]
+        order.extend(p for p in own if by_prefix.get(p) == name and p not in order)
     TYPES, _TYPE_DECLS = types, decls
     _TYPE_BY_FOLDER, _TYPE_BY_PREFIX, _PREFIX_ORDER = by_folder, by_prefix, order
 
@@ -301,12 +323,21 @@ _EXTRA_PATH_PREFIXES: dict[str, str] = {
 
 
 # Routes that are not a section href but still belong to a section, by the
-# section's role.
+# section's role, or by a projection the section shows.
 _EXTRA_SECTION_PREFIXES: dict[str, str] = {
     "/functional-requirements/": "functional-requirement",
-    "/entity-diagram": "activity-model",
     "/graph/domain-terms": "domain-term",
 }
+_EXTRA_PROJECTION_PREFIXES: dict[str, str] = {
+    "/entity-diagram": "entity-diagram",
+}
+
+
+def section_with_projection(name: str) -> dict | None:
+    """The first section whose block lists the projection (`entity-diagram`),
+    or None. A view that belongs to a projection asks this, not the type the
+    section holds, so the section can change its types (meta#102)."""
+    return next((s for s in SECTIONS if name in s["projections"]), None)
 
 
 def section_href(section: dict) -> str:
@@ -324,6 +355,9 @@ def section_for_path(path: str) -> dict | None:
     for prefix, role in _EXTRA_SECTION_PREFIXES.items():
         if path.startswith(prefix):
             return SECTION_BY_ROLE.get(role)
+    for prefix, projection in _EXTRA_PROJECTION_PREFIXES.items():
+        if path.startswith(prefix):
+            return section_with_projection(projection)
     for s in sorted((s for s in SECTIONS if s["href"]), key=lambda s: -len(s["href"])):
         if path == s["href"] or path.startswith(s["href"] + "/") or path.startswith(s["href"] + "?"):
             return s

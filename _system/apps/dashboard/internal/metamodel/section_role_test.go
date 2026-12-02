@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -130,5 +131,46 @@ func TestSectionRoleFallsBackOnFolders(t *testing.T) {
 	}
 	if got := SectionRole(Block{ID: "X9"}); got != "X9" {
 		t.Fatalf("a block with nothing to go by keeps its ID, got %q", got)
+	}
+}
+
+// meta#102: R3 holds diagrams instead of activity models. It keeps its view
+// and the entity diagram, found by the projection it lists, not by a type.
+// Matches tests/test_diagram_type.py.
+func TestSupportingModelsHoldDiagrams(t *testing.T) {
+	dir := renumberedMetamodel(t)
+	fw := filepath.Join(dir, "frameworks", "fw-req42.md")
+	b, err := os.ReadFile(fw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := strings.Replace(string(b), "types: [activity-model], projections: [entity-diagram]",
+		"types: [diagram], projections: [entity-diagram]", 1)
+	if out == string(b) {
+		t.Fatal("fw-req42.md: R3 not replaced")
+	}
+	if err := os.WriteFile(fw, []byte(out), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(dir, "types", "type-activity-model.md")); err != nil {
+		t.Fatal(err)
+	}
+	writeType(t, dir, "diagram", "prefix: DIA\nfolder: wiki/diagrams\nlabel: Diagram\n")
+	r := NewReader(dir, "", "")
+	UseTypes(r.Types())
+	defer UseTypes(BuildTypes(nil))
+	cat := BuildCatalog(r.Blocks())
+	r3 := cat.ByID["R3"]
+	if r3.Role != "diagram" || r3.Href != "/req42/models" || !r3.HasProjection("entity-diagram") {
+		t.Fatalf("R3: %+v", r3)
+	}
+	if len(r3.Folders) != 1 || r3.Folders[0] != "diagrams" {
+		t.Fatalf("R3 folders: %v", r3.Folders)
+	}
+	if s, ok := cat.SectionForPath("/entity-diagram"); !ok || s.ID != "R3" {
+		t.Fatalf("/entity-diagram: %+v %v", s, ok)
+	}
+	if p, _ := r3.ToMap()["projections"].([]string); len(p) != 1 || p[0] != "entity-diagram" {
+		t.Fatalf("ToMap projections: %v", r3.ToMap()["projections"])
 	}
 }

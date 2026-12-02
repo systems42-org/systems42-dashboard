@@ -1,6 +1,7 @@
 package metamodel
 
 import (
+	"slices"
 	"sort"
 	"strings"
 )
@@ -64,6 +65,7 @@ var knownSections = map[string]knownMeta{
 	"goal":                   {href: "/goals"},
 	"functional-requirement": {href: "/req42/functional-requirements", slug: "functional-requirements"},
 	"activity-model":         {href: "/req42/models", slug: "models"},
+	"diagram":                {href: "/req42/models", slug: "models"},
 	"req42-09":               {note: "Project resources — " + outNote},
 	"req42-10":               {note: "Organisation / team setup — " + outNote},
 	"req42-11":               {note: "Release planning — " + outNote},
@@ -119,25 +121,34 @@ var extraPathPrefixes = map[string]string{
 // extraSectionPrefixes maps a route to the role of the section it belongs to.
 var extraSectionPrefixes = map[string]string{
 	"/functional-requirements/": "functional-requirement",
-	"/entity-diagram":           "activity-model",
 	"/graph/domain-terms":       "domain-term",
+}
+
+// extraProjectionPrefixes maps a route to a projection; it belongs to the
+// section that lists that projection (catalog.py, meta#102).
+var extraProjectionPrefixes = map[string]string{
+	"/entity-diagram": "entity-diagram",
 }
 
 // Section combines a metamodel framework block with dashboard presentation
 // metadata (route, slug, colours, note).
 type Section struct {
-	ID        string
-	Role      string
-	Area      string
-	Title     string
-	Folders   []string
-	Href      string
-	Slug      string
-	Scope     string
-	Colors    []string
-	Note      string
-	Framework string
+	ID          string
+	Role        string
+	Area        string
+	Title       string
+	Folders     []string
+	Href        string
+	Slug        string
+	Scope       string
+	Colors      []string
+	Note        string
+	Framework   string
+	Projections []string
 }
+
+// HasProjection reports whether the section's block lists the projection.
+func (s Section) HasProjection(name string) bool { return slices.Contains(s.Projections, name) }
 
 // ToMap converts Section to the dict shape expected by templates (req42_block.html, issues.html).
 func (s Section) ToMap() map[string]any {
@@ -154,17 +165,18 @@ func (s Section) ToMap() map[string]any {
 		slugVal = s.Slug
 	}
 	return map[string]any{
-		"id":        s.ID,
-		"role":      s.Role,
-		"area":      s.Area,
-		"title":     s.Title,
-		"folders":   folders,
-		"href":      hrefVal,
-		"slug":      slugVal,
-		"scope":     s.Scope,
-		"colors":    colors,
-		"note":      s.Note,
-		"framework": s.Framework,
+		"id":          s.ID,
+		"role":        s.Role,
+		"area":        s.Area,
+		"title":       s.Title,
+		"folders":     folders,
+		"href":        hrefVal,
+		"slug":        slugVal,
+		"scope":       s.Scope,
+		"colors":      colors,
+		"note":        s.Note,
+		"framework":   s.Framework,
+		"projections": append([]string{}, s.Projections...),
 	}
 }
 
@@ -213,17 +225,18 @@ func BuildCatalog(blocks []Block) *Catalog {
 			note = b.Note
 		}
 		sections = append(sections, Section{
-			ID:        b.ID,
-			Role:      role,
-			Area:      b.Area,
-			Title:     BlockTitle(b.Title, b.ID),
-			Folders:   foldersCopy,
-			Href:      sectionHrefForScope(b.ID, role, scope),
-			Slug:      known.slug,
-			Scope:     scope,
-			Colors:    colorsCopy,
-			Note:      note,
-			Framework: b.Framework,
+			ID:          b.ID,
+			Role:        role,
+			Area:        b.Area,
+			Title:       BlockTitle(b.Title, b.ID),
+			Folders:     foldersCopy,
+			Href:        sectionHrefForScope(b.ID, role, scope),
+			Slug:        known.slug,
+			Scope:       scope,
+			Colors:      colorsCopy,
+			Note:        note,
+			Framework:   b.Framework,
+			Projections: append([]string{}, b.Projections...),
 		})
 	}
 	sort.SliceStable(sections, func(i, j int) bool {
@@ -298,8 +311,24 @@ func (c *Catalog) SectionForPath(path string) (Section, bool) {
 			return s, ok
 		}
 	}
+	for prefix, projection := range extraProjectionPrefixes {
+		if strings.HasPrefix(path, prefix) {
+			return c.SectionWithProjection(projection)
+		}
+	}
 	for _, s := range c.sectionsByHrefD {
 		if path == s.Href || strings.HasPrefix(path, s.Href+"/") || strings.HasPrefix(path, s.Href+"?") {
+			return s, true
+		}
+	}
+	return Section{}, false
+}
+
+// SectionWithProjection returns the first section whose block lists the
+// projection (section_with_projection in catalog.py).
+func (c *Catalog) SectionWithProjection(name string) (Section, bool) {
+	for _, s := range c.Sections {
+		if s.HasProjection(name) {
 			return s, true
 		}
 	}

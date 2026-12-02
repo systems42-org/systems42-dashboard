@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -85,15 +86,58 @@ func (v VersionStatus) ToMap() map[string]any {
 
 // Block is one framework block declared under _system/metamodel/frameworks/.
 type Block struct {
-	ID        string
-	Title     string
-	Framework string
-	Area      string
-	Scope     string
-	Note      string
-	Folders   []string
-	Types     []string // the type names the block lists, in file order
-	Number    string   // the block's `number` in its framework ("09"), "" if none
+	ID          string
+	Title       string
+	Framework   string
+	Area        string
+	Scope       string
+	Note        string
+	Folders     []string
+	Types       []string // the type names the block lists, in file order
+	Number      string   // the block's `number` in its framework ("09"), "" if none
+	Projections []string // the projections the block lists (`entity-diagram`), in file order
+}
+
+// names reads a block key that lists names (`types`, `projections`): one
+// name alone counts as a list of one, as _names() in catalog.py.
+func names(v any) []string {
+	var out []string
+	switch tv := v.(type) {
+	case string:
+		if tv != "" {
+			out = []string{tv}
+		}
+	case []any:
+		for _, tn := range tv {
+			if s := strVal(tn); s != "" {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
+
+// RelationTargets returns the types a link field may point at: the `to` of
+// every edge of the relation pages that declare `field:`, in edge order; nil
+// when no relation page declares the field (metamodel.relation_targets).
+func (r *Reader) RelationTargets(field string) []string {
+	var out []string
+	for _, rel := range r.load("relations", "relation") {
+		if strVal(rel["field"]) != field {
+			continue
+		}
+		edges, _ := rel["edges"].([]any)
+		for _, e := range edges {
+			em, ok := e.(map[string]any)
+			if !ok {
+				continue
+			}
+			if to := strings.TrimSpace(strVal(em["to"])); to != "" && !slices.Contains(out, to) {
+				out = append(out, to)
+			}
+		}
+	}
+	return out
 }
 
 // SortOrder is one named list ordering declared on a metamodel type page.
@@ -396,19 +440,7 @@ func (r *Reader) Blocks() []Block {
 		fwArea := strVal(fw["area"])
 		for _, bm := range declaredBlocks(fw) {
 			id := strVal(bm["id"])
-			var typeNames []string
-			switch tv := bm["types"].(type) {
-			case string:
-				if tv != "" {
-					typeNames = []string{tv}
-				}
-			case []any:
-				for _, tn := range tv {
-					if s := strVal(tn); s != "" {
-						typeNames = append(typeNames, s)
-					}
-				}
-			}
+			typeNames := names(bm["types"])
 			folders := make([]string, 0, len(typeNames))
 			for _, tn := range typeNames {
 				if f, ok := folderOf[tn]; ok {
@@ -424,15 +456,16 @@ func (r *Reader) Blocks() []Block {
 				number = "0" + number
 			}
 			out = append(out, Block{
-				ID:        id,
-				Title:     BlockTitle(strVal(bm["title"]), id),
-				Framework: fwName,
-				Area:      fwArea,
-				Scope:     scope,
-				Note:      strVal(bm["note"]),
-				Folders:   folders,
-				Types:     typeNames,
-				Number:    number,
+				ID:          id,
+				Title:       BlockTitle(strVal(bm["title"]), id),
+				Framework:   fwName,
+				Area:        fwArea,
+				Scope:       scope,
+				Note:        strVal(bm["note"]),
+				Folders:     folders,
+				Types:       typeNames,
+				Number:      number,
+				Projections: names(bm["projections"]),
 			})
 		}
 	}

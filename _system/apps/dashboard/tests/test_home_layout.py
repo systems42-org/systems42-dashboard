@@ -243,14 +243,14 @@ def test_scope_tile_counts_interfaces_not_the_context_page():
 
 
 def test_supporting_models_count_model_pages():
-    """R3 counts the structured domain terms and activity models
-    (`supporting_model_count()`) and names none of them (FR-019)."""
+    """R3 lists the entity-diagram projection, so it counts the structured
+    domain terms plus its own pages and names none of them (FR-019)."""
     f = _write("activity-models", "ACT-001-borrow", id="ACT-001", type="activity-model", title="Borrow a book")
     try:
         body = _area("/req42")
         tile = body[body.index("tile-r3"):body.index("tile-r4")]
         with app.app.test_request_context("/req42"):
-            n = project.terms.supporting_model_count()
+            n = project.terms.data_model_count() + len(wiki.load_type("activity-model"))
         assert n >= 1, n
         assert f'<span class="num">{n}</span><span class="unit">model page' in tile, tile
         assert "<ul" not in tile and "Borrow a book" not in tile, tile

@@ -139,7 +139,7 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 		}
 		contextFlows = project.BuildContextFlows(eifs)
 	}
-	if slug == "models" {
+	if block.HasProjection("entity-diagram") {
 		dt := sn.typed("domain-term")
 		nodes := project.DataModelNodes(dt)
 		edges := project.DataModelEdges(dt, sn.byStem())

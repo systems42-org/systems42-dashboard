@@ -15,7 +15,23 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- Dashboard: the content type `diagram` from
+  [meta#102](https://github.com/systems42-org/meta/issues/102). R3
+  Supporting Models lists diagrams, a page shows the diagrams that show it,
+  and a migrated activity model keeps its ACT ID as a diagram. Mermaid
+  diagrams render. PlantUML follows
+  ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
+
 ### Changed
+
+- Dashboard: R3 shows the entity diagram because its block lists the
+  `entity-diagram` projection, no longer because it holds activity models.
+  The trace panels take the types a `drivers:` or `realizes:` link may point
+  at from the relation pages. An activity model no longer shows an
+  "addressed by" panel, since rel-drivers never allowed one
+  ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
 
 - Dashboard: the organisation and project sections of req42 (Vision & Goals,
   Resources & Team(s), Roadmap) are green like the rest of Requirements. The

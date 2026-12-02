@@ -18,11 +18,11 @@ var (
 	leadingH1RE = regexp.MustCompile(`^\s*#\s+.*(?:\n|$)`)
 )
 
-// addressableTypes are the requirement types a `drivers:` link may point at (rel-drivers).
-var addressableTypes = []string{"goal", "functional-requirement", "quality-requirement", "constraint", "activity-model"}
-
-// realizableTypes are the types a runtime scenario's `realizes:` may name (rel-realizes).
-var realizableTypes = []string{"functional-requirement", "activity-model"}
+// The types a `drivers:` link (rel-drivers) and a runtime scenario's
+// `realizes:` (rel-realizes) may point at, when the wiki's metamodel has no
+// relation page for the field (CON-006), as _DEFAULT_TARGETS in architecture.py.
+var defaultDriverTargets = []string{"goal", "functional-requirement", "quality-requirement", "constraint"}
+var defaultRealizesTargets = []string{"functional-requirement", "activity-model"}
 
 type issueVocab struct {
 	status   map[string]bool
@@ -318,7 +318,7 @@ func buildTrace(sn *requestSnapshot, stem, folder string) map[string]any {
 	if metamodel.IsType(folder, "deployment-node") && me != nil {
 		trace["hosts"] = linkGroups(wiki.LinksOf(me, "hosts", byStem), byStem)
 	}
-	if metamodel.IsType(folder, addressableTypes...) {
+	if metamodel.IsType(folder, metamodel.RelationTargets("drivers", defaultDriverTargets...)...) {
 		var candidates []*wiki.Page
 		for _, t := range wiki.DriverTypes {
 			candidates = append(candidates, sortedByID(sn.typed(t))...)
@@ -331,7 +331,7 @@ func buildTrace(sn *requestSnapshot, stem, folder string) map[string]any {
 		}
 		trace["addressed_by"] = linkGroups(addressed, byStem)
 	}
-	if metamodel.IsType(folder, realizableTypes...) {
+	if metamodel.IsType(folder, metamodel.RelationTargets("realizes", defaultRealizesTargets...)...) {
 		var realizedBy []string
 		for _, p := range sortedByID(sn.typed("runtime-scenario")) {
 			if containsStr(wiki.LinksOf(p, "realizes", byStem), stem) {

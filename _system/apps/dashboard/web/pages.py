@@ -100,9 +100,8 @@ def build_section_tile(section: dict) -> dict:
     elif role == "functional-requirement":
         # every functional requirement of every notation (DR-038)
         t["unit"] = "requirement"
-    elif role == "activity-model":
-        t.update({"unit": "model page",
-                  "count": project.terms.supporting_model_count()})
+    elif role == "diagram":
+        t["unit"] = "diagram"
     elif role == "quality-requirement":
         t["unit"] = "scenario"
     elif role == "constraint":
@@ -122,6 +121,11 @@ def build_section_tile(section: dict) -> dict:
                   "open_issues": sum(1 for i in pages if project.common.is_open_issue(i.status)),
                   "open_issues_href": "/issues?status=open",
                   "open_issues_title": "Show the open issues"})
+    if "entity-diagram" in section["projections"]:
+        # Supporting Models: the section's own pages plus the structured
+        # domain terms its entity diagram shows, whatever types it holds
+        t.update({"unit": "model page",
+                  "count": len(pages) + project.terms.data_model_count()})
     return t
 
 
@@ -338,7 +342,8 @@ def _block_list(block: dict, slug: str | None):
     diagram_links: list[dict] = []
     context_diagram = project.context.build_context_diagram(settings.wiki_config()["system_name"], links=diagram_links) if slug == "scope" else None
     context_flows = project.context.build_context_flows() if slug == "scope" else None
-    entity_diagram = project.terms.build_data_model_full_diagram() if slug == "models" else None
+    entity_diagram = (project.terms.build_data_model_full_diagram()
+                      if "entity-diagram" in block["projections"] else None)
     return render_template(
         "req42_block.html", block=block, rows=rows, total=len(rows),
         list_type=catalog.type_of(block["folders"][0]) if block["folders"] else "page",

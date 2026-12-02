@@ -545,6 +545,7 @@ def data_model_entities() -> list[dict]:
     return out
 
 
-def supporting_model_count() -> int:
-    """R4's headline: the structured domain terms plus the activity models."""
-    return len(data_model_pages()) + len(wiki.load_type("activity-model"))
+def data_model_count() -> int:
+    """How many structured domain terms the entity diagram shows: part of the
+    headline of the section that lists the entity-diagram projection."""
+    return len(data_model_pages())
