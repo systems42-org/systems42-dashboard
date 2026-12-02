@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-02
+
 ### Added
 - Dashboard: a page's `translations:`, its title in other languages, shows in
   the page head as one line per language (`DE Schulungsanbieter`), and the
