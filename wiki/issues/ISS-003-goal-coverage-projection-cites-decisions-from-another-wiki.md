@@ -2,7 +2,7 @@
 id: ISS-003
 type: issue
 title: The goal coverage projection cites decisions from another wiki
-status: in-progress
+status: resolved
 created: 2026-11-13
 updated: 2026-12-02
 sources: ["[[SRC-024-grilling-session-on-the-goal-coverage-matrix]]"]
@@ -13,7 +13,7 @@ kind: contradiction
 category: method
 raised-by: Claude
 owner: "[[STK-012-maintainers]]"
-resolved: null
+resolved: 2026-12-02
 ---
 
 # The goal coverage projection cites decisions from another wiki
@@ -38,4 +38,4 @@ cite no decision records. Systems42 drops the `decision:` field from its
 projection pages, its lint rejects the field, and `proj-goal-coverage` states
 the gap rule of [[FR-036-goal-coverage-matrix]]
 ([meta PR #127](https://github.com/systems42-org/meta/pull/127)). Resolve this
-Issue when this repository has synced the method after that PR.
+Issue when this repository has synced the method after that PR. Done on 2026-12-02: this repository synced the method after meta PR #127. Its projection pages carry no `decision:` field, and `proj-goal-coverage` states the gap rule of [[FR-036-goal-coverage-matrix]].

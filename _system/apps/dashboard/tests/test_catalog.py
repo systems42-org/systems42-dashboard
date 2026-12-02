@@ -95,7 +95,7 @@ def test_routes_are_unchanged():
 def test_lookups():
     assert catalog.section_for_folder("stakeholders")["id"] == "C4"
     assert catalog.section_for_folder("domain-terms")["id"] == "C5"
-    assert catalog.section_for_folder("activity-models")["id"] == "R3"
+    assert catalog.section_for_folder("diagrams")["id"] == "R3"
     assert catalog.area_for_folder("external-interfaces")["key"] == "commons"
     assert catalog.area_for_folder("nope") is None
     assert catalog.area_for_path("/req42/functional-requirements")["key"] == "requirements"

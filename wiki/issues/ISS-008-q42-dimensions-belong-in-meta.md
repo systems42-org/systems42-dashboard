@@ -2,7 +2,7 @@
 id: ISS-008
 type: issue
 title: Q42 dimensions for quality requirements belong in meta
-status: in-progress
+status: resolved
 created: 2026-11-20
 updated: 2026-12-02
 sources: []
@@ -13,7 +13,7 @@ kind: contradiction
 category: method
 raised-by: Gernot Starke
 owner: "[[STK-012-maintainers]]"
-resolved: null
+resolved: 2026-12-02
 ---
 
 # Q42 dimensions for quality requirements belong in meta
@@ -35,4 +35,4 @@ resolved: null
 `dimensions:` (one or more of the nine dimensions) in place of the ISO 25010
 `attribute:`, together with the Q42 anchor, as part of metamodel version 0.2
 ([meta issue #35](https://github.com/systems42-org/meta/issues/35)). Resolve
-this Issue when this repository has synced the method after that change.
+this Issue when this repository has synced the method after that change. Done on 2026-12-02: this repository synced the method from meta, which now declares Q42 `dimensions:` and ships the Q42 anchor. The local copies are now identical to meta's.

@@ -8,12 +8,14 @@ reads:
   - {type: goal, fields: [stereotype]}
 output: matrix
 stored: false
-implemented: "/goals (covering-epic counts)"
+implemented: "/goals (goal-coverage matrix)"
 anchor: story-mapping
-decision: DR-018-projections-from-typed-edges
 ---
 
 # Projection: goal coverage
 
-Objectives × epics, from [[rel-goal]]. An objective no epic serves is a gap; a
-backbone epic with `goal: []` is a rule violation ([[rule-fr-traces-to-goal]]).
+Objectives × epics and use cases, from [[rel-goal]]. An objective that no
+requirement serves at all (no epic, use case, feature or story) is a gap. An
+objective served only by features or stories is not a gap: its row names
+them. A backbone epic with `goal: []` is a rule violation
+([[rule-fr-traces-to-goal]]).

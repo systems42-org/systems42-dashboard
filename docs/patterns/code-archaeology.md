@@ -34,7 +34,7 @@ split into "today" and, if any, "planned".
 ## Who decides, and where it is recorded
 
 The human, in the grilling: the code says what is, not what should be. The grilling
-record and the log name each decision.
+record names each decision.
 
 ## Pitfalls
 

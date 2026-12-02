@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[4]
 REQ42 = """\
   - {id: R1, number: "01", title: "Vision & Goals", types: [goal], scope: in}
   - {id: R2, number: "04", title: "Functional Requirements", types: [functional-requirement], scope: in}
-  - {id: R3, number: "05", title: "Supporting Models", types: [activity-model], projections: [entity-diagram], scope: in}
+  - {id: R3, number: "05", title: "Supporting Models", types: [diagram], projections: [entity-diagram], scope: in}
   - {id: R4, number: "09", title: "Resources & Team(s)", types: [], scope: out, note: "includes req42 block 10, Team Structure"}
   - {id: R5, number: "11", title: "Roadmap", types: [], scope: out}
 """
@@ -85,7 +85,7 @@ def test_every_section_opens_its_own_view():
     expected = {
         "R1": ("goal", "/goals"),
         "R2": ("functional-requirement", "/req42/functional-requirements"),
-        "R3": ("activity-model", "/req42/models"),
+        "R3": ("diagram", "/req42/models"),
         "R4": ("req42-09", None),
         "R5": ("req42-11", None),
         "C1": ("context", "/req42/scope"),

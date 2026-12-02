@@ -126,7 +126,7 @@ Ask for what you need, e.g.:
 ├── raw/                ← you drop sources here (AI never edits these)
 │   └── examples/       ← optional worked examples to seed a workshop
 ├── _templates/         ← page structures the AI follows when filing
-├── _system/            ← workflows, anchors, index.md & log.md (bookkeeping)
+├── _system/            ← workflows, anchors, index.md (bookkeeping)
 │   ├── wiki.yaml       ← project identity (system name, tagline, dashboard release) read by the dashboard
 │   ├── dashboard.yaml  ← dashboard settings (hide list)
 │   └── scripts/        ← new-project.sh (spawn / refresh another wiki) and friends

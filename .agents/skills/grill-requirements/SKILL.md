@@ -80,8 +80,9 @@ just said all-or-nothing — which is right?"
 
 ### Update the wiki inline
 When a term, requirement, or decision resolves, capture it right then in the proper
-typed page (per its template and anchors) — don't batch. Append the session's
-touches to `_system/log.md`. Keep pages free of implementation detail; record only what is
+typed page (per its template and anchors) — don't batch. Record each decision in
+the source record (**Decisions while grilling**) or, outside a capture, in the
+Issue's **Resolution**. Keep pages free of implementation detail; record only what is
 meaningful at the requirements level.
 
 Before editing a functional requirement with `delivery: implemented` or

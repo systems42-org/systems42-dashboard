@@ -36,7 +36,7 @@ FOLDERS = {
     "constraints": ("CON", "constraint", ""),
     "context": ("CTX", "context", ""),
     "external-interfaces": ("EIF", "external-interface", ""),
-    "activity-models": ("ACT", "activity-model", ""),
+    "diagrams": ("ACT", "diagram", "diagram-type: activity\nsyntax: mermaid\n"),   # migrated ACT IDs (meta#102)
     "functional-requirements": ("FR", "functional-requirement",
                                 "notation: agile\nlevel: epic\npriority: Must\nrelease: R1\norder: 2\n"),
     "building-blocks": ("BB", "building-block", "state: current\n"),
@@ -76,7 +76,7 @@ ROUTES = {
     "/req42/quality": "quality-requirement",
     "/req42/constraints": "constraint",
     "/req42/scope": "context",
-    "/req42/models": "activity-model",
+    "/req42/models": "diagram",
     "/req42/functional-requirements": "functional-requirement",
     "/entity-diagram": "data-model",
     "/arc42/building-blocks": "building-block",
@@ -113,10 +113,12 @@ def test_picker_offers_the_sort_presets():
         m = re.search(r'<div class="list-controls" data-list-controls="' + typ + r'"[^>]*>(.*?)</div>\s*(?=<div class="table-card)',
                       body, re.S)
         assert m, (path, "no list controls")
+        # the order picker alone: the term and diagram lists also have a kind
+        # picker, and a list without sort presets has no order picker at all
+        order = (m.group(1).split("<select data-list-order>", 1)[1].split("</select>", 1)[0]
+                 if "<select data-list-order>" in m.group(1) else "")
         labels = [re.sub(r"<[^>]+>", "", o).strip().replace("&amp;", "&")
-                  for o in re.findall(r'<option value="[^"]+">(.*?)</option>',
-                                      # the order picker alone: the term list also has a kind picker
-                                      m.group(1).split("<select data-list-order>", 1)[-1].split("</select>", 1)[0], re.S)]
+                  for o in re.findall(r'<option value="[^"]+">(.*?)</option>', order, re.S)]
         want = [o["label"] for o in web.common.sort_presets(typ)]
         assert labels == want, (path, labels, want)
         # the table carries the same orders for the script

@@ -11,7 +11,7 @@ until 2026-10; "inspect" is the Systems42 name for the same loop (see
 > 1. The content of the spec is checked against predefined rules / guardrails.
 > 2. Every finding is added to the list of Issues for humans to resolve (→ resolve).
 
-The **Checks** below are this wiki's guardrails (loop step 1); the **Output** section
+The **Checks** below are this wiki's rules ([[DT-028-rule|DT-028]], loop step 1); the **Output** section
 realises loop step 2. Run after a capture, periodically, or on request.
 
 ## Checks
@@ -60,6 +60,20 @@ realises loop step 2. Run after a capture, periodically, or on request.
   consistent, and `build_context_diagram()` renders valid mermaid. There is no
   drift by construction (a pure projection, nothing persisted) — so this is a
   consistency check only, not a redraw loop.
+- **Diagrams** — `metamodel-lint.py` checks the structure of every page in
+  `wiki/diagrams/` (one diagram block in the language `syntax:` names, values
+  from the lists, existing `shows:` targets). Then report every diagram whose
+  `updated:` date is older than that of a page it shows, and raise an Issue
+  for a diagram that draws what a projection already shows (context diagram,
+  entity diagram, white box, sequence diagram, deployment diagram, goal tree).
+  Report every fenced ` ```plantuml ` or ` ```mermaid ` block in the body of a
+  page that is not a diagram page: a diagram lives only on a diagram page and
+  reaches the page through that diagram's `shows:`
+  ([meta#102](https://github.com/systems42-org/meta/issues/102), decision 13).
+  Propose the diagram page that replaces the block. Run the dashboard's
+  diagram check
+  ([systems42-dashboard#250](https://github.com/systems42-org/systems42-dashboard/issues/250))
+  for syntax errors. A stale diagram is a finding, never a silent redraw.
 - **Relationship / graph edges** — reciprocal `related:`, concept-identity links across
   types (e.g. domain term ⇄ building block of the same slug), entity ⇄ import-format. This
   is a structural check over the edge graph; run the dedicated **`relations.md`** (the
@@ -70,4 +84,4 @@ realises loop step 2. Run after a capture, periodically, or on request.
 2. New/updated `ISS-NNN` for every finding worth tracking.
 3. Auto-fix only high-confidence, mechanical issues (exact-match broken link to an
    existing page). Everything judgmental → queue as an Issue for the human.
-4. Append to `_system/log.md`: `## [YYYY-MM-DD] inspect | <scope>` + finding counts.
+4. Commit as `Inspect: <scope> (<n> findings, ISS-NNN, …)`.

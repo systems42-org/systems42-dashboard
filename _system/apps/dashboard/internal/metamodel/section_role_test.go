@@ -12,7 +12,7 @@ import (
 // C6 Decisions, C7 Risks & Assumptions. Matches tests/test_renumbered_sections.py.
 const renumberedReq42 = `  - {id: R1, number: "01", title: "Vision & Goals", types: [goal], scope: in}
   - {id: R2, number: "04", title: "Functional Requirements", types: [functional-requirement], scope: in}
-  - {id: R3, number: "05", title: "Supporting Models", types: [activity-model], projections: [entity-diagram], scope: in}
+  - {id: R3, number: "05", title: "Supporting Models", types: [diagram], projections: [entity-diagram], scope: in}
   - {id: R4, number: "09", title: "Resources & Team(s)", types: [], scope: out, note: "includes req42 block 10, Team Structure"}
   - {id: R5, number: "11", title: "Roadmap", types: [], scope: out}
 `
@@ -72,7 +72,7 @@ func TestRenumberedSectionsKeepTheirViews(t *testing.T) {
 	want := map[string][2]string{
 		"R1": {"goal", "/goals"},
 		"R2": {"functional-requirement", "/req42/functional-requirements"},
-		"R3": {"activity-model", "/req42/models"},
+		"R3": {"diagram", "/req42/models"},
 		"R4": {"req42-09", ""},
 		"R5": {"req42-11", ""},
 		"C1": {"context", "/req42/scope"},
@@ -146,13 +146,13 @@ func TestSupportingModelsHoldDiagrams(t *testing.T) {
 	}
 	out := strings.Replace(string(b), "types: [activity-model], projections: [entity-diagram]",
 		"types: [diagram], projections: [entity-diagram]", 1)
-	if out == string(b) {
-		t.Fatal("fw-req42.md: R3 not replaced")
+	if !strings.Contains(out, "types: [diagram], projections: [entity-diagram]") {
+		t.Fatal("fw-req42.md: R3 holds no diagrams")
 	}
 	if err := os.WriteFile(fw, []byte(out), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Remove(filepath.Join(dir, "types", "type-activity-model.md")); err != nil {
+	if err := os.Remove(filepath.Join(dir, "types", "type-activity-model.md")); err != nil && !os.IsNotExist(err) {
 		t.Fatal(err)
 	}
 	writeType(t, dir, "diagram", "prefix: DIA\nfolder: wiki/diagrams\nlabel: Diagram\n")

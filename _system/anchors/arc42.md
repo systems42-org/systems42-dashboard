@@ -49,7 +49,7 @@ the architecture-only sections 4–8 as one content type each.
   decisions; links the decision records, never restates them.
 - **Runtime scenario (6):** how the parts interact for one architecturally
   relevant scenario; structured `steps:`, the sequence diagram is projected;
-  links the FR or activity model it `realizes:`.
+  links the FR it `realizes:`.
 - **Deployment node (7):** an infrastructure element (environment, host,
   container, service); levels via `parent:`, software mapping via `hosts:`,
   channels with protocol via `connects:`.

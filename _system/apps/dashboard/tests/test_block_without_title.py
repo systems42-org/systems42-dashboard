@@ -18,23 +18,23 @@ HERE = Path(__file__).resolve().parent.parent
 REPO = Path(__file__).resolve().parents[4]
 
 _repo = Path(tempfile.mkdtemp())
-(_repo / "wiki" / "activity-models").mkdir(parents=True)
+(_repo / "wiki" / "diagrams").mkdir(parents=True)
 (_repo / "raw" / "sources").mkdir(parents=True)
 (_repo / "_system").mkdir()
 (_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
 _mm = _repo / "_system" / "metamodel"
 shutil.copytree(REPO / "_system" / "metamodel", _mm)
 shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
-(_repo / "wiki" / "activity-models" / "ACT-001-order.md").write_text(
-    "---\nid: ACT-001\ntype: activity-model\ntitle: Order\nstatus: draft\nrelated: []\n---\n\n# Order\n",
+(_repo / "wiki" / "diagrams" / "ACT-001-order.md").write_text(
+    "---\nid: ACT-001\ntype: diagram\ntitle: Order\nstatus: draft\nrelated: []\n---\n\n# Order\n",
     encoding="utf-8")
 
-# R3 is the block the type activity-model names (`block: R3`).
+# R3 is the block the type diagram names (`block: R3`).
 _FW = _mm / "frameworks" / "fw-req42.md"
 _R3 = re.compile(r"^  - \{id: R3,.*\}\n", re.MULTILINE)
 _ORIGINAL = _FW.read_text(encoding="utf-8")
 assert _R3.search(_ORIGINAL), "fw-req42.md declares no block R3"
-assert "block: R3\n" in (_mm / "types" / "type-activity-model.md").read_text(encoding="utf-8")
+assert "block: R3\n" in (_mm / "types" / "type-diagram.md").read_text(encoding="utf-8")
 
 
 def _declare(r3: str) -> None:
@@ -45,7 +45,7 @@ def _declare(r3: str) -> None:
                            "  - a block that is plain text\n", _ORIGINAL, count=1), encoding="utf-8")
 
 
-_declare("{id: R3, types: [activity-model], scope: in}")
+_declare("{id: R3, types: [diagram], scope: in}")
 
 os.environ["REPO_DIR"] = str(_repo)
 for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "DOCS_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
@@ -109,7 +109,7 @@ def test_blocks_without_an_id_or_as_plain_text_are_left_out():
     assert all(isinstance(b, dict) and b["id"] for b in loaded), loaded
     assert sorted(b["id"] for b in loaded) == sorted(b["id"] for b in metamodel.blocks())
     for route in ("/", "/req42", "/arc42", "/commons", "/metamodel", "/req42/models",
-                  "/page/activity-models/ACT-001-order"):
+                  "/page/diagrams/ACT-001-order"):
         assert "Block without an ID" not in _get(route), route
     # the count on /metamodel is of the blocks that are shown
     n_in = sum(1 for b in loaded if b.get("scope") == "in")
@@ -117,7 +117,7 @@ def test_blocks_without_an_id_or_as_plain_text_are_left_out():
 
 
 def test_a_title_shows_in_both_views():
-    _declare('{id: R3, title: "Helper Models", types: [activity-model], scope: in}')
+    _declare('{id: R3, title: "Helper Models", types: [diagram], scope: in}')
     _shown("Helper Models")
 
 

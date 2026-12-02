@@ -34,8 +34,8 @@ people. An audio or video file may stay beside it as the original.
 ## Who decides, and where it is recorded
 
 The interviewee says what they want; the people who own the requirements decide what
-the wiki records. The transcript is the record of what was said, the closing round
-and the log of what was decided from it.
+the wiki records. The transcript is the record of what was said. The source
+record's closing round holds what was decided from it.
 
 ## Pitfalls
 

@@ -38,8 +38,8 @@ them in English throughout, per its ubiquitous-language decision.
 | 02 | Stakeholders | `wiki/stakeholders/` |
 | 03 | Scope | `wiki/context/` (boundary, in/out-of-scope) + `wiki/external-interfaces/` (neighbours) |
 | 04 | Functional Requirements (DE: Funktionale Anforderungen; called "Product Backlog" until the 2026 edition) | `wiki/functional-requirements/` — one type with notation-specific `level:` vocabularies; Agile defaults to **Epic → Feature → Story**, Cockburn use cases are FRs too; hierarchy via `parent:` and projected as a [[story-mapping\|story map]]; [[user-story-format]], [[acceptance-criteria]], [[INVEST]], [[MoSCoW]] |
-| 05 | Supporting Models | `wiki/activity-models/` and [[proj-entity-diagram|entity diagram]] |
-| 06 | Quality Requirements | `wiki/quality-requirements/` (ISO 25010 + ATAM) |
+| 05 | Supporting Models | `wiki/diagrams/` (text-syntax diagrams, PlantUML or Mermaid) and [[proj-entity-diagram|entity diagram]] |
+| 06 | Quality Requirements | `wiki/quality-requirements/` ([[Q42]] dimensions and quality scenario) |
 | 07 | Constraints | `wiki/constraints/` (arc42 categories) |
 | 08 | Domain Terminology | `wiki/domain-terms/` (ubiquitous language) |
 | 09 | Assets | *out of scope* — project resourcing |

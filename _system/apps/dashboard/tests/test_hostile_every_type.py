@@ -40,7 +40,7 @@ PAYLOAD = (f'<script>{MARK}()</script><img src=x onerror={MARK}()>'
 TYPE_FOLDERS = {
     "domain-term": "domain-terms", "goal": "goals", "stakeholder": "stakeholders",
     "context": "context", "external-interface": "external-interfaces",
-    "activity-model": "activity-models", "functional-requirement": "functional-requirements",
+    "diagram": "diagrams", "functional-requirement": "functional-requirements",
     "quality-requirement": "quality-requirements", "constraint": "constraints",
     "building-block": "building-blocks", "deployment-node": "deployment-nodes",
     "runtime-scenario": "runtime-scenarios", "crosscutting-concept": "crosscutting-concepts",

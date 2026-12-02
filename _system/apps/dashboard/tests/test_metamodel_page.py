@@ -71,7 +71,8 @@ def test_graph_is_a_projection_of_types_and_relations():
         assert d["label"]
         if d["source"] == d["target"]:
             assert d["loop_dir"]
-    assert {u["field"] for u in g["universal"]} == {"related", "sources", "ingested-pages"}
+    # `shows` (meta#102) points from a diagram to any type, so it is listed, not drawn
+    assert {u["field"] for u in g["universal"]} == {"related", "sources", "ingested-pages", "shows"}
     # the two loops on domain-term (parent, relationships) fan out differently
     dm_loops = [e["data"]["loop_dir"] for e in g["edges"]
                 if e["data"]["source"] == "domain-term" == e["data"]["target"]]
