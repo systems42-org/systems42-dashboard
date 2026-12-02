@@ -17,6 +17,10 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Added
 
+- Launcher: `DASH_ENGINE` names the container engine, `docker` by default.
+  An engine that takes the same commands, such as Podman, should work but is
+  not tested ([#24](https://github.com/systems42-org/systems42-dashboard/issues/24)).
+
 - Dashboard: a Mermaid diagram that does not parse shows its error, its line
   and its source in place of the picture, like a broken PlantUML diagram. The
   other diagrams on the page still render

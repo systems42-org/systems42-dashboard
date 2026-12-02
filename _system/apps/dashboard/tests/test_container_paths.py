@@ -29,7 +29,8 @@ def test_the_image_names_one_folder_and_the_launcher_mounts_it():
     `check-diagrams` (#250) mounts the repository the same way."""
     dirs = dict(re.findall(r"\b([A-Z_]+_DIR)=(/\S+)", DOCKERFILE))
     assert dirs == {"REPO_DIR": "/repo"}, dirs
-    mounts = re.findall(r'-v "([^"]+)"', SCRIPT)
+    # `command -v "$ENGINE"` looks the engine up, it mounts nothing
+    mounts = re.findall(r'(?<!command )-v "([^"]+)"', SCRIPT)
     assert mounts == ["$ROOT:/repo:ro", "$settings", "$ROOT:/repo:ro"], mounts
 
 
@@ -79,7 +80,7 @@ def test_metamodel_imports_from_a_shallow_place():
 
 def test_up_reports_a_container_that_did_not_start():
     up = re.search(r"\n  up\)\n(.*?)\n    ;;", SCRIPT, re.S).group(1)
-    assert "wait_for_dashboard" in up and "docker logs" in up and "exit 1" in up, up
+    assert "wait_for_dashboard" in up and '"$ENGINE" logs' in up and "exit 1" in up, up
 
 
 def test_the_build_is_pinned_and_does_not_run_as_root():
