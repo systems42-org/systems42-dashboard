@@ -103,7 +103,7 @@ case "${1:-}" in
     ;;
   rebuild)
     # Needs `dashboard_version: local` in _system/wiki.yaml to be started.
-    docker build --no-cache -t systems42-dashboard:local "$HERE"
+    "${DASH_ENGINE:-docker}" build --no-cache -t systems42-dashboard:local "$HERE"
     exec "$ROOT/dashboard.sh" up
     ;;
   local)
@@ -222,8 +222,8 @@ case "${1:-}" in
     # is mounted read-only and copied inside the container, so the tests run
     # against the code as it is here and cannot change a file on the host
     # (one script touches a metamodel file).
-    docker build -q --target test -t systems42-dashboard-test "$HERE" >/dev/null
-    docker run --rm -v "$ROOT:/repo:ro" systems42-dashboard-test sh -c '
+    "${DASH_ENGINE:-docker}" build -q --target test -t systems42-dashboard-test "$HERE" >/dev/null
+    "${DASH_ENGINE:-docker}" run --rm -v "$ROOT:/repo:ro" systems42-dashboard-test sh -c '
       mkdir /work &&
       tar -C /repo --exclude=./.git --exclude=.venv --exclude=__pycache__ -cf - . | tar -C /work -xf - &&
       sh /work/_system/apps/dashboard/tests/run-all.sh'

@@ -2,9 +2,9 @@
 id: ISS-006
 type: issue
 title: Should the dashboard run with other container engines than Docker
-status: open
+status: resolved
 created: 2026-11-17
-updated: 2026-11-21
+updated: 2026-12-02
 sources: ["[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]"]
 related: ["[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[FR-042-start-a-pinned-release-with-one-command]]"]
 tags: [issue]
@@ -13,7 +13,7 @@ kind: question
 category: requirements
 raised-by: "[[STK-012-maintainers]]"
 owner: "[[STK-012-maintainers]]"
-resolved: null
+resolved: 2026-12-02
 ---
 
 # Should the dashboard run with other container engines than Docker
@@ -32,4 +32,9 @@ resolved: null
 2. Other engines work without a promise, like `./dashboard.sh local`.
 3. Podman is tested and supported.
 
-**Resolution.**
+**Resolution.** Option 2, decided by the human on 2026-12-02: other engines work
+without a promise. `dashboard.sh` runs every container command through
+`DASH_ENGINE` (default `docker`), and `docs/INSTALL.md` says an engine with
+the same commands, such as Podman, should work but is not tested. PlantUML
+renders only in the image, which makes an engine more valuable to people
+without Docker.

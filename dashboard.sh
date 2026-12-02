@@ -25,11 +25,15 @@
 # keeps the dashboard running after the last browser tab has closed. DASH_WHEEL names
 # the wheel `uv` runs, as a file or an address, for a machine that cannot reach
 # GitHub. uv still needs Python 3.12 and the libraries, from its cache or an index.
+# DASH_ENGINE names the container engine (docker). Another engine that takes
+# the same commands, such as podman, should work but is not tested (ISS-006).
 #
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="$ROOT/_system/wiki.yaml"
+# The container engine: Docker, or one that takes the same commands (DASH_ENGINE).
+ENGINE="${DASH_ENGINE:-docker}"
 SETTINGS="$ROOT/_system/dashboard.yaml"
 DEV_DIR="$ROOT/_system/apps/dashboard"
 IMAGE_REPO="ghcr.io/systems42-org/dashboard"
@@ -51,18 +55,18 @@ die() { echo "✗ $*" >&2; exit 1; }
 # another wiki in a folder of the same name may own it.
 legacy_is_ours() {
   local src
-  src="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/repo"}}{{.Source}}{{end}}{{end}}' "$LEGACY_NAME" 2>/dev/null)" || return 1
+  src="$("$ENGINE" inspect -f '{{range .Mounts}}{{if eq .Destination "/repo"}}{{.Source}}{{end}}{{end}}' "$LEGACY_NAME" 2>/dev/null)" || return 1
   [ -n "$src" ] && { [ "$src" = "$ROOT" ] || [ "$src" = "$(cd "$ROOT" && pwd -P)" ]; }
 }
 
 # Remove this wiki's container, and its container under the old name.
 remove_container() {
-  if legacy_is_ours; then docker rm -f "$LEGACY_NAME" >/dev/null 2>&1 || true; fi
-  docker rm -f "$NAME" >/dev/null 2>&1
+  if legacy_is_ours; then "$ENGINE" rm -f "$LEGACY_NAME" >/dev/null 2>&1 || true; fi
+  "$ENGINE" rm -f "$NAME" >/dev/null 2>&1
 }
 
 need_docker() {
-  command -v docker >/dev/null 2>&1 || die "Docker is not installed or not on PATH."
+  command -v "$ENGINE" >/dev/null 2>&1 || die "$ENGINE is not installed or not on PATH. DASH_ENGINE names another engine, for example podman."
 }
 
 # The release this wiki names: the value of `dashboard_version:`, without quotes.
@@ -85,7 +89,7 @@ wait_for_dashboard() {
   command -v curl >/dev/null 2>&1 || return 0
   while [ "$tries" -gt 0 ]; do
     curl -sf --max-time 1 -o /dev/null "$URL/" && return 0
-    [ "$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = "true" ] || return 1
+    [ "$("$ENGINE" inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = "true" ] || return 1
     tries=$((tries - 1))
     sleep 0.5
   done
@@ -99,10 +103,10 @@ release_image() {
   [ -n "$version" ] || die "_system/wiki.yaml names no dashboard release. Run ./dashboard.sh update, or set dashboard_version: yourself."
   if [ "$version" = "local" ]; then
     [ -f "$DEV_DIR/Dockerfile" ] || die "dashboard_version: local needs the dashboard code in _system/apps/dashboard/."
-    docker build -q -t "$LOCAL_IMAGE" "$DEV_DIR" >/dev/null
+    "$ENGINE" build -q -t "$LOCAL_IMAGE" "$DEV_DIR" >/dev/null
     echo "$LOCAL_IMAGE"
   else
-    docker image inspect "$IMAGE_REPO:$version" >/dev/null 2>&1 || docker pull "$IMAGE_REPO:$version" >&2
+    "$ENGINE" image inspect "$IMAGE_REPO:$version" >/dev/null 2>&1 || "$ENGINE" pull "$IMAGE_REPO:$version" >&2
     echo "$IMAGE_REPO:$version"
   fi
 }
@@ -118,10 +122,10 @@ case "$cmd" in
     if [ "$version" = "local" ]; then
       [ -f "$DEV_DIR/Dockerfile" ] || die "dashboard_version: local needs the dashboard code in _system/apps/dashboard/."
       image="$LOCAL_IMAGE"
-      docker build -q -t "$image" "$DEV_DIR" >/dev/null
+      "$ENGINE" build -q -t "$image" "$DEV_DIR" >/dev/null
     else
       image="$IMAGE_REPO:$version"
-      docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
+      "$ENGINE" image inspect "$image" >/dev/null 2>&1 || "$ENGINE" pull "$image"
     fi
     # Footer time in the host's zone: containers default to UTC.
     if [ -z "${TZ:-}" ] && [ -L /etc/localtime ]; then
@@ -136,7 +140,7 @@ case "$cmd" in
     # The container runs as the calling user, not as root.
     settings=""
     if [ -f "$SETTINGS" ]; then settings="$SETTINGS:/repo/_system/dashboard.yaml"; fi
-    docker run -d --name "$NAME" -p "$PORT:8000" \
+    "$ENGINE" run -d --name "$NAME" -p "$PORT:8000" \
       --user "$(id -u):$(id -g)" \
       -e TZ="${TZ:-UTC}" -e DASH_PUBLIC_URL="$public" \
       ${DASH_NO_SHUTDOWN:+-e DASH_NO_SHUTDOWN="$DASH_NO_SHUTDOWN"} \
@@ -145,7 +149,7 @@ case "$cmd" in
       "$image" >/dev/null
     if ! wait_for_dashboard; then
       echo "✗ The dashboard did not start. Last log lines:" >&2
-      docker logs --tail 25 "$NAME" >&2 || true
+      "$ENGINE" logs --tail 25 "$NAME" >&2 || true
       exit 1
     fi
     echo "✓ Dashboard $version running at $URL"
@@ -161,7 +165,7 @@ case "$cmd" in
     image="$(release_image)"
     # The repository read-only, as for the dashboard. PlantUML runs in its
     # sandbox, without network (#250).
-    exec docker run --rm --network none --user "$(id -u):$(id -g)" \
+    exec "$ENGINE" run --rm --network none --user "$(id -u):$(id -g)" \
       -v "$ROOT:/repo:ro" "$image" python check_diagrams.py /repo
     ;;
   down)
@@ -171,10 +175,10 @@ case "$cmd" in
     ;;
   logs)
     need_docker
-    if ! docker inspect "$NAME" >/dev/null 2>&1 && legacy_is_ours; then
-      docker logs -f "$LEGACY_NAME"
+    if ! "$ENGINE" inspect "$NAME" >/dev/null 2>&1 && legacy_is_ours; then
+      "$ENGINE" logs -f "$LEGACY_NAME"
     else
-      docker logs -f "$NAME"
+      "$ENGINE" logs -f "$NAME"
     fi
     ;;
   update)
@@ -201,8 +205,8 @@ case "$cmd" in
   clean)
     # Only what a start rebuilds. A pulled release image stays: other wikis
     # on this machine may use it. No volumes: the mounts are the content.
-    if command -v docker >/dev/null 2>&1 && remove_container; then
-      docker rmi "$LOCAL_IMAGE" >/dev/null 2>&1 || true
+    if command -v "$ENGINE" >/dev/null 2>&1 && remove_container; then
+      "$ENGINE" rmi "$LOCAL_IMAGE" >/dev/null 2>&1 || true
       echo "✓ Container removed."
     else
       echo "… Docker not reachable: container left in place." >&2

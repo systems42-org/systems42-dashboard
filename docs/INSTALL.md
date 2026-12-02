@@ -39,6 +39,8 @@ chmod +x dashboard.sh
 
 The last command writes one line to `_system/wiki.yaml`, for example `dashboard_version: "0.13.0"`. Commit that file, so that everybody on the team runs the same release.
 
+**Another container engine.** `DASH_ENGINE` names an engine that takes the same commands as Docker, for example `DASH_ENGINE=podman ./dashboard.sh`. This should work, but it is not tested.
+
 ### Start and stop
 
 ```sh
@@ -149,7 +151,7 @@ grep dashboard_version _system/wiki.yaml   # the release your wiki names
 |--------------|------------|
 | "This is not a Systems42 wiki" | Start the launcher in the folder that holds `_system/wiki.yaml`. |
 | "names no dashboard release" | Run `./dashboard.sh update`. |
-| "Docker is not installed or not on PATH" | Start Docker, or use uv or the app. |
+| "docker is not installed or not on PATH" | Start Docker, set `DASH_ENGINE` to the engine you have, or use uv or the app. |
 | "Port 8080 is already in use" | Another dashboard is running. Stop it, or choose a port: `DASH_PORT=8081 ./dashboard.sh`, or `--port 8081` for the app. |
 | "uv could not fetch dashboard" | The first start of a release needs network. Releases before 0.13.0 have no uv form: run `./dashboard.sh update`. |
 | A phone in the room cannot open the QR code's address | Phone and computer must be in the same network. Set the address yourself: `DASH_PUBLIC_URL=http://<your-address>:8080 ./dashboard.sh`. |
