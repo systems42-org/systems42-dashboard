@@ -2,9 +2,9 @@
 id: ISS-008
 type: issue
 title: Q42 dimensions for quality requirements belong in meta
-status: open
+status: in-progress
 created: 2026-11-20
-updated: 2026-11-21
+updated: 2026-12-02
 sources: []
 related: ["[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[DR-003-quality-requirements-are-classified-by-q42-dimensions]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[QR-003-works-in-every-current-browser]]"]
 tags: [issue]
@@ -31,4 +31,8 @@ resolved: null
 1. `meta` adopts Q42 `dimensions:` in `type-quality-requirement.md` and closes `meta#35`.
 2. `meta` keeps `attribute:` or adopts another classification, and this wiki and the dashboard follow `meta`.
 
-**Resolution.**
+**Resolution.** Option 1, decided by the human on 2026-12-02: meta adopts Q42
+`dimensions:` (one or more of the nine dimensions) in place of the ISO 25010
+`attribute:`, together with the Q42 anchor, as part of metamodel version 0.2
+([meta issue #35](https://github.com/systems42-org/meta/issues/35)). Resolve
+this Issue when this repository has synced the method after that change.

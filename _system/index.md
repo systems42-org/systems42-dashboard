@@ -200,7 +200,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-005-the-method-lint-imports-dashboard-code]] The method's lint imports dashboard code (resolved 2026-12-02, meta #40)
 - [[ISS-006-other-container-engines-than-docker]] Should the dashboard run with other container engines than Docker (open, requirements, #24)
 - [[ISS-007-issue-category-and-owner-belong-in-meta]] Issue category and owner fields belong in meta (resolved, method, meta #53)
-- [[ISS-008-q42-dimensions-belong-in-meta]] Q42 dimensions for quality requirements belong in meta (open, method, meta #35)
+- [[ISS-008-q42-dimensions-belong-in-meta]] Q42 dimensions for quality requirements belong in meta (in progress: meta adopts Q42, meta #35)
 - [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (open, method)
 - [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (open, architecture)
 - [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (resolved 2026-12-02, architecture)
