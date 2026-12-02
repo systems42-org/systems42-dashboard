@@ -301,7 +301,7 @@ def build_trace(stem: str, folder: str) -> dict:
     links, addressed-by and realized-by on a requirement. Empty lists where a
     panel does not apply."""
     keys = ("drivers", "realizes", "shaped_by", "used_by", "addressed_by", "realized_by", "replaced_by",
-            "replaces", "applies_to", "governed_by", "hosts", "deployed_on", "takes_part_in")
+            "replaces", "applies_to", "concepts_applied", "hosts", "deployed_on", "takes_part_in")
     trace: dict = {k: [] for k in keys}
     me = (next((p for p in wiki.load_folder(folder) if p.stem == stem), None)
           if wiki._is(folder, *ARCH_TYPES, "decision-record") else None)
@@ -321,7 +321,7 @@ def build_trace(stem: str, folder: str) -> dict:
         trace["deployed_on"] = _link_groups([p.stem for p in sorted(wiki.load_type("deployment-node"), key=lambda q: q.id)
                                              if stem in links_module.links_of(p, "hosts")])
     if wiki._is(folder, "building-block", "deployment-node"):
-        trace["governed_by"] = _link_groups([p.stem for p in sorted(wiki.load_type("crosscutting-concept"), key=lambda q: q.id)
+        trace["concepts_applied"] = _link_groups([p.stem for p in sorted(wiki.load_type("crosscutting-concept"), key=lambda q: q.id)
                                              if stem in links_module.links_of(p, "applies-to")])
     if wiki._is(folder, "building-block", "deployment-node", "external-interface", "stakeholder"):
         trace["takes_part_in"] = _link_groups(

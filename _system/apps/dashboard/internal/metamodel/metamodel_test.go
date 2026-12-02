@@ -248,3 +248,29 @@ func TestOwnNotationsFallBackToTheOldFolder(t *testing.T) {
 		t.Fatalf("synced: expected NewBrief only, got %v", got)
 	}
 }
+
+// Since metamodel 0.3 a type page has no `stereotypes:` key: the values of its
+// `stereotype` field are the list (meta#106). Load fills the key from them, and
+// keeps a declared list as it is.
+func TestStereotypesComeFromTheField(t *testing.T) {
+	dir := t.TempDir()
+	types := filepath.Join(dir, "types")
+	_ = os.MkdirAll(types, 0o755)
+	write := func(name, body string) {
+		_ = os.WriteFile(filepath.Join(types, name), []byte(body), 0o644)
+	}
+	write("type-goal.md", "---\ntype: metamodel\nconstruct: type\nname: goal\nfields:\n"+
+		"  - {name: stereotype, kind: enum, values: [vision, objective]}\n---\n")
+	write("type-issue.md", "---\ntype: metamodel\nconstruct: type\nname: issue\nfields: []\n---\n")
+	write("type-old.md", "---\ntype: metamodel\nconstruct: type\nname: old\nstereotypes: [a, b]\nfields: []\n---\n")
+	got := map[string][]string{}
+	for _, tp := range NewReader(dir, "", "").Load().Types {
+		got[strVal(tp["name"])] = names(tp["stereotypes"])
+	}
+	want := map[string][]string{"goal": {"vision", "objective"}, "issue": nil, "old": {"a", "b"}}
+	for name, w := range want {
+		if len(got[name]) != len(w) || (len(w) > 0 && (got[name][0] != w[0] || got[name][len(w)-1] != w[len(w)-1])) {
+			t.Fatalf("%s: stereotypes %v, want %v", name, got[name], w)
+		}
+	}
+}

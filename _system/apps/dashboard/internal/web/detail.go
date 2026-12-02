@@ -234,19 +234,19 @@ func containsStr(list []string, target string) bool {
 func buildTrace(sn *requestSnapshot, stem, folder string) map[string]any {
 	byStem := sn.byStem()
 	trace := map[string]any{
-		"drivers":       []map[string]any{},
-		"realizes":      []map[string]any{},
-		"shaped_by":     []map[string]any{},
-		"used_by":       []map[string]any{},
-		"addressed_by":  []map[string]any{},
-		"realized_by":   []map[string]any{},
-		"replaced_by":   []map[string]any{},
-		"replaces":      []map[string]any{},
-		"applies_to":    []map[string]any{},
-		"governed_by":   []map[string]any{},
-		"hosts":         []map[string]any{},
-		"deployed_on":   []map[string]any{},
-		"takes_part_in": []map[string]any{},
+		"drivers":          []map[string]any{},
+		"realizes":         []map[string]any{},
+		"shaped_by":        []map[string]any{},
+		"used_by":          []map[string]any{},
+		"addressed_by":     []map[string]any{},
+		"realized_by":      []map[string]any{},
+		"replaced_by":      []map[string]any{},
+		"replaces":         []map[string]any{},
+		"applies_to":       []map[string]any{},
+		"concepts_applied": []map[string]any{},
+		"hosts":            []map[string]any{},
+		"deployed_on":      []map[string]any{},
+		"takes_part_in":    []map[string]any{},
 	}
 
 	var me *wiki.Page
@@ -295,13 +295,13 @@ func buildTrace(sn *requestSnapshot, stem, folder string) map[string]any {
 		trace["deployed_on"] = linkGroups(deployedOn, byStem)
 	}
 	if metamodel.IsType(folder, "building-block", "deployment-node") {
-		var governedBy []string
+		var conceptsApplied []string
 		for _, p := range sortedByID(sn.typed("crosscutting-concept")) {
 			if containsStr(wiki.LinksOf(p, "applies-to", byStem), stem) {
-				governedBy = append(governedBy, p.Stem)
+				conceptsApplied = append(conceptsApplied, p.Stem)
 			}
 		}
-		trace["governed_by"] = linkGroups(governedBy, byStem)
+		trace["concepts_applied"] = linkGroups(conceptsApplied, byStem)
 	}
 	if metamodel.IsType(folder, "building-block", "deployment-node", "external-interface", "stakeholder") {
 		var takesPart []string

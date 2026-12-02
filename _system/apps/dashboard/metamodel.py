@@ -128,7 +128,7 @@ def _parse(path: Path) -> dict | None:
 # The version goes up one step whenever a dashboard has to react to an added,
 # removed or renamed type, field, relation, block or projection (ISS-004,
 # meta's `metamodel-version.md`). 0.2: renumbered sections, `diagram`.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.1", "0.2")
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.1", "0.2", "0.3")
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
@@ -286,6 +286,9 @@ def load() -> dict:
         b = block_by_id.get(t.get("block"))
         t["block_title"] = b["title"] if b else ""
         t["block_area"] = b["area"] if b else None
+        if not t.get("stereotypes"):       # since 0.3 the stereotype field's values are the only list (meta#106)
+            t["stereotypes"] = next((list(f.get("values") or []) for f in t.get("fields") or []
+                                     if isinstance(f, dict) and f.get("name") == "stereotype"), [])
     types.sort(key=lambda t: (block_pos.get(t.get("block"), len(blocks)), t.get("name", "")))
 
     return {

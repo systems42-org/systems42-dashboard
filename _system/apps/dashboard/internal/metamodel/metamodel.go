@@ -16,7 +16,7 @@ import (
 
 // SupportedVersions lists the exact metamodel versions this release supports
 // (FR-043). Matches metamodel.py.
-var SupportedVersions = []string{"0.1", "0.2"}
+var SupportedVersions = []string{"0.1", "0.2", "0.3"}
 
 // VersionFiles are checked in order under the metamodel directory. The first
 // file that exists supplies the declared version.
@@ -532,6 +532,19 @@ func (r *Reader) FieldValues(typeName, field string) []string {
 	return nil
 }
 
+// stereotypeValues returns the values of a type page's `stereotype` field as
+// a []any, the shape the `stereotypes:` key had before metamodel 0.3.
+func stereotypeValues(t map[string]any) []any {
+	fields, _ := t["fields"].([]any)
+	for _, item := range fields {
+		if fm, ok := item.(map[string]any); ok && strVal(fm["name"]) == "stereotype" {
+			vals, _ := fm["values"].([]any)
+			return append([]any{}, vals...)
+		}
+	}
+	return []any{}
+}
+
 // Lifecycle returns the status values a type's lifecycle allows, or nil.
 func (r *Reader) Lifecycle(typeName string) []string {
 	meta := r.readCached(filepath.Join(r.Dir, "meta-metamodel.md"), "page", parseMetamodelPage)
@@ -699,6 +712,9 @@ func (r *Reader) Load() *Data {
 		} else {
 			t["block_title"] = ""
 			t["block_area"] = nil
+		}
+		if len(names(t["stereotypes"])) == 0 { // since 0.3 the stereotype field's values are the only list (meta#106)
+			t["stereotypes"] = stereotypeValues(t)
 		}
 	}
 	sort.SliceStable(types, func(i, j int) bool {
