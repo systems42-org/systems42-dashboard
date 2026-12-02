@@ -58,7 +58,7 @@ def test_superseded_both_ways():
 
 def test_inverses_on_block():
     t = project.architecture.build_trace("BB-004-account", "building-blocks")
-    assert _ids(t["governed_by"]) == {"CC": ["CC-001"]}, t["governed_by"]
+    assert _ids(t["concepts_applied"]) == {"CC": ["CC-001"]}, t["concepts_applied"]
     assert _ids(t["deployed_on"]) == {"DN": ["DN-002"]}, t["deployed_on"]
     assert _ids(t["takes_part_in"]) == {"RS": ["RS-001"]}, t["takes_part_in"]
 
@@ -68,7 +68,7 @@ def test_forward_panels_on_concept_and_node():
         "BB": ["BB-004"], "DN": ["DN-002"]}
     assert _ids(project.architecture.build_trace("DN-002-app-server", "deployment-nodes")["hosts"]) == {
         "BB": ["BB-003", "BB-004"]}
-    assert _ids(project.architecture.build_trace("DN-002-app-server", "deployment-nodes")["governed_by"]) == {"CC": ["CC-001"]}
+    assert _ids(project.architecture.build_trace("DN-002-app-server", "deployment-nodes")["concepts_applied"]) == {"CC": ["CC-001"]}
     assert _ids(project.architecture.build_trace("CC-001-identity", "crosscutting-concepts")["shaped_by"]) == {"DR": ["DR-001"]}
 
 
@@ -424,7 +424,7 @@ def _get(url):
 def test_detail_panels_and_state_badge():
     code, body = _get("/page/building-blocks/BB-004-account")
     assert code == 200
-    for heading in ("Governed by", "Deployed on", "Takes part in"):
+    for heading in ("Concepts applied", "Deployed on", "Takes part in"):
         assert heading in body, heading
     assert 'class="state-badge state-current"' in body
     code, body = _get("/page/deployment-nodes/DN-003-ldap")

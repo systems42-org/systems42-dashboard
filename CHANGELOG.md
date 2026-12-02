@@ -32,6 +32,13 @@ Unreleased changes sit at the top until the next dashboard release:
   local page read "meta FR-NNN", and references to decisions that exist
   nowhere are gone
   ([ISS-009](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-009-correct-ambiguous-code-references.md)).
+- The dashboard supports metamodel version 0.3
+  ([meta#106](https://github.com/systems42-org/meta/issues/106)). Block and
+  node pages call the panel of crosscutting concepts that apply to them
+  "Concepts applied", no longer "Governed by". A type page without a
+  `stereotypes:` list takes its stereotypes from the values of its
+  `stereotype` field, so `/metamodel` still names them. A page that has the
+  list keeps it.
 - Tests: `test_build_hardening.py` checks the build rules of
   [CON-008](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/constraints/CON-008-builds-are-pinned-and-the-container-runs-unprivileged.md).
 
