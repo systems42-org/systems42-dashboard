@@ -197,13 +197,13 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-002-define-the-clarify-loop]] Define the clarify loop (resolved)
 - [[ISS-003-goal-coverage-projection-cites-decisions-from-another-wiki]] The goal coverage projection cites decisions from another wiki (open, method, meta #37)
 - [[ISS-004-where-the-metamodel-declares-its-version]] Where the metamodel declares its version (open, method, meta #39)
-- [[ISS-005-the-method-lint-imports-dashboard-code]] The method's lint imports dashboard code (open, method, meta #40)
+- [[ISS-005-the-method-lint-imports-dashboard-code]] The method's lint imports dashboard code (resolved 2026-12-02, meta #40)
 - [[ISS-006-other-container-engines-than-docker]] Should the dashboard run with other container engines than Docker (open, requirements, #24)
 - [[ISS-007-issue-category-and-owner-belong-in-meta]] Issue category and owner fields belong in meta (resolved, method, meta #53)
 - [[ISS-008-q42-dimensions-belong-in-meta]] Q42 dimensions for quality requirements belong in meta (open, method, meta #35)
 - [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (open, method)
 - [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (open, architecture)
-- [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (open, architecture)
+- [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (resolved 2026-12-02, architecture)
 - [[ISS-012-is-the-organisation-colour-still-needed]] Is the organisation colour still needed? (resolved, requirements)
 
 ## Sources

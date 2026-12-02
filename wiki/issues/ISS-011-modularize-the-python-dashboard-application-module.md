@@ -2,9 +2,9 @@
 id: ISS-011
 type: issue
 title: Modularize the Python dashboard application module
-status: open
+status: resolved
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-02
 sources: []
 related: ["[[BB-001-python-dashboard]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]", "[[CC-001-tests-of-the-python-dashboard-are-plain-scripts]]"]
 tags: [issue]
@@ -13,7 +13,7 @@ kind: risk
 category: architecture
 raised-by: agent
 owner: "[[STK-012-maintainers]]"
-resolved: null
+resolved: 2026-12-02
 ---
 
 # Modularize the Python dashboard application module
@@ -29,4 +29,9 @@ resolved: null
 2. Extract cohesive modules behind a small application factory — recommended. Keep `app.py` as the compatibility entry point; move configuration/security, wiki loading and Markdown rendering, domain projections (grouped by area), search, and workshop presence into focused modules. Put route groups in Flask blueprints and keep handlers thin. Pass shared services explicitly to avoid circular imports.
 3. Split only when each feature changes — smaller steps, but temporary duplication and inconsistent boundaries may persist.
 
-**Resolution.**
+**Resolution.** Done on 2026-11-24 and confirmed on 2026-12-02: `app.py` holds
+229 lines of application setup. The routes live in `web/` (`pages`,
+`projections`, `search_session`, `help`, `brand`, `common`), the projections in
+`project/` (`architecture`, `common`, `context`, `goals`, `requirements`,
+`terms`). `tests/test_module_imports.py` checks which module may import which.
+The Python app stays the reference implementation.
