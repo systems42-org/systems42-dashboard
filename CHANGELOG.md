@@ -17,6 +17,7 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Changed
 
+- This wiki uses dashboard 0.19.0.
 - This wiki synced the method from meta: metamodel version 0.2, the type
   `diagram` with `shows:` in place of activity models, Q42 `dimensions:` on
   quality requirements as meta's, projection pages without decision
