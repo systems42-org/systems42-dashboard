@@ -40,7 +40,7 @@ except ImportError:
 
 _tmp = Path(tempfile.mkdtemp())
 _wiki = _tmp / "wiki"
-(_wiki / "decisions").mkdir(parents=True)
+(_wiki / "diagrams").mkdir(parents=True)
 (_tmp / "wiki.yaml").write_text("system_name: System X\n", encoding="utf-8")
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
@@ -49,14 +49,16 @@ os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 
 
 def _page(name, body):
-    (_wiki / "decisions" / f"{name}.md").write_text(
-        f"---\nid: {name[:6]}\ntype: decision-record\ntitle: {name}\nstatus: draft\nkind: architecture\n---\n\n{body}",
+    # only a diagram page draws its PlantUML block (#250)
+    (_wiki / "diagrams" / f"{name}.md").write_text(
+        f"---\nid: {name[:7]}\ntype: diagram\ntitle: {name}\nstatus: draft\ndiagram-type: sequence\n"
+        f"syntax: plantuml\n---\n\n{body}",
         encoding="utf-8")
 
 
-_page("DR-001-diagrams", "# Diagrams\n\n```plantuml\n@startuml\nactor User\nUser -> API : order\n@enduml\n```\n\n"
+_page("DIA-001-diagrams", "# Diagrams\n\n```plantuml\n@startuml\nactor User\nUser -> API : order\n@enduml\n```\n\n"
       "```mermaid\nflowchart LR\n  Alpha --> Bravo\n```\n")
-_page("DR-002-broken", "# Broken\n\n```plantuml\n@startuml\nA -> B\nfoo bar ((\n@enduml\n```\n")
+_page("DIA-002-broken", "# Broken\n\n```plantuml\n@startuml\nA -> B\nfoo bar ((\n@enduml\n```\n")
 
 import app  # noqa: E402
 from werkzeug.serving import WSGIRequestHandler, make_server  # noqa: E402
@@ -97,7 +99,7 @@ def _shown(page, theme):
 
 
 def test_one_image_per_theme_shows():
-    page, errors = _open("/page/decisions/DR-001-diagrams")
+    page, errors = _open("/page/diagrams/DIA-001-diagrams")
     assert _shown(page, "dark") and not page.locator("img.plantuml-light").is_visible(), "dark theme"
     page.evaluate("document.documentElement.setAttribute('data-theme', 'light')")
     assert _shown(page, "light") and not page.locator("img.plantuml-dark").is_visible(), "light theme"
@@ -107,7 +109,7 @@ def test_one_image_per_theme_shows():
 
 
 def test_an_error_shows_with_its_line():
-    page, errors = _open("/page/decisions/DR-002-broken")
+    page, errors = _open("/page/diagrams/DIA-002-broken")
     box = page.locator(".diagram-error")
     assert box.is_visible(), "no visible error box"
     text = box.inner_text()

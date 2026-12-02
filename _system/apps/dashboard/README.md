@@ -349,9 +349,10 @@ block in a page body, so extra diagrams can go straight into the markdown. The
 glossary term network at `/graph/domain-terms` uses the vendored cytoscape bundle
 plus `static/glossary-graph.js`.
 
-**PlantUML** (#250, meta#102). A fenced ` ```plantuml ` block, usually on a
-page of the type `diagram`, renders on the server (`plantuml.py`, hooked into
-`render.render_markdown`). The image holds a headless Java runtime and one
+**PlantUML** (#250, meta#102). A fenced ` ```plantuml ` block on a page of
+the type `diagram` renders on the server (`plantuml.py`, called by
+`render.render_plantuml` from the detail page of a diagram). On a page of any
+other type it stays a code block. The image holds a headless Java runtime and one
 pinned PlantUML release (the MIT build, checked against its SHA-256 in the
 `Dockerfile`). Each call runs under PlantUML's SANDBOX security profile, which
 refuses `!include` of files and URLs, with a 10 s timeout and a 64 KB limit on
@@ -371,7 +372,7 @@ version that way.
 
 `./dashboard.sh check-diagrams` runs `check_diagrams.py` in the release's image
 over `wiki/`, without network. It prints `path:line: message` for every PlantUML
-block that does not render and exits 1 if there is one. Agents run it before
+block of a diagram page (`type: diagram`) that does not render and exits 1 if there is one. Agents run it before
 they commit a changed diagram. It counts Mermaid blocks but does not check them:
 Mermaid renders in the browser.
 

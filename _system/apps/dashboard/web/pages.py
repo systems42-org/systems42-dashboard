@@ -221,6 +221,9 @@ def page_detail(folder, stem):
     # drop the leading "# Title" heading from the body — shown in the page header
     body = re.sub(r"^\s*#\s+.*(?:\n|$)", "", page.body, count=1)
     body_html = render.render_markdown(body, titles)
+    # only a diagram page draws its PlantUML block (#250)
+    if wiki._is(folder, "diagram"):
+        body_html = render.render_plantuml(body_html)
     # context pages carry the system-context diagram, projected live (DR-013)
     diagram_links: list[dict] = []
     context_diagram = project.context.build_context_diagram(settings.wiki_config()["system_name"], links=diagram_links) if wiki._is(folder, "context") else None

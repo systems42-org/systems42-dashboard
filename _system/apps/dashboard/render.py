@@ -463,7 +463,7 @@ def render_markdown(body: str, titles: dict[str, str]) -> str:
     body = outside_code(body, lambda t: render_wikilinks(t, titles, links))
     # turn Obsidian callouts `> [!type] title` into a bold label line
     body = CALLOUT_RE.sub(lambda m: f"> **{m.group(2) or m.group(1).title()}**", body)
-    return render_plantuml(sanitize_html(wrap_tables(md.markdown(body, extensions=["extra", "sane_lists"]))))
+    return sanitize_html(wrap_tables(md.markdown(body, extensions=["extra", "sane_lists"])))
 
 
 # A fenced ```plantuml block as the Markdown renderer writes it, after the
@@ -494,7 +494,9 @@ def _plantuml_figure(m: re.Match) -> str:
 
 def render_plantuml(fragment: str) -> str:
     """Every fenced PlantUML block of a sanitized fragment as its diagram,
-    or, where PlantUML does not run, as source with PLANTUML_NOTE."""
+    or, where PlantUML does not run, as source with PLANTUML_NOTE. Only the
+    detail page of a diagram calls this: a PlantUML block on any other page
+    stays a code block (#250)."""
     if "language-plantuml" not in fragment:
         return fragment
     if not plantuml.enabled():

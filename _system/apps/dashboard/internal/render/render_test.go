@@ -324,10 +324,15 @@ func TestTermDefinitionAndTermLinks(t *testing.T) {
 	}
 }
 
-// #250: the Go version runs no PlantUML. A PlantUML block stays as source,
-// escaped, followed by the note, as render.py does without PlantUML.
+// #250: the Go version runs no PlantUML. On a diagram page a PlantUML block
+// stays as source, escaped, followed by the note, as render.py does without
+// PlantUML. RenderMarkdown alone, for every other page, adds no note.
 func TestPlantUMLBlockStaysSourceWithANote(t *testing.T) {
-	got := RenderMarkdown("Text.\n\n```plantuml\n@startuml\nA -> B : <script>\n@enduml\n```\n", LinkContext{})
+	plain := RenderMarkdown("Text.\n\n```plantuml\n@startuml\nA -> B : <script>\n@enduml\n```\n", LinkContext{})
+	if strings.Contains(plain, PlantUMLNote) {
+		t.Fatalf("a page that is no diagram got the note: %q", plain)
+	}
+	got := RenderPlantUML(plain)
 	want := `<pre><code class="language-plantuml">@startuml` + "\n" + `A -&gt; B : &lt;script&gt;` + "\n" + `@enduml` + "\n" + `</code></pre>` + PlantUMLNote
 	if !strings.Contains(got, want) {
 		t.Fatalf("got %q", got)
