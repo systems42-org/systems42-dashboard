@@ -6,7 +6,7 @@ design ("Museums and private owners who lend artwork"). With the fourteen
 interfaces of CTX-001 that produced 28 labelled arrows carrying whole clauses
 around a single box — the diagram rendered, and nobody could read it.
 
-The rules that replaced it (DR-026):
+The rules that replaced it (meta DR-026):
   * a neighbour with flows in BOTH directions draws ONE `<-->` line, not two;
   * the line carries ONE short label, deduplicated, in the order the flows are
     written — the per-direction detail moves to build_context_flows();
@@ -15,7 +15,7 @@ The rules that replaced it (DR-026):
   * `tier:` groups nodes into subgraphs, and decides which side of the centre a
     neighbour is ranked on, so mermaid stops scattering them;
   * a `status: deprecated` interface is one the boundary decision moved inside
-    the system (ISS-010) — it keeps its page and its flows, but it is no longer
+    the system — it keeps its page and its flows, but it is no longer
     a neighbour and is drawn nowhere.
 
 Run from the dashboard dir:
@@ -86,7 +86,7 @@ _eif("003", "Regulator", "core-operations", [
 _eif("004", "Analytics", "support", [
     "data: an extremely long payload description that would wreck the layout, direction: inbound",
 ])
-# deprecated: the boundary decision moved this one INSIDE the system (ISS-010),
+# deprecated: the boundary decision moved this one INSIDE the system,
 # so it is no longer a neighbour. Flows and all, it must not be drawn — and the
 # edge/node counts asserted above stay at four because of it.
 _eif("005", "Payments", "core-operations", [
@@ -168,7 +168,7 @@ def test_the_table_carries_the_detail_the_diagram_dropped():
 
 
 def test_a_deprecated_neighbour_is_not_drawn():
-    """ISS-010: `status: deprecated` on an interface means the boundary moved
+    """`status: deprecated` on an interface means the boundary moved
     and it is now internal. It keeps its flows on the page — that history is
     worth having — so the diagram has to filter on status, not on emptiness."""
     d = _diagram()

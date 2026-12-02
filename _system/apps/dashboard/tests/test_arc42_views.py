@@ -435,7 +435,7 @@ def test_detail_panels_and_state_badge():
     assert "Addressed by" in body and "CC-001" in body
     code, body = _get("/functional-requirements/UC-001-reset-credentials")
     assert code == 200 and "state-badge" not in body    # requirements carry no state
-    assert "Realized by" in body and "RS-001" in body   # a use case is an FR (DR-038)
+    assert "Realized by" in body and "RS-001" in body   # a use case is an FR (meta DR-038)
 
 
 def test_concepts_view():

@@ -177,7 +177,7 @@ _GROUP_ORDER = ["domain-term", "stakeholder", "context", "external-interface", "
                 "runtime-scenario", "deployment-node", "issue"]
 # Old prefixes a type keeps for pages migrated into it, with the heading of
 # their group. UC: a migrated use case keeps its ID as a functional
-# requirement (DR-038). ACT: a migrated activity model keeps its ID as a
+# requirement (meta DR-038). ACT: a migrated activity model keeps its ID as a
 # diagram (meta#102). No type page declares these prefixes as its own.
 _LEGACY_PREFIXES: dict[str, tuple[str, str]] = {
     "UC": ("functional-requirement", "Use cases"),

@@ -1,4 +1,4 @@
-"""Reader for `_system/metamodel/` (DR-035) — the explicit metamodel the
+"""Reader for `_system/metamodel/` (meta DR-035) — the explicit metamodel the
 `/metamodel` help page explains.
 
 Pure and Flask-free, like `catalog.py`: it parses the markdown pages (YAML
@@ -28,7 +28,7 @@ _repo = os.environ.get("REPO_DIR")
 METAMODEL_DIR = (Path(_env) if _env
                  else Path(_repo) / "_system" / "metamodel" if _repo
                  else Path(__file__).resolve().parents[2] / "metamodel")
-# The project's own requirement notations (FR-023, DR-038): its own variable,
+# The project's own requirement notations (meta FR-023, meta DR-038): its own variable,
 # else `custom/notations/` of the repository (meta#96), resolved on every read
 # by own_notations_dir() so that a sync while the dashboard runs is picked up.
 _env_n = os.environ.get("NOTATIONS_DIR")
@@ -203,7 +203,7 @@ def notation_sections(body: str) -> list[dict]:
 
 
 def notations() -> list[dict]:
-    """The requirement notations (DR-038), by name: the shipped ones in
+    """The requirement notations (meta DR-038), by name: the shipped ones in
     `notations/` of the metamodel, then a project's own in `custom/notations/`.
     Each carries `_sections` (its level-marked page-template blocks)."""
     out = _load("notations", "notation")
@@ -262,7 +262,7 @@ def load() -> dict:
                    out are left out here too
       types        in block order (then page order); `block_title` added
       relations    page order; `edges` as declared
-      notations    shipped and project-specific FR notation definitions (DR-038)
+      notations    shipped and project-specific FR notation definitions (meta DR-038)
       projections  page order
       rules        page order
       present      False when the folder is missing or empty

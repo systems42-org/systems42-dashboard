@@ -1,4 +1,4 @@
-"""Domain terms carry both the terminology and the model structure (DR-039)."""
+"""Domain terms carry both the terminology and the model structure (meta DR-039)."""
 import os
 from pathlib import Path
 import sys

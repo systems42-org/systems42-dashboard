@@ -42,7 +42,7 @@ def test_goal_column_leaves_room_on_a_phone():
 
 def test_lead_names_no_foreign_decision():
     lead = re.search(r'<section class="goal-matrix">(.*?)<div class="goal-matrix-card">', TPL, re.S).group(1)
-    assert "DR-018" not in lead and "DR-011" not in lead, lead
+    assert "meta DR-018" not in lead and "meta DR-011" not in lead, lead
 
 
 def test_goal_titles_use_page_ink():

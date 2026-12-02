@@ -378,7 +378,7 @@ func frNode(p *wiki.Page) map[string]any {
 	}
 }
 
-// BuildFRHierarchy projects the Epic -> Feature -> Story story map (DR-038).
+// BuildFRHierarchy projects the Epic -> Feature -> Story story map (meta DR-038).
 func BuildFRHierarchy(frs []*wiki.Page, index map[string]*wiki.Page) map[string]any {
 	allPages := make([]*wiki.Page, 0, len(frs))
 	for _, p := range frs {

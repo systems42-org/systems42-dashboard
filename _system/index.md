@@ -202,7 +202,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-006-other-container-engines-than-docker]] Should the dashboard run with other container engines than Docker (resolved 2026-12-02: DASH_ENGINE, not tested)
 - [[ISS-007-issue-category-and-owner-belong-in-meta]] Issue category and owner fields belong in meta (resolved, method, meta #53)
 - [[ISS-008-q42-dimensions-belong-in-meta]] Q42 dimensions for quality requirements belong in meta (resolved 2026-12-02, method synced)
-- [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (open, method)
+- [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (resolved 2026-12-02)
 - [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (resolved 2026-12-02: CON-008)
 - [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (resolved 2026-12-02, architecture)
 - [[ISS-012-is-the-organisation-colour-still-needed]] Is the organisation colour still needed? (resolved, requirements)

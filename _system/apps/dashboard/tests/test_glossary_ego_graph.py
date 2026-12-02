@@ -1,6 +1,6 @@
 """Plain-assert test for build_glossary_ego_graph() — no pytest dependency.
 
-The per-term ego snippet on a domain term's detail page (DR-023): a 1-hop slice of
+The per-term ego snippet on a domain term's detail page: a 1-hop slice of
 build_glossary_graph() around one focal term. Run like the sibling test:
     .venv/bin/python tests/test_glossary_ego_graph.py
 

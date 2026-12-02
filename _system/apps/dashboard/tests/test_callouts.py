@@ -19,7 +19,7 @@ from pathlib import Path
 _tmp = Path(tempfile.mkdtemp())
 os.environ["WIKI_DIR"] = str(_tmp / "wiki")
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
-# without a browser heartbeat the watchdog SIGTERMs this process (DR-022)
+# without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 (_tmp / "wiki").mkdir()

@@ -15,8 +15,8 @@ import time
 
 from flask import Blueprint, abort, current_app, jsonify, make_response, render_template, request
 
-import catalog  # the section catalog (DR-033)
-import metamodel  # reader for _system/metamodel/ (DR-035)
+import catalog  # the section catalog
+import metamodel  # reader for _system/metamodel/ (meta DR-035)
 import search  # search records
 import session  # presence, the Keyholder role, the view and the lifecycle
 import settings  # wiki.yaml, the brand, the about page and what the view hides
@@ -140,8 +140,8 @@ def presence_count():
     """How many distinct tabs have pinged within `_PRESENCE_WINDOW` — the
     number shown in the footer. Yoda's own tab counts like any other: the
     facilitator alone in the room reads "1 client", not "0 clients" beside
-    "Welcome, Yoda" (an earlier version excluded Yoda; see DR-022's
-    2026-09-08 note). Polled every few seconds; cheap (an in-memory dict
+    "Welcome, Yoda" (an earlier version excluded Yoda,
+    changed on 2026-09-08). Polled every few seconds; cheap (an in-memory dict
     scan, no I/O, no thread held)."""
     now = time.monotonic()
     with session._lifecycle_lock:

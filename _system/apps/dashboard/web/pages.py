@@ -17,7 +17,7 @@ from datetime import datetime
 from flask import Blueprint, abort, redirect, render_template
 from markupsafe import escape
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
 import render  # sanitizer, wikilinks and Markdown
 import settings  # wiki.yaml, the brand, the about page and what the view hides
@@ -98,7 +98,7 @@ def build_section_tile(section: dict) -> dict:
     if role == "goal":
         t["unit"] = "goal"
     elif role == "functional-requirement":
-        # every functional requirement of every notation (DR-038)
+        # every functional requirement of every notation (meta DR-038)
         t["unit"] = "requirement"
     elif role == "diagram":
         t["unit"] = "diagram"
@@ -153,7 +153,7 @@ def build_area_tile(area: dict) -> dict:
 
 def build_valley() -> dict:
     """What the agent did: the vault's state, what moved last, what is open.
-    Sits between the two peaks on the home page (DR-033)."""
+    Sits between the two peaks on the home page."""
     issues = wiki.load_type("issue")
     open_issues = sorted((i for i in issues if project.common.is_open_issue(i.status)),
                          key=lambda i: ({"blocker": 0, "major": 1, "minor": 2}
@@ -224,11 +224,11 @@ def page_detail(folder, stem):
     # only a diagram page draws its PlantUML block (#250)
     if wiki._is(folder, "diagram"):
         body_html = render.render_plantuml(body_html)
-    # context pages carry the system-context diagram, projected live (DR-013)
+    # context pages carry the system-context diagram, projected live (meta DR-013)
     diagram_links: list[dict] = []
     context_diagram = project.context.build_context_diagram(settings.wiki_config()["system_name"], links=diagram_links) if wiki._is(folder, "context") else None
     context_flows = project.context.build_context_flows() if wiki._is(folder, "context") else None
-    # domain terms carry a focused ego-graph snippet above the definition (DR-023)
+    # domain terms carry a focused ego-graph snippet above the definition
     ego_graph = project.terms.build_glossary_ego_graph(stem) if wiki._is(folder, "domain-term") else None
     trace = project.architecture.build_trace(stem, folder)
     shown_in = web.common.shown_in(stem, titles)
@@ -303,7 +303,7 @@ def source_detail(stem):
 @bp.route("/commons", defaults={"area_key": "commons"})
 def area_view(area_key):
     """One cabinet of the Systems42 sections diagram: its visible sections as
-    tiles (DR-033). Reachable by URL even when the area is hidden — hiding
+    tiles. Reachable by URL even when the area is hidden — hiding
     removes tiles and links, never pages."""
     area = catalog.AREA_BY_KEY.get(area_key) or abort(404)
     # Hiding the area hides its sections from the home page; here only a

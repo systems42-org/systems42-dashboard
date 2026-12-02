@@ -15,9 +15,9 @@ import re
 
 from flask import Blueprint, abort, render_template, request
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
-import metamodel  # reader for _system/metamodel/ (DR-035)
+import metamodel  # reader for _system/metamodel/ (meta DR-035)
 import render  # sanitizer, wikilinks and Markdown
 import search  # search records
 import settings  # wiki.yaml, the brand, the about page and what the view hides
@@ -170,7 +170,7 @@ def glossary_view():
 
 @bp.route("/graph/domain-terms")
 def glossary_graph_view():
-    """Force-directed domain term network (DR-023). The graph data is a
+    """Force-directed domain term network. The graph data is a
     deterministic server projection; cytoscape.js lays it out client-side."""
     edge_filter = request.args.get("edges", "all")
     if edge_filter not in {"all", "related", "structured"}:
@@ -309,7 +309,7 @@ def stakeholders_view():
 
 @bp.route("/decisions")
 def decisions_view():
-    """C7 Decisions: every decision record, filterable by kind (FR-009)."""
+    """C7 Decisions: every decision record, filterable by kind (meta FR-009)."""
     items = project.architecture.load_decisions()
     labels = {"architecture": "Architecture", "business": "Business", "undefined": "Undefined"}
     buckets = [{"key": k, "label": labels[k], "count": sum(1 for d in items if d["kind"] == k)}
@@ -322,7 +322,7 @@ def decisions_view():
 def goals_view():
     """req42 Block 01 — Vision + Objectives. Three sections top-down:
     Mermaid tree, full-text cards (vision then objectives), goal-coverage matrix.
-    Goal↔Epic edges are read from each FR's `goal:` field (DR-018)."""
+    Goal↔Epic edges are read from each FR's `goal:` field (meta DR-018)."""
     titles = links_module.title_index()
     links = links_module.link_index()       # vision/objective prose wikilinks become real links
     data = project.goals.load_goals()
@@ -433,7 +433,7 @@ def data_model_view():
 @bp.route("/req42/functional-requirements")
 def functional_requirements_view():
     """req42 block 04 — Functional Requirements across notation-specific levels
-    (DR-038): the Agile story map (epics, and the use cases Agile features and
+    (meta DR-038): the Agile story map (epics, and the use cases Agile features and
     stories refine), then every requirement the story map cannot place.
     A dedicated rich view for the `functional-requirements` slug (the other /req42/<slug> blocks
     use the generic list). Flask matches this static rule ahead of the dynamic
@@ -465,7 +465,7 @@ def functional_requirements_view():
 @bp.route("/functional-requirements/<stem>")
 def fr_view(stem):
     """Rich detail page for a functional requirement of any notation and level
-    (DR-038), mirroring the wiki/functional-requirements/ folder.
+    (meta DR-038), mirroring the wiki/functional-requirements/ folder.
     Shows the FR's full text plus — for non-leaf FRs — its own Feature→Story
     breakdown (mermaid + cards); for a use case, the Agile features and
     stories that realize it. Every FR node in the hierarchy diagrams clicks

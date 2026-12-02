@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 
 import links as links_module  # link resolver and indexes
-import metamodel  # reader for _system/metamodel/ (DR-035)
+import metamodel  # reader for _system/metamodel/ (meta DR-035)
 import wiki  # paths, pages, parse cache and loaders
 
 

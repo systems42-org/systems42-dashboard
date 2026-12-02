@@ -125,7 +125,7 @@
   // "disconnect all" to know when everyone is gone, and for the server to
   // tell each tab its own fun nickname and whether it's currently "Yoda"
   // (the facilitator — whoever connected first and is still here; see
-  // `_facilitator_client_id` in app.py). See app.py / DR-022.
+  // `_facilitator_client_id` in app.py).
   (function () {
     var HEARTBEAT_MS = 20000;   // < heartbeat grace period (90s); even a throttled
                                 // background tab (~1 ping/min) stays alive

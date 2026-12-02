@@ -115,7 +115,7 @@ def test_no_type_map_entry_is_dead():
         emitted.add(m.group(1))
     for name, keys in (("the catalog's prefix lookup", set(app.catalog._TYPE_BY_PREFIX)),
                        ("the catalog's group order", set(app.catalog.prefix_order()))):
-        # UC, ACT: old prefixes that migrated pages keep (DR-038, meta#102).
+        # UC, ACT: old prefixes that migrated pages keep (meta DR-038, meta#102).
         # A default type this wiki's metamodel does not declare stands for
         # another metamodel version (`diagram` before meta#102,
         # `activity-model` after it): no template here emits its prefix.

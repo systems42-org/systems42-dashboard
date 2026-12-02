@@ -673,6 +673,6 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		"n_blocks_in":      nIn,
 		"n_blocks":         len(mm.Blocks),
 		"n_examples":       nExamples,
-		"decision_html":    mmDRLink("DR-035-explicit-metamodel", "DR-035", decisionStems),
+		"decision_html":    mmDRLink("DR-035-explicit-metamodel", "meta DR-035", decisionStems),
 	}, now)
 }

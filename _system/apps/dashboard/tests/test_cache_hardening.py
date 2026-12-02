@@ -28,7 +28,7 @@ os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["ANCHORS_DIR"] = str(_anchors)
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
 os.environ["RAW_SOURCES_DIR"] = str(_tmp / "sources")
-# without a browser heartbeat the watchdog SIGTERMs this process (DR-022)
+# without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # import app.py

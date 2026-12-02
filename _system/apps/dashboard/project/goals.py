@@ -21,13 +21,13 @@ import wiki  # paths, pages, parse cache and loaders
 
 # --- goals (req42 block 01: vision + objectives) ---------------------------
 #
-# One content type `goal` with stereotype `vision | objective` (DR-016).
+# One content type `goal` with stereotype `vision | objective` (meta DR-016).
 # The vision is the goal page carrying `stereotype: vision` (bootstrap.md step 3
 # writes it as GOAL-001); every other goal page is an objective. Nothing is
 # keyed off an ID list — a vault may hold any number of objectives at any IDs,
 # and all of them must reach the screen.
-# The Goal↔Epic edge is pinned at the Epic (`goal:` field on each FR, DR-018),
-# and a use case carries the same field (DR-038); coverage is a pure projection
+# The Goal↔Epic edge is pinned at the Epic (`goal:` field on each FR, meta DR-018),
+# and a use case carries the same field (meta DR-038); coverage is a pure projection
 # from those edges.
 
 
@@ -43,7 +43,7 @@ def _goal_id_from_ref(ref: object) -> str:
 
 
 def _goal_maturity(p: wiki.Page) -> str:
-    """PAM until `horizon:` is set, then promotion to SMART (DR-016 / anchor)."""
+    """PAM until `horizon:` is set, then promotion to SMART (meta DR-016 / anchor)."""
     return "SMART" if str(p.meta.get("horizon") or "").strip() else "PAM"
 
 
@@ -141,7 +141,7 @@ def load_goals() -> dict:
       untraced   — FR-Pages that break rule-fr-traces-to-goal
       frs        — every FR-Page that is not a use case, sorted by id
       ucs        — the FR-Pages in the use-case notation, sorted by id
-                   (DR-038; a use case with goal: [] is simply untraced, not
+                   (meta DR-038; a use case with goal: [] is simply untraced, not
                    an enabler)
 
     Derived entirely from the vault, never from a fixed ID list: a group may
@@ -158,7 +158,7 @@ def load_goals() -> dict:
     all_frs = sorted(wiki.load_type("functional-requirement"), key=lambda p: p.id)
     ucs = [p for p in all_frs if project.requirements._fr_notation(p) == "use-case"]
     frs = [p for p in all_frs if project.requirements._fr_notation(p) != "use-case"]
-    # the use cases Agile features and stories may refine (DR-038 amendment),
+    # the use cases Agile features and stories may refine (meta DR-038 amendment),
     # the same set the story map roots them under
     uc_by_stem = {u.stem: u for u in ucs if project.requirements._fr_level(u) in project.requirements.UC_REFINABLE_LEVELS}
     coverage: dict[str, list[wiki.Page]] = {o.id: [] for o in objectives}
@@ -248,7 +248,7 @@ def _goal_matrix(data: dict) -> tuple[list[dict], list[dict]]:
 
 
 def _mermaid_goal_tree(system_name: str, vision: wiki.Page, objectives: list[wiki.Page]) -> str | None:
-    """Project the Vision→Objectives tree from `parent:` edges (DR-018 style).
+    """Project the Vision→Objectives tree from `parent:` edges (meta DR-018 style).
     Top-down, short-name nodes; clicking a goal jumps to its anchor below.
     Default `useMaxWidth: true` so the SVG fits the container at typical
     desktop widths (≥1000 px) without horizontal scrolling."""

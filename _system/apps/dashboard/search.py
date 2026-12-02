@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import links as links_module  # link resolver and indexes
 import project.terms  # the domain terms
 import render  # sanitizer, wikilinks and Markdown
