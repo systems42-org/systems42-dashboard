@@ -116,7 +116,7 @@ def build_search_records() -> list[dict]:
             "title": p.title,
             "status": p.status,
             "url": links_module._page_url(p.folder, p.stem),
-            "aliases": [str(a) for a in p.aliases],
+            "aliases": [str(a) for a in p.aliases] + [t["text"] for t in p.translations],
             "plain": search_plain(p, titles),
             "fields": _search_fields(p),
             "links": sorted(neighbours.get(p.id, ())),
@@ -125,9 +125,10 @@ def build_search_records() -> list[dict]:
 
 
 def search_synonyms() -> list[list[str]]:
-    """Each domain term's title plus its aliases, lower-cased. The search
-    treats a group as one word (FR-003)."""
-    return [[str(w).strip().lower() for w in [p.title, *p.aliases] if str(w).strip()]
+    """Each domain term's title plus its aliases and translations, lower-cased.
+    The search treats a group as one word (FR-003)."""
+    return [[str(w).strip().lower() for w in [p.title, *p.aliases, *(t["text"] for t in p.translations)]
+             if str(w).strip()]
             for p in project.terms.domain_terms()]
 
 

@@ -194,7 +194,7 @@ func BuildRecords(allPages []*wiki.Page, titles map[string]string, linkIdx map[s
 		if metamodel.IsType(p.Folder, "functional-requirement") {
 			url = "/functional-requirements/" + p.Stem
 		}
-		aliases := p.Aliases()
+		aliases := p.SearchNames()
 		if aliases == nil {
 			aliases = []string{}
 		}
@@ -217,16 +217,17 @@ func BuildRecords(allPages []*wiki.Page, titles map[string]string, linkIdx map[s
 	return records
 }
 
-// Synonyms builds lower-cased title+alias synonym groups from domain terms
+// Synonyms builds lower-cased title+alias+translation synonym groups from domain terms
 // (FR-003).
 func Synonyms(domainTerms []*wiki.Page) [][]string {
 	out := make([][]string, 0, len(domainTerms))
 	for _, p := range domainTerms {
-		group := make([]string, 0, 1+len(p.Aliases()))
+		names := p.SearchNames()
+		group := make([]string, 0, 1+len(names))
 		if t := strings.ToLower(strings.TrimSpace(p.Title())); t != "" {
 			group = append(group, t)
 		}
-		for _, a := range p.Aliases() {
+		for _, a := range names {
 			if s := strings.ToLower(strings.TrimSpace(a)); s != "" {
 				group = append(group, s)
 			}

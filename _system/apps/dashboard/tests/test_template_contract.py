@@ -84,7 +84,8 @@ def test_every_key_app_reads_is_declared_by_some_template():
                                *sorted(here.glob("web/*.py"))])
     read = set(re.findall(r'\.meta\.get\(\s*"([^"]+)"', source))
     assert read, "found no .meta.get() reads — did app.py move?"
-    undeclared = sorted(read - declared)
+    # optional universal fields: any page may carry them, a template need not (meta#143)
+    undeclared = sorted(read - declared - {"translations"})
     assert not undeclared, \
         f"app.py reads frontmatter keys no template declares: {undeclared}"
 

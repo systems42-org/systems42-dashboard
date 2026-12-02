@@ -155,6 +155,43 @@ func (p *Page) Aliases() []string {
 	return out
 }
 
+// languageCode matches an ISO 639-1 code, the key of `translations:`.
+var languageCode = regexp.MustCompile(`^[a-z]{2}$`)
+
+// Translations returns `translations:` (meta#143): the title in other
+// languages as [{code, text}] sorted by code. Only two-letter codes with text
+// count; anything else is the lint's to report, not the page's to show.
+func (p *Page) Translations() []map[string]any {
+	raw, ok := p.Meta["translations"].(map[string]any)
+	if !ok {
+		return []map[string]any{}
+	}
+	codes := make([]string, 0, len(raw))
+	for code := range raw {
+		codes = append(codes, code)
+	}
+	sort.Strings(codes)
+	out := make([]map[string]any, 0, len(codes))
+	for _, code := range codes {
+		text, isText := raw[code].(string)
+		if !isText || !languageCode.MatchString(code) || strings.TrimSpace(text) == "" {
+			continue
+		}
+		out = append(out, map[string]any{"code": code, "text": strings.TrimSpace(text)})
+	}
+	return out
+}
+
+// SearchNames returns the aliases plus the translations' text: every other
+// name the search finds the page by (FR-003, meta#143).
+func (p *Page) SearchNames() []string {
+	out := p.Aliases()
+	for _, t := range p.Translations() {
+		out = append(out, t["text"].(string))
+	}
+	return out
+}
+
 // IsArchFolder reports whether folder holds the pages of an arc42 type.
 func IsArchFolder(folder string) bool {
 	return metamodel.IsType(folder, ArchTypes...)

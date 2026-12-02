@@ -69,14 +69,14 @@ def version_section(page: str) -> str:
 
 
 def test_release_supports_0_1_and_0_2():
-    assert metamodel.SUPPORTED_VERSIONS == ("0.1", "0.2", "0.3")
+    assert metamodel.SUPPORTED_VERSIONS == ("0.1", "0.2", "0.3", "0.4")
 
 
 def test_supported_version_shows_no_notice():
     use_metamodel("version: 0.1")
     check = metamodel.version_check()
     assert check == {"version": "0.1", "file": "meta-metamodel.md",
-                     "supported": ["0.1", "0.2", "0.3"], "state": "supported"}, check
+                     "supported": ["0.1", "0.2", "0.3", "0.4"], "state": "supported"}, check
     assert notice(get("/")) == ""
     section = version_section(get("/metamodel"))
     assert "<code>0.1</code>, from <code>_system/metamodel/meta-metamodel.md</code>" in section, section
