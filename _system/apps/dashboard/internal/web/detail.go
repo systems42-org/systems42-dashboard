@@ -683,6 +683,11 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	var diagramVal any
+	if metamodel.IsType(folder, "diagram") {
+		diagramVal = diagramFields(page)
+	}
+
 	needsMermaid := contextDiagram != nil || whitebox != nil || sequence != nil || deployment != nil || strings.Contains(bodyHTML, "language-mermaid")
 
 	s.renderHTML(w, r, http.StatusOK, "detail.html", cat, withPageHead(page, map[string]any{
@@ -711,7 +716,17 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		"page_issues":     openIssuesFor(sn, stem, vocab),
 		"formats":         render.FormatLabels(page.Body, linkCtx),
 		"term":            termVal,
+		"diagram":         diagramVal,
 	}), now)
+}
+
+// diagramFields is what a diagram page says about its diagram (meta#102):
+// `type` (its `diagram-type:`) and `syntax`, as diagram_fields in web/pages.py.
+func diagramFields(p *wiki.Page) map[string]any {
+	return map[string]any{
+		"type":   strings.TrimSpace(p.MetaString("diagram-type")),
+		"syntax": strings.TrimSpace(p.MetaString("syntax")),
+	}
 }
 
 func firstRunes(s string, max int) string {
@@ -800,5 +815,6 @@ func (s *Server) handleSourceDetail(w http.ResponseWriter, r *http.Request) {
 		"issue":           nil,
 		"formats":         nil,
 		"term":            nil,
+		"diagram":         nil,
 	}), now)
 }

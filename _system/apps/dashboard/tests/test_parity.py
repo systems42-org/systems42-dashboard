@@ -576,6 +576,64 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
         renumbered / "raw" / "sources",
     ))
 
+    # Diagrams instead of activity models (meta#102, #250): R3 holds the type
+    # diagram and keeps the entity diagram, a migrated activity model keeps
+    # its ACT ID. Python runs with PlantUML off here (_start_python), so both
+    # show a PlantUML block as source with the note.
+    diagrams = tmp / "diagrams"
+    for folder in ("functional-requirements", "diagrams", "runtime-scenarios"):
+        (diagrams / "wiki" / folder).mkdir(parents=True)
+    (diagrams / "raw" / "sources").mkdir(parents=True)
+    mm = diagrams / "_system" / "metamodel"
+    shutil.copytree(REPO / "_system" / "metamodel", mm)
+    shutil.copytree(REPO / "_system" / "anchors", diagrams / "_system" / "anchors")
+    (diagrams / "_system" / "wiki.yaml").write_text('system_name: "Diagrams"\n', encoding="utf-8")
+    (mm / "types" / "type-activity-model.md").unlink()
+    (mm / "relations" / "rel-actors.md").unlink(missing_ok=True)
+    (mm / "types" / "type-diagram.md").write_text(
+        "---\ntype: metamodel\nconstruct: type\nname: diagram\nprefix: DIA\nold_prefixes: [ACT]\n"
+        "folder: wiki/diagrams\nlabel: Diagram\nblock: R3\nlifecycle: content\nfields:\n"
+        "  - {name: diagram-type, kind: enum, values: [activity, state, sequence, class, component, flowchart, mindmap, other]}\n"
+        "  - {name: syntax, kind: enum, values: [plantuml, mermaid]}\n"
+        "  - {name: shows, kind: link-list, relation: shows}\n---\n\n# Type: diagram\n", encoding="utf-8")
+    (mm / "relations" / "rel-shows.md").write_text(
+        "---\ntype: metamodel\nconstruct: relation\nname: shows\nfield: shows\ndirection: directed\n"
+        "edges:\n  - {from: diagram, to: functional-requirement, cardinality: \"0..*\"}\n---\n", encoding="utf-8")
+    (mm / "relations" / "rel-realizes.md").write_text(
+        "---\ntype: metamodel\nconstruct: relation\nname: realizes\nfield: realizes\ndirection: directed\n"
+        "edges:\n  - {from: runtime-scenario, to: functional-requirement, cardinality: \"0..*\"}\n---\n",
+        encoding="utf-8")
+    fw = mm / "frameworks" / "fw-req42.md"
+    text = fw.read_text(encoding="utf-8")
+    new = re.sub(r"^  - \{id: R3,.*\n", '  - {id: R3, number: "05", title: "Supporting Models", '
+                 'types: [diagram], projections: [entity-diagram], scope: in}\n', text, count=1, flags=re.MULTILINE)
+    assert new != text, "fw-req42.md: no R3 block replaced"
+    fw.write_text(new, encoding="utf-8")
+    for folder, stem, front, body in (
+        ("functional-requirements", "FR-001-order", "id: FR-001\ntype: functional-requirement\ntitle: Order\n"
+         "status: draft\nnotation: agile\nlevel: story\n", "# Order\n"),
+        ("diagrams", "ACT-001-capture", 'id: ACT-001\ntype: diagram\ntitle: Capture\nstatus: draft\n'
+         'diagram-type: activity\nsyntax: plantuml\nshows: ["[[FR-001-order]]"]\n',
+         "# Capture\n\nHow input gets in.\n\n```plantuml\n@startuml\n|Human|\nstart\n:Provide input;\n|AI|\n"
+         ":File it <b>now</b> & \"then\";\nstop\n@enduml\n```\n\n**Related.** [[FR-001-order]]\n"),
+        ("diagrams", "DIA-001-order-states", 'id: DIA-001\ntype: diagram\ntitle: Order states\nstatus: draft\n'
+         'diagram-type: state\nsyntax: mermaid\nshows: ["[[FR-001-order]]"]\n',
+         "# Order states\n\n```mermaid\nstateDiagram-v2\n  [*] --> open\n  open --> paid\n```\n"),
+        ("diagrams", "DIA-002-hostile", 'id: DIA-002\ntype: diagram\ntitle: "\'\"><script>alert(1)</script>"\n'
+         'status: draft\ndiagram-type: sequence\nsyntax: plantuml\n',
+         "# Hostile\n\n```plantuml\n@startuml\nA -> B : </code></pre><script>alert(1)</script>\n"
+         "!include /etc/passwd\n@enduml\n```\n"),
+        ("runtime-scenarios", "RS-001-place-order", 'id: RS-001\ntype: runtime-scenario\ntitle: Place an order\n'
+         'status: draft\nrealizes: ["[[FR-001-order]]", "[[ACT-001-capture]]"]\n', "# Place an order\n"),
+    ):
+        (diagrams / "wiki" / folder / f"{stem}.md").write_text(f"---\n{front}---\n\n{body}", encoding="utf-8")
+    wikis.append((
+        "synthetic:diagrams",
+        {"REPO_DIR": str(diagrams)},
+        diagrams / "wiki",
+        diagrams / "raw" / "sources",
+    ))
+
     # Requirements with delivery values (issue #91, FR-048): every state, values
     # the metamodel does not allow, the forms of a check timestamp, and a
     # project notation that rules on delivery itself.
@@ -757,6 +815,10 @@ def _start_python(port: int, env_overrides: dict[str, str]) -> subprocess.Popen:
         "DASH_STARTUP_GRACE": "3600",
         "DASH_HEARTBEAT_GRACE": "3600",
         "PYTHONPATH": str(HERE),
+        # The one deliberate difference (#250): only the Python version runs
+        # PlantUML. With it off, Python shows a PlantUML block as source with
+        # the note, as Go does, so the two compare equal.
+        "DASH_PLANTUML": "off",
     })
     runner = (
         "from werkzeug.serving import make_server; "

@@ -150,7 +150,7 @@ def test_a_migrated_activity_model_keeps_its_id_as_a_diagram():
     order = app.catalog.prefix_order()
     assert order.count("ACT") == 1 and order.index("DIA") < order.index("ACT"), order
     body = _get("/page/diagrams/ACT-001-capture")
-    assert "language-plantuml" in body, body
+    assert "language-plantuml" in body or "plantuml-diagram" in body, body
 
 
 def test_a_mermaid_diagram_page_loads_mermaid():
@@ -173,6 +173,42 @@ def test_a_page_lists_the_diagrams_that_show_it():
     assert "DIA-001-order-states" in body and "ACT-001-capture" in body, body
 
 
+def test_a_diagram_page_names_its_type_and_syntax():
+    body = _get("/page/diagrams/DIA-001-order-states")
+    head = body[body.index('id="diagram-fields"'):body.index("</dl>", body.index('id="diagram-fields"'))]
+    assert "Diagram type" in head and ">state<" in head and "Syntax" in head and "mermaid" in head, head
+
+
+def test_r3_lists_type_syntax_and_shows_with_a_type_filter():
+    body = _get("/req42/models")
+    for column in ("Diagram type", "Syntax", "Shows"):
+        assert f">{column}</th>" in body, column
+    assert '<tr data-status="draft" data-kind="activity">' in body, body
+    assert '<tr data-status="draft" data-kind="state">' in body, body
+    picker = body[body.index("data-list-kind"):body.index("</select>", body.index("data-list-kind"))]
+    assert '<option value="activity">activity</option>' in picker and '<option value="state">state</option>' in picker, picker
+    assert "Diagram type\n    <select data-list-kind>" in body, body
+
+
+def test_a_plantuml_block_without_plantuml_shows_its_source_and_a_note():
+    os.environ["DASH_PLANTUML"] = "off"
+    try:
+        body = _get("/page/diagrams/ACT-001-capture")
+    finally:
+        del os.environ["DASH_PLANTUML"]
+    assert '<pre><code class="language-plantuml">' in body and "PlantUML diagrams render in the Docker version" in body
+
+
+def test_search_finds_a_word_in_a_diagram():
+    """The text of a diagram block is part of the page's searched text, so a
+    label in a diagram finds its page."""
+    import search  # noqa: E402
+    with app.app.test_request_context("/"):
+        records = {r["id"]: r for r in search.build_search_records()}
+    assert "paid" in records["DIA-001"]["plain"], records["DIA-001"]["plain"]
+    assert "capture" in records["ACT-001"]["plain"], records["ACT-001"]["plain"]
+
+
 if __name__ == "__main__":
     test_r3_holds_diagrams_and_keeps_its_view()
     test_r3_shows_the_entity_diagram_and_lists_the_diagrams()
@@ -181,4 +217,8 @@ if __name__ == "__main__":
     test_a_mermaid_diagram_page_loads_mermaid()
     test_trace_panels_follow_the_relation_pages()
     test_a_page_lists_the_diagrams_that_show_it()
+    test_a_diagram_page_names_its_type_and_syntax()
+    test_r3_lists_type_syntax_and_shows_with_a_type_filter()
+    test_a_plantuml_block_without_plantuml_shows_its_source_and_a_note()
+    test_search_finds_a_word_in_a_diagram()
     print("OK: diagram type")

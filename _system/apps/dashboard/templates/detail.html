@@ -30,6 +30,12 @@
   {% if term.aliases %}<dt>Aliases</dt> <dd>{{ term.aliases | join(", ") }}</dd>{% endif %}
 </dl>
 {% endif %}
+{% if diagram and (diagram.type or diagram.syntax) %}
+<dl class="issue-fields" id="diagram-fields">
+  {% if diagram.type %}<dt>Diagram type</dt> <dd><span class="badge kind-badge">{{ diagram.type }}</span></dd>{% endif %}
+  {% if diagram.syntax %}<dt>Syntax</dt> <dd>{{ diagram.syntax }}</dd>{% endif %}
+</dl>
+{% endif %}
 <h1 class="page-h1">{{ title }}</h1>
 {{ page_meta(created, updated, tags) }}
 {% if sources is not none %}{{ provenance_chips(sources) }}{% endif %}

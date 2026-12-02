@@ -25,11 +25,12 @@ SCRIPT = (HERE.parents[2] / "dashboard.sh").read_text(encoding="utf-8")
 def test_the_image_names_one_folder_and_the_launcher_mounts_it():
     """One mount (FR-042): the image sets REPO_DIR and no other folder
     variable, and the launcher mounts the repository there, read-only. The settings
-    file of releases up to 0.11.4 is mounted only where a wiki still has one."""
+    file of releases up to 0.11.4 is mounted only where a wiki still has one.
+    `check-diagrams` (#250) mounts the repository the same way."""
     dirs = dict(re.findall(r"\b([A-Z_]+_DIR)=(/\S+)", DOCKERFILE))
     assert dirs == {"REPO_DIR": "/repo"}, dirs
     mounts = re.findall(r'-v "([^"]+)"', SCRIPT)
-    assert mounts == ["$ROOT:/repo:ro", "$settings"], mounts
+    assert mounts == ["$ROOT:/repo:ro", "$settings", "$ROOT:/repo:ro"], mounts
 
 
 def test_every_folder_is_found_below_the_repository():

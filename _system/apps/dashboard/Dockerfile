@@ -17,6 +17,23 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# PlantUML renders the ```plantuml blocks of wiki pages on the server (#250,
+# meta#102): a headless Java runtime and one pinned PlantUML release (the
+# MIT-licensed build), checked against its SHA-256. It lays out diagrams with
+# its built-in Smetana layout, so Graphviz is not needed. Java measures the
+# diagram text with fontconfig, HarfBuzz and one font (DejaVu). Both the shipped image
+# and the test stage get it.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends default-jre-headless fontconfig fonts-dejavu-core libharfbuzz0b \
+    && rm -rf /var/lib/apt/lists/*
+ADD --chmod=644 \
+    --checksum=sha256:30a66b81a16127fd3ec560992f31964fe9ae3f1233c614ef4558a4558a21489e \
+    https://github.com/plantuml/plantuml/releases/download/v1.2026.10/plantuml-mit-1.2026.10.jar \
+    /opt/plantuml/plantuml.jar
+# ADD creates the folder for root only; the dashboard runs as another user
+RUN chmod 755 /opt/plantuml
+ENV PLANTUML_JAR=/opt/plantuml/plantuml.jar
+
 # `make test` (dashboard.sh test) runs the test scripts in this stage, with
 # the repository mounted. It holds no dashboard code and does not set
 # REPO_DIR, so the tests see the code as it is in the repository, on the
@@ -50,6 +67,8 @@ COPY metamodel.py .
 COPY wiki.py .
 COPY links.py .
 COPY render.py .
+COPY plantuml.py .
+COPY check_diagrams.py .
 COPY search.py .
 COPY project ./project
 COPY web ./web

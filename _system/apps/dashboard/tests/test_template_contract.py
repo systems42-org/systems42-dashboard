@@ -84,6 +84,10 @@ def test_every_key_app_reads_is_declared_by_some_template():
                                *sorted(here.glob("web/*.py"))])
     read = set(re.findall(r'\.meta\.get\(\s*"([^"]+)"', source))
     assert read, "found no .meta.get() reads — did app.py move?"
+    # The fields of the type `diagram` (meta#102). meta's template
+    # _templates/diagram.md declares them (meta#121). This repository gets
+    # it with the next method sync; then this exception goes.
+    declared |= {"diagram-type", "syntax"} if not (TEMPLATES / "diagram.md").exists() else set()
     undeclared = sorted(read - declared)
     assert not undeclared, \
         f"app.py reads frontmatter keys no template declares: {undeclared}"

@@ -11,6 +11,8 @@ and markupsafe. No Flask import and no import of `app` here
 """
 from __future__ import annotations
 
+import base64
+import html as html_text  # the module; "html" is a parameter name here
 import re
 
 import markdown as md
@@ -19,6 +21,7 @@ from markupsafe import escape
 
 import links as links_module  # link resolver and indexes. "links" is a parameter name here
 import metamodel  # reader for _system/metamodel/ (DR-035)
+import plantuml  # PlantUML diagrams rendered on the server (#250)
 import wiki  # paths, pages, parse cache and loaders
 
 
@@ -460,7 +463,43 @@ def render_markdown(body: str, titles: dict[str, str]) -> str:
     body = outside_code(body, lambda t: render_wikilinks(t, titles, links))
     # turn Obsidian callouts `> [!type] title` into a bold label line
     body = CALLOUT_RE.sub(lambda m: f"> **{m.group(2) or m.group(1).title()}**", body)
-    return sanitize_html(wrap_tables(md.markdown(body, extensions=["extra", "sane_lists"])))
+    return render_plantuml(sanitize_html(wrap_tables(md.markdown(body, extensions=["extra", "sane_lists"]))))
+
+
+# A fenced ```plantuml block as the Markdown renderer writes it, after the
+# sanitizer. The Go version keeps it as source and adds PLANTUML_NOTE, and so
+# does this one where PlantUML does not run (plantuml.enabled()).
+_PLANTUML_BLOCK_RE = re.compile(r'<pre><code class="language-plantuml">(.*?)</code></pre>', re.S)
+PLANTUML_NOTE = '<p class="diagram-note">PlantUML diagrams render in the Docker version of the dashboard.</p>'
+
+
+def _svg_image(svg: bytes, theme: str) -> str:
+    data = base64.b64encode(svg).decode("ascii")
+    return f'<img class="plantuml-{theme}" alt="PlantUML diagram" src="data:image/svg+xml;base64,{data}">'
+
+
+def _plantuml_figure(m: re.Match) -> str:
+    source = html_text.unescape(m.group(1))
+    light, dark = plantuml.render(source)
+    failed = light if light.svg is None else dark if dark.svg is None else None
+    if failed is not None:
+        where = f" (line {failed.line} of the diagram)" if failed.line else ""
+        message = html_text.escape(failed.error.rstrip(".") + where + ".", quote=False)
+        return (f'<div class="diagram-error" role="alert"><p><strong>PlantUML:</strong> {message}</p>'
+                f"{m.group(0)}</div>")
+    # the image runs no script and loads nothing, whatever the SVG holds;
+    # style.css shows the one that matches the theme
+    return f'<div class="diagram-scroll plantuml-diagram">{_svg_image(light.svg, "light")}{_svg_image(dark.svg, "dark")}</div>'
+
+
+def render_plantuml(fragment: str) -> str:
+    """Every fenced PlantUML block of a sanitized fragment as its diagram,
+    or, where PlantUML does not run, as source with PLANTUML_NOTE."""
+    if "language-plantuml" not in fragment:
+        return fragment
+    if not plantuml.enabled():
+        return _PLANTUML_BLOCK_RE.sub(lambda m: m.group(0) + PLANTUML_NOTE, fragment)
+    return _PLANTUML_BLOCK_RE.sub(_plantuml_figure, fragment)
 
 
 def labeled_text(page: wiki.Page, label: str) -> str:
