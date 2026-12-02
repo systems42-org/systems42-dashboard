@@ -345,7 +345,9 @@ The **goal tree** (vision → objectives) and the **goal/epic map** on
 mermaid.js is **vendored for offline use** at `static/vendor/mermaid.min.js` (no
 CDN at runtime; see that folder's README for versions and licenses) and loaded
 via `templates/_mermaid.html`. The same loader renders any fenced ` ```mermaid `
-block in a page body, so extra diagrams can go straight into the markdown. The
+block in a page body, so extra diagrams can go straight into the markdown. A
+block that does not parse shows its error, its line and its source in place of
+the picture, and the other diagrams on the page still render (#250). The
 glossary term network at `/graph/domain-terms` uses the vendored cytoscape bundle
 plus `static/glossary-graph.js`.
 
