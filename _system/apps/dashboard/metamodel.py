@@ -128,7 +128,7 @@ def _parse(path: Path) -> dict | None:
 # The version goes up one step whenever a dashboard has to react to an added,
 # removed or renamed type, field, relation, block or projection (ISS-004,
 # meta's `metamodel-version.md`). 0.2: renumbered sections, `diagram`.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.1", "0.2", "0.3")
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.1", "0.2", "0.3", "0.4")
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.

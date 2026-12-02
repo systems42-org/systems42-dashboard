@@ -130,6 +130,18 @@ class Page:
     def aliases(self) -> list[str]:
         return [str(x) for x in self.as_list("aliases") if x]
 
+    @property
+    def translations(self) -> list[dict]:
+        """`translations:` (meta#143): the title in other languages, as
+        [{code, text}] sorted by code. Only two-letter codes with text count;
+        anything else is the lint's to report, not the page's to show."""
+        raw = self.meta.get("translations")
+        if not isinstance(raw, dict):
+            return []
+        return [{"code": k, "text": v.strip()} for k, v in sorted((k, v) for k, v in raw.items()
+                if isinstance(k, str) and isinstance(v, str))
+                if re.fullmatch(r"[a-z]{2}", k) and v.strip()]
+
     def as_list(self, field: str) -> list:
         """A list-valued frontmatter field as a list, whatever was written:
         blank → [], a single value → [value] (`tags: draft` is one tag, and

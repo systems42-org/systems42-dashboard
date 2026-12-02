@@ -37,6 +37,11 @@
   {% if diagram.syntax %}<dt>Syntax</dt> <dd>{{ diagram.syntax }}</dd>{% endif %}
 </dl>
 {% endif %}
+{% if translations %}
+<dl class="issue-fields" id="translations">
+  {% for t in translations %}<dt>{{ t.code | upper }}</dt> <dd lang="{{ t.code }}">{{ t.text }}</dd>{% endfor %}
+</dl>
+{% endif %}
 <h1 class="page-h1">{{ title }}</h1>
 {{ page_meta(created, updated, tags) }}
 {% if sources is not none %}{{ provenance_chips(sources) }}{% endif %}

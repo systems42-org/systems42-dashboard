@@ -725,6 +725,7 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		"formats":         render.FormatLabels(page.Body, linkCtx),
 		"term":            termVal,
 		"diagram":         diagramVal,
+		"translations":    page.Translations(),
 	}), now)
 }
 
@@ -885,5 +886,6 @@ func (s *Server) handleSourceDetail(w http.ResponseWriter, r *http.Request) {
 		"formats":         nil,
 		"term":            nil,
 		"diagram":         nil,
+		"translations":    nil,
 	}), now)
 }

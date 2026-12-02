@@ -265,6 +265,7 @@ def page_detail(folder, stem):
         formats=render.format_labels(page.body),
         term=project.terms.term_fields(page) if wiki._is(folder, "domain-term") else None,
         diagram=diagram_fields(page) if wiki._is(folder, "diagram") else None,
+        translations=page.translations,
     )
 
 
