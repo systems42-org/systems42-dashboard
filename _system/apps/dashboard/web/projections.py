@@ -504,12 +504,16 @@ def fr_view(stem):
     diagram = project.requirements._mermaid_fr_subtree(node or {"id": page.id, "title": page.title},
                                   project.requirements.fr_building_blocks(stem), diagram_links)
     trace = project.architecture.build_trace(stem, fr_folder)
+    shown_in = web.common.shown_in(stem, titles)
     return render_template(
         "fr.html", fr=fr, body_html=body_html, diagram=diagram, diagram_links=diagram_links,
         ancestors=project.requirements._fr_ancestors(stem),
         trace=trace,
-        relations=project.terms.build_relations_panel(stem, exclude=project.architecture.trace_stems(trace)),
-        needs_mermaid=bool(diagram) or "language-mermaid" in body_html,
+        relations=project.terms.build_relations_panel(
+            stem, exclude=project.architecture.trace_stems(trace) | {d["stem"] for d in shown_in}),
+        shown_in=shown_in,
+        needs_mermaid=(bool(diagram) or "language-mermaid" in body_html
+                       or any("language-mermaid" in d["html"] for d in shown_in)),
         sources=project.common.provenance(page),
         page_issues=web.common.open_issues_for(stem),
         formats=render.format_labels(page.body),

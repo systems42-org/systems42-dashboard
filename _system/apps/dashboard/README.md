@@ -352,7 +352,9 @@ plus `static/glossary-graph.js`.
 **PlantUML** (#250, meta#102). A fenced ` ```plantuml ` block on a page of
 the type `diagram` renders on the server (`plantuml.py`, called by
 `render.render_plantuml` from the detail page of a diagram). On a page of any
-other type it stays a code block. The image holds a headless Java runtime and one
+other type it stays a code block. A page that a diagram names in `shows:`
+draws that diagram under "Shown in" (`web.common.shown_in`, `shownIn` in
+Go), PlantUML and Mermaid alike, with the title linked to the diagram page. The image holds a headless Java runtime and one
 pinned PlantUML release (the MIT build, checked against its SHA-256 in the
 `Dockerfile`). Each call runs under PlantUML's SANDBOX security profile, which
 refuses `!include` of files and URLs, with a 10 s timeout and a 64 KB limit on

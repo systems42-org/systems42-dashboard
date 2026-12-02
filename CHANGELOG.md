@@ -23,6 +23,12 @@ Unreleased changes sit at the top until the next dashboard release:
   and a migrated activity model keeps its ACT ID as a diagram. Mermaid
   diagrams render. PlantUML follows
   ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
+- Dashboard: a page draws the diagrams that show it. Every diagram whose
+  `shows:` names a page, an FR included, appears on that page under "Shown
+  in", with its title linked to the diagram page. The relations panel no
+  longer lists it there (decision 13 of
+  [meta#102](https://github.com/systems42-org/meta/issues/102#issuecomment-7343322097),
+  [#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
 - Dashboard: PlantUML diagrams render on diagram pages, in the Docker
   version. A PlantUML block on a page of another type stays a code block. The image holds
   Java and PlantUML 1.2026.10, which runs in a sandbox without file or network

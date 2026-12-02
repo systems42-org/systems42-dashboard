@@ -1169,6 +1169,15 @@ html.etsu-disconnected {
 .bb-levels > .bb-tree { padding-left: 0; }
 .bb-tree li { margin: var(--space-1) 0; }
 
+/* The diagrams that show a page, drawn above its relations (meta 102, decision 13) */
+.shown-in {
+  margin-top: 1.5rem; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 1rem 1.2rem 1.1rem;
+}
+.shown-in-diagram { margin: 0 0 var(--space-4); }
+.shown-in-diagram:last-child { margin-bottom: 0; }
+.shown-in-diagram figcaption { margin-bottom: var(--space-2); }
+
 .detail-relations {
   margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
 }

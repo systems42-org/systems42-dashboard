@@ -461,6 +461,8 @@ func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 		diagramLinks = []map[string]any{}
 	}
 	trace := buildTrace(sn, stem, frFolder)
+	shown := shownIn(sn, stem, linkCtx)
+	exclude, shownMermaid := withShownIn(traceStems(trace), shown)
 	s.renderHTML(w, r, http.StatusOK, "fr.html", cat, withPageHead(page, map[string]any{
 		"fr":            fr,
 		"body_html":     bodyHTML,
@@ -468,8 +470,9 @@ func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 		"diagram_links": diagramLinks,
 		"ancestors":     project.FRAncestors(frs, stem, sn.byStem()),
 		"trace":         trace,
-		"relations":     buildRelationsPanel(sn, stem, traceStems(trace), vocab),
-		"needs_mermaid": diagram != "" || strings.Contains(bodyHTML, "language-mermaid"),
+		"relations":     buildRelationsPanel(sn, stem, exclude, vocab),
+		"shown_in":      shown,
+		"needs_mermaid": diagram != "" || strings.Contains(bodyHTML, "language-mermaid") || shownMermaid,
 		"sources":       provenanceChips(page, sn.sourceIndex()),
 		"page_issues":   openIssuesFor(sn, stem, vocab),
 		"formats":       render.FormatLabels(page.Body, linkCtx),

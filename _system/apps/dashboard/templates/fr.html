@@ -3,6 +3,7 @@
 {% from "_macros.html" import plural, format_labels, page_meta, delivery_badge %}
 {% from "_trace.html" import trace_panel %}
 {% from "_relations.html" import relations_panel %}
+{% from "_shown_in.html" import shown_in_panel %}
 {% from "_page_issues.html" import page_issues as page_issues_panel %}
 {% from "_diagram_links.html" import node_links %}
 {% block title %}{{ fr.id }} · {{ fr.title }}{% endblock %}
@@ -101,6 +102,7 @@
 {% endif %}
 
 
+{{ shown_in_panel(shown_in) }}
 {{ relations_panel(relations) }}
 {% endblock %}
 {% block scripts %}{% if needs_mermaid %}{% include "_mermaid.html" %}{% endif %}{% endblock %}
