@@ -2,9 +2,9 @@
 id: ISS-003
 type: issue
 title: The goal coverage projection cites decisions from another wiki
-status: open
+status: in-progress
 created: 2026-11-13
-updated: 2026-11-21
+updated: 2026-12-02
 sources: ["[[SRC-024-grilling-session-on-the-goal-coverage-matrix]]"]
 related: ["[[FR-036-goal-coverage-matrix]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]"]
 tags: [issue]
@@ -32,4 +32,10 @@ resolved: null
 1. The metamodel cites Systems42's own decisions (in `systems42-org/meta`) by a stable name or link, never a project's DR number.
 2. Each project rewrites the references when it syncs the method.
 
-**Resolution.**
+**Resolution.** A third option, decided by the human on 2026-12-02 because it is
+the simplest and puts no load on derived projects: shipped metamodel pages
+cite no decision records. Systems42 drops the `decision:` field from its
+projection pages, its lint rejects the field, and `proj-goal-coverage` states
+the gap rule of [[FR-036-goal-coverage-matrix]]
+([meta PR #127](https://github.com/systems42-org/meta/pull/127)). Resolve this
+Issue when this repository has synced the method after that PR.
