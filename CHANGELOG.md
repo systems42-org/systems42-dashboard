@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-02
+
 ### Changed
 
 - This wiki uses dashboard 0.19.0.
