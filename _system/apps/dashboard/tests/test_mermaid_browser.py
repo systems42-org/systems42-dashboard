@@ -12,6 +12,9 @@ asserts that
   * a fenced ```mermaid block in a page body becomes an SVG too;
   * the theme switch's re-render (window.ETSU_RERENDER_MERMAID) still
     produces the diagram, now in the other palette;
+  * a diagram that does not parse shows a visible error box with its message
+    and line in place of the picture, under both themes, while the other
+    diagram on the page still renders (#250);
   * none of these pages logs a JavaScript error;
   * the bundle's version is the one static/vendor/README.md names, so an update
     that forgets the README (or the other way round) fails here.
@@ -91,6 +94,13 @@ _page("decisions", "DR-001-fenced-diagram", [
     "tags: [decision-record]", "kind: architecture",
 ], "# Fenced diagram\n\n```mermaid\nflowchart LR\n  Alpha --> Bravo\n```\n")
 
+# One diagram that renders and one that does not parse, on one page (#250).
+_page("decisions", "DR-002-broken-diagram", [
+    "id: DR-002", "type: decision-record", "title: Broken diagram", "status: draft",
+    "tags: [decision-record]", "kind: architecture",
+], "# Broken diagram\n\n```mermaid\nflowchart LR\n  Charlie --> Delta\n```\n\n"
+   "```mermaid\nflowchart LR\n  Echo -->\n  Foxtrot ((( \n```\n")
+
 _page("domain-terms", "DT-001-order", [
     "id: DT-001", "type: domain-term", "title: Order", "stereotype: entity",
     'attributes: [{name: "order date"}, {name: "cost {net}"}]',
@@ -156,6 +166,33 @@ def test_fenced_block_in_a_page_body_renders():
     text = _svg_text(page)
     assert "Alpha" in text and "Bravo" in text, f"fenced diagram not drawn: {text!r}"
     assert not errors, f"JavaScript errors on the decision page: {errors}"
+    page.close()
+
+
+def _error_box(page):
+    page.wait_for_selector(".diagram-error[role=alert]", timeout=15000)
+    return page.locator(".diagram-error[role=alert]")
+
+
+def test_a_broken_diagram_shows_its_error_and_the_other_renders():
+    page, errors = _open("/page/decisions/DR-002-broken-diagram")
+    box = _error_box(page)
+    assert box.count() == 1, f"want one error box, got {box.count()}"
+    message = box.locator("p").inner_text()
+    assert message.startswith("Mermaid:") and "line" in message, message
+    assert "Foxtrot" in box.locator("pre code").inner_text(), "the box must show the source"
+    assert box.locator("svg").count() == 0, "a broken diagram drew a picture"
+    text = _svg_text(page)
+    assert "Charlie" in text and "Delta" in text, f"the valid diagram was not drawn: {text!r}"
+    for theme in ("light", "dark"):
+        page.evaluate(f"document.documentElement.setAttribute('data-theme', '{theme}')")
+        page.evaluate(f"window.ETSU_RERENDER_MERMAID('{theme}')")
+        page.wait_for_function(
+            "() => [...document.querySelectorAll('pre.mermaid')]"
+            ".every(n => n.querySelector('svg'))", timeout=15000)
+        assert _error_box(page).count() == 1, f"{theme}: the error box went away"
+        assert "Charlie" in _svg_text(page), f"{theme}: the valid diagram went away"
+    assert not errors, f"JavaScript errors on the broken-diagram page: {errors}"
     page.close()
 
 

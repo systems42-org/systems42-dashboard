@@ -17,6 +17,11 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Added
 
+- Dashboard: a Mermaid diagram that does not parse shows its error, its line
+  and its source in place of the picture, like a broken PlantUML diagram. The
+  other diagrams on the page still render
+  ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
+
 - Dashboard: the content type `diagram` from
   [meta#102](https://github.com/systems42-org/meta/issues/102). R3
   Supporting Models lists diagrams, a page shows the diagrams that show it,

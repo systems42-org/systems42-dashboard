@@ -37,7 +37,7 @@
       dark:  { clusterBkg: "#14203a", clusterBorder: "#25345a", titleColor: "#9fb0cc" }
     };
 
-    function render(theme) {
+    function configure(theme) {
       var light = theme === "light";
       mermaid.initialize({
         startOnLoad: false,
@@ -48,6 +48,49 @@
         er: { useMaxWidth: true },
         class: { useMaxWidth: true }
       });
+    }
+
+    // A diagram that does not parse shows its error in place of the picture,
+    // as a PlantUML diagram does (#250, meta#102 decision 11). The box is
+    // built from text nodes only: message and source never become markup.
+    function lineOf(message) {
+      var m = /line (\d+)/i.exec(message);
+      return m ? m[1] : null;
+    }
+
+    function summary(message) {
+      var lines = String(message).split("\n").map(function (l) { return l.trim(); })
+        .filter(function (l) { return l; });
+      if (/^Parse error on line \d+:?$/i.test(lines[0] || "") && lines.length > 1) {
+        return "Syntax error. " + lines[lines.length - 1];
+      }
+      return (lines[0] || "Syntax error").replace(/^Parse error on line \d+:?\s*/i, "Syntax error. ");
+    }
+
+    function errorBox(src, err) {
+      var message = (err && (err.message || err.str)) || String(err);
+      var line = lineOf(message);
+      var text = summary(message).replace(/\.+$/, "") + (line ? " (line " + line + " of the diagram)" : "") + ".";
+      var box = document.createElement("div");
+      box.className = "diagram-error";
+      box.setAttribute("role", "alert");
+      var p = document.createElement("p");
+      var label = document.createElement("strong");
+      label.textContent = "Mermaid:";
+      p.appendChild(label);
+      p.appendChild(document.createTextNode(" " + text));
+      var pre = document.createElement("pre");
+      var code = document.createElement("code");
+      code.className = "language-mermaid";
+      code.textContent = src;
+      pre.appendChild(code);
+      box.appendChild(p);
+      box.appendChild(pre);
+      return box;
+    }
+
+    function render(theme) {
+      configure(theme);
       nodes.forEach(function (n) {
         n.textContent = n.dataset.mermaidSrc;
         n.removeAttribute("data-processed");   // mermaid skips nodes still marked done
@@ -60,6 +103,20 @@
     // include no diagram, which is why that caller checks before calling.
     window.ETSU_RERENDER_MERMAID = render;
 
-    render(document.documentElement.getAttribute("data-theme"));
+    // Parse every diagram first: a broken one becomes its error box for good,
+    // under both themes, and the others render.
+    configure(document.documentElement.getAttribute("data-theme"));
+    Promise.all(nodes.map(function (n) {
+      return Promise.resolve()
+        .then(function () { return mermaid.parse(n.dataset.mermaidSrc); })
+        .then(function () { return null; }, function (e) { return e || new Error("Syntax error"); });
+    })).then(function (failures) {
+      nodes = nodes.filter(function (n, i) {
+        if (!failures[i]) { return true; }
+        n.parentElement.replaceWith(errorBox(n.dataset.mermaidSrc, failures[i]));
+        return false;
+      });
+      return render(document.documentElement.getAttribute("data-theme"));
+    });
   })();
 </script>
