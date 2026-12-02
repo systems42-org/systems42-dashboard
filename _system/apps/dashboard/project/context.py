@@ -15,7 +15,7 @@ import project.common  # labels shared by the projections
 import wiki  # paths, pages, parse cache and loaders
 
 
-# Layout bands (DR-026 `tier:`). Neighbours that feed the system are ranked
+# Layout bands (meta DR-026 `tier:`). Neighbours that feed the system are ranked
 # BEFORE the centre, those it serves AFTER it, so mermaid's LR layout puts
 # supply/support on the left and demand/operations on the right instead of
 # scattering fourteen nodes around one box.
@@ -65,7 +65,7 @@ def _eif_flows(p) -> tuple[list[dict], list[dict], list[dict]]:
 def build_context_flows() -> list[dict]:
     """The diagram's edges, spelled out. One group per neighbour, both
     directions listed — this is where the detail that was removed from the
-    node and edge labels goes (DR-026). `unknown`/empty cells come back as
+    node and edge labels goes (meta DR-026). `unknown`/empty cells come back as
     None so the template can render a dash instead of the word."""
     def cell(v) -> str | None:
         s = project.common._clean_label(v or "")
@@ -93,12 +93,12 @@ def build_context_flows() -> list[dict]:
 
 # --- context diagram (req42 block 03) --------------------------------------
 #
-# The system context is NOT stored as a diagram (DR-013, ISS-010): it is
+# The system context is NOT stored as a diagram (meta DR-013): it is
 # projected live from the structured edges — each external interface's `flows`
 # and each stakeholder's `provides:`/`receives:` — into a mermaid flowchart.
 # Center = the system (blueish box); systems/organizations = light-grey boxes;
 # human roles = actor symbol ("Person"). Stakeholders are merged/hidden/shaped per their
-# `context_role`/`nature` fields (DR-014). No node links (not needed yet).
+# `context_role`/`nature` fields (meta DR-014). No node links (not needed yet).
 
 
 def build_context_diagram(system_name: str, center: str | None = None,
@@ -132,9 +132,9 @@ def build_context_diagram(system_name: str, center: str | None = None,
             return
         edges.append(f'  {src} {arrow}|"{lab}"| {dst}' if lab else f"  {src} {arrow} {dst}")
 
-    # real external systems — one node each (DR-013), one line each (DR-026).
+    # real external systems — one node each (meta DR-013), one line each (meta DR-026).
     # A deprecated interface is one the boundary decision moved *inside* the
-    # system (ISS-010), so it is no longer a neighbour and must not be drawn.
+    # system, so it is no longer a neighbour and must not be drawn.
     for p in wiki.load_type("external-interface"):
         if p.status == "deprecated":
             continue
@@ -149,7 +149,7 @@ def build_context_diagram(system_name: str, center: str | None = None,
         add_edge(nid, ins, outs, side, ordered)
         drawn.append(project.common._node_link(p))
 
-    # user roles — flows live on the stakeholder, not as EIF nodes. DR-014:
+    # user roles — flows live on the stakeholder, not as EIF nodes. meta DR-014:
     # several stakeholders sharing a `context_role` merge into ONE node (union of
     # their flows); `context_role: none` hides the role; `nature: organization`
     # draws a box instead of the person/actor symbol.

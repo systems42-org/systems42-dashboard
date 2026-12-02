@@ -23,4 +23,4 @@ Debian packages installed in the image (the Java runtime and fonts) come from th
 
 **Rationale / origin.** The recovery report found these practices in the code ([[SRC-055-recovery-report-systems42-dashboard|SRC-055]]), and the human made them required on 2026-12-02 ([[ISS-010-are-build-hardening-rules-required|ISS-010]]): they protect the supply chain at almost no cost, and as a constraint a later change cannot drop them by accident.
 
-**Impact.** A new dependency, base image or download enters the build only pinned. A container run that needs root is ruled out. No test checks these rules yet. A test of the `Dockerfile` and `requirements.txt` follows with the next build change.
+**Impact.** A new dependency, base image or download enters the build only pinned. A container run that needs root is ruled out. `tests/test_build_hardening.py` checks every rule except the Debian packages.

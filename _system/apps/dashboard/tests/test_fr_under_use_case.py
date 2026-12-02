@@ -1,5 +1,5 @@
 """Plain-assert test: Agile features and stories may refine a use case
-(rel-parent, DR-038 amendment) — no pytest dependency.
+(rel-parent, meta DR-038 amendment) — no pytest dependency.
 
     .venv/bin/python tests/test_fr_under_use_case.py
 

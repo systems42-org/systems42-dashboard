@@ -1,4 +1,4 @@
-"""Requirement notations (DR-038): the notation files are both the definition
+"""Requirement notations (meta DR-038): the notation files are both the definition
 (levels, extra fields, anchors) and the page template, cut into blocks by
 `<!-- levels: … -->` markers. The dashboard reads the shipped ones from
 `_system/metamodel/notations/` and a project's own from `_system/notations/`

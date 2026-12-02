@@ -20,7 +20,7 @@ import nh3
 from markupsafe import escape
 
 import links as links_module  # link resolver and indexes. "links" is a parameter name here
-import metamodel  # reader for _system/metamodel/ (DR-035)
+import metamodel  # reader for _system/metamodel/ (meta DR-035)
 import plantuml  # PlantUML diagrams rendered on the server (#250)
 import wiki  # paths, pages, parse cache and loaders
 

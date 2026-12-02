@@ -54,12 +54,12 @@
   --on-accent: #06101f;        /* text on an --accent fill */
   --tint-ink: #cfe2ff;         /* text on blue-tinted surfaces */
   --bz-dt: #8fb6e8;
-  --layer-dt-ink: #5fa3e8;    /* term-network frames + legend (DR-023): one per type */
+  --layer-dt-ink: #5fa3e8;    /* term-network frames + legend: one per type */
   --layer-stk-ink: #e6b667;
   --layer-eif-ink: #b39ad6;
   --layer-goal-ink: #e0c068;
   --layer-rest-ink: #aab4c9;
-  /* the remaining types, for the metamodel graph on /metamodel (DR-035);
+  /* the remaining types, for the metamodel graph on /metamodel (meta DR-035);
      the term network keeps its named layers + REST */
   --layer-fr-ink: #86d48e;
   --layer-act-ink: #f0a56a;
@@ -189,7 +189,7 @@ h2 { letter-spacing: -.01em; }
 .mainnav a:hover { color: var(--ink); background: var(--chip-bg); }
 .mainnav a[aria-current="page"] { color: var(--ink); background: var(--chip-bg); font-weight: 600; }
 
-/* Hamburger menu (DR-033): collects the chrome controls the footer used to hold */
+/* Hamburger menu: collects the chrome controls the footer used to hold */
 .menu { position: relative; }
 .menu-btn { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   width: 2rem; height: 2rem; border-radius: 6px; color: var(--ink-soft); }
@@ -425,7 +425,7 @@ h2 { letter-spacing: -.01em; }
 .status-draft { color: var(--ink-soft); }
 .status-open { color: var(--danger); border-color: rgba(255,107,129,.4); background: rgba(255,107,129,.1); }
 .status-accepted { color: var(--accent-2); }
-/* arc42 `state` (DR-010), same marks as the diagrams */
+/* arc42 `state`, same marks as the diagrams */
 .state-badge { font-size: .75rem; padding: .12rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); }
 .state-current { color: var(--ink); border-color: var(--ink-soft); }
 .state-planned, .state-target { border-style: dashed; color: var(--accent); border-color: var(--accent); }
@@ -556,7 +556,7 @@ a.wl:hover { border-bottom-style: solid; border-bottom-color: var(--accent); }
   display: inline-flex; align-items: center; gap: .4rem; transition: all .12s ease; }
 .fbtn:hover { border-color: var(--accent); color: var(--ink); }
 /* a link styled like a filter button, parked at the right end of the bar
-   (glossary → term network, DR-023 §5) */
+   (glossary → term network) */
 .fbtn-link { margin-left: auto; text-decoration: none; color: var(--accent); }
 .fbtn-link:hover { color: var(--accent); text-decoration: underline; }
 .fbtn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -666,7 +666,7 @@ a.format-label:hover { color: var(--accent); border-bottom-color: var(--accent);
 .detail-pane code { background: var(--card-2); padding: .1rem .35rem; border-radius: 5px; }
 .detail-pane .wl { color: var(--accent); border-bottom: 1px dotted rgba(62,166,255,.5); }
 
-/* ---- projected system-context diagram (DR-013, ISS-010) ---- */
+/* ---- projected system-context diagram (meta DR-013) ---- */
 .ctx-diagram { margin: 0 0 1.6rem; padding: 1rem 1.1rem 1.2rem; background: var(--card);
   border: 1px solid var(--line); border-radius: var(--radius);
   overflow-x: auto; }
@@ -676,7 +676,7 @@ a.format-label:hover { color: var(--accent); border-bottom-color: var(--accent);
 .ctx-diagram pre.mermaid svg { max-width: 100%; height: auto; }
 
 /* The diagram carries one labelled line per neighbour; this table carries the
-   detail that used to crowd the arrows (DR-026). */
+   detail that used to crowd the arrows (meta DR-026). */
 .ctx-diagram > figcaption.ctx-legend { margin: .7rem 0 0; font-weight: 500; text-transform: none;
   letter-spacing: 0; }
 .ctx-flows { margin: 0 0 1.6rem; }
@@ -936,7 +936,7 @@ html.etsu-disconnected {
 
 /* Diagram filters: bounded context, and focus on one entity. A whole model is
    unreadable on a projector past a dozen classes — the context diagram learned
-   that the hard way (DR-026) — so narrowing is a control, not a preference. */
+   that the hard way (meta DR-026) — so narrowing is a control, not a preference. */
 .dm-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
   margin: 0 0 1rem; }
 .dm-filter-label { margin-right: .2rem; color: var(--ink-dim); font-size: .75rem;
@@ -1102,7 +1102,7 @@ html.etsu-disconnected {
 
 .badge-prio { color: var(--accent); border-color: rgba(62,166,255,.35); }
 
-/* --- glossary term-network force-graph (DR-023) --- */
+/* --- glossary term-network force-graph --- */
 .graph-canvas {
   height: 72vh; min-height: 480px; width: 100%;
   background: var(--graph-bg);
@@ -1120,7 +1120,7 @@ html.etsu-disconnected {
   font-size: .75rem; background: var(--chip-bg); color: var(--ink-soft);
   border-radius: 999px; padding: 0 .4rem;
 }
-/* each layer button carries its type colour (button = legend, DR-023) */
+/* each layer button carries its type colour (button = legend) */
 .layer-STK  { border-color: var(--layer-stk-ink); color: var(--layer-stk-ink); }
 .layer-EIF  { border-color: var(--layer-eif-ink); color: var(--layer-eif-ink); }
 .layer-GOAL { border-color: var(--layer-goal-ink); color: var(--layer-goal-ink); }
@@ -1135,7 +1135,7 @@ html.etsu-disconnected {
 .layer-btn.on .layer-n { background: rgba(0,0,0,.22); color: inherit; }
 .layer-reset { margin-left: auto; }
 
-/* --- per-term ego snippet on a glossary detail page (DR-023) --- */
+/* --- per-term ego snippet on a glossary detail page --- */
 .glo-ego { margin: 0 0 1.5rem; }
 .glo-ego figcaption {
   display: flex; align-items: baseline; justify-content: space-between; gap: .75rem;
@@ -1324,7 +1324,7 @@ html.etsu-disconnected {
 .help-diagram { margin: var(--space-3) 0; padding: var(--space-3); background: var(--plate); border-radius: var(--radius); }
 .help-diagram img { display: block; width: 100%; height: auto; max-width: 820px; }
 
-/* ---- /metamodel: the explicit metamodel as a help page (DR-035) ---- */
+/* ---- /metamodel: the explicit metamodel as a help page (meta DR-035) ---- */
 .mm-toc { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 var(--space-5); position: sticky;
   top: var(--topbar-h); z-index: 3; padding: .5rem 0; background: var(--bg); }
 @media (max-width: 780px) { .mm-toc { position: static; } }

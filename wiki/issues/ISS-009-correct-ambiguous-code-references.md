@@ -2,9 +2,9 @@
 id: ISS-009
 type: issue
 title: Correct ambiguous and unresolved code references
-status: open
+status: resolved
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-02
 sources: ["[[SRC-055-recovery-report-systems42-dashboard]]"]
 related: ["[[STK-012-maintainers]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse]]", "[[FR-035-method-terms-lead-to-their-definition]]"]
 tags: [issue]
@@ -13,7 +13,7 @@ kind: gap
 category: method
 raised-by: agent
 owner: "[[STK-012-maintainers]]"
-resolved: null
+resolved: 2026-12-02
 ---
 
 # Correct ambiguous and unresolved code references
@@ -28,4 +28,11 @@ resolved: null
 1. Correct the local IDs and qualify upstream references in the next dashboard change; remove or replace references that no longer resolve. This keeps code trace claims reviewable.
 2. Leave the references as they are. This saves a small documentation change but keeps the ambiguity.
 
-**Resolution.** The human chose option 1 in the report's closing round. The issue remains open until the current references are corrected.
+**Resolution.** The human chose option 1 in the report's closing round.
+Corrected on 2026-12-02 in `_system/apps/dashboard/`: the wrong IDs FR-004,
+FR-023 and FR-009 (at the decision list) now read "meta FR-NNN", the decisions
+that belong to meta read "meta DR-NNN" as plain text (shipped files cite no
+decision record, decided 2026-12-02), and the references that resolve nowhere
+(DR-022, DR-023, DR-025, DR-033, DR-010 of isaqb-atrium, and meta's
+ghost ISS-010, which here would point at another Issue) are removed,
+including a test that only checked meta's retired DR-025.

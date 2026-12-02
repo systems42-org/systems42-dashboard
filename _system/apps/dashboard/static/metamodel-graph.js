@@ -1,4 +1,4 @@
-/* The metamodel as a network (DR-035), for /metamodel.
+/* The metamodel as a network (meta DR-035), for /metamodel.
  *
  * Same visual language as the glossary term network (glossary-graph.js): nodes
  * are card-coloured boxes with a thick frame in the type's colour, taken from

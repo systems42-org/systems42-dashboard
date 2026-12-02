@@ -64,7 +64,7 @@ var groupOrder = []string{
 
 // legacyPrefixes are old prefixes a type keeps for pages migrated into it,
 // with the heading of their group, as _LEGACY_PREFIXES in catalog.py. UC: a
-// migrated use case keeps its ID as a functional requirement (DR-038). ACT: a
+// migrated use case keeps its ID as a functional requirement (meta DR-038). ACT: a
 // migrated activity model keeps its ID as a diagram (meta#102). No type page
 // declares these prefixes as its own.
 var legacyPrefixes = []struct{ prefix, owner, label string }{

@@ -43,7 +43,7 @@
 
 {% if context_diagram %}
 <figure class="ctx-diagram">
-  <figcaption>System context · projected live from interfaces &amp; data flows (DR-013)</figcaption>
+  <figcaption>System context · projected live from interfaces &amp; data flows (meta DR-013)</figcaption>
   <pre class="mermaid">{{ context_diagram }}</pre>
   <figcaption class="ctx-legend">One line per neighbour; both directions are listed below.</figcaption>
 </figure>
@@ -54,7 +54,7 @@
 {% if ego_graph %}
 <figure class="glo-ego">
   <figcaption>
-    <span>Term network · <strong>{{ title }}</strong> and its direct neighbours (DR-023)</span>
+    <span>Term network · <strong>{{ title }}</strong> and its direct neighbours</span>
     <a class="ego-full" href="/graph/domain-terms">full network →</a>
   </figcaption>
   {% if ego_layers %}

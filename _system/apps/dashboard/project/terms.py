@@ -1,8 +1,8 @@
 """The domain terms: the term network, a page's relations and the entity diagram.
 
-Owns the domain term pages, the term network and a term's own network
-(DR-023), the outbound and inbound links of a page, a term's kind, attributes
-and relationships, and the entity diagram with its catalog (DR-027).
+Owns the domain term pages, the term network and a term's own network,
+the outbound and inbound links of a page, a term's kind, attributes
+and relationships, and the entity diagram with its catalog (meta DR-027).
 
 May import `wiki`, `links`, `render`, `catalog` and `project.common`. No Flask
 import and no import of `app` here (tests/test_module_imports.py).
@@ -12,14 +12,14 @@ from __future__ import annotations
 import re
 import unicodedata
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import links as links_module  # link resolver and indexes
 import project.common  # what several projections share
 import render  # sanitizer, wikilinks and Markdown
 import wiki  # paths, pages, parse cache and loaders
 
 
-# --- domain term network (DR-023) ----------------------------------------
+# --- domain term network ----------------------------------------
 #
 # A force-directed graph of the domain terms, projected from the `related:` edges.
 # The server emits cytoscape elements ({nodes, edges}); the browser lays them
@@ -118,14 +118,14 @@ def build_glossary_graph(edge_filter: str = "all") -> dict:
     }
 
 
-# Neighbour types the per-term ego snippet offers as buttons (DR-023): terms shown by
+# Neighbour types the per-term ego snippet offers as buttons: terms shown by
 # default, STK/GOAL/BB revealed on demand. A focused 1-hop slice for a term's detail page.
 _EGO_TYPES = {"DT", "STK", "GOAL", "BB"}
 
 
 def build_glossary_ego_graph(stem: str) -> dict | None:
     """1-hop ego network of a single domain term for the detail-page snippet
-    (DR-023): the focal term + its immediate neighbours of type DT/STK/GOAL/BB
+   : the focal term + its immediate neighbours of type DT/STK/GOAL/BB
     and the edges among them. A pure filtered projection of build_glossary_graph();
     returns None if the term has no node (not a domain term page)."""
     full = build_glossary_graph()
@@ -165,7 +165,7 @@ def build_glossary_ego_graph(stem: str) -> dict | None:
 def build_relations_panel(stem: str, exclude: set[str] | None = None) -> dict:
     """Outbound links (this page's `related:` + body wikilinks) and inbound
     backlinks (other pages that reference it), grouped by type, as link dicts.
-    A pure projection over the link graph (DR-018) — powers the outbound
+    A pure projection over the link graph (meta DR-018) — powers the outbound
     / inbound relations section on a detail page. `exclude` drops stems the
     page already lists in a typed panel (drivers, addressed by, …). A linked
     issue carries its `status` and whether it is `closed`."""
@@ -214,13 +214,13 @@ def build_relations_panel(stem: str, exclude: set[str] | None = None) -> dict:
     return {"outbound": grouped(outbound), "inbound": grouped(inbound)}
 
 
-# --- entity diagram projection (R4, DR-027) -------------------------------
+# --- entity diagram projection (R4, meta DR-027) -------------------------------
 #
 # A domain term with `stereotype: entity | value-object | sum-type` is a class
 # in the diagram: identity, `attributes:` and a `relationships:` list in
 # frontmatter, which is where the edges come from. Body prose is for humans;
 # frontmatter is for the projection, the same split that makes the context
-# diagram work (`flows:`, DR-026).
+# diagram work (`flows:`, meta DR-026).
 
 DOMAIN_MODEL_STEREOTYPES = ("entity", "value-object", "sum-type")
 
@@ -300,7 +300,7 @@ def data_model_edges() -> list[dict]:
     by_stem = {n["key"] for n in data_model_nodes()}
     out = []
     for p in data_model_pages():
-        # A sum-type variant already names its sum type in `parent:` (DR-019).
+        # A sum-type variant already names its sum type in `parent:` (meta DR-019).
         # Draw that as the inheritance it is, rather than make the author repeat
         # it as a relationship entry — one fact, one place.
         for raw in p.as_list("parent"):
@@ -347,11 +347,11 @@ def data_model_contexts() -> list[str]:
 
 def build_data_model_full_diagram(context: str | None = None,
                                   focus: str | None = None) -> str | None:
-    """Project a mermaid class diagram of the model (DR-027).
+    """Project a mermaid class diagram of the model (meta DR-027).
 
     `context` narrows to one bounded context; `focus` narrows to one entity and
     its direct neighbours, which is what makes this readable in a room — the
-    context diagram's own regression was fourteen nodes drawn at once (DR-026)
+    context diagram's own regression was fourteen nodes drawn at once (meta DR-026)
     and this model will get larger than that.
 
     Returns None when nothing survives the filter. `data_model.html` guards on

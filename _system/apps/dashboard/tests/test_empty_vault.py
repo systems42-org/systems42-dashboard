@@ -24,7 +24,7 @@ for _f in WIKI_FOLDERS:
     (_wiki / _f).mkdir(parents=True)
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
-# without a browser heartbeat the watchdog SIGTERMs this process (DR-022)
+# without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 
@@ -34,7 +34,7 @@ import app  # noqa: E402
 import project.terms  # noqa: E402
 
 # /leaving is deliberately NOT exercised: it arms the self-shutdown watchdog,
-# which would SIGTERM this test process. Its behaviour is covered by DR-022.
+# which would SIGTERM this test process.
 GET_ROUTES = [
     "/", "/domain-terms", "/graph/domain-terms", "/issues", "/stakeholders", "/decisions",
     "/search", "/goals", "/entity-diagram", "/req42", "/req42/functional-requirements", "/arc42/building-blocks",

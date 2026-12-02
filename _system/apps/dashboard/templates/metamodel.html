@@ -6,7 +6,7 @@
 <h1 class="page-h1">The metamodel <span class="count-pill">{{ types|length }} types · {{ relations|length }} relations</span></h1>
 <p class="lead">What kinds of pages this wiki holds, how they point at each other, and what
 is only ever <em>projected</em> from them. Every cell below is read live from
-<code>_system/metamodel/</code> (DR-035); the examples are real pages of this vault.
+<code>_system/metamodel/</code> (meta DR-035); the examples are real pages of this vault.
 Two levels: the <a href="#language">language</a> a metamodel is written in — seven constructs,
 framework-agnostic — and the req42 instances, which is everything else on this page.</p>
 
@@ -38,7 +38,7 @@ Pages built from the metamodel may show wrong or missing content. The dashboard 
 
 {% if not present %}
 <p class="empty-state">No metamodel found — expected one page per type under
-<code>_system/metamodel/types/</code> (DR-035).</p>
+<code>_system/metamodel/types/</code> (meta DR-035).</p>
 {% else %}
 
 <nav class="mm-toc" aria-label="On this page">
@@ -218,7 +218,7 @@ got persisted would have become a type.</p>
 <section class="mm-section" id="notations">
 <h2 class="mm-h2">Requirement notations <span class="count-pill">{{ notations|length }}</span></h2>
 <p class="mm-lead">Every functional requirement stores its <code>notation:</code> and one of
-that notation's <code>level:</code> values (DR-038). Each notation file defines its ordered
+that notation's <code>level:</code> values (meta DR-038). Each notation file defines its ordered
 levels, extra fields and anchors, and is the page template itself. <code>parent:</code> stays
 a separate graph and may skip levels. Project notations live in <code>custom/notations/</code> (<code>_system/notations/</code> in a project from before meta#96).</p>
 {% if notations %}

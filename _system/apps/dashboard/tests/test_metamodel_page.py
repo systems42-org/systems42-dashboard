@@ -1,4 +1,4 @@
-"""The /metamodel help page (DR-035): every cell comes from
+"""The /metamodel help page (meta DR-035): every cell comes from
 `_system/metamodel/`, the examples from the live vault, and the graph is a
 pure projection of the type and relation pages. No pytest dependency.
 
@@ -7,7 +7,7 @@ Run from the dashboard dir:
 
 WIKI_DIR points at tests/fixtures/wiki; the metamodel is the real one, since
 the page's whole point is to agree with it. The anchors are a temporary
-folder of their own (ANCHORS_DIR). The requirement notations (DR-038) are
+folder of their own (ANCHORS_DIR). The requirement notations (meta DR-038) are
 tested in test_notations.py, against fixture notation files.
 """
 import os
@@ -130,7 +130,7 @@ def test_decision_records_link_only_to_the_exact_page():
         assert web.help._mm_dr_link("DR-001") == "DR-001"                        # bare ID: never linked
         assert web.help._mm_dr_link("DR-001-context-diagram") == "DR-001-context-diagram"  # same ID, other decision
         assert "href" not in web.help._mm_wikilinks("[[DR-001]]", {})
-        assert "href" not in web.help._mm_wikilinks("[[DR-035-explicit-metamodel|DR-035]]", {})  # not in this vault
+        assert "href" not in web.help._mm_wikilinks("[[DR-035-explicit-metamodel|meta DR-035]]", {})  # not in this vault
     # the page's own projections cite meta's decisions, which this vault lacks
     body = app.app.test_client().get("/metamodel").get_data(as_text=True)
     for meta_stem in ("DR-013-data-flows-as-edges-context-diagram-as-projection", "DR-035-explicit-metamodel"):

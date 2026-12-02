@@ -17,7 +17,7 @@ import os
 import zlib
 from pathlib import Path
 
-import catalog  # the section catalog (DR-033)
+import catalog  # the section catalog
 import session  # presence, the Keyholder role, the view and the lifecycle
 import wiki  # paths, pages, parse cache and loaders
 
@@ -97,7 +97,7 @@ def wiki_config() -> dict:
         "about_href": "/about" if about else "",
         "about_label": str(data.get("about_label") or "").strip()
                        or f"About {name or DEFAULT_SYSTEM_NAME}",
-        # the notation new functional requirements get (FR-004, DR-038); agile when unset
+        # the notation new functional requirements get (meta FR-004, meta DR-038); agile when unset
         "default_notation": str(data.get("default_notation") or "").strip().lower() or "agile",
     }
 

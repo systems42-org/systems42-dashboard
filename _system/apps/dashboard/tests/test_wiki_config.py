@@ -12,7 +12,7 @@ _tmp = Path(tempfile.mkdtemp())
 (_tmp / "wiki").mkdir()
 os.environ["WIKI_DIR"] = str(_tmp / "wiki")
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
-# the dashboard SIGTERMs itself without a browser heartbeat (DR-022)
+# the dashboard SIGTERMs itself without a browser heartbeat
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 

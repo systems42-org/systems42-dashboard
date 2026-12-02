@@ -33,7 +33,7 @@ type structEdgeKey struct {
 }
 
 // BuildGlossaryGraph projects the force-directed cytoscape term network
-// (DR-023) from related: links and structured domain-model relationships.
+// from related: links and structured domain-model relationships.
 func BuildGlossaryGraph(allPages, domainTerms []*wiki.Page, edgeFilter string) map[string]any {
 	glossary := domainTerms
 
@@ -181,7 +181,7 @@ func BuildGlossaryGraph(allPages, domainTerms []*wiki.Page, edgeFilter string) m
 }
 
 // BuildGlossaryEgoGraph builds the 1-hop ego network for a single domain
-// term page (DR-023), returning nil when stem is not in the term graph.
+// term page, returning nil when stem is not in the term graph.
 func BuildGlossaryEgoGraph(allPages, domainTerms []*wiki.Page, stem string) map[string]any {
 	full := BuildGlossaryGraph(allPages, domainTerms, "all")
 	fullNodes := full["nodes"].([]map[string]any)
