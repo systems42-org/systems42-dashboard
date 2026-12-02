@@ -23,8 +23,8 @@ define the content types and conventions.
 1. Start the dashboard in one of three ways:
    - **Docker:** `./dashboard.sh` (or `make dev`) starts the release that
      `dashboard_version:` in `_system/wiki.yaml` names at
-     `http://localhost:8080`. This repository names `local` and builds from its
-     own code.
+     `http://localhost:8080`. Set `local` there to build from the code in
+     this repository.
    - **uv (no Docker):** `./dashboard.sh uv` (or `make uv`) starts the same
      pinned release with [uv](https://docs.astral.sh/uv/).
    - **Desktop app (no Docker, uv or Python):** install **Systems42 Dashboard**

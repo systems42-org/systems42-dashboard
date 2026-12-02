@@ -54,12 +54,14 @@ Docker it says so and still removes the local files.
 
 ### In this repository
 
-This repository holds the dashboard code, so it names `dashboard_version:
-local`: the launcher builds the image from `_system/apps/dashboard/` at every
-start. The launcher hands every command it does not know to `dev.sh` here:
+This repository holds the dashboard code, but its wiki names a release like
+any other wiki, so `./dashboard.sh` starts the published image. To run the code
+in this repository, set `dashboard_version: local`: the launcher then builds the
+image from `_system/apps/dashboard/` at every start. The launcher hands every
+command it does not know to `dev.sh` here:
 
 ```sh
-./dashboard.sh rebuild    # build the local image from scratch, then start
+./dashboard.sh rebuild    # with `local`: build the image from scratch, then start
 ./dashboard.sh local      # no Docker: run Flask directly on http://localhost:8000
 ./dashboard.sh app-start  # no Docker: build and start the Go dashboard (also `make app-start`)
 ./dashboard.sh app-bundle # macOS: build universal Systems42 Dashboard.app and DMG into dist/ (also `make app-bundle`)
