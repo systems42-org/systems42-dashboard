@@ -157,6 +157,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[CON-005-the-dashboard-works-on-systems42-derivatives-only]] The dashboard works on Systems42 derivatives only (draft)
 - [[CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse]] The dashboard depends on the metamodel, never the reverse (draft)
 - [[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]] The Python dashboard is the reference for the other implementations (draft)
+- [[CON-008-builds-are-pinned-and-the-container-runs-unprivileged]] Builds are pinned and the container runs unprivileged (draft)
 
 ## Solution strategy
 
@@ -202,7 +203,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[ISS-007-issue-category-and-owner-belong-in-meta]] Issue category and owner fields belong in meta (resolved, method, meta #53)
 - [[ISS-008-q42-dimensions-belong-in-meta]] Q42 dimensions for quality requirements belong in meta (in progress: meta adopts Q42, meta #35)
 - [[ISS-009-correct-ambiguous-code-references]] Correct ambiguous and unresolved code references (open, method)
-- [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (open, architecture)
+- [[ISS-010-are-build-hardening-rules-required]] Are build-hardening rules required (resolved 2026-12-02: CON-008)
 - [[ISS-011-modularize-the-python-dashboard-application-module]] Modularize the Python dashboard application module (resolved 2026-12-02, architecture)
 - [[ISS-012-is-the-organisation-colour-still-needed]] Is the organisation colour still needed? (resolved, requirements)
 

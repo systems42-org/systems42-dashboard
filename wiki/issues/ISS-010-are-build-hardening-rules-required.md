@@ -2,18 +2,18 @@
 id: ISS-010
 type: issue
 title: Are build-hardening rules required?
-status: open
+status: resolved
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-02
 sources: ["[[SRC-055-recovery-report-systems42-dashboard]]", "[[SRC-056-closing-round-on-recovery-report]]"]
-related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]"]
+related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]", "[[CON-008-builds-are-pinned-and-the-container-runs-unprivileged]]"]
 tags: [issue]
 severity: major
 kind: question
 category: architecture
 raised-by: agent
 owner:
-resolved: null
+resolved: 2026-12-02
 ---
 
 # Are build-hardening rules required?
@@ -28,4 +28,8 @@ resolved: null
 1. Treat dependency pinning and least privilege as required practices, then document their scope and checks.
 2. Keep them as implementation choices without a promise that every build must follow them.
 
-**Resolution.**
+**Resolution.** Option 1, decided by the human on 2026-12-02: pinning and least
+privilege are required, as
+[[CON-008-builds-are-pinned-and-the-container-runs-unprivileged|CON-008]].
+Debian packages in the image stay unpinned and follow the pinned base image's
+release. A test of the rules follows with the next build change.
