@@ -24,5 +24,5 @@ testable: false          # true once the measure is verifiable
 - **Response.** <what the system must do>
 - **Measure.** <quantified, verifiable threshold — the bar that makes this testable>
 
-**Applies to.** <[[FR-...]], [[UC-...]]>
+**Applies to.** <[[FR-...]]>
 **Tensions.** <[[QR-...]] or [[CON-...]] this trades off against>

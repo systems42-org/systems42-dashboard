@@ -30,5 +30,5 @@ projections: [context-diagram]
 A simplified persona: goals, concerns, influence × interest. Stakeholders are also
 the **human actors of the context diagram**: their `provides` / `receives` lists are
 edges the [[proj-context-diagram]] reads, which is why human channels are *not*
-external interfaces (DR-013). Target of [[rel-primary-actor]], [[rel-actors]] and
+external interfaces (DR-013). Target of [[rel-primary-actor]], [[rel-shows]] and
 [[rel-beneficiary]].

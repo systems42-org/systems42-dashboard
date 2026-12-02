@@ -50,7 +50,7 @@ func TestHostileVault(t *testing.T) {
 	docsDir := filepath.Join(repo, "docs")
 	folders := []string{
 		"domain-terms", "goals", "stakeholders", "context", "external-interfaces",
-		"activity-models", "functional-requirements",
+		"diagrams", "functional-requirements",
 		"quality-requirements", "constraints", "issues", "building-blocks", "decisions",
 		"solution-strategy", "crosscutting-concepts", "runtime-scenarios", "deployment-nodes",
 	}
@@ -433,7 +433,7 @@ func TestHostileEveryType(t *testing.T) {
 	typeFolders := map[string]string{
 		"domain-term": "domain-terms", "goal": "goals", "stakeholder": "stakeholders",
 		"context": "context", "external-interface": "external-interfaces",
-		"activity-model": "activity-models", "functional-requirement": "functional-requirements",
+		"diagram": "diagrams", "functional-requirement": "functional-requirements",
 		"quality-requirement": "quality-requirements", "constraint": "constraints",
 		"building-block": "building-blocks", "deployment-node": "deployment-nodes",
 		"runtime-scenario": "runtime-scenarios", "crosscutting-concept": "crosscutting-concepts",

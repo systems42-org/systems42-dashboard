@@ -81,8 +81,9 @@ done
 [ -z "$(find "$TARGET/raw" -maxdepth 1 -type f ! -name .gitkeep -print -quit)" ]; check $? "raw/ inbox is empty"
 [ "$(ls -A "$TARGET/custom/notations")" = "README.md" ]; check $? "custom/notations ships only its README"
 [ ! -e "$TARGET/_system/notations" ]; check $? "no _system/notations in a new project (meta#96)"
-[ -z "$(grep -rl -E '\[\[(GOAL|STK|GLO|SRC|ISS|FR|QR|CON|CTX|EIF|DM|AM|UC|DR)-[0-9]{3}' "$TARGET/_system/index.md" "$TARGET/_system/log.md" 2>/dev/null)" ]
-check $? "index/log carry no page links from the source project"
+[ -z "$(grep -rl -E '\[\[(GOAL|STK|GLO|SRC|ISS|FR|QR|CON|CTX|EIF|DM|AM|UC|DR)-[0-9]{3}' "$TARGET/_system/index.md" 2>/dev/null)" ]
+check $? "index carries no page links from the source project"
+[ ! -e "$TARGET/_system/log.md" ]; check $? "no log.md in a new project (meta#95)"
 
 # project identity reset
 grep -q '^system_name: "Foo Shop"' "$TARGET/_system/wiki.yaml"; check $? "wiki.yaml names the new system"
@@ -90,15 +91,12 @@ grep -q '^tagline: "Buy foo, fast."' "$TARGET/_system/wiki.yaml"; check $? "wiki
 ! grep -q 'Systems42' "$TARGET/_system/wiki.yaml"; check $? "wiki.yaml no longer says Systems42"
 [ -f "$TARGET/_system/dashboard.yaml" ]; check $? "dashboard.yaml created on new"
 grep -q '^hidden: \[\]' "$TARGET/_system/dashboard.yaml"; check $? "dashboard.yaml starts with nothing hidden"
-for h in "Domain terms" Goals Stakeholders Context "External interfaces" "Activity models" \
+for h in "Domain terms" Goals Stakeholders Context "External interfaces" Diagrams \
          "Functional requirements" "Quality requirements" Constraints "Building blocks" Decisions Issues Sources; do
   grep -q "^## $h\$" "$TARGET/_system/index.md"; check $? "index.md has heading '$h'"
 done
 ! grep -q '^- \[' "$TARGET/_system/index.md"; check $? "index.md lists no entries"
-grep -q 'No decision records are inherited' "$TARGET/_system/log.md"; check $? "log.md states that no decisions are inherited"
-! grep -q 'Architecture Decisions\|_system/adr' "$TARGET/_system/index.md" "$TARGET/_system/log.md"; check $? "index/log no longer mention ADRs"
-grep -q '^## \[[0-9-]*\] new-project | Foo Shop' "$TARGET/_system/log.md"; check $? "log.md has the creation entry"
-[ "$(grep -c '^## \[' "$TARGET/_system/log.md")" -eq 1 ]; check $? "log.md has exactly one entry"
+! grep -q 'Architecture Decisions\|_system/adr' "$TARGET/_system/index.md"; check $? "index no longer mentions ADRs"
 
 # git
 [ -d "$TARGET/.git" ]; check $? "git repository initialised"
@@ -122,6 +120,8 @@ printf -- '---\nid: DR-001\ntitle: "Own decision"\n---\n' > "$TARGET/wiki/decisi
 mkdir -p "$TARGET/.claude/skills/own-skill" && echo "mine" > "$TARGET/.claude/skills/own-skill/SKILL.md"
 mkdir -p "$TARGET/.agents/skills/own-agent-skill" && echo "mine" > "$TARGET/.agents/skills/own-agent-skill/SKILL.md"
 cp "$TARGET/_system/wiki.yaml" "$TMP/wiki.yaml.before"
+# an older project still has its log.md (meta#95): sync must leave it alone
+printf '# Log\n\n## [2026-01-01] capture | Old\n' > "$TARGET/_system/log.md"
 cp "$TARGET/_system/log.md" "$TMP/log.md.before"
 printf 'hidden: [C6]\n' > "$TARGET/_system/dashboard.yaml"
 # project-specific notations (FR-023): one new, one shadowing a name the product might ship,
@@ -133,6 +133,9 @@ echo "mine" > "$TARGET/_system/notations/custom-theme-story.md"
 echo "mine" > "$TARGET/_system/notations/agile.md"
 # a project from before the arc42 types (DR-040): their folders do not exist yet
 rm -rf "$TARGET/wiki/deployment-nodes" "$TARGET/wiki/runtime-scenarios"
+# a project from before meta#102: an empty activity-models folder, no diagrams folder
+rm -rf "$TARGET/wiki/diagrams"
+mkdir -p "$TARGET/wiki/activity-models" && touch "$TARGET/wiki/activity-models/.gitkeep"
 # uncommitted edits to product files: sync would destroy them, so it refuses
 ! "$SCRIPT" sync "$TARGET" >"$TMP/dirty-sync.out" 2>&1; check $? "sync refuses uncommitted changes to product files"
 grep -q 'CLAUDE.md' "$TMP/dirty-sync.out" && grep -q -- '--force' "$TMP/dirty-sync.out" && grep -q 'harvest' "$TMP/dirty-sync.out"
@@ -145,12 +148,14 @@ git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test
 [ "$(cat "$TARGET/wiki/goals/GOAL-001-foo.md")" = "planted" ]; check $? "sync keeps wiki pages"
 [ -e "$TARGET/wiki/deployment-nodes/.gitkeep" ] && [ -e "$TARGET/wiki/runtime-scenarios/.gitkeep" ]
 check $? "sync creates the folders of content types added since"
+[ -e "$TARGET/wiki/diagrams/.gitkeep" ] && [ ! -e "$TARGET/wiki/activity-models" ]
+check $? "sync replaces the empty activity-models folder with diagrams (meta#102)"
 cmp -s "$SRC_ROOT/CLAUDE.md" "$TARGET/CLAUDE.md"; check $? "sync refreshes CLAUDE.md from the source"
 cmp -s "$SRC_ROOT/AGENTS.md" "$TARGET/AGENTS.md"; check $? "sync refreshes AGENTS.md from the source"
 cmp -s "$SRC_ROOT/_system/writing-style.md" "$TARGET/_system/writing-style.md"; check $? "sync refreshes the writing style from the source"
 [ -L "$TARGET/.claude/skills/capture" ]; check $? "sync turns an old real skill folder into the link"
 cmp -s "$TMP/wiki.yaml.before" "$TARGET/_system/wiki.yaml"; check $? "sync leaves wiki.yaml alone"
-cmp -s "$TMP/log.md.before" "$TARGET/_system/log.md"; check $? "sync leaves log.md alone"
+cmp -s "$TMP/log.md.before" "$TARGET/_system/log.md"; check $? "sync leaves an older project's log.md alone"
 grep -q '^hidden: \[C6\]' "$TARGET/_system/dashboard.yaml"; check $? "sync leaves dashboard.yaml alone"
 [ -e "$TARGET/wiki/decisions/DR-001-own-decision.md" ]; check $? "sync keeps the project's own decision records"
 [ ! -e "$TARGET/wiki/decisions/DR-034-decisions-as-madr-records-in-the-wiki.md" ]; check $? "sync ships no decision record of this repository"
@@ -176,6 +181,22 @@ rm -rf "$TARGET/_system/notations"
 commit_all() { git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test@example.invalid \
   commit -q -m "$1"; }
 commit_all "synced"
+# activity models with pages: the synced metamodel no longer knows the type
+mkdir -p "$TARGET/wiki/activity-models" && echo "page" > "$TARGET/wiki/activity-models/ACT-001-x.md"
+commit_all "old activity model"
+! "$SCRIPT" sync "$TARGET" >"$TMP/act-sync.out" 2>&1 && grep -q 'wiki/diagrams' "$TMP/act-sync.out" \
+  && [ -e "$TARGET/wiki/activity-models/ACT-001-x.md" ]
+check $? "sync refuses a project that still has activity models, and keeps them"
+rm -rf "$TARGET/wiki/activity-models" && commit_all "activity models migrated"
+# quality requirements with the ISO 25010 attribute: the synced metamodel uses Q42 dimensions
+mkdir -p "$TARGET/wiki/quality-requirements"
+printf -- '---\nid: QR-001\ntype: quality-requirement\nattribute: usability\n---\n' > "$TARGET/wiki/quality-requirements/QR-001-x.md"
+commit_all "old quality requirement"
+! "$SCRIPT" sync "$TARGET" >"$TMP/qr-sync.out" 2>&1 && grep -q 'dimensions:' "$TMP/qr-sync.out" \
+  && grep -q '^attribute: usability' "$TARGET/wiki/quality-requirements/QR-001-x.md"
+check $? "sync refuses a project whose quality requirements still use attribute:, and keeps them"
+sed -i.bak 's/^attribute: usability$/dimensions: [usable]/' "$TARGET/wiki/quality-requirements/QR-001-x.md" \
+  && rm -f "$TARGET/wiki/quality-requirements/QR-001-x.md.bak" && commit_all "quality requirements migrated"
 # a dangling link with the same name counts as a clash too: mv would replace it
 mkdir -p "$TARGET/_system/notations" && echo "mine" > "$TARGET/_system/notations/linked.md"
 ln -s nowhere.md "$TARGET/custom/notations/linked.md"

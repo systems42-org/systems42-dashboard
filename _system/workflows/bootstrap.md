@@ -39,9 +39,8 @@ Grilling resumes as normal from the first real `capture.md` run onward.
    `_templates/stakeholder.md` — whoever is in the room, or whoever they most
    often argue on behalf of.
 6. **Update the bookkeeping.** Add every page created above to
-   `_system/index.md` under its type heading, and append one entry to
-   `_system/log.md`: `## [YYYY-MM-DD] bootstrap | <system name>` listing the
-   pages created.
+   `_system/index.md` under its type heading, and commit them as
+   `Bootstrap: <system name> (GOAL-001, …)`.
 7. **Hand off to `capture.md`.** Once the vault has a name, a vision, a handful
    of terms, and a stakeholder, bootstrap is done. Point the group at their
    first real source — a live interview, a dropped-in document, or, if nothing
@@ -52,6 +51,6 @@ Grilling resumes as normal from the first real `capture.md` run onward.
 Bootstrap is complete when `_system/wiki.yaml` names the group's own system
 (not the shipped `Systems42`), `GOAL-001` exists
 and reads as a vision (not yet as a SMART objective — that comes later),
-at least one domain term and one stakeholder exist, and `_system/index.md` /
-`_system/log.md` reflect all of it. If any of those five are still empty, the
+at least one domain term and one stakeholder exist, and `_system/index.md`
+lists all of it. If any of those five are still missing, the
 group is not ready to capture.

@@ -42,7 +42,8 @@ file and apply any Capture guidance at the step it concerns.
    (top level). Create a **slim** `SRC-NNN` provenance record from `_templates/source.md`
    — only frontmatter plus a one-line summary — in **`raw/sources/`**. Compute
    a body sha256 for drift detection (`shasum -a 256 <file>`); record it in frontmatter.
-   Keep narrative out of the record; that belongs in `_system/log.md` (step 8).
+   The record holds no narrative. Step 6 adds the closing round and the
+   grilling decisions to it.
 2. **Normalise to clean markdown.** If the input is not already clean, uniform
    markdown — slides, audio, PDF, images, chat exports, mixed-language notes —
    transcribe it into plain markdown first so the extraction below works on text.
@@ -58,13 +59,14 @@ file and apply any Capture guidance at the step it concerns.
    human which findings no longer hold before asking about them.
 4. **Extract by type.** For each piece of requirements knowledge, decide its type
    (domain-term / goal / stakeholder / context / external-interface /
-   activity-model / functional-requirement with `notation:` and `level:` /
+   diagram / functional-requirement with `notation:` and `level:` /
    quality-requirement / constraint / building-block / solution-strategy /
    runtime-scenario / deployment-node / crosscutting-concept). Prefer extending an existing page
    over creating a near-duplicate — check `_system/index.md` first.
 5. **Write / update pages.** Use the matching template. Assign the next free
-   `TYPE-NNN`: one above the highest ID ever used, never a retired one of this wiki
-   (retirements are named in `_system/log.md`, so the highest page on disk may not be the highest used). Wikilink every cross-reference. Add a stereotype and structure to an
+   `TYPE-NNN`: one above the highest ID ever used, never a retired one of this wiki.
+   Git knows retired pages too:
+   `git log --all --name-only --format= -- wiki/ raw/sources/ | grep -oE 'FR-[0-9]{3}' | sort -u | tail -1`. Wikilink every cross-reference. Add a stereotype and structure to an
    existing domain term when needed. Keep one term page per meaning and context. If the page is the *same domain concept*
    as an existing page of another type (same slug/title — e.g. a building block that implements an
    existing domain term), add the reciprocal `related:` link on **both** pages now
@@ -72,6 +74,15 @@ file and apply any Capture guidance at the step it concerns.
    in `sources:` and add the page to the source's `ingested-pages:`. Apply the relevant
    `_system/anchors/` standard (goal frame, story format/quality, priority) and
    cite it; flag conformance gaps as Issues per step 6.
+   **Diagrams follow their pages.** For every page you change, find the
+   diagrams that show it (`shows:` on `wiki/diagrams/` pages) and update them
+   in the same commit, or put the change to the human in the closing round
+   when it is unclear. A new diagram never draws what a projection already
+   shows (context diagram, entity diagram, white box, sequence diagram,
+   deployment diagram, goal tree). Before the commit, run the dashboard's
+   diagram check
+   ([systems42-dashboard#250](https://github.com/systems42-org/systems42-dashboard/issues/250))
+   on every diagram you wrote or changed.
    A **functional requirement** takes its notation in this order: one the human
    chose explicitly for it; else `default_notation` in `_system/wiki.yaml`; else
    `agile` (FR-004, FR-023). Building-block defaults (FR-019) are not configurable
@@ -115,8 +126,10 @@ file and apply any Capture guidance at the step it concerns.
 
    Write whatever the human settles straight into the pages, and only that.
    When a human answer adds or changes a requirement, link from the affected
-   passage to the recorded answer, such as the entry for this capture in
-   `_system/log.md`.
+   passage to the recorded answer in the source record. Record every question
+   with its answer there, under **Closing round**, and every decision the human
+   took while grilling under **Decisions while grilling**: one line each, in
+   words a colleague understands.
    Keep the existing wording wherever the answer does not change it; add to a
    page rather than rephrase it, above all on a page someone else wrote. Before
    finishing this step, read the diff of every page and remove what no answer
@@ -150,8 +163,9 @@ file and apply any Capture guidance at the step it concerns.
    `drivers:` with the goals, use cases, FRs, QRs or constraints named — linked,
    not restated. Building blocks follow [[arc42]] section 5: one page per block,
    `parent:` for the level, `uses:` for dependencies.
-8. **Append to `_system/log.md`.** `## [YYYY-MM-DD] capture | <source title>` followed by a
-   terse list of pages created/updated and issues raised.
+8. **Commit.** One commit for the capture, subject
+   `Capture: <source title> (<SRC-NNN>, <main IDs>)`. The body, if any, lists the
+   pages created or updated and the Issues raised.
 9. **Archive the source.** Move the captured original from the `raw/` inbox
    to **`raw/ingested/`** and update the `SRC-NNN` `origin:` to its new path. This keeps
    the inbox to *un-captured* sources only; the file's content (and thus its sha256) is

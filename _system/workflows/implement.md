@@ -22,7 +22,9 @@ source of intent; the implementation PR records the plan and evidence.
    `Implements: FR-NNN` (for a use-case slice, include the slice name). Ask for
    renewed approval if the outcome changes: selected criteria, behaviour,
    dependencies, or removed behaviour. A different file list alone does not
-   change the outcome; list the actual files in the PR.
+   change the outcome; list the actual files in the PR. When the build changes
+   a wiki page, update the diagrams that show it (`shows:`) in the same commit,
+   as in `capture.md` step 5.
 5. **Check.** Walk each selected criterion and record `pass`, `fail`, or
    `not verified`, with specific evidence (test, command, or code review).
    A code review names the place in the code that meets this criterion. An
@@ -53,9 +55,8 @@ source of intent; the implementation PR records the plan and evidence.
    `outdated` transition does not replace that baseline. A human-confirmed
    recheck that keeps the same active state updates the timestamp and creates a
    new baseline commit.
-7. **Log and prepare one PR.** Append
-   `## [YYYY-MM-DD] implement | FR-NNN <title>` to `_system/log.md`. The PR title
-   names the requirement. Its description contains the approved plan and a
+7. **Prepare one PR.** Commit subjects start with
+   `Implement: FR-NNN <title>`. The PR title names the requirement. Its description contains the approved plan and a
    criterion-by-criterion table with result and evidence, including anything
    not verified. Keep the human's review and merge as the final gate; this repo
    does not have branch protection enforcing that gate.
@@ -98,11 +99,9 @@ Use-case slices always go through the normal loop, where `partial` is defined.
    commit message names the commit of the last confirmed check, each selected story
    with its outcome, and the result tables, including any accepted
    `not verified` criteria. This commit is the new baseline, also for a
-   recheck of an `outdated` story. In the same commit, append
-   `## [YYYY-MM-DD] implement | verify run: <IDs>` to `_system/log.md`, with
-   every selected story and its outcome. If no selected story receives
-   `delivery: implemented` in this run, create neither a commit nor a log
-   entry.
+   recheck of an `outdated` story. Its subject is
+   `Implement: verify run (<IDs>)`. If no selected story receives
+   `delivery: implemented` in this run, create no commit.
 
 ## Delivery fields and drift
 

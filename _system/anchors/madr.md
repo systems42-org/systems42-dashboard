@@ -21,7 +21,7 @@ Reference: <https://adr.github.io/madr/> (MADR 4.x).
 - **Decision Outcome** — the chosen option and why, with:
   - **Consequences** — good and bad; what becomes easier, what harder.
   - **Confirmation** *(optional)* — how compliance is checked: a review, a
-    test, a checkable guardrail.
+    test, a checkable rule.
 - **Decision Drivers** *(optional, before Considered Options)* — the forces
   that weigh most.
 - **Pros and Cons of the Options** *(optional)* — per option, the arguments.

@@ -15,6 +15,18 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- This wiki synced the method from meta: metamodel version 0.2, the type
+  `diagram` with `shows:` in place of activity models, Q42 `dimensions:` on
+  quality requirements as meta's, projection pages without decision
+  references, and the workflows, skills and templates that go with them. The
+  dashboard's own `README.md`, `CHANGELOG.md`, `Makefile`, `dashboard.sh`,
+  `CLAUDE.md`, `.gitignore`, `.obsidian/` and `_system/README.md` stay as this
+  repository has them. The type `diagram` has a colour on `/metamodel`
+  ([ISS-003](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-003-goal-coverage-projection-cites-decisions-from-another-wiki.md),
+  [ISS-008](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-008-q42-dimensions-belong-in-meta.md)).
+
 ## [0.19.0] - 2026-12-02
 
 ### Added

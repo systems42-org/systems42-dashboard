@@ -38,13 +38,13 @@ or a projection built on it (see *Decisions* below). The seventeen types:
 | Stakeholder | `wiki/stakeholders/` | Simplified persona: goals, concerns, influence/interest. |
 | Context (scope) | `wiki/context/` | System boundary: context diagram (projected from edges, never stored), in/out-of-scope (explicit non-goals), user roles ([[STK-...]]), external interfaces. req42 section 03. |
 | External interface | `wiki/external-interfaces/` | Real external **systems** only, one neighbour per node: `partner` + a `flows:` list (data/direction/format/trigger). Human-actor channels live as `provides:`/`receives:` on the [[STK-...]] stakeholder, not as EIF. Referenced by the context node. |
-| Activity model | `wiki/activity-models/` | Actor-driven process/workflow: trigger → steps → outcome. |
+| Diagram | `wiki/diagrams/` | req42 section 05: one diagram in a text syntax (`syntax: plantuml \| mermaid`, `diagram-type:`), exactly one fenced block in the body, so agents can update it. `shows:` links the pages it shows, and whoever changes one of them updates the diagram in the same commit. Never draws what a projection already shows. Other pages embed no diagram block: they get their diagram through its `shows:`, and the dashboard draws it there. Activity models became diagrams and kept their `ACT` IDs. |
 | Functional requirement | `wiki/functional-requirements/` | req42 section 04; one type with `notation:` and notation-specific `level:`. Agile is the default; use cases are FRs in Cockburn notation. Hierarchy via `parent:` wikilinks (graph-capable); Agile features and stories may also refine a use case. The story map is a projection over Agile FRs. Directly implementable FRs may carry optional `delivery` and `delivery-checked` fields. |
-| Quality requirement | `wiki/quality-requirements/` | One or more [[Q42]] dimensions (DR-003) + Q42 quality scenario (source/stimulus/environment/response/measure, [quality.arc42.org](https://quality.arc42.org)). |
+| Quality requirement | `wiki/quality-requirements/` | One or more [[Q42]] dimensions (`dimensions:`) + a Q42 quality scenario (source/stimulus/environment/response/measure). |
 | Constraint | `wiki/constraints/` | Technical/organizational/legal limit on the solution space. |
 | Building block | `wiki/building-blocks/` | arc42 section 5 (A2): one page per block as a black box; levels via `parent:` (empty or [[CTX-...]] = level 1), `uses:` dependencies, `drivers:` (the requirements it answers), `decisions:`. The white box is projected from the children, never drawn. Every architecture page (BB, SOL, RS, DN, CC) carries `state: outdated \| current \| planned \| target` and `superseded-by:`, so current and target show in one diagram. |
 | Solution strategy | `wiki/solution-strategy/` | arc42 section 4 (A1): a short, motivated summary of the fundamental decisions; `decisions:` links the decision records, never restates them; `drivers:`. |
-| Runtime scenario | `wiki/runtime-scenarios/` | arc42 section 6 (A4): how the parts interact in one architecturally relevant scenario; structured `steps:` (`{from, to, message}`) from which the sequence diagram is projected, `realizes:` (the FR or activity model it carries out). |
+| Runtime scenario | `wiki/runtime-scenarios/` | arc42 section 6 (A4): how the parts interact in one architecturally relevant scenario; structured `steps:` (`{from, to, message}`) from which the sequence diagram is projected, `realizes:` (the FR it carries out). |
 | Deployment node | `wiki/deployment-nodes/` | arc42 section 7 (A3): one infrastructure element, `stereotype: environment \| host \| container \| service`; levels via `parent:`, `hosts:` (the blocks deployed on it), `connects:` (`{to, protocol}`), `technology:`. The deployment diagram is projected. |
 | Crosscutting concept | `wiki/crosscutting-concepts/` | arc42 section 8 (A5): a practice applied across blocks; `category:`, `applies-to:` (blocks and nodes; empty = all), `drivers:`, `decisions:`. Never just "concept" (that is a domain term); choices stay decision records, limits constraints. |
 | Decision record | `wiki/decisions/` | A choice among named alternatives that is cross-cutting and expensive to reverse; `kind: architecture \| business \| undefined`, shape per [[MADR]]; `drivers:` links the requirements it rests on. Not a home for standing rules (see *Decisions* below). |
@@ -55,7 +55,7 @@ or a projection built on it (see *Decisions* below). The seventeen types:
 
 `_system/anchors/` holds reusable methodological standards — goal frames
 ([[SMART]], [[PAM]]), the [[user-story-format]], story quality ([[INVEST]]),
-prioritization ([[MoSCoW]]), quality scenarios ([[Q42]]), decision records ([[MADR]]). They are method, not domain knowledge: authored,
+prioritization ([[MoSCoW]]), decision records ([[MADR]]). They are method, not domain knowledge: authored,
 stable, never captured. The umbrella anchor is **[[req42]]** — the requirements
 framework whose sections the content types above implement (fuller reference
 in `docs/req42/`); the other anchors are standards applied within its
@@ -71,15 +71,15 @@ never block or silently rewrite. The human decides.
 
 ## Conventions
 
-- **Language** (this project): everything is English: titles, headings, body text,
-  IDs, filenames, wikilink targets, frontmatter keys and values. Write plain,
-  human English: no machine jargon, no marketing words. You may converse in any
-  language the human prefers. `_system/`, `_templates/`, anchors, the metamodel
-  and decision records are English as well.
-- **Writing style**: `_system/writing-style.md` is binding for every text you
-  write here: wiki pages, docs, decision records, changelog, log, commit
-  messages. Read it before you write. Its first aim is text short enough for a
-  human to review completely.
+- **Writing style**: Follow `_system/writing-style.md` for new and changed text.
+- **Language**: The ubiquitous language of this wiki is **English**
+  — a per-project choice, recorded as a Constraint. Every requirement page —
+  domain terms, goals, stakeholders, diagrams, use cases, stories,
+  features, quality requirements, constraints, decision records, issues — is
+  written in English. You may
+  converse and ask clarifying questions in **any language** the human prefers,
+  but all captured requirement content stays EN. `_system/` machinery and
+  `_system/anchors/` (method, not domain) are English too.
 - **Grill before capture** (formerly "ingest"): Every capture is gated by a grilling pass. Before writing
   any page from a new source you **must** activate the `grill-requirements` skill
   to stress-test the material first. A second, different pass closes the capture:
@@ -149,8 +149,16 @@ never block or silently rewrite. The human decides.
 
 The `status` field carries a page's maturity, so a commit to `main` does not mean
 "agreed". Delivery follows the status the content is entering. Keep one commit per
-capture or inspect run, with a message naming it, so `git revert` stays clean; the
-`_system/log.md` entry is the review trail.
+run (capture, inspect, resolve, implement, …), so `git revert` stays clean. The
+commit message is the review trail. There is no operations log.
+
+- **Subject:** `<Operation>: <subject> (<main IDs>)`, e.g.
+  `Capture: the systems42 logo (SRC-040, CON-006)`. `git log --grep '^Capture:'`
+  lists every capture.
+- **Body:** optional and short. It never holds the only copy of a decision.
+  Grilling and closing-round answers go into the source record, an Issue's
+  decision into its **Resolution**, Implement results into the FR's delivery
+  fields and the PR.
 
 | Change | Delivery |
 |--------|----------|
@@ -187,12 +195,10 @@ bootstrap hands off, proceed with `capture.md` as normal.
 - **`_system/index.md`** — content catalog, grouped by type, one line each. Update
   on every capture. Decision records are listed under **Decisions** like any other
   type.
-- **`_system/log.md`** — append-only. Every capture / inspect / report appends one
-  entry with the prefix `## [YYYY-MM-DD] <op> | <subject>` so it stays greppable.
 
 ## Operating principle
 
 The human curates sources, asks questions, and decides. You do the bookkeeping:
 summarizing, typing, cross-referencing, filing, flagging contradictions, keeping
-the index and log current. A single capture typically touches 8–15 pages.
+the index current. A single capture typically touches 8–15 pages.
 Stay disciplined; the value of this wiki is that the maintenance cost is near zero.

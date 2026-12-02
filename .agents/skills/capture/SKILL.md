@@ -30,7 +30,7 @@ it against the top level of `raw/` (the inbox — not `raw/ingested/`,
 | names a file in `raw/ingested/` | stop: already captured; point at its `SRC-NNN` record |
 
 Capture one source per run. If the human names several, run the loop once per
-source, in the order given, and keep separate log entries.
+source, in the order given, with one commit each.
 
 ## 2. Read the schema and the procedure — every time
 
@@ -50,8 +50,8 @@ source, in the order given, and keep separate log entries.
 
 The source has a `SRC-NNN` in `raw/sources/` with a sha256, the original is moved to
 `raw/ingested/` with `origin:` updated, every page created or touched is in
-`_system/index.md`, and `_system/log.md` has a `## [YYYY-MM-DD] capture | <title>`
-entry.
+`_system/index.md`, the source record holds the closing round and the grilling
+decisions, and one commit `Capture: <title> (…)` holds the run.
 
 Then report to the human, keeping these apart — never lump them under "still open":
 

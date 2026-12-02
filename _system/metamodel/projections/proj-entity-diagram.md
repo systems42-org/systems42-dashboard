@@ -9,7 +9,6 @@ output: mermaid
 stored: false
 implemented: "/entity-diagram"
 anchor: req42
-decision: DR-019-data-model-product-and-sum-types, DR-039-one-domain-term-type
 ---
 
 # Projection: entity diagram

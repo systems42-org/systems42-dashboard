@@ -89,11 +89,13 @@ def test_realizes_on_scenario():
     assert project.architecture.build_trace("RS-003-edge-cases", "runtime-scenarios")["realizes"] == []
 
 
-def test_realized_by_on_requirement_and_activity_model():
+def test_realized_by_on_requirement_only():
     fr = project.architecture.build_trace("UC-001-reset-credentials", "functional-requirements")
     assert _ids(fr["realized_by"]) == {"RS": ["RS-001", "RS-002"]}, fr["realized_by"]
+    # metamodel 0.2: rel-realizes points at functional requirements only
+    # (meta#102), so an activity model shows no realized-by panel any more
     act = project.architecture.build_trace("ACT-001-self-service", "activity-models")
-    assert _ids(act["realized_by"]) == {"RS": ["RS-001"]}, act["realized_by"]
+    assert act["realized_by"] == [], act["realized_by"]
     assert project.architecture.build_trace("QR-001-secure-login", "quality-requirements")["realized_by"] == []
 
 
@@ -105,8 +107,9 @@ def test_realizes_panels_render():
     assert code == 200 and ">Realized by</h2>" in body, body
     trace = body[body.index('aria-label="Traceability"'):]
     assert "RS-001" in trace and "RS-002" in trace
+    # metamodel 0.2 (meta#102): no realized-by panel on an activity model
     code, body = _get("/page/activity-models/ACT-001-self-service")
-    assert code == 200 and ">Realized by</h2>" in body and "RS-001" in body
+    assert code == 200 and ">Realized by</h2>" not in body
 
 
 # --- solution strategy (A1) ---------------------------------------------------
@@ -486,7 +489,7 @@ if __name__ == "__main__":
     test_forward_panels_on_concept_and_node()
     test_addressed_by_includes_arch()
     test_realizes_on_scenario()
-    test_realized_by_on_requirement_and_activity_model()
+    test_realized_by_on_requirement_only()
     test_realizes_panels_render()
     test_strategy_trace()
     test_strategy_view()

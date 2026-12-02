@@ -68,7 +68,7 @@ for _f in ("functional-requirements", "diagrams", "domain-terms", "runtime-scena
 (_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
 _mm = _repo / "_system" / "metamodel"
 shutil.copytree(REPO / "_system" / "metamodel", _mm)
-(_mm / "types" / "type-activity-model.md").unlink()
+(_mm / "types" / "type-activity-model.md").unlink(missing_ok=True)
 (_mm / "relations" / "rel-actors.md").unlink(missing_ok=True)
 (_mm / "types" / "type-diagram.md").write_text(TYPE_DIAGRAM, encoding="utf-8")
 (_mm / "relations" / "rel-shows.md").write_text(REL_SHOWS, encoding="utf-8")

@@ -13,11 +13,11 @@
 #
 # `new`  copies the PRODUCT paths (schema, templates, anchors, workflows,
 #        skills, dashboard, docs) into an empty <target-dir>, resets the
-#        project files (wiki/, raw/, wiki.yaml, index.md, log.md), and makes
+#        project files (wiki/, raw/, wiki.yaml, index.md), and makes
 #        an initial git commit.
 # `sync` re-copies the product paths into an existing project so that method
 #        fixes made here flow forward. It never touches wiki/, raw/, wiki.yaml,
-#        index.md or log.md (decision records are wiki content, so they never
+#        index.md, nor an older project's log.md (decision records are wiki content, so they never
 #        travel either way), and keeps skills and docs the project added.
 #        A project's own notations stay in custom/notations/; an older
 #        project's _system/notations/ moves there, unchanged.
@@ -291,7 +291,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 
 ## External interfaces
 
-## Activity models
+## Diagrams
 
 ## Functional requirements
 
@@ -308,26 +308,6 @@ every capture (`_system/workflows/capture.md`, step 7).
 ## Sources
 EOF
   } > "$target/_system/index.md"
-}
-
-write_log() {  # write_log <target> <name> <source-ref>
-  local target="$1" name="$2" ref="$3"
-  cat > "$target/_system/log.md" <<EOF
-# Log
-
-Append-only. One entry per operation. Keep the prefix exact so the log is
-greppable: \`grep '^## \[' _system/log.md | tail -5\`.
-
-<!-- Format (indented so the grep above does not match it):
-    ## [YYYY-MM-DD] <op> | <subject>
-    - Source / scope, grill gate, created, updated, issues, open questions
--->
-
-## [$(date +%Y-%m-%d)] new-project | $name
-- Created with \`_system/scripts/new-project.sh new\` from $ref.
-- Product paths copied (schema, templates, anchors, workflows, skills, dashboard, docs). No decision records are inherited: \`wiki/decisions/\` starts empty and this project's own decisions start at DR-001.
-- \`wiki/\` and \`raw/\` start empty. Next step: \`_system/workflows/bootstrap.md\`.
-EOF
 }
 
 write_wiki_yaml() {  # write_wiki_yaml <target> <name> <tagline>
@@ -396,14 +376,14 @@ cmd_new() {
   write_wiki_yaml "$target" "$name" "$tagline"
   write_dashboard_yaml "$target"
   write_index "$target"
-  write_log "$target" "$name" "$ref"
 
   if [ "$do_git" -eq 1 ]; then
     if [ ! -d "$target/.git" ]; then git -C "$target" init -q; fi
     git -C "$target" add -A
     git -C "$target" -c user.name="${GIT_AUTHOR_NAME:-new-project.sh}" \
                      -c user.email="${GIT_AUTHOR_EMAIL:-new-project@localhost}" \
-                     commit -q -m "Create $name requirements wiki from Systems42 ($ref)"
+                     commit -q -m "New project: $name requirements wiki from Systems42 ($ref)" \
+                       -m "No decision records are inherited: wiki/decisions/ starts empty and this project's own decisions start at DR-001."
   fi
 
   cat <<EOF
@@ -463,6 +443,20 @@ Migrate them first:  $0 migrate-requirements \"$target\"   (then review, commit,
 $legacy
 Migrate it first:  $0 migrate-domain-terms \"$target\"   (then review, commit, and sync again)"
   fi
+  if [ -n "$(find "$target/wiki/activity-models" -name '*.md' 2>/dev/null)" ]; then
+    die "sync: $target still has activity models in wiki/activity-models/. The synced metamodel replaces
+that type with diagram (meta#102). Move each page to wiki/diagrams/ under the same file name, with
+type: diagram, diagram-type, syntax, shows instead of actors and trigger, and its flow as one
+diagram block (see the pages there in this repository). Then commit and sync again."
+  fi
+  if [ -n "$(grep -l '^attribute:' "$target"/wiki/quality-requirements/*.md 2>/dev/null)" ]; then
+    die "sync: $target still classifies quality requirements by ISO 25010 attribute:. The synced
+metamodel uses Q42 dimensions instead (meta#35). In each page under wiki/quality-requirements/
+replace attribute: with dimensions: [...], one or more of reliable, flexible, maintainable,
+efficient, usable, safe, secure, suitable, operable (see _system/anchors/q42.md and
+https://quality.arc42.org for which dimensions an ISO characteristic belongs to). Then commit
+and sync again."
+  fi
   if [ -L "$target/_system" ] || [ -L "$target/$OLD_NOTATIONS" ]; then
     die "sync: $target/$OLD_NOTATIONS is a symbolic link (or sits below one). sync moves the project's
 notations out of it to $NOTATIONS/ and would change the folder it points to.
@@ -520,6 +514,7 @@ or run again with --force to overwrite them."
   migrate_notations "$target"
   copy_product "$target" mirror
   ensure_type_folders "$target"
+  retire_type_folders "$target"
   echo
   echo "Done. Review with: git -C \"$target\" status"
 }
@@ -561,6 +556,16 @@ ensure_type_folders() {  # <target>: every content type's wiki folder exists (a 
     [ -n "$folder" ] && [ ! -d "$1/$folder" ] || continue
     mkdir -p "$1/$folder" && touch "$1/$folder/.gitkeep"
     echo "  created $folder/ (new content type)"
+  done
+}
+
+retire_type_folders() {  # <target>: drop the empty folder of a content type that is gone (meta#102)
+  local folder
+  for folder in wiki/activity-models; do
+    [ -d "$1/$folder" ] || continue
+    [ -z "$(find "$1/$folder" -mindepth 1 ! -name .gitkeep -print -quit)" ] || continue
+    rm -rf "${1:?}/$folder"
+    echo "  removed the empty $folder/ (type replaced by diagram, meta#102)"
   done
 }
 

@@ -52,9 +52,8 @@ If it is unclear, ask. Don't guess from the presence of a directory.
    folder's own `AGENTS.md` must drive it. Tell the user to open the new
    directory in Obsidian and in their agentic harness (Claude Code, OpenCode,
    Codex, …) and say "Run the bootstrap workflow".
-5. **Log it here.** Append to this repository's `_system/log.md`:
-   `## [YYYY-MM-DD] new-project | <System>` with the target path and the commit
-   it was created from. No index change — nothing in `wiki/` changed.
+5. **Nothing to record here.** The new project's first commit names the
+   commit it was created from. No index change — nothing in `wiki/` changed.
 
 ## `sync` — refresh method files in an existing project
 
@@ -84,7 +83,7 @@ If it is unclear, ask. Don't guess from the presence of a directory.
    refreshed; the project's own notation files there are never touched. A project from before meta#96 keeps
    them in `_system/notations/`; `sync` moves them to `custom/notations/` unchanged, and refuses if a name is in both. Skills and docs the project added are
    kept; its `wiki/` (decision records included), `raw/`, `wiki.yaml`,
-   `index.md` and `log.md` are never touched. If the user edited any of the overwritten
+   and `index.md` are never touched. If the user edited any of the overwritten
    files in the target, those edits are lost — the fix belongs here, then sync.
    The script therefore refuses when a file it would overwrite or delete has
    uncommitted changes in the target, or when it would change any file in a
@@ -95,7 +94,8 @@ If it is unclear, ask. Don't guess from the presence of a directory.
 3. **Run** `_system/scripts/new-project.sh sync <target-dir>`.
 4. **Tell the user to review and commit in the target**:
    `git -C <target-dir> status`. Do not commit there on their behalf.
-5. **Log it here**: `## [YYYY-MM-DD] sync | <target>` with the commit synced from.
+5. **Suggest the commit message** for the target:
+   `Sync: method from Systems42 <commit>`.
 
 ## Bringing method changes back (`harvest`)
 
@@ -124,7 +124,7 @@ a new template or content type should look like. `harvest` is the way back.
    system stay there).
 5. **Record the decision, open a PR** (`AGENTS.md` commit policy: schema changes go
    via PR), and after the merge **`sync` the project** so both sides match.
-6. **Log it here**: `## [YYYY-MM-DD] harvest | <target>` naming the patch and
+6. **The PR records it**: its description names the target, the patch and
    what was taken.
 
 ## Rules

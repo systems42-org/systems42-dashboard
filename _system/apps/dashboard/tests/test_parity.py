@@ -588,7 +588,7 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     shutil.copytree(REPO / "_system" / "metamodel", mm)
     shutil.copytree(REPO / "_system" / "anchors", diagrams / "_system" / "anchors")
     (diagrams / "_system" / "wiki.yaml").write_text('system_name: "Diagrams"\n', encoding="utf-8")
-    (mm / "types" / "type-activity-model.md").unlink()
+    (mm / "types" / "type-activity-model.md").unlink(missing_ok=True)
     (mm / "relations" / "rel-actors.md").unlink(missing_ok=True)
     (mm / "types" / "type-diagram.md").write_text(
         "---\ntype: metamodel\nconstruct: type\nname: diagram\nprefix: DIA\nold_prefixes: [ACT]\n"

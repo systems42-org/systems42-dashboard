@@ -14,13 +14,16 @@ raises when they drift, so this script diffs them:
   * every `relation`: `from` / `to` types exist (or `any`), and every `from`
     type declares a field for it;
   * every `framework`: block types exist, every wiki folder sits in exactly
-    one block;
+    one block; `links` and block `docs` hold https:// URLs;
   * every `projection`: the types and fields it reads exist;
   * notation definitions: `extends` names a type; levels, extra fields,
     relations, level-scoped anchors and `<!-- levels: … -->` body markers agree;
     `default_notation` in wiki.yaml names one of them;
   * functional-requirement pages: a known notation, one of its levels, only
-    declared fields, required fields present and not empty.
+    declared fields, required fields present and not empty;
+  * diagram pages: the type's prefix or an old one, only declared fields,
+    `diagram-type` and `syntax` from their lists, exactly one diagram block
+    in the language `syntax` names, every `shows:` target an existing page.
 
 Run from the repo root:  python3 _system/scripts/metamodel-lint.py
 Exit status 1 on any finding. Requires PyYAML.
@@ -208,6 +211,116 @@ def lint_domain_terms(spec: dict, universal: list[str]) -> None:
                     fail(f"{where}: generalization does not carry multiplicity")
 
 
+_FENCE = re.compile(r"^(`{3,}|~{3,})\s*([\w+-]*)")
+_LINK = re.compile(r"\[\[([^\]#|]+)(?:[|#][^\]]*)?\]\]")
+
+
+def fenced_languages(body: str) -> list[str]:
+    """The info-string language of every fenced code block in a page body."""
+    languages, open_fence = [], None
+    for line in body.splitlines():
+        match = _FENCE.match(line.strip())
+        if not match:
+            continue
+        if open_fence is None:
+            open_fence = match[1]
+            languages.append(match[2].lower())
+        elif match[1][0] == open_fence[0] and len(match[1]) >= len(open_fence) and not match[2]:
+            open_fence = None
+    return languages
+
+
+def lint_diagrams(spec: dict, universal: list[str]) -> None:
+    folder = ROOT / spec["folder"]
+    fields = {f["name"]: f for f in spec.get("fields", [])}
+    allowed = set(universal) | set(fields)
+    prefixes = [str(spec["prefix"])] + [str(p) for p in spec.get("old_prefixes") or []]
+    syntaxes = [str(v) for v in fields.get("syntax", {}).get("values") or []]
+    stems = {path.stem for path in (ROOT / "wiki").rglob("*.md")} | \
+            {path.stem for path in (ROOT / "raw" / "sources").glob("*.md")}
+    for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        where = path.relative_to(ROOT)
+        data = frontmatter(path)
+        page_id = str(data.get("id") or "")
+        if not any(re.fullmatch(rf"{re.escape(p)}-\d{{3,}}", page_id) for p in prefixes) \
+                or not path.stem.startswith(f"{page_id}-"):
+            fail(f"{where}: ID and filename must use the prefix {' or '.join(prefixes)}")
+        if data.get("type") != spec["name"]:
+            fail(f"{where}: type must be {spec['name']}")
+        for key in sorted(set(data) - allowed):
+            fail(f"{where}: field {key} is not declared by {spec['name']}")
+        for name, field in fields.items():
+            value = data.get(name)
+            if field.get("required") and empty(value):
+                fail(f"{where}: required field {name} is missing or empty")
+            elif field.get("kind") == "enum" and not empty(value) and value not in (field.get("values") or []):
+                fail(f"{where}: {name} {value} is not one of {', '.join(map(str, field.get('values') or []))}")
+        text = path.read_text(encoding="utf-8")
+        body = text[_FM.match(text).end():] if _FM.match(text) else text
+        blocks = [lang for lang in fenced_languages(body) if lang in syntaxes]
+        if len(blocks) != 1:
+            fail(f"{where}: needs exactly one diagram block ({' or '.join(syntaxes)}), found {len(blocks)}")
+        elif data.get("syntax") in syntaxes and blocks[0] != data.get("syntax"):
+            fail(f"{where}: the diagram block is {blocks[0]}, but syntax says {data.get('syntax')}")
+        shows = data.get("shows") or []
+        if not isinstance(shows, list):
+            fail(f"{where}: shows must be a list of wikilinks")
+            continue
+        for link in shows:
+            match = _LINK.fullmatch(str(link).strip())
+            if not match:
+                fail(f"{where}: shows entry {link} is not a wikilink")
+            elif match[1].rsplit("/", 1)[-1] not in stems:
+                fail(f"{where}: shows {match[1]}, which is no page")
+
+
+def lint_quality_requirements(spec: dict) -> None:
+    """Every quality requirement names one or more Q42 dimensions from the
+    type's list. The ISO 25010 `attribute:` it replaced is a finding."""
+    folder = ROOT / spec["folder"]
+    field = next((f for f in spec.get("fields", []) if f.get("name") == "dimensions"), None)
+    if field is None:
+        return
+    allowed = [str(v) for v in field.get("values") or []]
+    for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        where = path.relative_to(ROOT)
+        data = frontmatter(path)
+        if "attribute" in data:
+            fail(f"{where}: attribute is replaced by dimensions (Q42)")
+        dims = data.get("dimensions")
+        dims = [dims] if isinstance(dims, str) else dims
+        if not isinstance(dims, list) or not [d for d in dims if not empty(d)]:
+            fail(f"{where}: dimensions must name one or more Q42 dimensions")
+            continue
+        for d in dims:
+            if str(d) not in allowed:
+                fail(f"{where}: dimension {d} is not one of {', '.join(allowed)}")
+
+
+def lint_unique_ids() -> None:
+    """Two pages must never share an ID (ISS-017). Branches that number in
+    parallel can take the same `TYPE-NNN` under different slugs, and Git
+    reports no conflict for that."""
+    paths = sorted((ROOT / "wiki").rglob("*.md")) if (ROOT / "wiki").is_dir() else []
+    paths += sorted((ROOT / "raw" / "sources").glob("*.md")) if (ROOT / "raw" / "sources").is_dir() else []
+    seen: dict[str, Path] = {}
+    for path in paths:
+        # pages without frontmatter, or with broken YAML, are other checks'
+        # concern: this one only compares the IDs it can read
+        m = _FM.match(path.read_text(encoding="utf-8"))
+        try:
+            data = (yaml.safe_load(m.group(1)) or {}) if m else {}
+        except yaml.YAMLError:
+            data = {}
+        page_id = str(data.get("id") or "").strip() if isinstance(data, dict) else ""
+        if not page_id:
+            continue
+        if page_id in seen:
+            fail(f"{path.relative_to(ROOT)}: duplicate ID {page_id}, also {seen[page_id].relative_to(ROOT)}")
+        else:
+            seen[page_id] = path
+
+
 def main() -> int:
     meta = frontmatter(MM / "meta-metamodel.md")
     universal = [f["name"] for f in meta.get("universal_fields", [])]
@@ -305,7 +418,18 @@ def main() -> int:
     folder_owner: dict[str, str] = {}
     for fw_name, fw in frameworks.items():
         where = fw["_path"].relative_to(ROOT)
+        links = fw.get("links") or {}
+        if not isinstance(links, dict):
+            fail(f"{where}: links must be a map of name to URL")
+        else:
+            for key, url in links.items():
+                if not (isinstance(url, str) and url.startswith("https://")):
+                    fail(f"{where}: links.{key} is not an https:// URL")
         for b in fw.get("blocks", []):
+            docs = b.get("docs", [])
+            if not isinstance(docs, list) or not all(
+                    isinstance(u, str) and u.startswith("https://") for u in docs):
+                fail(f"{where}: block {b['id']} docs must be a list of https:// URLs")
             for projection in b.get("projections", []):
                 if projection not in projections:
                     fail(f"{where}: block {b['id']} lists unknown projection {projection}")
@@ -327,9 +451,8 @@ def main() -> int:
         where = pr["_path"].relative_to(ROOT)
         if pr.get("stored") is not False:
             fail(f"{where}: a projection is never stored")
-        for d in str(pr.get("decision") or "").split(","):
-            if re.fullmatch(r"DR-\d{3}", d.strip()):
-                fail(f"{where}: decision {d.strip()} is a bare ID; name the full stem (DR-NNN-slug)")
+        if pr.get("decision"):
+            fail(f"{where}: shipped metamodel pages cite no decision records (field decision)")
         for rd in pr.get("reads", []):
             tn = rd.get("type")
             if tn not in types:
@@ -406,6 +529,13 @@ def main() -> int:
 
     if "domain-term" in types:
         lint_domain_terms(types["domain-term"], universal)
+    if "diagram" in types:
+        lint_diagrams(types["diagram"], universal)
+    if "quality-requirement" in types:
+        lint_quality_requirements(types["quality-requirement"])
+
+
+    lint_unique_ids()
 
     # --- functional-requirement instances -------------------------------
     fr_dir = ROOT / str(fr_type.get("folder") or "wiki/functional-requirements")

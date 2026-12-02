@@ -10,7 +10,7 @@ Produce a view over the wiki for a specific audience or question. Reports are
 - **Requirements coverage** — Agile epics → features → stories → acceptance criteria, plus other FR notations;
   highlight gaps.
 - **Stakeholder matrix** — influence × interest grid, with linked goals/concerns.
-- **Quality scenarios** — all `QR-NNN` as an ATAM-style table; flag untestable ones.
+- **Quality scenarios** — all `QR-NNN` as a table of their Q42 dimensions and scenarios; flag untestable ones.
 - **Glossary** — the agreed ubiquitous language, alphabetized, contested terms marked.
 - **Traceability** — from a source or stakeholder goal down to the stories that serve it.
 
@@ -19,4 +19,4 @@ Produce a view over the wiki for a specific audience or question. Reports are
 2. Synthesize with citations (link the `TYPE-NNN` pages and `SRC-NNN` sources).
 3. Choose the form: markdown page, comparison table, or chat response.
 4. If the report has lasting value, file it as a page and link it from `_system/index.md`.
-5. Append to `_system/log.md`: `## [YYYY-MM-DD] report | <title>`.
+5. If you filed a page, commit it as `Report: <title>`. A chat answer needs no commit.

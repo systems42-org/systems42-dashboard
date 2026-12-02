@@ -21,22 +21,22 @@ no file to put into `raw/`; the chat itself is the source.
 3. **Record the session as a source.** The agent creates a source record without a
    file. Its origin names the person and the date of the chat, and it lists the pages
    the answers touched.
-4. **Log the decisions.** Each answer goes into the log entry of the capture, one line
-   per question.
+4. **Record the decisions.** Each answer goes into the source record, under
+   **Closing round** or **Decisions while grilling**, one line per question.
 
 ## What lands in `raw/`
 
-Only the source record in `raw/sources/`, with no file behind it. The decisions are
-in `_system/log.md` and in the history of each page.
+Only the source record in `raw/sources/`, with no file behind it. It holds the
+decisions. The history of each page shows what they changed.
 
 ## Who decides, and where it is recorded
 
-The person in the chat. The source record says who and when; the log says what.
+The person in the chat. The source record says who, when and what.
 
 ## Pitfalls
 
-- **The chat is lost and the log is thin.** Then nobody can see later why a page says
-  what it says. Write one log line per decision, in words a colleague understands.
+- **The chat is lost and the source record is thin.** Then nobody can see later why a
+  page says what it says. Write one line per decision, in words a colleague understands.
 - **The agent decides.** A recommended answer is not an answer. If the person does not
   answer, the point becomes an Issue.
 - **Other people are affected.** A conversation is one person's decision. If it changes

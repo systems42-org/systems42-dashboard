@@ -40,6 +40,11 @@ def use_metamodel(version_line: str | None = "version: 0.1", version_file: str |
     text = re.sub(r"^version:.*\n", "" if version_line is None else version_line + "\n",
                   text, count=1, flags=re.MULTILINE)
     mmm.write_text(text, encoding="utf-8")
+    # since metamodel 0.2 the real metamodel has metamodel-version.md and no
+    # `version:` in meta-metamodel.md: rebuild the case each test asks for
+    if version_line is not None and not re.search(r"^version:", text, re.MULTILINE):
+        mmm.write_text(text.replace("\n", "\n" + version_line + "\n", 1), encoding="utf-8")
+    (tmp / "metamodel-version.md").unlink(missing_ok=True)
     if version_file is not None:
         (tmp / "metamodel-version.md").write_text(version_file, encoding="utf-8")
     metamodel.METAMODEL_DIR = tmp

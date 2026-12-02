@@ -59,8 +59,8 @@ judgment call (same stance as `inspect.md`).
    Tier-2). Bump `updated:` on every page you touch.
 3. New/updated `ISS-NNN` for every candidate worth tracking (Tier 3/4, directional
    oddities).
-4. Append to `_system/log.md`: `## [YYYY-MM-DD] relations | <scope>` + counts
-   (fixed / candidates / issues).
+4. Commit as `Relations: <scope> (<fixed> fixed, <candidates> candidates)`,
+   naming the Issues raised.
 
 ## Prevention (so this stays cleanup, not a treadmill)
 Tier 1 is cheap to prevent at write time: `capture.md` (step 5) adds the reciprocal

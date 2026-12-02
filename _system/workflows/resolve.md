@@ -10,11 +10,13 @@ Resolve an open Issue with the human and update the affected requirements.
    with `delivery: implemented` or `partial`, warn that the implementation
    claim will be checked for drift and may become `outdated`.
 4. Update the affected page(s), set `updated:` to today and link the decision
-   rationale where appropriate. Do not automatically restore a prior delivery
+   rationale where appropriate. Update the diagrams that show a changed page
+   (`shows:`) in the same commit, as in `capture.md` step 5, or ask the human
+   when the change to a diagram is unclear. Do not automatically restore a prior delivery
    value after a typo or editorial correction. The human must review the diff
    and explicitly confirm that the meaning did not change.
 5. Resolve the Issue (`resolved` or `wontfix`) only when the answer is applied.
    If the decision changes functional-requirement content, Inspect's
    `delivery.py` check marks any checked implementation `outdated`.
-6. Append `## [YYYY-MM-DD] resolve | <issue title>` to `_system/log.md` and
+6. Commit as `Resolve: <issue title> (ISS-NNN)` and
    report the changed pages and remaining open questions.

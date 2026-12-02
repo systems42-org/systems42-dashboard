@@ -10,7 +10,6 @@ output: mermaid
 stored: false
 implemented: "/goals and /req42/functional-requirements"
 anchor: PAM
-decision: DR-016-goals-content-type
 ---
 
 # Projection: goal tree

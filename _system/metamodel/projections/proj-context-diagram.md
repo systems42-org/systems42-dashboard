@@ -11,7 +11,6 @@ output: mermaid
 stored: false
 implemented: "/req42/scope"
 anchor: req42
-decision: DR-013-data-flows-as-edges-context-diagram-as-projection, DR-014-context-diagram-actor-roles-and-shapes, DR-026-context-diagram-captured-as-drawn
 ---
 
 # Projection: context diagram

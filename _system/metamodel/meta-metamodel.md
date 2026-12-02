@@ -3,7 +3,6 @@ type: metamodel
 construct: meta-metamodel
 name: meta-metamodel
 aliases: [meta-metamodel, metamodel-language]
-version: 0.1
 universal_fields:
   - {name: id,      kind: scalar, doc: "TYPE-NNN, stable, never reused"}
   - {name: type,    kind: scalar, doc: "the type page's `name`"}
@@ -39,6 +38,7 @@ A kind of page the wiki stores: one folder, one template, one ID prefix.
 |-----|---------|
 | `name` | the value instances carry in `type:` |
 | `prefix` | ID prefix, e.g. `FR` |
+| `old_prefixes` | optional: prefixes that pages of this type kept from an earlier type, e.g. `[ACT]` on `diagram`. New pages never use them |
 | `folder` | where instances live, e.g. `wiki/functional-requirements` |
 | `template` | the `_templates/` file instances are written from |
 | `label`, `label_de` | English and German display names |
@@ -59,7 +59,7 @@ Prose wikilinks in the body are untyped edges and are not declared.
 |-----|---------|
 | `field` | the frontmatter key |
 | `direction` | `directed` or `symmetric` |
-| `semantics` | one word: `hierarchy`, `association`, `provenance`, `serves`, `actor`, `beneficiary`, `structure`, `origin`, `revision`, `rationale`, `dependency`, `interaction` |
+| `semantics` | one word: `hierarchy`, `association`, `provenance`, `serves`, `actor`, `beneficiary`, `structure`, `origin`, `revision`, `rationale`, `dependency`, `interaction`, `depicts` |
 | `inverse` | the name of the reverse reading (e.g. `children`) |
 | `inverse_stored` | `false` ⇒ the reverse is a **projection**; `true` ⇒ stored as `inverse_field` on the target |
 | `reciprocity` | `enforced` (the relations linter repairs missing back-links) or `none` |
@@ -75,9 +75,13 @@ types that live in it and whether it is captured.
 | key | meaning |
 |-----|---------|
 | `area` | the dashboard area key (`requirements`, `architecture`, `commons`) |
-| `blocks` | `{id, number?, title, title_de?, types, projections?, scope}` with `scope` ∈ `in` (captured), `out` (deliberately not), `planned` |
+| `links` | optional map of name → `https://` URL for the method itself: `site`, `docs`, `examples`, `template` and others such as `faq` |
+| `blocks` | `{id, number?, title, title_de?, types, projections?, scope, docs?}` with `scope` ∈ `in` (captured), `out` (deliberately not), `planned`. `docs` lists `https://` URLs that explain this block in the method's own documentation; omit it where no page exists |
 
 Every wiki folder belongs to exactly one block across all frameworks.
+
+An agent that needs more than the template says looks up a block's `docs` first,
+then the framework's `links`.
 
 ## 4. `projection` — a derived view
 Something rendered from pages and never stored (context diagram, story map, goal
@@ -89,7 +93,7 @@ coverage). Declaring what it **reads** is what makes "no drift by construction" 
 | `output` | `mermaid`, `table`, `nested-list`, `matrix`, `graph` |
 | `stored` | always `false`; a projection that gets persisted has become a type |
 | `implemented` | `none` or the dashboard route |
-| `anchor`, `decision` | method and decision-record references; `decision` names full stems (`DR-013-…`), never bare IDs, because projects number their own decisions |
+| `anchor` | method reference. Shipped metamodel pages cite no decision records: a derived project has its own decisions, and the rationale stays in meta's wiki |
 
 ## 5. `anchor` — a standard applied to instances
 Already exists as `_system/anchors/` (frontmatter `type: anchor`, `applies-to`).

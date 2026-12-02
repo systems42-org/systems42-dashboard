@@ -9,7 +9,6 @@ output: table
 stored: false
 implemented: none
 anchor: story-mapping
-decision: DR-038-functional-requirement-notations-and-levels
 ---
 
 # Projection: story map

@@ -63,6 +63,7 @@
      the term network keeps its named layers + REST */
   --layer-fr-ink: #86d48e;
   --layer-act-ink: #f0a56a;
+  --layer-dia-ink: #f0a56a;   /* diagram, successor of activity model (meta#102) */
   --layer-qr-ink: #e39ad8;
   --layer-con-ink: #cfa37c;
   --layer-ctx-ink: #c5cde0;
@@ -128,6 +129,7 @@
   --layer-rest-ink: #4d5a72;
   --layer-fr-ink: #1f7a46;
   --layer-act-ink: #a85a14;
+  --layer-dia-ink: #a85a14;
   --layer-qr-ink: #8c2f7e;
   --layer-con-ink: #7a4e23;
   --layer-ctx-ink: #4a5670;
@@ -1443,6 +1445,7 @@ a.mm-anchor:hover { color: var(--accent); border-color: var(--accent); }
 .mm-dot-stk { border-color: var(--layer-stk-ink); } .mm-dot-eif { border-color: var(--layer-eif-ink); }
 .mm-dot-goal { border-color: var(--layer-goal-ink); } .mm-dot-fr { border-color: var(--layer-fr-ink); }
 .mm-dot-act { border-color: var(--layer-act-ink); }
+.mm-dot-dia { border-color: var(--layer-dia-ink); }
 .mm-dot-qr { border-color: var(--layer-qr-ink); } .mm-dot-con { border-color: var(--layer-con-ink); }
 .mm-dot-ctx { border-color: var(--layer-ctx-ink); } .mm-dot-iss { border-color: var(--layer-iss-ink); }
 .mm-dot-src { border-color: var(--layer-src-ink); border-style: dashed; }

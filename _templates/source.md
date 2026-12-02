@@ -16,5 +16,13 @@ ingested-pages: []      # [[...]] wiki pages this source touched
 # {{title}}
 
 <!-- Slim provenance record: frontmatter + ONE summary line, in raw/sources/.
-     No Summary/Key-takeaways/Provenance prose — narrative lives in _system/log.md. -->
-<One-line summary of what this source is. Narrative lives in `_system/log.md`.>
+     No Summary/Key-takeaways/Provenance prose. The two lists below hold what the
+     human answered and decided during the capture (capture.md, step 6), one line
+     each. Leave a list out when it is empty. -->
+<One-line summary of what this source is.>
+
+## Closing round
+1. <question> → <answer> (or: open, see [[ISS-NNN]])
+
+## Decisions while grilling
+- <decision by the human>
