@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
@@ -101,6 +102,7 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 
 	rows := make([]map[string]any, 0, len(pages))
 	statuses := make([]string, 0, len(pages))
+	diagramTypes := []string{}
 	for _, p := range pages {
 		typeLabel := metamodel.Label(p.Folder)
 		row := map[string]any{
@@ -116,9 +118,22 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 				row[k] = v
 			}
 		}
+		if metamodel.IsType(p.Folder, "diagram") {
+			// the columns of a diagram: its type, its syntax and how many
+			// pages it shows (_diagram_row in web/pages.py)
+			d := diagramFields(p)
+			row["diagram_type"] = d["type"]
+			row["syntax"] = d["syntax"]
+			row["shows"] = len(wiki.LinksOf(p, "shows", sn.byStem()))
+			if t := d["type"].(string); t != "" && !slices.Contains(diagramTypes, t) {
+				diagramTypes = append(diagramTypes, t)
+			}
+		}
 		rows = append(rows, row)
 		statuses = append(statuses, p.Status())
 	}
+
+	sort.Strings(diagramTypes)
 
 	listType := "page"
 	if len(block.Folders) > 0 {
@@ -139,7 +154,7 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 		}
 		contextFlows = project.BuildContextFlows(eifs)
 	}
-	if slug == "models" {
+	if block.HasProjection("entity-diagram") {
 		dt := sn.typed("domain-term")
 		nodes := project.DataModelNodes(dt)
 		edges := project.DataModelEdges(dt, sn.byStem())
@@ -156,6 +171,7 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 		"diagram_links":   diagramLinks,
 		"entity_diagram":  entityDiagram,
 		"needs_mermaid":   contextDiagram != nil || entityDiagram != nil,
+		"diagram_types":   diagramTypes,
 		"maturity":        wiki.ComputeMaturity(statuses).ToMap(),
 	}, now)
 }

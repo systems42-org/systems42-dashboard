@@ -248,6 +248,7 @@ func (s *Server) isHidden(cat *metamodel.Catalog, keyOrID string) bool {
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// the type lookups follow the type pages on every request (CON-006)
 	metamodel.UseTypes(s.Metamodel.Types())
+	metamodel.UseRelationTargets(s.Metamodel)
 	p := r.URL.Path
 	if r.Method == http.MethodPost {
 		switch p {
@@ -703,12 +704,8 @@ func buildSectionTile(sn *requestSnapshot, sec metamodel.Section) map[string]any
 		t["unit"] = "goal"
 	case "functional-requirement":
 		t["unit"] = "requirement"
-	case "activity-model":
-		t["unit"] = "model page"
-		t["count"] = wiki.SupportingModelCount(
-			sn.typed("domain-term"),
-			sn.typed("activity-model"),
-		)
+	case "diagram":
+		t["unit"] = "diagram"
 	case "quality-requirement":
 		t["unit"] = "scenario"
 	case "constraint":
@@ -735,6 +732,12 @@ func buildSectionTile(sn *requestSnapshot, sec metamodel.Section) map[string]any
 		t["open_issues"] = openN
 		t["open_issues_href"] = "/issues?status=open"
 		t["open_issues_title"] = "Show the open issues"
+	}
+	if sec.HasProjection("entity-diagram") {
+		// Supporting Models: the section's own pages plus the structured
+		// domain terms its entity diagram shows, whatever types it holds
+		t["unit"] = "model page"
+		t["count"] = len(pages) + wiki.DataModelCount(sn.typed("domain-term"))
 	}
 	return t
 }

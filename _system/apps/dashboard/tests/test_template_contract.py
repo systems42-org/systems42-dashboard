@@ -84,6 +84,10 @@ def test_every_key_app_reads_is_declared_by_some_template():
                                *sorted(here.glob("web/*.py"))])
     read = set(re.findall(r'\.meta\.get\(\s*"([^"]+)"', source))
     assert read, "found no .meta.get() reads — did app.py move?"
+    # The fields of the type `diagram` (meta#102). meta's template
+    # _templates/diagram.md declares them (meta#121). This repository gets
+    # it with the next method sync; then this exception goes.
+    declared |= {"diagram-type", "syntax"} if not (TEMPLATES / "diagram.md").exists() else set()
     undeclared = sorted(read - declared)
     assert not undeclared, \
         f"app.py reads frontmatter keys no template declares: {undeclared}"
@@ -115,9 +119,13 @@ def test_no_type_map_entry_is_dead():
         emitted.add(m.group(1))
     for name, keys in (("the catalog's prefix lookup", set(app.catalog._TYPE_BY_PREFIX)),
                        ("the catalog's group order", set(app.catalog.prefix_order()))):
-        # UC: a use case migrated to a functional requirement keeps its ID
-        # (notation-use-case, DR-038)
-        dead = sorted(keys - emitted - {"UC"})
+        # UC, ACT: old prefixes that migrated pages keep (DR-038, meta#102).
+        # A default type this wiki's metamodel does not declare stands for
+        # another metamodel version (`diagram` before meta#102,
+        # `activity-model` after it): no template here emits its prefix.
+        declared = {d["name"] for d in app.catalog.metamodel.type_decls()}
+        other_versions = {t["prefix"] for n, t in app.catalog.TYPES.items() if n not in declared}
+        dead = sorted(keys - emitted - set(app.catalog._LEGACY_PREFIXES) - other_versions)
         assert not dead, f"{name} maps prefixes no template emits: {dead}"
 
 

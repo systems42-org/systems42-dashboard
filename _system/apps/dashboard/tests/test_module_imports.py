@@ -25,9 +25,11 @@ ALLOWED = {
     "catalog": {"metamodel"},
     "wiki": {"inputs", "metamodel", "catalog", "yaml"},
     "links": {"wiki"},
-    "render": {"wiki", "links", "metamodel", "markdown", "nh3", "markupsafe"},
+    "render": {"wiki", "links", "metamodel", "plantuml", "markdown", "nh3", "markupsafe"},
+    "plantuml": set(),
+    "check_diagrams": {"plantuml"},
     "search": {"wiki", "links", "render", "catalog", "project.terms"},
-    "project.architecture": {"wiki", "links", "render", "catalog", "project.common"},
+    "project.architecture": {"wiki", "links", "render", "catalog", "metamodel", "project.common"},
     "project.common": {"wiki", "links", "metamodel"},
     "project.context": {"wiki", "links", "project.common"},
     "project.goals": {"wiki", "links", "render", "project.common", "project.requirements"},
@@ -41,7 +43,7 @@ ALLOWED = {
 _BELOW_WEB = {"inputs", "metamodel", "catalog", "wiki", "links", "render", "search", "session",
               "settings", "project.architecture", "project.common", "project.context",
               "project.goals", "project.requirements", "project.terms",
-              "yaml", "markdown", "markupsafe"}
+              "plantuml", "yaml", "markdown", "markupsafe"}
 # The route groups: module in web/ -> what it may import besides the standard
 # library. Flask is allowed here, `app` never.
 WEB = {

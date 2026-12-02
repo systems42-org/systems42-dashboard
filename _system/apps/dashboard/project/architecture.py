@@ -15,6 +15,7 @@ from pathlib import Path
 
 import catalog  # the section catalog (DR-033)
 import links as links_module  # link resolver and indexes
+import metamodel  # relation pages: which types a link field may point at
 import project.common  # what several projections share
 import render  # sanitizer, wikilinks and Markdown
 import wiki  # paths, pages, parse cache and loaders
@@ -281,11 +282,17 @@ def build_realized_by(stem: str) -> list[dict]:
                          if stem in links_module.links_of(p, "realizes")])
 
 
-# Requirement types a `drivers:` link may point at (rel-drivers).
-_ADDRESSABLE = ("goal", "functional-requirement", "quality-requirement", "constraint",
-                "activity-model")
-# Types a runtime scenario's `realizes:` may point at (rel-realizes).
-_REALIZABLE = ("functional-requirement", "activity-model")
+# The types a `drivers:` link (rel-drivers) and a runtime scenario's
+# `realizes:` (rel-realizes) may point at, when the wiki's metamodel has no
+# relation page for the field (CON-006).
+_DEFAULT_TARGETS = {
+    "drivers": ("goal", "functional-requirement", "quality-requirement", "constraint"),
+    "realizes": ("functional-requirement", "activity-model"),
+}
+
+
+def _targets(field: str) -> tuple[str, ...]:
+    return tuple(metamodel.relation_targets(field)) or _DEFAULT_TARGETS[field]
 
 
 def build_trace(stem: str, folder: str) -> dict:
@@ -324,9 +331,9 @@ def build_trace(stem: str, folder: str) -> dict:
         trace["applies_to"] = _link_groups(links_module.links_of(me, "applies-to"))
     if wiki._is(folder, "deployment-node") and me:
         trace["hosts"] = _link_groups(links_module.links_of(me, "hosts"))
-    if wiki._is(folder, *_ADDRESSABLE):
+    if wiki._is(folder, *_targets("drivers")):
         trace["addressed_by"] = build_addressed_by(stem)
-    if wiki._is(folder, *_REALIZABLE):
+    if wiki._is(folder, *_targets("realizes")):
         trace["realized_by"] = build_realized_by(stem)
     # the stories that realize a use case are its breakdown on the FR page
     # (DR-038); realized_by holds the runtime scenarios only

@@ -1447,3 +1447,14 @@ a.mm-anchor:hover { color: var(--accent); border-color: var(--accent); }
 .tile-flag-link { position: relative; z-index: 1; align-items: center; min-height: 24px; text-decoration: none; }
 .tile-flag-link:hover { text-decoration: underline; }
 .filter-note { margin: var(--space-2) 0 var(--space-3); }
+
+/* PlantUML diagrams (issue 250): rendered on the server as one image per theme.
+   Dark is the default, as everywhere on the dashboard. */
+.plantuml-diagram img { display: block; max-width: 100%; height: auto; background: transparent; }
+.plantuml-diagram .plantuml-light { display: none; }
+:root[data-theme="light"] .plantuml-diagram .plantuml-light { display: block; }
+:root[data-theme="light"] .plantuml-diagram .plantuml-dark { display: none; }
+.diagram-note { margin: calc(-1 * var(--space-2)) 0 var(--space-4); color: var(--ink-soft); font-size: var(--step--1); }
+.diagram-error { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--danger); background: rgba(255, 107, 129, .1); border-radius: var(--radius); }
+.diagram-error > p { margin: 0 0 var(--space-2); }

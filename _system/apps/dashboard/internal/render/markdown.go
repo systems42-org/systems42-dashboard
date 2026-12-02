@@ -296,7 +296,24 @@ func RenderMarkdown(body string, ctx LinkContext) string {
 	if err := mdConverter.Convert([]byte(body), &buf); err != nil {
 		return ""
 	}
-	return SanitizeHTML(WrapTables(buf.String()), false)
+	return RenderPlantUML(SanitizeHTML(WrapTables(buf.String()), false))
+}
+
+// plantumlBlockRE is a fenced ```plantuml block after the sanitizer, as
+// _PLANTUML_BLOCK_RE in render.py.
+var plantumlBlockRE = regexp.MustCompile(`(?s)<pre><code class="language-plantuml">.*?</code></pre>`)
+
+// PlantUMLNote follows every PlantUML block: this version does not run
+// PlantUML, the Docker version renders it (#250, PLANTUML_NOTE in render.py).
+const PlantUMLNote = `<p class="diagram-note">PlantUML diagrams render in the Docker version of the dashboard.</p>`
+
+// RenderPlantUML keeps every fenced PlantUML block of a sanitized fragment as
+// source and adds PlantUMLNote, as render.py does where PlantUML does not run.
+func RenderPlantUML(fragment string) string {
+	if !strings.Contains(fragment, "language-plantuml") {
+		return fragment
+	}
+	return plantumlBlockRE.ReplaceAllStringFunc(fragment, func(m string) string { return m + PlantUMLNote })
 }
 
 // RenderMarkdownCustom renders Markdown using a custom outside-code link

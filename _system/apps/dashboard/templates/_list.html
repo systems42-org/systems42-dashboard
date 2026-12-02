@@ -6,7 +6,7 @@
 
 {# `kinds`: the kinds the list's rows can have. With any, a kind filter shows.
    `deliveries`: the delivery states as [{value, label}]. With any, a delivery filter shows (FR-048). #}
-{% macro list_controls(spec, status=True, order=True, kinds=[], deliveries=[]) %}
+{% macro list_controls(spec, status=True, order=True, kinds=[], deliveries=[], kind_label="Kind") %}
 <div class="list-controls" data-list-controls="{{ spec.type }}" hidden>
   {% if order and spec.orders %}<label class="list-order">Order
     <select data-list-order>
@@ -14,7 +14,7 @@
       {% for o in spec.orders %}<option value="{{ o['keys'] | join(',') }}">{{ o.label }}</option>
       {% endfor %}
     </select></label>{% endif %}
-  {% if kinds %}<label class="list-order">Kind
+  {% if kinds %}<label class="list-order">{{ kind_label }}
     <select data-list-kind>
       <option value="">All</option>
       {% for k in kinds %}<option value="{{ k }}">{{ k }}</option>

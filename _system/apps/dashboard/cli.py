@@ -1,6 +1,8 @@
 """Start the dashboard without a container (FR-054).
 
     systems42-dashboard [WIKI]     serve the wiki in WIKI
+    systems42-dashboard check-diagrams [WIKI]
+                                   check that its PlantUML diagrams render (#250)
     systems42-dashboard --version
 
 `./dashboard.sh uv` runs this through uv. WIKI defaults to REPO_DIR, then to
@@ -29,8 +31,12 @@ def main() -> None:
     if args[:1] == ["--version"]:
         print((HERE / "VERSION").read_text(encoding="utf-8").strip())
         return
+    if args[:1] == ["check-diagrams"]:
+        sys.path.insert(0, str(HERE))
+        import check_diagrams  # noqa: E402  (beside this file, as in the image)
+        sys.exit(check_diagrams.main(args[1:2]))
     if len(args) > 1 or args[:1] in (["-h"], ["--help"]):
-        sys.exit("Usage: systems42-dashboard [WIKI] | --version")
+        sys.exit("Usage: systems42-dashboard [WIKI] | check-diagrams [WIKI] | --version")
     repo = Path(args[0] if args else os.environ.get("REPO_DIR") or ".").resolve()
     os.environ["REPO_DIR"] = str(repo)
     port = os.environ.get("DASH_PORT") or "8080"

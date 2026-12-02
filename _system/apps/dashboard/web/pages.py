@@ -100,9 +100,8 @@ def build_section_tile(section: dict) -> dict:
     elif role == "functional-requirement":
         # every functional requirement of every notation (DR-038)
         t["unit"] = "requirement"
-    elif role == "activity-model":
-        t.update({"unit": "model page",
-                  "count": project.terms.supporting_model_count()})
+    elif role == "diagram":
+        t["unit"] = "diagram"
     elif role == "quality-requirement":
         t["unit"] = "scenario"
     elif role == "constraint":
@@ -122,6 +121,11 @@ def build_section_tile(section: dict) -> dict:
                   "open_issues": sum(1 for i in pages if project.common.is_open_issue(i.status)),
                   "open_issues_href": "/issues?status=open",
                   "open_issues_title": "Show the open issues"})
+    if "entity-diagram" in section["projections"]:
+        # Supporting Models: the section's own pages plus the structured
+        # domain terms its entity diagram shows, whatever types it holds
+        t.update({"unit": "model page",
+                  "count": len(pages) + project.terms.data_model_count()})
     return t
 
 
@@ -253,6 +257,7 @@ def page_detail(folder, stem):
         page_issues=web.common.open_issues_for(stem),
         formats=render.format_labels(page.body),
         term=project.terms.term_fields(page) if wiki._is(folder, "domain-term") else None,
+        diagram=diagram_fields(page) if wiki._is(folder, "diagram") else None,
     )
 
 
@@ -325,24 +330,43 @@ def section_view(sid):
     return _block_list(block, None)
 
 
+def diagram_fields(page: wiki.Page) -> dict:
+    """What a diagram page says about its diagram (meta#102): `type` (its
+    `diagram-type:`) and `syntax`, as written."""
+    return {"type": str(page.meta.get("diagram-type") or "").strip(),
+            "syntax": str(page.meta.get("syntax") or "").strip()}
+
+
+def _diagram_row(page: wiki.Page) -> dict:
+    """The columns of a diagram in a section list: its type, its syntax and
+    how many pages it shows."""
+    d = diagram_fields(page)
+    return {"diagram_type": d["type"], "syntax": d["syntax"],
+            "shows": len(links_module.links_of(page, "shows"))}
+
+
 def _block_list(block: dict, slug: str | None):
     titles, links = links_module.title_index(), links_module.link_index()
     rows = [
         {"id": p.id, "type": catalog.label(p.folder),
          "title": p.title, "url": links_module._page_url(p.folder, p.stem),
          "status": p.status, "relations": len(links_module.linked_stems(p)),
-         **(project.requirements._qr_details(p, titles, links) if wiki._is(p.folder, "quality-requirement") else {})}
+         **(project.requirements._qr_details(p, titles, links) if wiki._is(p.folder, "quality-requirement") else {}),
+         **(_diagram_row(p) if wiki._is(p.folder, "diagram") else {})}
         for p in project.common._block_pages(block)
     ]
+    diagram_types = sorted({r["diagram_type"] for r in rows if r.get("diagram_type")})
     # the Scope block (03) shows the same live-projected system-context diagram
     diagram_links: list[dict] = []
     context_diagram = project.context.build_context_diagram(settings.wiki_config()["system_name"], links=diagram_links) if slug == "scope" else None
     context_flows = project.context.build_context_flows() if slug == "scope" else None
-    entity_diagram = project.terms.build_data_model_full_diagram() if slug == "models" else None
+    entity_diagram = (project.terms.build_data_model_full_diagram()
+                      if "entity-diagram" in block["projections"] else None)
     return render_template(
         "req42_block.html", block=block, rows=rows, total=len(rows),
         list_type=catalog.type_of(block["folders"][0]) if block["folders"] else "page",
         context_diagram=context_diagram, context_flows=context_flows, diagram_links=diagram_links,
         entity_diagram=entity_diagram, needs_mermaid=bool(context_diagram or entity_diagram),
+        diagram_types=diagram_types,
         maturity=project.common.maturity(r["status"] for r in rows),
     )

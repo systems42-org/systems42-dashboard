@@ -27,6 +27,7 @@ var defaultTypes = []TypeDecl{
 	{"external-interface", "external-interfaces", "EIF", "External interface"},
 	{"functional-requirement", "functional-requirements", "FR", "Functional requirement"},
 	{"activity-model", "activity-models", "ACT", "Activity model"},
+	{"diagram", "diagrams", "DIA", "Diagram"},
 	{"quality-requirement", "quality-requirements", "QR", "Quality requirement"},
 	{"constraint", "constraints", "CON", "Constraint"},
 	{"domain-term", "domain-terms", "DT", "Domain term"},
@@ -47,7 +48,7 @@ var groupLabels = map[string]string{
 	"domain-term": "Domain terms", "stakeholder": "Stakeholders", "context": "Context",
 	"external-interface": "External interfaces", "goal": "Goals",
 	"functional-requirement": "Functional requirements", "activity-model": "Activity models",
-	"quality-requirement": "Quality requirements", "constraint": "Constraints",
+	"diagram": "Diagrams", "quality-requirement": "Quality requirements", "constraint": "Constraints",
 	"decision-record": "Decisions", "solution-strategy": "Solution strategies",
 	"building-block": "Building blocks", "crosscutting-concept": "Crosscutting concepts",
 	"runtime-scenario": "Runtime scenarios", "deployment-node": "Deployment nodes",
@@ -56,18 +57,20 @@ var groupLabels = map[string]string{
 
 var groupOrder = []string{
 	"domain-term", "stakeholder", "context", "external-interface", "goal",
-	"functional-requirement", "activity-model", "quality-requirement", "constraint",
-	"decision-record", "solution-strategy", "building-block", "crosscutting-concept",
+	"functional-requirement", "activity-model", "diagram", "quality-requirement",
+	"constraint", "decision-record", "solution-strategy", "building-block", "crosscutting-concept",
 	"runtime-scenario", "deployment-node", "issue",
 }
 
-// UC: a migrated use case keeps its ID as a functional requirement (DR-038).
-// The prefix is no type's own, so no type page declares it.
-const (
-	legacyPrefix      = "UC"
-	legacyPrefixType  = "functional-requirement"
-	legacyPrefixLabel = "Use cases"
-)
+// legacyPrefixes are old prefixes a type keeps for pages migrated into it,
+// with the heading of their group, as _LEGACY_PREFIXES in catalog.py. UC: a
+// migrated use case keeps its ID as a functional requirement (DR-038). ACT: a
+// migrated activity model keeps its ID as a diagram (meta#102). No type page
+// declares these prefixes as its own.
+var legacyPrefixes = []struct{ prefix, owner, label string }{
+	{"UC", "functional-requirement", "Use cases"},
+	{"ACT", "diagram", "Activity diagrams"},
+}
 
 // TypeDecls returns what each type page declares, in file order. The type
 // lookups are built from this (CON-006).
@@ -147,25 +150,49 @@ func BuildTypes(decls []TypeDecl) *Types {
 	for _, d := range defaultTypes {
 		add(d)
 	}
-	// declared types first, so a declared folder or prefix wins over a default
+	// Declared types first, so a declared folder or prefix wins over a
+	// default. The old prefix of a declared type comes next and wins over a
+	// default type that is no longer declared: ACT belongs to `diagram` in a
+	// wiki that declares `diagram` and no `activity-model`.
+	declared := map[string]bool{}
+	for _, d := range decls {
+		declared[d.Name] = true
+	}
+	all := map[string]bool{}
 	for _, name := range names {
-		d := t.byName[name]
-		if _, ok := t.byFolder[d.Folder]; d.Folder != "" && !ok {
-			t.byFolder[d.Folder] = name
+		all[name] = true
+	}
+	for _, in := range []map[string]bool{declared, all} {
+		for _, name := range names {
+			if !in[name] {
+				continue
+			}
+			d := t.byName[name]
+			if _, ok := t.byFolder[d.Folder]; d.Folder != "" && !ok {
+				t.byFolder[d.Folder] = name
+			}
+			if _, ok := t.byPrefix[d.Prefix]; d.Prefix != "" && !ok {
+				t.byPrefix[d.Prefix] = name
+			}
 		}
-		if _, ok := t.byPrefix[d.Prefix]; d.Prefix != "" && !ok {
-			t.byPrefix[d.Prefix] = name
+		for _, l := range legacyPrefixes {
+			if _, ok := t.byPrefix[l.prefix]; in[l.owner] && !ok {
+				t.byPrefix[l.prefix] = l.owner
+			}
 		}
 	}
-	_, legacyTaken := t.byPrefix[legacyPrefix]
 	for _, name := range groupOrder {
-		t.order = append(t.order, t.byName[name].Prefix)
-		if name == legacyPrefixType && !legacyTaken {
-			t.order = append(t.order, legacyPrefix)
+		own := []string{t.byName[name].Prefix}
+		for _, l := range legacyPrefixes {
+			if l.owner == name {
+				own = append(own, l.prefix)
+			}
 		}
-	}
-	if !legacyTaken {
-		t.byPrefix[legacyPrefix] = legacyPrefixType
+		for _, p := range own {
+			if owner, ok := t.byPrefix[p]; ok && owner == name && !slices.Contains(t.order, p) {
+				t.order = append(t.order, p)
+			}
+		}
 	}
 	return t
 }
@@ -204,8 +231,10 @@ func (t *Types) GroupLabel(prefix string) string {
 	if !ok {
 		return prefix
 	}
-	if prefix == legacyPrefix && name == legacyPrefixType && t.byName[name].Prefix != prefix {
-		return legacyPrefixLabel
+	for _, l := range legacyPrefixes {
+		if prefix == l.prefix && name == l.owner && t.byName[name].Prefix != prefix {
+			return l.label
+		}
 	}
 	if l := groupLabels[name]; l != "" {
 		return l
@@ -269,3 +298,28 @@ func GroupLabel(prefix string) string { return current.Load().GroupLabel(prefix)
 
 // PrefixOrder is CurrentTypes().PrefixOrder.
 func PrefixOrder() []string { return current.Load().PrefixOrder() }
+
+// targetFields are the link fields whose target types the trace panels ask
+// (rel-drivers, rel-realizes).
+var targetFields = []string{"drivers", "realizes"}
+
+var currentTargets atomic.Pointer[map[string][]string]
+
+// UseRelationTargets reads the target types of the trace fields from r's
+// relation pages, once per request like UseTypes.
+func UseRelationTargets(r *Reader) {
+	m := map[string][]string{}
+	for _, f := range targetFields {
+		m[f] = r.RelationTargets(f)
+	}
+	currentTargets.Store(&m)
+}
+
+// RelationTargets returns the types the link field may point at, as the
+// relation pages in use declare them, else defaults (CON-006).
+func RelationTargets(field string, defaults ...string) []string {
+	if m := currentTargets.Load(); m != nil && len((*m)[field]) > 0 {
+		return (*m)[field]
+	}
+	return defaults
+}

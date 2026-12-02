@@ -10,6 +10,10 @@
 #   ./dashboard.sh clean    remove what can be rebuilt: container, caches
 #   ./dashboard.sh uv       start the same release with uv instead of Docker,
 #                           in the foreground. Ctrl+C stops it.
+#   ./dashboard.sh check-diagrams
+#                           check that every PlantUML diagram in wiki/ renders,
+#                           with the release's own PlantUML. Exit 1 if one
+#                           does not. Agents run it before a commit.
 #
 # The release is `dashboard_version:` in _system/wiki.yaml, e.g. "0.9.0".
 # `local` builds the image from _system/apps/dashboard/, which only the
@@ -88,6 +92,21 @@ wait_for_dashboard() {
   return 1
 }
 
+# The image of the release this wiki names; `local` builds it from the code here.
+release_image() {
+  local version
+  version="$(wiki_version)"
+  [ -n "$version" ] || die "_system/wiki.yaml names no dashboard release. Run ./dashboard.sh update, or set dashboard_version: yourself."
+  if [ "$version" = "local" ]; then
+    [ -f "$DEV_DIR/Dockerfile" ] || die "dashboard_version: local needs the dashboard code in _system/apps/dashboard/."
+    docker build -q -t "$LOCAL_IMAGE" "$DEV_DIR" >/dev/null
+    echo "$LOCAL_IMAGE"
+  else
+    docker image inspect "$IMAGE_REPO:$version" >/dev/null 2>&1 || docker pull "$IMAGE_REPO:$version" >&2
+    echo "$IMAGE_REPO:$version"
+  fi
+}
+
 cmd="${1:-up}"
 [ -f "$CONFIG" ] || die "This is not a Systems42 wiki: _system/wiki.yaml is missing in $ROOT."
 
@@ -136,6 +155,14 @@ case "$cmd" in
       elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$URL"
       fi
     fi
+    ;;
+  check-diagrams)
+    need_docker
+    image="$(release_image)"
+    # The repository read-only, as for the dashboard. PlantUML runs in its
+    # sandbox, without network (#250).
+    exec docker run --rm --network none --user "$(id -u):$(id -g)" \
+      -v "$ROOT:/repo:ro" "$image" python check_diagrams.py /repo
     ;;
   down)
     need_docker
@@ -246,7 +273,7 @@ case "$cmd" in
       exec "$DEV_DIR/dev.sh" "$@"
     fi
     echo "Unknown command: $cmd" >&2
-    echo "Usage: ./dashboard.sh [up|down|logs|update|clean|uv]" >&2
+    echo "Usage: ./dashboard.sh [up|down|logs|update|clean|uv|check-diagrams]" >&2
     exit 2
     ;;
 esac

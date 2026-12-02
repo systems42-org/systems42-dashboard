@@ -101,8 +101,8 @@ lists the strategy pages, each with its drivers and the decisions it summarises.
 draws where blocks run, from each node's `parent:`, `hosts:` and `connects:`.
 **[Runtime View](/arc42/runtime)** lists the scenarios; each scenario page draws
 its sequence diagram from `steps:` and warns when a step between two blocks has
-no `uses:` edge. A scenario names the functional requirement or activity model it
-carries out in `realizes:`; that page lists it under **Realized by**. **[Crosscutting Concepts](/arc42/concepts)** groups the rules
+no `uses:` edge. A scenario names the functional requirement it carries out in
+`realizes:` (in older wikis also an activity model); that page lists it under **Realized by**. **[Crosscutting Concepts](/arc42/concepts)** groups the rules
 that several blocks or nodes follow.
 
 Every architecture page carries a `state`: **outdated** (historical, no longer

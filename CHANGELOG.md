@@ -15,7 +15,33 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- Dashboard: the content type `diagram` from
+  [meta#102](https://github.com/systems42-org/meta/issues/102). R3
+  Supporting Models lists diagrams, a page shows the diagrams that show it,
+  and a migrated activity model keeps its ACT ID as a diagram. Mermaid
+  diagrams render. PlantUML follows
+  ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
+- Dashboard: PlantUML diagrams render, in the Docker version. The image holds
+  Java and PlantUML 1.2026.10, which runs in a sandbox without file or network
+  access. A diagram page names its diagram type and syntax, and R3 lists
+  both, how many pages each diagram shows, and filters by diagram type. A
+  diagram that does not render shows its error and line. The Go version shows
+  the PlantUML source with a note
+  ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
+- Launcher: `./dashboard.sh check-diagrams` checks that every PlantUML diagram
+  in `wiki/` renders, for agents before a commit
+  ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
+
 ### Changed
+
+- Dashboard: R3 shows the entity diagram because its block lists the
+  `entity-diagram` projection, no longer because it holds activity models.
+  The trace panels take the types a `drivers:` or `realizes:` link may point
+  at from the relation pages. An activity model no longer shows an
+  "addressed by" panel, since rel-drivers never allowed one
+  ([#250](https://github.com/systems42-org/systems42-dashboard/issues/250)).
 
 - Dashboard: the organisation and project sections of req42 (Vision & Goals,
   Resources & Team(s), Roadmap) are green like the rest of Requirements. The

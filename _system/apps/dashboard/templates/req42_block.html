@@ -8,12 +8,13 @@
 {% from "_list.html" import list_attrs, list_controls, list_empty %}
 {% set spec = list_spec(list_type) %}
 {% set quality = type_folder('quality-requirement') in block.folders %}
+{% set diagrams = type_folder('diagram') in block.folders %}
 {% block content %}
 <h1 class="page-h1"><span class="req42-num">{{ block.id }}</span> {{ block.title }} <span class="count-pill">{{ total }}</span></h1>
 {{ maturity_bar(maturity) }}
 <p class="lead">{{ block.title }} — section {{ block.id }}.{% if block.note %} {{ block.note }}{% endif %}</p>
 
-{% if block.role == "activity-model" %}
+{% if "entity-diagram" in block.projections %}
 <p><a href="/entity-diagram">Entity diagram with filters</a></p>
 {% if entity_diagram %}
 <figure class="goals-diagram dm-diagram">
@@ -32,7 +33,7 @@
 {{ context_flow_table(context_flows) }}
 {% endif %}
 
-{% if rows %}{{ list_controls(spec) }}{% endif %}
+{% if rows %}{% if diagrams %}{{ list_controls(spec, kinds=diagram_types, kind_label="Diagram type") }}{% else %}{{ list_controls(spec) }}{% endif %}{% endif %}
 <div class="table-card">
 <table{{ list_attrs(spec) }}>
   <thead>
@@ -42,13 +43,16 @@
       {% if block.folders|length > 1 %}<th class="c-status" data-sort="text" data-key="type">Type</th>{% endif %}
       <th class="c-title" data-sort="text" data-key="title">Title</th>
       {% if quality %}<th class="c-status" data-sort="numeric" data-key="priority">Priority</th>{% endif %}
+      {% if diagrams %}<th class="c-status" data-sort="text" data-key="diagram-type">Diagram type</th>
+      <th class="c-status" data-sort="text" data-key="syntax">Syntax</th>
+      <th class="c-rel" data-sort="numeric" data-sort-first="desc" data-key="shows">Shows</th>{% endif %}
       <th class="c-status" data-sort="numeric" data-key="status">Status</th>
       <th class="c-rel" data-sort="numeric" data-sort-first="desc" data-key="links">Links</th>
     </tr>
   </thead>
   <tbody>
     {% for r in rows %}
-    <tr data-status="{{ r.status }}">
+    <tr data-status="{{ r.status }}"{% if diagrams %} data-kind="{{ r.diagram_type }}"{% endif %}>
       <td class="c-id"><code>{{ r.id }}</code></td>
       {% if block.folders|length > 1 %}<td class="c-status"><span class="badge kind-badge">{{ r.type }}</span></td>{% endif %}
       <td class="c-title" data-sort-value="{{ r.title }}">
@@ -62,6 +66,9 @@
         </dl>{% endif %}
       </td>
       {% if quality %}<td class="c-status" data-sort-value="{{ priority_rank(r.priority) }}">{% if r.priority %}<span class="badge badge-prio">{{ r.priority }}</span>{% endif %}</td>{% endif %}
+      {% if diagrams %}<td class="c-status">{% if r.diagram_type %}<span class="badge kind-badge">{{ r.diagram_type }}</span>{% endif %}</td>
+      <td class="c-status">{{ r.syntax }}</td>
+      <td class="c-rel"><span class="rel-pill">{{ r.shows or 0 }}</span></td>{% endif %}
       <td class="c-status" data-sort-value="{{ status_rank(r.status) }}">{% if r.status %}<span class="status status-{{ r.status }}">{{ r.status }}</span>{% endif %}</td>
       <td class="c-rel"><span class="rel-pill">{{ r.relations }}</span></td>
     </tr>

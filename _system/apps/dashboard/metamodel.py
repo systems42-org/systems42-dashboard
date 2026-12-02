@@ -350,6 +350,21 @@ def field_values(type_name: str, field: str) -> list[str]:
     return []
 
 
+def relation_targets(field: str) -> list[str]:
+    """The types a link field may point at: the `to` of every edge of the
+    relation pages that declare `field:`, in edge order. [] when no relation
+    page declares the field."""
+    out: list[str] = []
+    for rel in _load("relations", "relation"):
+        if str(rel.get("field") or "") != field:
+            continue
+        for e in rel.get("edges") or []:
+            to = str(e.get("to") or "").strip() if isinstance(e, dict) else ""
+            if to and to not in out:
+                out.append(to)
+    return out
+
+
 def lifecycle(type_name: str) -> list[str]:
     """The status values a type's lifecycle allows, or []."""
     meta = _read(METAMODEL_DIR / "meta-metamodel.md") or {}

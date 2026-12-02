@@ -14,6 +14,7 @@ From the repository root:
 ./dashboard.sh logs     # follow logs
 ./dashboard.sh update   # name the newest release in _system/wiki.yaml
 ./dashboard.sh clean    # remove what can be rebuilt: container, caches
+./dashboard.sh check-diagrams   # check that every PlantUML diagram renders
 ```
 
 `dashboard.sh` is the launcher (FR-042), the only dashboard code a wiki holds.
@@ -326,7 +327,7 @@ in-page anchors, decision-record links to `/decisions`, method anchors to
 chips. It is the metamodel of the repository the dashboard runs on
 (`_system/metamodel/`).
 
-## Diagrams (mermaid)
+## Diagrams (mermaid and PlantUML)
 
 The **system-context diagram** is not stored — it is *projected live* from the
 wiki edges (DR-013): `build_context_diagram()` reads each external interface's
@@ -347,6 +348,32 @@ via `templates/_mermaid.html`. The same loader renders any fenced ` ```mermaid `
 block in a page body, so extra diagrams can go straight into the markdown. The
 glossary term network at `/graph/domain-terms` uses the vendored cytoscape bundle
 plus `static/glossary-graph.js`.
+
+**PlantUML** (#250, meta#102). A fenced ` ```plantuml ` block, usually on a
+page of the type `diagram`, renders on the server (`plantuml.py`, hooked into
+`render.render_markdown`). The image holds a headless Java runtime and one
+pinned PlantUML release (the MIT build, checked against its SHA-256 in the
+`Dockerfile`). Each call runs under PlantUML's SANDBOX security profile, which
+refuses `!include` of files and URLs, with a 10 s timeout and a 64 KB limit on
+the source. PlantUML's built-in Smetana layout replaces Graphviz. The page gets
+two images, one per theme (`--dark-mode` for the dark one), as
+`<img src="data:image/svg+xml;base64,…">`: the SVG comes from wiki content,
+and as an image it runs no script and loads nothing. Links inside a PlantUML
+diagram therefore do not work. A rendered diagram stays in memory, keyed by its
+source, theme and the PlantUML jar, up to 32 MB. A diagram that does not render
+shows the error, its line in the diagram, and the source.
+
+PlantUML needs Java, so it renders in the Docker version only. The Go version,
+and the Python version on a machine without Java or without the jar
+(`PLANTUML_JAR`, default `/opt/plantuml/plantuml.jar`), show the source with a
+note. `DASH_PLANTUML=off` turns rendering off; the parity test runs the Python
+version that way.
+
+`./dashboard.sh check-diagrams` runs `check_diagrams.py` in the release's image
+over `wiki/`, without network. It prints `path:line: message` for every PlantUML
+block that does not render and exits 1 if there is one. Agents run it before
+they commit a changed diagram. It counts Mermaid blocks but does not check them:
+Mermaid renders in the browser.
 
 ## Provenance
 
