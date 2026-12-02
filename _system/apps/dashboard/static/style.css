@@ -63,7 +63,7 @@
      the term network keeps its named layers + REST */
   --layer-fr-ink: #86d48e;
   --layer-act-ink: #f0a56a;
-  --layer-dia-ink: #f0a56a;   /* diagram, successor of activity model (meta#102) */
+  --layer-dia-ink: #b5d65a;   /* diagram (meta#102): lime, a hue no other type uses */
   --layer-qr-ink: #e39ad8;
   --layer-con-ink: #cfa37c;
   --layer-ctx-ink: #c5cde0;
@@ -129,7 +129,7 @@
   --layer-rest-ink: #4d5a72;
   --layer-fr-ink: #1f7a46;
   --layer-act-ink: #a85a14;
-  --layer-dia-ink: #a85a14;
+  --layer-dia-ink: #5a7a12;
   --layer-qr-ink: #8c2f7e;
   --layer-con-ink: #7a4e23;
   --layer-ctx-ink: #4a5670;
