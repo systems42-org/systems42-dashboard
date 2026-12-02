@@ -85,7 +85,8 @@ def _page(folder, stem, front, body=""):
 
 
 _page("functional-requirements", "FR-001-order",
-      "id: FR-001\ntype: functional-requirement\ntitle: Order\nstatus: draft\n", "# Order\n")
+      "id: FR-001\ntype: functional-requirement\ntitle: Order\nstatus: draft\n",
+      "# Order\n\n```plantuml\n@startuml\nA -> B\n@enduml\n```\n")
 _page("diagrams", "ACT-001-capture",
       'id: ACT-001\ntype: diagram\ntitle: Capture\nstatus: draft\ndiagram-type: activity\n'
       'syntax: plantuml\nshows: ["[[FR-001-order]]"]\n',
@@ -199,6 +200,18 @@ def test_a_plantuml_block_without_plantuml_shows_its_source_and_a_note():
     assert '<pre><code class="language-plantuml">' in body and "PlantUML diagrams render in the Docker version" in body
 
 
+def test_only_a_diagram_page_draws_plantuml():
+    """A PlantUML block on a page of another type stays a code block: no
+    image, no note, and check-diagrams leaves it alone (#250)."""
+    body = _get("/functional-requirements/FR-001-order")
+    assert '<pre><code class="language-plantuml">' in body, body
+    assert "plantuml-diagram" not in body and "PlantUML diagrams render" not in body, body
+    import check_diagrams  # noqa: E402
+    fr = (_repo / "wiki" / "functional-requirements" / "FR-001-order.md").read_text(encoding="utf-8")
+    act = (_repo / "wiki" / "diagrams" / "ACT-001-capture.md").read_text(encoding="utf-8")
+    assert not check_diagrams.is_diagram(fr) and check_diagrams.is_diagram(act)
+
+
 def test_search_finds_a_word_in_a_diagram():
     """The text of a diagram block is part of the page's searched text, so a
     label in a diagram finds its page."""
@@ -220,5 +233,6 @@ if __name__ == "__main__":
     test_a_diagram_page_names_its_type_and_syntax()
     test_r3_lists_type_syntax_and_shows_with_a_type_filter()
     test_a_plantuml_block_without_plantuml_shows_its_source_and_a_note()
+    test_only_a_diagram_page_draws_plantuml()
     test_search_finds_a_word_in_a_diagram()
     print("OK: diagram type")

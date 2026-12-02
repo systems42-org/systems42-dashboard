@@ -615,6 +615,10 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 	kind := metamodel.Label(folder)
 	body := leadingH1RE.ReplaceAllString(page.Body, "")
 	bodyHTML := render.RenderMarkdown(body, linkCtx)
+	// only a diagram page draws its PlantUML block (#250, pages.py)
+	if metamodel.IsType(folder, "diagram") {
+		bodyHTML = render.RenderPlantUML(bodyHTML)
+	}
 	trace := buildTrace(sn, stem, folder)
 	relations := buildRelationsPanel(sn, stem, traceStems(trace), vocab)
 	crumb, crumbHref := sectionCrumb(cat, folder)

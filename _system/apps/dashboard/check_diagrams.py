@@ -60,6 +60,15 @@ def blocks(text: str, path: Path) -> list[Block]:
     return out
 
 
+_DIAGRAM_TYPE_RE = re.compile(r"\A---\s*\n(?:.*\n)*?type:\s*diagram\s*\n(?:.*\n)*?---\s*\n")
+
+
+def is_diagram(text: str) -> bool:
+    """A page whose frontmatter says `type: diagram`: the only pages the
+    dashboard draws a PlantUML block on (#250)."""
+    return bool(_DIAGRAM_TYPE_RE.match(text))
+
+
 def wiki_pages(repo: Path) -> list[Path]:
     """Every page under REPO/wiki/ that lies inside it: a symlink that leads
     out of the wiki is left out."""
@@ -78,7 +87,8 @@ def check(repo: Path) -> tuple[list[str], int, int]:
         except (OSError, UnicodeDecodeError) as e:
             found.append(Block(page, 1, "unreadable", str(e)))
             continue
-        found.extend(blocks(text, page))
+        if is_diagram(text):
+            found.extend(blocks(text, page))
     puml = [b for b in found if b.language == "plantuml"]
     mermaid = sum(1 for b in found if b.language == "mermaid")
     errors = [f"{b.path.relative_to(repo)}:{b.line}: cannot read the page: {b.source}"

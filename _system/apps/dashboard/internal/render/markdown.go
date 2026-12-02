@@ -296,7 +296,7 @@ func RenderMarkdown(body string, ctx LinkContext) string {
 	if err := mdConverter.Convert([]byte(body), &buf); err != nil {
 		return ""
 	}
-	return RenderPlantUML(SanitizeHTML(WrapTables(buf.String()), false))
+	return SanitizeHTML(WrapTables(buf.String()), false)
 }
 
 // plantumlBlockRE is a fenced ```plantuml block after the sanitizer, as
