@@ -326,7 +326,7 @@ They know nothing about req42; adding arc42 later adds instances, never construc
     <h3 class="mm-h3">Field kinds</h3>
     <p class="mm-small">{% for k in field_kinds %}<code>{{ k }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</p>
     <h3 class="mm-h3">Frameworks</h3>
-    <p class="mm-small">{% for fw in frameworks %}<strong>{{ fw.name }}</strong> ({{ fw.blocks|length }} blocks){% if not loop.last %} · {% endif %}{% endfor %} — {{ n_blocks_in }} of {{ n_blocks }} blocks are captured in wiki folders.</p>
+    <p class="mm-small">{% for fw in frameworks %}<strong id="fw-{{ fw.name }}">{{ fw.name }}</strong> ({{ fw.blocks|length }} blocks){% if not loop.last %} · {% endif %}{% endfor %} — {{ n_blocks_in }} of {{ n_blocks }} blocks are captured in wiki folders.</p>
   </div>
 </div>
 <p class="mm-small">Source: <code>_system/metamodel/</code>, checked by <code>_system/scripts/metamodel-lint.py</code>. Decision: {{ decision_html | safe }}.</p>

@@ -49,7 +49,7 @@ _declare("{id: R3, types: [diagram], scope: in}")
 
 os.environ["REPO_DIR"] = str(_repo)
 for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "DOCS_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
-           "NOTATIONS_DIR"):
+           "STEREOTYPES_DIR"):
     os.environ.pop(_k, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"

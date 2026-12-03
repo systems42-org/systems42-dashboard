@@ -232,9 +232,26 @@ def template_sections(body: str) -> list[dict]:
 def template_path(type_name: str, stereotype: str = "", language: str = "en") -> Path | None:
     """The template of a type, or of one of its stereotypes:
     `template.<type>[.<stereotype>].md` in the first template folder that has
-    it (`template_dirs`), or None."""
+    it (`template_dirs`), or None. The names come from the wiki, so one with a
+    path separator names no template, and a template that resolves outside its
+    folder (a symlink, of the file or of its language folder) is not read."""
+    if any(c in f"{type_name}{stereotype}" for c in "/\\\0"):
+        return None
     name = f"template.{type_name}.{stereotype}.md" if stereotype else f"template.{type_name}.md"
-    return next((d / name for d in template_dirs(language) if (d / name).is_file()), None)
+    for d in template_dirs(language):
+        path = d / name
+        if path.is_file() and _inside(d.parent, path):
+            return path
+    return None
+
+
+def _inside(folder: Path, path: Path) -> bool:
+    """`path` resolves to a file in `folder` (both with symlinks resolved)."""
+    try:
+        root = folder.resolve(strict=True)
+        return root in path.resolve(strict=True).parents
+    except (OSError, RuntimeError):
+        return False
 
 
 def _parse_template(path: Path) -> dict | None:

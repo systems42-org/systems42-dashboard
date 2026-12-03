@@ -1,6 +1,7 @@
 package metamodel
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -255,6 +256,60 @@ func TestBlockWithoutTitleShowsItsID(t *testing.T) {
 	shown("R4")
 	declare("{id: R4, title: \"Helper Models\", types: [activity-model], scope: in}")
 	shown("Helper Models")
+}
+
+// A CRLF template keeps its sections, as Python's universal newlines read it;
+// a template symlinked out of its folder, or a name with a separator, is not read.
+func TestTemplateSectionsCRLFAndContainment(t *testing.T) {
+	root := t.TempDir()
+	mm := filepath.Join(root, "_system", "metamodel")
+	tpl := filepath.Join(root, "_system", "templates", "en")
+	_ = os.MkdirAll(filepath.Join(mm, "stereotypes"), 0o755)
+	_ = os.MkdirAll(tpl, 0o755)
+	page := "---\ntype: metamodel\nconstruct: stereotype\nname: %s\nextends: functional-requirement\nlevels: [a, b]\n---\n"
+	for _, n := range []string{"crlf", "linked"} {
+		_ = os.WriteFile(filepath.Join(mm, "stereotypes", "stereotype.functional-requirement."+n+".md"),
+			[]byte(fmt.Sprintf(page, n)), 0o644)
+	}
+	_ = os.WriteFile(filepath.Join(tpl, "template.functional-requirement.crlf.md"),
+		[]byte("# T\r\n\r\n<!-- levels: a, b -->\r\n## One\r\n\r\n<!-- levels: b -->\r\n**Two.** x\r\n"), 0o644)
+	outside := filepath.Join(t.TempDir(), "secret.md")
+	_ = os.WriteFile(outside, []byte("<!-- levels: a -->\n## Secret\n"), 0o644)
+	if err := os.Symlink(outside, filepath.Join(tpl, "template.functional-requirement.linked.md")); err != nil {
+		t.Fatal(err)
+	}
+	r := NewReader(mm, filepath.Join(root, "custom", "stereotypes"), "")
+	seen := map[string]bool{}
+	for _, n := range r.Stereotypes("en") {
+		secs, _ := n["_sections"].([]map[string]any)
+		seen[StrVal(n["name"])] = true
+		switch StrVal(n["name"]) {
+		case "crlf":
+			if len(secs) != 2 || StrVal(secs[0]["heading"]) != "One" || StrVal(secs[1]["heading"]) != "Two" {
+				t.Fatalf("CRLF sections: %+v", secs)
+			}
+		case "linked":
+			if len(secs) != 0 {
+				t.Fatalf("a symlink out of the folder must not be read: %+v", secs)
+			}
+		}
+	}
+	if !seen["crlf"] || !seen["linked"] {
+		t.Fatalf("both fixture stereotypes must be read, got %v", seen)
+	}
+	if p := r.TemplatePath("functional-requirement", "../../x", "en"); p != "" {
+		t.Fatalf("a name with a separator names no template, got %q", p)
+	}
+	// a language folder symlinked out of the templates folder is not read either
+	away := t.TempDir()
+	_ = os.WriteFile(filepath.Join(away, "template.functional-requirement.crlf.md"),
+		[]byte("<!-- levels: a -->\n## Secret\n"), 0o644)
+	if err := os.Symlink(away, filepath.Join(root, "_system", "templates", "xx")); err != nil {
+		t.Fatal(err)
+	}
+	if p, want := r.TemplatePath("functional-requirement", "crlf", "xx"), filepath.Join(tpl, "template.functional-requirement.crlf.md"); p != want {
+		t.Fatalf("symlinked language folder: got %q, want %q", p, want)
+	}
 }
 
 // A project's own stereotypes live in custom/stereotypes/ (meta DR-044 point

@@ -102,7 +102,7 @@ _page("runtime-scenarios", "RS-001-place-order",
       'realizes: ["[[FR-001-order]]", "[[ACT-001-capture]]"]\n', "# Place an order\n")
 
 for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
-             "NOTATIONS_DIR", "ANCHORS_DIR"):
+             "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)
 os.environ["DASH_STARTUP_GRACE"] = "3600"

@@ -152,6 +152,37 @@ def test_template_language_falls_back_to_english():
         _cfg.write_text("system_name: Stereotypes\n", encoding="utf-8")
 
 
+def test_template_names_and_symlinks_stay_in_the_template_folder():
+    """The names come from the wiki: a separator names no template, and a
+    template symlinked out of its folder is not read."""
+    assert metamodel.template_path(FR, "../../../etc/x") is None
+    assert metamodel.template_path("x/..", "agile") is None
+    outside = Path(tempfile.mkdtemp()) / "secret.md"
+    outside.write_text("<!-- levels: brief -->\n## Secret heading\n", encoding="utf-8")
+    link = _own_templates / "template.functional-requirement.ReportBrief.md"
+    saved = link.read_text(encoding="utf-8")
+    try:
+        link.unlink()
+        link.symlink_to(outside)
+        assert metamodel.template_path(FR, "ReportBrief") is None
+        own = next(n for n in metamodel.type_stereotypes(FR) if n["name"] == "ReportBrief")
+        assert own["_sections"] == [], own["_sections"]
+    finally:
+        link.unlink()
+        link.write_text(saved, encoding="utf-8")
+    # a language folder symlinked out of the templates folder is not read either
+    away = Path(tempfile.mkdtemp())
+    (away / "template.functional-requirement.ReportBrief.md").write_text(
+        "<!-- levels: brief -->\n## Secret heading\n", encoding="utf-8")
+    xx = _own_templates.parent / "xx"
+    try:
+        xx.symlink_to(away, target_is_directory=True)
+        assert metamodel.template_path(FR, "ReportBrief", "xx") == link
+    finally:
+        xx.unlink()
+
+
+
 def test_anchors_name_stereotypes_by_name_alias_and_file():
     anchors = metamodel.anchors(metamodel.load())
     assert anchors["agile"] == f"stereotype-{FR}-agile"
@@ -259,6 +290,7 @@ if __name__ == "__main__":
     test_an_open_type_lists_the_projects_stereotypes()
     test_sections_come_from_the_templates_level_markers()
     test_template_language_falls_back_to_english()
+    test_template_names_and_symlinks_stay_in_the_template_folder()
     test_anchors_name_stereotypes_by_name_alias_and_file()
     test_default_comes_from_the_type_unless_wiki_yaml_names_one()
     test_metamodel_page_shows_levels_fields_and_sections()

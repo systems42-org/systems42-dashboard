@@ -686,15 +686,32 @@ func (r *Reader) TemplatePath(typeName, stereotype, language string) string {
 	if stereotype != "" {
 		name = "template." + typeName + "." + stereotype + ".md"
 	}
-	if strings.ContainsAny(name, "/\\") {
+	if strings.ContainsAny(name, "/\\\x00") {
 		return ""
 	}
 	for _, d := range r.TemplateDirs(language) {
-		if p := filepath.Join(d, name); isFile(p) {
+		if p := filepath.Join(d, name); isFile(p) && resolvesInside(filepath.Dir(d), p) {
 			return p
 		}
 	}
 	return ""
+}
+
+// resolvesInside reports whether path resolves, symlinks included, to a file
+// below folder, so a template symlink cannot lead out of its folder.
+// TemplatePath passes the templates folder, not the language folder, so a
+// symlinked language folder cannot either.
+func resolvesInside(folder, path string) bool {
+	root, err := filepath.EvalSymlinks(folder)
+	if err != nil {
+		return false
+	}
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(root, target)
+	return err == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func parseTemplate(path string) map[string]any {
@@ -702,7 +719,9 @@ func parseTemplate(path string) map[string]any {
 	if err != nil || !utf8.Valid(raw) {
 		return nil
 	}
-	return map[string]any{"sections": TemplateSections(string(raw))}
+	// as Python's universal newlines: a CRLF template keeps its markers
+	text := strings.ReplaceAll(strings.ReplaceAll(string(raw), "\r\n", "\n"), "\r", "\n")
+	return map[string]any{"sections": TemplateSections(text)}
 }
 
 // Stereotypes returns every stereotype (meta DR-044): the shipped ones under

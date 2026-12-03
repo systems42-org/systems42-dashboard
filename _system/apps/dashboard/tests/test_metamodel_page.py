@@ -111,6 +111,12 @@ def test_page_renders_tables_graph_and_examples():
     # without an alias a file name shows the construct's name
     assert '<a class="wl" href="#rel-related">related</a>' in body
     assert ">relation.related</a>" not in body
+    # a framework link by file name has a target on the page
+    assert 'id="fw-commons"' in body
+    with app.app.test_request_context("/metamodel"):
+        import metamodel as _mm
+        link = web.help._mm_wikilinks("[[framework.commons]]", _mm.anchors(_mm.load()))
+    assert link == '<a class="wl" href="#fw-commons">commons</a>', link
     # the graph script and data are on the page
     assert "metamodel-graph.js" in body and 'id="mm-graph-data"' in body
 

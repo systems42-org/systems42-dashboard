@@ -82,7 +82,7 @@ _page("issues", "ISS-001-who",
       'related: ["[[DT-001-customer]]"]')
 
 for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
-             "NOTATIONS_DIR", "ANCHORS_DIR"):
+             "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
