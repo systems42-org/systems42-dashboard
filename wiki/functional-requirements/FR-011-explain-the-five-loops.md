@@ -8,7 +8,7 @@ updated: 2026-12-01
 sources: ["[[SRC-007-show-the-method]]", "[[SRC-008-grilling-session-on-showing-the-method]]", "[[SRC-055-recovery-report-systems42-dashboard]]", "[[SRC-056-closing-round-on-recovery-report]]"]
 related: ["[[ISS-002-define-the-clarify-loop]]", "[[STK-001-readers]]"]
 tags: ["functional-requirement", "method"]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-010-show-the-method]]"]
 priority: Should

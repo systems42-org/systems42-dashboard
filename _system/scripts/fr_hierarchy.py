@@ -35,7 +35,7 @@ def is_active(meta: dict) -> bool:
 def agile_children(pages: dict[str, dict]) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for stem, meta in pages.items():
-        if str(meta.get("notation") or "") == "agile" and is_active(meta):
+        if str(meta.get("stereotype") or "") == "agile" and is_active(meta):
             for parent in parent_stems(meta):
                 out.setdefault(parent, []).append(stem)
     return out

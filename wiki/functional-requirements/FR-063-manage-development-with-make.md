@@ -8,7 +8,7 @@ updated: 2026-11-22
 sources: ["[[SRC-041-managing-development-with-make]]", "[[SRC-042-grilling-session-on-development-with-make]]"]
 related: ["[[STK-012-maintainers]]", "[[STK-010-operators]]", "[[FR-030-numbered-releases]]", "[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-054-a-start-without-a-container-engine]]", "[[FR-055-an-installable-dashboard-app]]", "[[FR-062-the-website-is-built-and-published-from-the-repository]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CC-001-tests-of-the-python-dashboard-are-plain-scripts]]"]
 tags: ["functional-requirement", "product"]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-029-the-dashboard-as-a-product]]"]
 priority: Should

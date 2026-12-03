@@ -8,7 +8,7 @@ updated: 2026-11-19
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-013-people-learning-or-presenting-systems42]]", "[[FR-040-two-views-of-the-same-terms]]", "[[DR-006-interactive-diagrams-are-projected-on-the-server-and-laid-out-in-the-browser]]", "[[QR-001-usable-on-phone-and-tablet]]"]
 tags: [functional-requirement, domain-terms]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[FR-040-two-views-of-the-same-terms]]"]
 priority: Should

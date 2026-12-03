@@ -8,7 +8,7 @@ updated: 2026-11-11
 sources: ["[[SRC-006-grilling-session-on-search]]"]
 related: ["[[FR-003-related-words-from-aliases-and-glossary]]", "[[FR-005-reason-for-every-non-exact-hit]]"]
 tags: ["functional-requirement", "search"]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-001-search-the-wiki]]"]
 priority: Should

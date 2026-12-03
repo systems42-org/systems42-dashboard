@@ -28,21 +28,21 @@ def test_broken_input_is_a_finding_not_a_crash():
     # without frontmatter, no wiki/, no Agile notation, a block declared twice
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for rel in ("_system/metamodel", "_system/anchors", "_templates"):
+        for rel in ("_system/metamodel", "_system/anchors", "_system/templates"):
             shutil.copytree(REPO / rel, root / rel)
-        for rel in (LINT, LINT.with_name("fr_hierarchy.py")):
+        for rel in (LINT, LINT.with_name("fr_hierarchy.py"), LINT.with_name("metamodel.py")):
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / rel, root / rel)
-        (root / "_templates" / "goal.md").write_text("# no frontmatter\n", encoding="utf-8")
-        (root / "_system" / "metamodel" / "notations" / "notation-agile.md").unlink()
-        fw = root / "_system" / "metamodel" / "frameworks" / "fw-commons.md"
+        (root / "_system" / "templates" / "en" / "template.goal.md").write_text("# no frontmatter\n", encoding="utf-8")
+        (root / "_system" / "metamodel" / "stereotypes" / "stereotype.functional-requirement.agile.md").unlink()
+        fw = root / "_system" / "metamodel" / "frameworks" / "framework.commons.md"
         fw.write_text(fw.read_text(encoding="utf-8").replace(
             "blocks:\n", "blocks:\n  - {id: R3, title: Functional Requirements, types: [], scope: in}\n", 1),
             encoding="utf-8")
         r = subprocess.run([sys.executable, str(root / LINT)], capture_output=True, text=True, cwd=root)
     assert r.returncode == 1, r.stdout + r.stderr
     assert "Traceback" not in r.stderr, r.stderr
-    assert "_templates/goal.md has no frontmatter" in r.stdout, r.stdout
+    assert "_system/templates/en/template.goal.md: no frontmatter" in r.stdout, r.stdout
     assert "block R3 is declared by both" in r.stdout, r.stdout
 
 
@@ -50,13 +50,14 @@ def _lint_copy(setup) -> subprocess.CompletedProcess:
     """Run the lint on a copy of the schema plus whatever `setup(root)` adds."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for rel in ("_system/metamodel", "_system/anchors", "_templates"):
+        for rel in ("_system/metamodel", "_system/anchors", "_system/templates"):
             shutil.copytree(REPO / rel, root / rel)
-        for rel in (LINT, LINT.with_name("fr_hierarchy.py")):
+        for rel in (LINT, LINT.with_name("fr_hierarchy.py"), LINT.with_name("metamodel.py")):
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / rel, root / rel)
         (root / "wiki" / "functional-requirements").mkdir(parents=True)
-        (root / "custom" / "notations").mkdir(parents=True)
+        (root / "custom" / "stereotypes").mkdir(parents=True)
+        (root / "custom" / "templates" / "en").mkdir(parents=True)
         setup(root)
         return subprocess.run([sys.executable, str(root / LINT)], capture_output=True, text=True, cwd=root)
 
@@ -66,31 +67,33 @@ def _fr(root: Path, name: str, extra: str) -> None:
         f"---\nid: {name[:6]}\ntype: functional-requirement\ntitle: x\n{extra}---\n", encoding="utf-8")
 
 
-def test_fr_pages_need_notation_level_and_filled_required_fields():
+def test_fr_pages_need_stereotype_level_and_filled_required_fields():
     def setup(root):
-        _fr(root, "FR-001-no-notation", "level: story\n")
+        _fr(root, "FR-001-no-stereotype", "level: story\n")
+        _fr(root, "FR-006-old-notation", "notation: agile\nlevel: story\n")
         _fr(root, "FR-002-empty-actor",
-            "notation: use-case\nlevel: sea\nprimary-actor:\nscope-building-block: \"[[BB-001-x]]\"\n")
-        _fr(root, "FR-003-actor-on-agile", "notation: agile\nlevel: story\nprimary-actor: \"[[STK-001-x]]\"\n")
-        _fr(root, "FR-004-ok", "notation: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
+            "stereotype: use-case\nlevel: sea\nprimary-actor:\nscope-building-block: \"[[BB-001-x]]\"\n")
+        _fr(root, "FR-003-actor-on-agile", "stereotype: agile\nlevel: story\nprimary-actor: \"[[STK-001-x]]\"\n")
+        _fr(root, "FR-004-ok", "stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
                                "scope-building-block: \"[[BB-001-x]]\"\nbuilding-blocks: [\"[[BB-002-y]]\"]\n")
         # `aliases` is an optional universal field: allowed on any page.
-        _fr(root, "FR-005-aliases-ok", "notation: agile\nlevel: story\naliases: [Old title]\n")
+        _fr(root, "FR-005-aliases-ok", "stereotype: agile\nlevel: story\naliases: [Old title]\n")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
     out = r.stdout
-    assert "FR-001-no-notation.md: notation (missing) is not a notation" in out, out
+    assert "FR-001-no-stereotype.md: stereotype (missing) is not a functional-requirement stereotype" in out, out
+    assert "FR-006-old-notation.md: notation is now stereotype (DR-044)" in out, out
     assert "FR-002-empty-actor.md: required field primary-actor is missing or empty" in out, out
     assert "FR-003-actor-on-agile.md: field primary-actor is not declared" in out, out
     assert "FR-004-ok" not in out, out
     assert "FR-005-aliases-ok" not in out, out
 
 
-def test_custom_notation_with_level_scoped_anchors():
-    custom = """---
+def test_custom_stereotype_with_level_scoped_anchors():
+    page = """---
 type: metamodel
-construct: notation
-name: custom-theme-story
+construct: stereotype
+name: theme-story
 title: Theme and story
 extends: functional-requirement
 levels: [theme, story]
@@ -101,7 +104,9 @@ anchors:
   - {name: acceptance-criteria, levels: [epic]}
 ---
 
-# {{title}}
+# Stereotype: theme and story
+"""
+    template = """# {{title}}
 
 <!-- levels: theme, story -->
 ## Story
@@ -111,23 +116,100 @@ anchors:
 """
 
     def setup(root):
-        (root / "custom" / "notations" / "custom-theme-story.md").write_text(custom, encoding="utf-8")
-        _fr(root, "FR-001-story-under-theme", "notation: custom-theme-story\nlevel: story\n")
+        (root / "custom" / "stereotypes" / "stereotype.functional-requirement.theme-story.md").write_text(
+            page, encoding="utf-8")
+        (root / "custom" / "templates" / "en" / "template.functional-requirement.theme-story.md").write_text(
+            template, encoding="utf-8")
+        _fr(root, "FR-001-story-under-theme", "stereotype: theme-story\nlevel: story\n")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
     assert "anchor acceptance-criteria names unknown level epic" in r.stdout, r.stdout
-    assert "body marker names unknown level feature" in r.stdout, r.stdout
+    assert "levels marker names unknown level feature" in r.stdout, r.stdout
     assert "FR-001-story-under-theme" not in r.stdout, r.stdout
 
 
-def test_notations_left_in_the_old_folder_are_flagged():
+def test_a_project_stereotype_needs_its_template():
+    def setup(root):
+        (root / "custom" / "stereotypes" / "stereotype.functional-requirement.shall.md").write_text(
+            "---\ntype: metamodel\nconstruct: stereotype\nname: shall\nextends: functional-requirement\n"
+            "levels: [requirement]\nfields: []\n---\n", encoding="utf-8")
+        (root / "custom" / "stereotypes" / "stereotype.goal.dream.md").write_text(
+            "---\ntype: metamodel\nconstruct: stereotype\nname: dream\nextends: goal\nfields: []\n---\n",
+            encoding="utf-8")
+    r = _lint_copy(setup)
+    assert "template custom/templates/en/template.functional-requirement.shall.md missing" in r.stdout, r.stdout
+    assert "stereotype.goal.dream.md: goal is not open to project stereotypes" in r.stdout, r.stdout
+
+
+def test_templates_hold_only_the_page():
+    """DR-044 points 22 to 27: keys match the fields, `super` only in a
+    stereotype template and before the levels markers, no other comment, no
+    placeholder in the frontmatter or nested in another."""
+    def setup(root):
+        en = root / "_system" / "templates" / "en"
+        p = en / "template.goal.vision.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("tile_claim:\n", "tile_claim:\nslogan:\n")
+                     .replace("**Objectives.**", "<!-- fill this in -->\n{a {nested} placeholder}\n**Objectives.**"),
+                     encoding="utf-8")
+        p = en / "template.constraint.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("category: technical", "category: {one of five}")
+                     + "\n<!-- super -->\n", encoding="utf-8")
+        p = en / "template.functional-requirement.use-case.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\n<!-- super -->\n", encoding="utf-8")
+        (en / "template.functional-requirement.prose.md").unlink()
+    r = _lint_copy(setup)
+    out = r.stdout
+    assert "stereotype.goal.vision.md: fields differ from _system/templates/en/template.goal.vision.md" in out, out
+    assert "template.goal.vision.md: comment other than an assembly marker" in out, out
+    assert "template.goal.vision.md: nested placeholder" in out, out
+    assert "template.constraint.md: placeholder in frontmatter" in out, out
+    assert "template.constraint.md: <!-- super --> belongs only in a stereotype template" in out, out
+    assert "template.functional-requirement.use-case.md: <!-- super --> must stand before the first levels marker" in out, out
+    assert "template _system/templates/en/template.functional-requirement.prose.md missing" in out, out
+
+
+def test_stereotype_declarations_agree():
+    def setup(root):
+        t = root / "_system" / "metamodel" / "types" / "type.domain-term.md"
+        t.write_text(t.read_text(encoding="utf-8").replace("stereotypes: [entity, value-object, sum-type], doc: \"a sum",
+                                                            "stereotypes: [entity, record], doc: \"a sum"), encoding="utf-8")
+        s = root / "_system" / "metamodel" / "stereotypes" / "stereotype.goal.vision.md"
+        s.rename(s.with_name("stereotype.goal.visionary.md"))
+        (root / "_system" / "wiki.yaml").write_text(
+            "default_stereotypes:\n  goal: dream\ndefault_notation: agile\n", encoding="utf-8")
+    r = _lint_copy(setup)
+    out = r.stdout
+    assert "type.domain-term.md: field parent names unknown stereotype record" in out, out
+    assert "stereotype.goal.visionary.md: file name must be stereotype.goal.vision.md" in out, out
+    assert "default_stereotypes.goal dream is not one of its stereotypes" in out, out
+    assert "default_notation is replaced by default_stereotypes" in out, out
+
+
+def test_links_to_old_metamodel_names_are_flagged():
+    def setup(root):
+        (root / "wiki" / "goals").mkdir(parents=True)
+        (root / "wiki" / "goals" / "GOAL-001-v.md").write_text(
+            "---\nid: GOAL-001\ntype: goal\ntitle: v\nstereotype: vision\n---\n\n"
+            "Written as [[notation-use-case|Cockburn use cases]], see `[[rel-goal]]` in code.\n", encoding="utf-8")
+        (root / "wiki" / "goals" / "GOAL-002-o.md").write_text(
+            "---\nid: GOAL-002\ntype: goal\ntitle: o\nstereotype: objective\n---\n\n"
+            "See [the rule](https://github.com/x/y/blob/main/_system/metamodel/rules/rule-fr-traces-to-goal.md).\n",
+            encoding="utf-8")
+    r = _lint_copy(setup)
+    out = r.stdout
+    assert "GOAL-001-v.md: links notation-use-case, now stereotype.functional-requirement.use-case" in out, out
+    assert "rel-goal" not in out, out
+    assert "GOAL-002-o.md: links rule-fr-traces-to-goal, now rule.fr-traces-to-goal" in out, out
+
+
+def test_notations_left_in_an_old_folder_are_flagged():
     def setup(root):
         (root / "_system" / "notations").mkdir()
         (root / "_system" / "notations" / "README.md").write_text("old readme\n", encoding="utf-8")
         (root / "_system" / "notations" / "shall.md").write_text("---\n---\n", encoding="utf-8")
     r = _lint_copy(setup)
     assert r.returncode != 0, r.stdout
-    assert "_system/notations/shall.md: project notations live in custom/notations/" in r.stdout, r.stdout
+    assert "_system/notations/shall.md: notations are stereotypes now (DR-044)" in r.stdout, r.stdout
     assert "README.md" not in r.stdout, r.stdout
 
 
@@ -147,7 +229,7 @@ def test_domain_terms_enforce_the_structure_contract():
 
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
-    for message in ("structured fields require a stereotype",
+    for message in ("DT-001-plain.md: field attributes is not declared by domain-term without a stereotype",
                     "only entities can have identifier attributes",
                     "relationship target must resolve to a structured domain term",
                     "parent must resolve to another domain term with stereotype sum-type",
@@ -156,21 +238,21 @@ def test_domain_terms_enforce_the_structure_contract():
         assert message in r.stdout, r.stdout
 
 
-def test_delivery_states_per_notation_and_strict_timestamps():
+def test_delivery_states_per_stereotype_and_strict_timestamps():
     ok = "delivery-checked: 2026-10-28T10:00:00+01:00\n"
     def setup(root):
-        _fr(root, "FR-001-partial-story", "notation: agile\nlevel: story\ndelivery: partial\n" + ok)
-        _fr(root, "FR-002-partial-use-case", "notation: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
+        _fr(root, "FR-001-partial-story", "stereotype: agile\nlevel: story\ndelivery: partial\n" + ok)
+        _fr(root, "FR-002-partial-use-case", "stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
                                             "scope-building-block: \"[[BB-001-x]]\"\ndelivery: partial\n" + ok)
-        _fr(root, "FR-003-date-only", "notation: agile\nlevel: story\ndelivery: implemented\n"
+        _fr(root, "FR-003-date-only", "stereotype: agile\nlevel: story\ndelivery: implemented\n"
                                      "delivery-checked: 2026-10-28\n")
-        _fr(root, "FR-004-no-zone", "notation: agile\nlevel: story\ndelivery: implemented\n"
+        _fr(root, "FR-004-no-zone", "stereotype: agile\nlevel: story\ndelivery: implemented\n"
                                    "delivery-checked: 2026-10-28T12:00:00\n")
-        _fr(root, "FR-005-epic", "notation: agile\nlevel: epic\ndelivery: implemented\n" + ok)
+        _fr(root, "FR-005-epic", "stereotype: agile\nlevel: epic\ndelivery: implemented\n" + ok)
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
     out = r.stdout
-    assert "FR-001-partial-story.md: delivery partial is not allowed in notation agile" in out, out
+    assert "FR-001-partial-story.md: delivery partial is not allowed in stereotype agile" in out, out
     assert "FR-002-partial-use-case" not in out, out
     assert "FR-003-date-only.md: delivery-checked must be an ISO 8601 timestamp with time and timezone" in out, out
     assert "FR-004-no-zone.md: delivery-checked must be an ISO 8601 timestamp with time and timezone" in out, out
@@ -179,17 +261,17 @@ def test_delivery_states_per_notation_and_strict_timestamps():
 
 def test_use_case_implemented_only_with_its_refining_stories():
     ok = "delivery-checked: 2026-10-28T10:00:00+01:00\n"
-    uc = ("notation: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
+    uc = ("stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
           "scope-building-block: \"[[BB-001-x]]\"\n")
     def setup(root):
         _fr(root, "UC-001-done", uc + "delivery: implemented\n" + ok)
-        _fr(root, "FR-001-story-done", "notation: agile\nlevel: story\nparent: [\"[[UC-001-done]]\"]\n"
+        _fr(root, "FR-001-story-done", "stereotype: agile\nlevel: story\nparent: [\"[[UC-001-done]]\"]\n"
                                       "delivery: implemented\n" + ok)
         _fr(root, "UC-002-claims-done", uc + "delivery: implemented\n" + ok)
-        _fr(root, "FR-002-story-unchecked", "notation: agile\nlevel: story\nparent: [\"[[UC-002-claims-done]]\"]\n")
-        _fr(root, "FR-003-feature-empty", "notation: agile\nlevel: feature\nparent: [\"[[UC-002-claims-done]]\"]\n")
+        _fr(root, "FR-002-story-unchecked", "stereotype: agile\nlevel: story\nparent: [\"[[UC-002-claims-done]]\"]\n")
+        _fr(root, "FR-003-feature-empty", "stereotype: agile\nlevel: feature\nparent: [\"[[UC-002-claims-done]]\"]\n")
         _fr(root, "UC-003-partial", uc + "delivery: partial\n" + ok)
-        _fr(root, "FR-004-story-open", "notation: agile\nlevel: story\nparent: [\"[[UC-003-partial]]\"]\n")
+        _fr(root, "FR-004-story-open", "stereotype: agile\nlevel: story\nparent: [\"[[UC-003-partial]]\"]\n")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
     out = r.stdout
@@ -201,19 +283,19 @@ def test_use_case_implemented_only_with_its_refining_stories():
 
 def test_use_case_delivery_ignores_withdrawn_stories_and_resolves_path_links():
     ok = "delivery-checked: 2026-10-28T10:00:00+01:00\n"
-    uc = ("notation: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
+    uc = ("stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
           "scope-building-block: \"[[BB-001-x]]\"\n")
     def setup(root):
         _fr(root, "UC-001-done", uc + "delivery: implemented\n" + ok)
-        _fr(root, "FR-001-story-done", "notation: agile\nlevel: story\nparent: [\"[[UC-001-done]]\"]\n"
+        _fr(root, "FR-001-story-done", "stereotype: agile\nlevel: story\nparent: [\"[[UC-001-done]]\"]\n"
                                       "delivery: implemented\n" + ok)
-        _fr(root, "FR-002-story-withdrawn", "notation: agile\nlevel: story\nstatus: deprecated\n"
+        _fr(root, "FR-002-story-withdrawn", "stereotype: agile\nlevel: story\nstatus: deprecated\n"
                                           "parent: [\"[[UC-001-done]]\"]\ndelivery: removed\n" + ok)
         _fr(root, "UC-003-live-removed", uc + "delivery: implemented\n" + ok)
-        _fr(root, "FR-004-story-removed-but-valid", "notation: agile\nlevel: story\nstatus: accepted\n"
+        _fr(root, "FR-004-story-removed-but-valid", "stereotype: agile\nlevel: story\nstatus: accepted\n"
                                                     "parent: [\"[[UC-003-live-removed]]\"]\ndelivery: removed\n" + ok)
         _fr(root, "UC-002-pathy", uc + "delivery: implemented\n" + ok)
-        _fr(root, "FR-003-story-unchecked", "notation: agile\nlevel: story\n"
+        _fr(root, "FR-003-story-unchecked", "stereotype: agile\nlevel: story\n"
                                            "parent: [\"[[wiki/functional-requirements/UC-002-pathy|x]]\"]\n")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
@@ -221,18 +303,6 @@ def test_use_case_delivery_ignores_withdrawn_stories_and_resolves_path_links():
     assert "UC-003-live-removed.md: delivery implemented, but refining story FR-004-story-removed-but-valid is removed" in r.stdout, r.stdout
     assert "UC-002-pathy.md: delivery implemented, but refining story FR-003-story-unchecked" in r.stdout, r.stdout
 
-
-if __name__ == "__main__":
-    test_domain_terms_enforce_the_structure_contract()
-    test_metamodel_lint_passes()
-    test_broken_input_is_a_finding_not_a_crash()
-    test_fr_pages_need_notation_level_and_filled_required_fields()
-    test_custom_notation_with_level_scoped_anchors()
-    test_notations_left_in_the_old_folder_are_flagged()
-    test_delivery_states_per_notation_and_strict_timestamps()
-    test_use_case_implemented_only_with_its_refining_stories()
-    test_use_case_delivery_ignores_withdrawn_stories_and_resolves_path_links()
-    print("ALL PASSED")
 
 
 def test_diagram_pages_hold_one_block_in_their_syntax():
@@ -276,12 +346,12 @@ def test_shipped_projections_cite_no_decision_records():
     """Shipped metamodel pages cite no decision records: a derived project has
     its own (systems42-dashboard ISS-003, meta#37)."""
     def setup(root):
-        p = root / "_system" / "metamodel" / "projections" / "proj-goal-tree.md"
+        p = root / "_system" / "metamodel" / "projections" / "projection.goal-tree.md"
         p.write_text(p.read_text(encoding="utf-8").replace(
             "stored: false\n", "stored: false\ndecision: DR-016-goals-content-type\n", 1), encoding="utf-8")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
-    assert "proj-goal-tree.md: shipped metamodel pages cite no decision records" in r.stdout, r.stdout
+    assert "projection.goal-tree.md: shipped metamodel pages cite no decision records" in r.stdout, r.stdout
 
 
 def test_quality_requirements_name_q42_dimensions():
@@ -306,12 +376,78 @@ def test_two_pages_never_share_an_id():
     """ISS-017: parallel branches can take the same number under different
     slugs. Git stays silent, the lint does not."""
     def setup(root):
-        _fr(root, "FR-001-checkout", "notation: agile\nlevel: story\n")
-        _fr(root, "FR-001-living-spec", "notation: agile\nlevel: story\n")
-        _fr(root, "FR-002-ok", "notation: agile\nlevel: story\n")
+        _fr(root, "FR-001-checkout", "stereotype: agile\nlevel: story\n")
+        _fr(root, "FR-001-living-spec", "stereotype: agile\nlevel: story\n")
+        _fr(root, "FR-002-ok", "stereotype: agile\nlevel: story\n")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
     assert ("FR-001-living-spec.md: duplicate ID FR-001, also "
             "wiki/functional-requirements/FR-001-checkout.md") in r.stdout, r.stdout
     assert "FR-002-ok" not in r.stdout, r.stdout
 
+
+
+def test_translations_map_language_codes_to_text():
+    """meta#143: the title in other languages, keyed by ISO 639-1 code."""
+    def setup(root):
+        dt = root / "wiki" / "domain-terms"
+        dt.mkdir(parents=True)
+        head = "---\nid: {id}\ntype: domain-term\ntitle: x\n{extra}---\n"
+        cases = {"DT-001-ok": "translations: {de: Schulungsanbieter, fr: Organisme}\n",
+                 "DT-002-list": "translations: [Schulungsanbieter]\n",
+                 "DT-003-code": "translations: {german: Schulungsanbieter}\n",
+                 "DT-004-empty": "translations: {de: ''}\n",
+                 "DT-005-none": "translations: {}\n"}
+        for i, (stem, extra) in enumerate(cases.items(), 1):
+            (dt / f"{stem}.md").write_text(head.format(id=f"DT-00{i}", extra=extra), encoding="utf-8")
+        _fr(root, "FR-001-ok", "stereotype: agile\nlevel: story\ntranslations: {de: Kasse}\n")
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    assert "DT-002-list.md: translations must map language codes to text" in out, out
+    assert "DT-003-code.md: translations key german is not a two-letter language code" in out, out
+    assert "DT-004-empty.md: translations.de must be non-empty text" in out, out
+    for ok in ("DT-001-ok", "DT-005-none", "FR-001-ok"):
+        assert ok not in out, out
+
+
+def test_a_type_block_and_its_framework_block_agree():
+    def setup(root):
+        t = root / "_system" / "metamodel" / "types" / "type.goal.md"
+        t.write_text(t.read_text(encoding="utf-8").replace("\nblock: R1\n", "\nblock: R2\n"), encoding="utf-8")
+    r = _lint_copy(setup)
+    assert "type.goal.md: block R2, but the framework lists goal under R1" in r.stdout, r.stdout
+
+
+def test_code_in_a_template_is_no_placeholder():
+    def setup(root):
+        t = root / "_system" / "templates" / "en" / "template.constraint.md"
+        t.write_text(t.read_text(encoding="utf-8")
+                     + '\n```json\n{"a": {"b": 1}}\n```\n\nInline `{"x": {"y": 2}}` too, ``{"z": {"w": `3`}}``, and `{"a":\n{"b": 4}}` over two lines.\n',
+                     encoding="utf-8")
+    r = _lint_copy(setup)
+    assert "nested placeholder" not in r.stdout, r.stdout
+
+
+if __name__ == "__main__":
+    test_metamodel_lint_passes()
+    test_broken_input_is_a_finding_not_a_crash()
+    test_fr_pages_need_stereotype_level_and_filled_required_fields()
+    test_custom_stereotype_with_level_scoped_anchors()
+    test_a_project_stereotype_needs_its_template()
+    test_templates_hold_only_the_page()
+    test_stereotype_declarations_agree()
+    test_links_to_old_metamodel_names_are_flagged()
+    test_notations_left_in_an_old_folder_are_flagged()
+    test_domain_terms_enforce_the_structure_contract()
+    test_delivery_states_per_stereotype_and_strict_timestamps()
+    test_use_case_implemented_only_with_its_refining_stories()
+    test_use_case_delivery_ignores_withdrawn_stories_and_resolves_path_links()
+    test_diagram_pages_hold_one_block_in_their_syntax()
+    test_shipped_projections_cite_no_decision_records()
+    test_quality_requirements_name_q42_dimensions()
+    test_two_pages_never_share_an_id()
+    test_translations_map_language_codes_to_text()
+    test_a_type_block_and_its_framework_block_agree()
+    test_code_in_a_template_is_no_placeholder()
+    print("ALL PASSED")

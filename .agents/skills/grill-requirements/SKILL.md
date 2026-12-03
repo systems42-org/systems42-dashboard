@@ -38,7 +38,7 @@ Issues, decision records) is captured **in English.**
 
 ## Orient first
 
-Find the vault root (`AGENTS.md`, `raw/`, `wiki/`, `_templates/`, `_system/`). Read
+Find the vault root (`AGENTS.md`, `raw/`, `wiki/`, `_system/`). Read
 `AGENTS.md` for the schema, skim `_system/index.md` for what already exists, and note the
 `_system/anchors/` standards in play (SMART, PAM, user-story-format, INVEST, MoSCoW).
 The wiki is your source of truth the way a codebase is for the original skill.

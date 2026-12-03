@@ -8,7 +8,7 @@ updated: 2026-11-19
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-008-workshop-participants-and-facilitators]]", "[[STK-023-keyholder]]", "[[FR-046-shared-session-in-a-workshop]]"]
 tags: [functional-requirement, page-frame]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[FR-013-header-and-footer-on-every-page]]"]
 priority: Could

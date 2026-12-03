@@ -16,7 +16,6 @@ baseline:
 target: 10 of 10
 horizon:
 short_title: Source and status
-tile_claim:
 ---
 
 # Source and status on every statement

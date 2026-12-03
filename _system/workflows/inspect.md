@@ -20,8 +20,8 @@ realises loop step 2. Run after a capture, periodically, or on request.
   (kind: contradiction) with both sides quoted; do not pick a winner.
 - **Stale claims** — pages a newer source has superseded. Flag and propose update.
 - **Orphans** — pages with no inbound wikilinks; decide link or deprecate.
-- **Domain terms** — apply [[rule-structure-needs-stereotype]] and
-  [[rule-one-term-per-meaning]]. Ask before changing a term’s classification.
+- **Domain terms** — apply [[rule.structure-needs-stereotype]] and
+  [[rule.one-term-per-meaning]]. Ask before changing a term’s classification.
 - **Missing pages** — concepts referenced but with no page (domain terms used
   but undefined, stakeholders mentioned but not profiled).
 - **Broken links** — wikilinks to nonexistent IDs.
@@ -45,10 +45,12 @@ realises loop step 2. Run after a capture, periodically, or on request.
   the prior delivery value and a new check timestamp are restored.
   When a story that refines a use case is `outdated`, the check also lists the
   use case for a human recheck; it never changes the use case itself.
-- **Notation conformance** — run `python3 _system/scripts/metamodel-lint.py`
-  (known notation and level, declared and filled-in fields). Then compare each
-  FR body with its notation file: every block marked for the page's level is
-  present and filled in, and the notation's anchors for that level hold. For
+- **Stereotype conformance** — run `python3 _system/scripts/metamodel-lint.py`
+  (known stereotype and level, only the fields of the page's type and
+  stereotype, required fields filled in, no template variable left). Then
+  compare each page with its stereotype's template: every block marked for the
+  page's level is present and filled in, no `{…}` placeholder is left, and the
+  stereotype's anchors for that level hold. For
   use cases: every main-flow step that can fail has an extension, and the
   minimal guarantee is stated (FR-024). Missing content is a finding, never a
   rewrite.

@@ -8,7 +8,7 @@ updated: 2026-11-21
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-001-readers]]", "[[FR-017-browse-by-area-and-section]]", "[[FR-036-goal-coverage-matrix]]", "[[DR-006-interactive-diagrams-are-projected-on-the-server-and-laid-out-in-the-browser]]"]
 tags: [functional-requirement, story-map]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 priority: Should

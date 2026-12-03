@@ -8,7 +8,7 @@ updated: 2026-11-19
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-010-operators]]", "[[FR-016-see-whether-the-page-is-still-connected]]", "[[QR-003-works-in-every-current-browser]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]"]
 tags: [functional-requirement, session]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[FR-046-shared-session-in-a-workshop]]"]
 priority: Should

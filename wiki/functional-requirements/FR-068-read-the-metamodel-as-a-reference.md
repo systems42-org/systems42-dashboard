@@ -8,7 +8,7 @@ updated: 2026-11-24
 sources: ["[[SRC-055-recovery-report-systems42-dashboard]]"]
 related: ["[[STK-013-people-learning-or-presenting-systems42]]", "[[STK-001-readers]]", "[[FR-010-show-the-method]]", "[[FR-035-method-terms-lead-to-their-definition]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[BB-001-python-dashboard]]"]
 tags: [functional-requirement, method]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-010-show-the-method]]"]
 building-blocks: ["[[BB-001-python-dashboard]]"]

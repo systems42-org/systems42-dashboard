@@ -16,7 +16,6 @@ baseline:
 target:
 horizon:
 short_title: One way into every wiki
-tile_claim:
 ---
 
 # One way into every Systems42 wiki

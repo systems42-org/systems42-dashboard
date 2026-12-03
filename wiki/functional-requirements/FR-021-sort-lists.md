@@ -8,7 +8,7 @@ updated: 2026-11-24
 sources: ["[[SRC-013-browse-by-area-and-section]]", "[[SRC-014-grilling-session-on-browsing]]", "[[SRC-055-recovery-report-systems42-dashboard]]"]
 related: ["[[FR-022-lists-keep-sort-and-filter-in-their-address]]", "[[STK-001-readers]]", "[[CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse]]"]
 tags: ["functional-requirement", "navigation"]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 priority: Must

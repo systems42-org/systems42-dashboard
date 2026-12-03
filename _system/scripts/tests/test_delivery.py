@@ -20,7 +20,7 @@ PAGE = """---
 id: FR-001
 type: functional-requirement
 title: Ship orders
-notation: agile
+stereotype: agile
 level: story
 delivery: implemented
 delivery-checked: 2026-10-28T10:00:00+01:00
@@ -130,7 +130,7 @@ USE_CASE = """---
 id: UC-001
 type: functional-requirement
 title: Order goods
-notation: use-case
+stereotype: use-case
 level: sea
 delivery: implemented
 delivery-checked: 2026-10-28T10:00:00+01:00
@@ -205,6 +205,26 @@ def test_targeted_check_ignores_unrelated_use_cases():
     _vault(run)
 
 
+def test_the_stereotype_migration_is_no_drift():
+    """DR-044 point 28: a baseline from before migrate-stereotypes is compared
+    as the migration would have rewritten it, for every stereotype; any
+    other change still drifts."""
+    def run(v):
+        page = v.wiki / "FR-001-ship-orders.md"
+        old = PAGE.replace("stereotype: agile", "notation: use-case").replace("level: story", "level: sea") \
+                  .replace("delivery: implemented", "delivery: partial")
+        page.write_text(old, encoding="utf-8")
+        v.commit("delivered before the migration")
+        page.write_text(old.replace("notation: use-case", "stereotype: use-case"), encoding="utf-8")
+        v.commit("migrate-stereotypes")
+        out = v.check("--dry-run")
+        assert out.startswith("OK FR-001"), out
+        page.write_text(page.read_text(encoding="utf-8").replace("shipped.", "shipped today."), encoding="utf-8")
+        out = v.check("--dry-run")
+        assert out.startswith("DRIFT FR-001") and "notation" not in out, out
+    _vault(run)
+
+
 if __name__ == "__main__":
     test_page_added_with_delivery_is_its_own_baseline()
     test_body_lines_that_look_like_delivery_fields_are_content()
@@ -215,4 +235,5 @@ if __name__ == "__main__":
     test_path_qualified_parent_link_still_finds_the_story()
     test_targeted_use_case_check_includes_its_stories()
     test_targeted_check_ignores_unrelated_use_cases()
+    test_the_stereotype_migration_is_no_drift()
     print("ALL PASSED")

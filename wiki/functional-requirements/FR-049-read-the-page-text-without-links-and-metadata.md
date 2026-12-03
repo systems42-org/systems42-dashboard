@@ -8,7 +8,7 @@ updated: 2026-11-19
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-001-readers]]", "[[FR-034-read-a-page-with-its-links]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]"]
 tags: [functional-requirement, page-frame]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[FR-034-read-a-page-with-its-links]]"]
 priority: Should

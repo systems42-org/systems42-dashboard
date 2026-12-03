@@ -64,7 +64,8 @@ If it is unclear, ask. Don't guess from the presence of a directory.
    <target-dir>` (or `make migrate-decisions TARGET=<dir>`) first, have the
    user set each new record's `kind`, review and commit in the target, then
    sync. Likewise it refuses a project whose functional requirements still
-   carry `stereotype:` or that still has `wiki/use-cases/` pages: run
+   carry a level in `stereotype:` (`epic`, `feature`, `story`, and no `level:`)
+   or that still has `wiki/use-cases/` pages: run
    `_system/scripts/new-project.sh migrate-requirements <target-dir>` (or
    `make migrate-requirements TARGET=<dir>`) first, have the user fill in each
    migrated use case's `scope-building-block:`, review and commit, then sync.
@@ -72,18 +73,28 @@ If it is unclear, ask. Don't guess from the presence of a directory.
    `_system/scripts/migrate-domain-terms.py --dry-run <target-dir>`, then run
    `make migrate-domain-terms TARGET=<dir>` with PyYAML installed. Review
    merged pages, rewritten links and ID changes before committing and syncing.
+   Last, it refuses a project from before metamodel 0.5 (DR-044): FR pages
+   with `notation:`, `_templates/`, project notations or `default_notation`.
+   Run `_system/scripts/new-project.sh migrate-stereotypes <target-dir>`
+   (after `migrate-requirements` where that is due). It stops without a
+   change if a file it would delete is uncommitted or ignored by git, or if
+   the project has its own notations (create those as stereotypes by hand,
+   see `custom/stereotypes/README.md`). Review the rewritten pages and links,
+   commit, then sync.
+   A project that keeps its own rules in `AGENTS.md` (language rules, for
+   example) moves them to `custom/conventions.md` first, since sync replaces
+   `AGENTS.md`.
    If a write fails, correct the reported problem and rerun the same command.
    It resumes the saved plan and checks for intervening edits before applying
    each remaining change.
-2. **Warn once** that `sync` overwrites `AGENTS.md`, `CLAUDE.md`, `_templates/`,
+2. **Warn once** that `sync` overwrites `AGENTS.md`, `CLAUDE.md`,
    the product's skills (turning old real `.claude/skills/` folders into links),
    `_system/anchors/`, `_system/workflows/`, `_system/scripts/`,
-   `README.md`, `Makefile`, `dashboard.sh`, `.gitignore` and
-   `_system/README.md` and `_system/writing-style.md` in the target. Of `custom/notations/` only the README is
-   refreshed; the project's own notation files there are never touched. A project from before meta#96 keeps
-   them in `_system/notations/`; `sync` moves them to `custom/notations/` unchanged, and refuses if a name is in both. Skills and docs the project added are
+   `_system/templates/`, `_system/metamodel/`, `Makefile`, `dashboard.sh`, `.gitignore` and
+   `_system/README.md` and `_system/writing-style.md` in the target. Of `custom/stereotypes/` and `custom/templates/`
+   only the READMEs are refreshed; the project's own stereotypes and templates there are never touched. Skills and docs the project added are
    kept; its `wiki/` (decision records included), `raw/`, `wiki.yaml`,
-   and `index.md` are never touched. If the user edited any of the overwritten
+   `index.md`, `README.md`, `CHANGELOG.md` and `custom/conventions.md` are never touched. If the user edited any of the overwritten
    files in the target, those edits are lost — the fix belongs here, then sync.
    The script therefore refuses when a file it would overwrite or delete has
    uncommitted changes in the target, or when it would change any file in a
@@ -117,7 +128,7 @@ a new template or content type should look like. `harvest` is the way back.
    `git apply --3way <patch>`.
 4. **Complete what a patch cannot carry**: `mkdir -p wiki/<type> && touch
    wiki/<type>/.gitkeep` for each new content type, its row in the
-   `AGENTS.md` type table, its `_templates/` file
+   `AGENTS.md` type table, its type page and template
    if the patch did not bring them (the dashboard is changed in systems42-dashboard); re-record each *method* decision among the
    project's decision records here as a `DR-` under the next free number,
    citing the project record it came from (decisions about the project's own
@@ -138,9 +149,14 @@ a new template or content type should look like. `harvest` is the way back.
   spawned project is raw material for *this* wiki: a notes file dropped into
   this repository's `raw/` inbox and captured like any other source.
   `harvest` carries files; sources carry the reasoning.
-- **Project-specific FR notations stay local.** Put definitions in
-  `custom/notations/`; `sync` preserves them, while `harvest` carries only the
-  product README, never project-specific notation files.
+- **A project's own rules for agents stay local.** They go in
+  `custom/conventions.md`, which `AGENTS.md` tells agents to read and which
+  neither `sync` nor `harvest` touches. Never edit a project's `AGENTS.md`
+  for them: the next sync overwrites it.
+- **Project-specific FR stereotypes stay local.** Put them in
+  `custom/stereotypes/` and their templates in `custom/templates/<language>/`;
+  `sync` preserves them, while `harvest` carries only the product READMEs,
+  never project-specific stereotype files.
 - **Never widen the allow-list ad hoc.** It lives at the top of
   `new-project.sh` and is tested by `_system/scripts/test-new-project.sh`.
   Shipping a new path amends the export decision; record it, don't just edit.

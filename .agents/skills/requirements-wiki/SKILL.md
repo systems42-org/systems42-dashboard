@@ -11,7 +11,7 @@ description: >
   coverage", mentions of glossary/ubiquitous language, stakeholders/personas, use
   cases, epics/features/stories, quality requirements, constraints, building blocks, traceability from requirements to architecture. Content types:
   domain term, goal, stakeholder, context, external interface,
-  diagram (PlantUML or Mermaid), functional requirement (notation-specific levels; Agile and
+  diagram (PlantUML or Mermaid), functional requirement (stereotype-specific levels; Agile and
   Cockburn use-case forms), quality requirement, constraint, decision record, building block (arc42
   section 5; `drivers:` traces it to requirements), solution strategy, runtime scenario, deployment node, crosscutting concept (arc42 sections 4, 6, 7, 8), and issue (a first-class meta-type).
 ---
@@ -25,14 +25,14 @@ rather than re-deriving from raw sources on every query.
 ## First: locate the vault and read its schema
 
 1. Find the vault root (the directory containing `AGENTS.md`, `raw/`, `wiki/`,
-   `_templates/`, `_system/`). Walk up from the working directory if needed.
+   `_system/`). Walk up from the working directory if needed.
 2. **Read the vault's `AGENTS.md`** — it is authoritative for structure, content
    types, ID scheme, and conventions. This skill is the procedure; `AGENTS.md` is
    the data-specific schema. If they ever disagree, `AGENTS.md` wins.
 3. Read the relevant procedure in `_system/workflows/` before running it.
 
 If no vault exists and the user wants one, scaffold it: create the layer folders and
-copy the canonical `_templates/` and `_system/anchors/` from an existing vault (or
+copy the canonical `_system/templates/` and `_system/anchors/` from an existing vault (or
 recreate them from `AGENTS.md`'s schema), then write `AGENTS.md`, a `CLAUDE.md`
 that only imports it (`@AGENTS.md`), and `_system/`.
 
@@ -42,7 +42,7 @@ that only imports it (`@AGENTS.md`), and `_system/`.
   stories via [[user-story-format]] + [[INVEST]], priorities via [[MoSCoW]].
   Enforcement is advisory — flag misfits as Issues, don't block or rewrite.
 - One file per unit, ID `TYPE-NNN`, filename `TYPE-NNN-kebab-title.md`, frontmatter
-  from the matching `_templates/` file. IDs are stable, never reused.
+  with `python3 _system/scripts/new-page.py`, never by hand. IDs are stable, never reused.
 - Cross-reference with Obsidian wikilinks `[[FEAT-002-checkout]]` — never bare prose.
 - Link every derived claim to its source in `sources:`.
 - **Never silently resolve a contradiction or judgment call.** Raise an `ISS-NNN`

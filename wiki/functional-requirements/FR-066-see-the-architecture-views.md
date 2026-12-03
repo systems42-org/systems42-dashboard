@@ -8,7 +8,7 @@ updated: 2026-11-24
 sources: ["[[SRC-055-recovery-report-systems42-dashboard]]"]
 related: ["[[STK-001-readers]]", "[[STK-012-maintainers]]", "[[CTX-001-systems42-dashboard-context]]", "[[BB-001-python-dashboard]]", "[[FR-047-see-the-requirements-as-a-story-map]]"]
 tags: [functional-requirement, architecture]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 building-blocks: ["[[BB-001-python-dashboard]]"]

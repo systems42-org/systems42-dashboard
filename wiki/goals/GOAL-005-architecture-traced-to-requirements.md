@@ -16,7 +16,6 @@ baseline:
 target: "100 %"
 horizon:
 short_title: Traced architecture
-tile_claim:
 ---
 
 # Architecture and decisions traced to requirements

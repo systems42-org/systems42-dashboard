@@ -32,11 +32,11 @@ source of intent; the implementation PR records the plan and evidence.
    alone does not prove each criterion. Check prose,
    templates, workflows and other deliverables as deliberately as code.
 6. **Record delivery.** Directly implementable pages may carry `delivery` and
-   `delivery-checked`: those whose `level:` is in their notation's
+   `delivery-checked`: those whose `level:` is in their stereotype's
    `implementable_levels` (Agile `story`, use-case `sea`/`fish`, EARS and prose
    `requirement`; the lint enforces it). Omit both fields on other levels, such
    as epics and features, and derive their progress from children. The values
-   allowed are the notation's `delivery_states`. An Agile story is
+   allowed are the stereotype's `delivery_states`. An Agile story is
    `implemented` when all acceptance criteria pass, or when none fails and the
    human explicitly accepts the `not verified` ones, for example criteria that
    are hard to measure. Name those criteria in the PR. A single `fail` rules

@@ -8,7 +8,7 @@ updated: 2026-11-24
 sources: ["[[SRC-055-recovery-report-systems42-dashboard]]"]
 related: ["[[STK-001-readers]]", "[[BB-001-python-dashboard]]", "[[FR-017-browse-by-area-and-section]]"]
 tags: [functional-requirement]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 building-blocks: ["[[BB-001-python-dashboard]]"]

@@ -72,4 +72,4 @@ Chosen option: **3, Q42 dimensions**, because Q42 allows several dimensions on o
 
 ## More Information
 
-The change touches `_templates/quality-requirement.md`, `_system/metamodel/types/type-quality-requirement.md`, the Q42 and req42 anchors, `AGENTS.md`, `docs/req42/README.md` and the dashboard's quality list. Recorded in `CHANGELOG.md`.
+The change touches `_system/templates/en/template.quality-requirement.md`, `_system/metamodel/types/type.quality-requirement.md`, the Q42 and req42 anchors, `AGENTS.md`, `docs/req42/README.md` and the dashboard's quality list. Recorded in `CHANGELOG.md`.

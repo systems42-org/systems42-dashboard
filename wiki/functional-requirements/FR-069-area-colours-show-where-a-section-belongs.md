@@ -8,7 +8,7 @@ updated: 2026-12-01
 sources: ["[[SRC-057-github-issue-232-area-and-section-colours]]", "[[SRC-058-grilling-session-on-area-colours]]", "[[SRC-059-dropping-the-mac-native-app]]", "[[SRC-060-github-issue-242-colour-legibility-check]]"]
 related: ["[[STK-001-readers]]", "[[DT-005-area]]", "[[DT-006-section]]", "[[FR-044-sections-come-from-the-repositorys-metamodel]]", "[[ISS-012-is-the-organisation-colour-still-needed]]"]
 tags: ["functional-requirement", "navigation"]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[FR-020-know-where-you-are]]"]
 building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]

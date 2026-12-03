@@ -16,7 +16,6 @@ baseline:
 target:
 horizon:
 short_title: Show the method
-tile_claim:
 ---
 
 # Show what Systems42 can do

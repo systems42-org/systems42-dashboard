@@ -10,17 +10,19 @@
 #   _system/scripts/new-project.sh migrate-decisions <target-dir>
 #   _system/scripts/new-project.sh migrate-requirements <target-dir>
 #   _system/scripts/new-project.sh migrate-domain-terms <target-dir>
+#   _system/scripts/new-project.sh migrate-stereotypes <target-dir>
 #
 # `new`  copies the PRODUCT paths (schema, templates, anchors, workflows,
 #        skills, dashboard, docs) into an empty <target-dir>, resets the
-#        project files (wiki/, raw/, wiki.yaml, index.md), and makes
-#        an initial git commit.
+#        project files (wiki/, raw/, wiki.yaml, index.md), starts the
+#        project's own README.md (a copy of this one) and CHANGELOG.md (empty),
+#        and makes an initial git commit.
 # `sync` re-copies the product paths into an existing project so that method
 #        fixes made here flow forward. It never touches wiki/, raw/, wiki.yaml,
-#        index.md, nor an older project's log.md (decision records are wiki content, so they never
+#        index.md, README.md, CHANGELOG.md, nor an older project's log.md (decision records are wiki content, so they never
 #        travel either way), and keeps skills and docs the project added.
-#        A project's own notations stay in custom/notations/; an older
-#        project's _system/notations/ moves there, unchanged.
+#        A project's own stereotypes stay in custom/stereotypes/ and
+#        custom/templates/.
 #        It overwrites (and, in the mirrored folders, deletes) the project's
 #        product files, so it refuses when a file it would change has
 #        uncommitted changes or is ignored by git (inside a submodule too), or
@@ -44,6 +46,13 @@
 #        becomes `notation: agile` + `level:`, and wiki/use-cases/ pages move
 #        into wiki/functional-requirements/ in use-case notation, IDs kept.
 #        Uncommitted, for review. `sync` refuses a project that still needs it.
+# `migrate-stereotypes` upgrades a project to types and stereotypes (DR-044,
+#        metamodel 0.5): `notation:` becomes `stereotype:`, `default_notation` becomes
+#        `default_stereotypes`, links to old metamodel names are rewritten,
+#        and `_templates/` and the old files go. It stops before deleting a
+#        file git could not bring back, and at a project's own notations,
+#        which no project had. Uncommitted, for review. `sync` refuses a
+#        project that still needs it.
 #
 # Run it from the project you want to copy FROM: every Systems42 instance
 # carries this script, so a customised wiki can spawn another in its image.
@@ -54,16 +63,16 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_ROOT="$(cd "$HERE/../.." && pwd)"
 
 # --- the product allow-list ---------------------------------------------------
-# Single files, copied as-is. custom/notations/ itself belongs to the project
-# (its own requirement notations, FR-023): only the README there is product,
-# so the folder is neither mirrored, merged nor harvested. Projects from before
-# meta#96 kept them in _system/notations/; sync moves them (migrate_notations).
-PRODUCT_FILES=(AGENTS.md CLAUDE.md README.md CHANGELOG.md Makefile dashboard.sh .gitignore _system/README.md _system/writing-style.md
-               custom/notations/README.md)
-OLD_NOTATIONS=_system/notations
-NOTATIONS=custom/notations
+# Single files, copied as-is. custom/stereotypes/ and custom/templates/
+# belong to the project (its own stereotypes, FR-023, DR-044): only the READMEs
+# there are product, so the folders are neither mirrored, merged nor harvested.
+PRODUCT_FILES=(AGENTS.md CLAUDE.md Makefile dashboard.sh .gitignore _system/README.md _system/writing-style.md
+               custom/stereotypes/README.md custom/templates/README.md)
+# README.md and CHANGELOG.md belong to the project from its first commit on
+# (meta#141): `new` copies this README as a start and writes a fresh
+# changelog; `sync` and `harvest` never touch either.
 # Directories owned entirely by the product: mirrored, stale files removed on sync.
-PRODUCT_DIRS_MIRROR=(_templates _system/anchors _system/metamodel _system/workflows _system/scripts raw/examples)
+PRODUCT_DIRS_MIRROR=(_system/templates _system/anchors _system/metamodel _system/workflows _system/scripts raw/examples)
 # Directories the product ships but a project may add to: merged, nothing removed.
 # .obsidian carries the vault settings the guide relies on (excluded files, themes);
 # workspace.json is gitignored and never travels. Skills live in .agents/skills;
@@ -322,9 +331,25 @@ system_name: "$name"  # the system whose requirements this vault holds
 tagline: "$tagline"  # one line, shown under the name in the dashboard hero
 # about: docs/<folder>/README.md  # optional: a page under docs/ shown at /about (hero mark + link)
 # about_label: ""                  # optional: link text and page title; empty → "About <system_name>"
-# default_notation: agile          # optional: notation for new functional requirements (FR-004); empty → agile
+# default_stereotypes: {functional-requirement: agile}  # optional: the stereotype new pages get, per type (FR-004)
+# language: en                     # optional: the language of the templates in _system/templates/; empty → en
 # brand: brand/                    # optional: a folder with this wiki's marks, favicon and intro; empty → systems42
 dashboard_version: "$version"  # the dashboard release this wiki runs; \`./dashboard.sh update\` names the newest
+EOF
+}
+
+write_changelog() {  # write_changelog <target> <name> <ref>
+  cat > "$1/CHANGELOG.md" <<EOF
+# Changelog
+
+What changed in the $2 requirements wiki: its conventions, its setup and each
+sync of the method. Changes to requirements are in the git history.
+Changes to the method itself are in the changelog of the Systems42 repository
+this wiki was created from ($3).
+
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
 EOF
 }
 
@@ -373,9 +398,12 @@ cmd_new() {
   if git -C "$SRC_ROOT" rev-parse --short HEAD >/dev/null 2>&1; then
     ref="$(basename "$SRC_ROOT") @ $(git -C "$SRC_ROOT" rev-parse --short HEAD)"
   fi
+  rsync -a "$SRC_ROOT/README.md" "$target/README.md"
+  write_changelog "$target" "$name" "$ref"
   write_wiki_yaml "$target" "$name" "$tagline"
   write_dashboard_yaml "$target"
   write_index "$target"
+  ensure_about "$target"
 
   if [ "$do_git" -eq 1 ]; then
     if [ ! -d "$target/.git" ]; then git -C "$target" init -q; fi
@@ -457,17 +485,10 @@ efficient, usable, safe, secure, suitable, operable (see _system/anchors/q42.md 
 https://quality.arc42.org for which dimensions an ISO characteristic belongs to). Then commit
 and sync again."
   fi
-  if [ -L "$target/_system" ] || [ -L "$target/$OLD_NOTATIONS" ]; then
-    die "sync: $target/$OLD_NOTATIONS is a symbolic link (or sits below one). sync moves the project's
-notations out of it to $NOTATIONS/ and would change the folder it points to.
-Replace the link with a real folder (or move the notations to $NOTATIONS/ yourself), commit, and sync again."
-  fi
-  local clash
-  clash="$(notation_clashes "$target")"
-  if [ -n "$clash" ]; then
-    die "sync: $target has these notations both in $OLD_NOTATIONS/ and in $NOTATIONS/:
-$(printf '%s\n' "$clash" | sed 's/^/  /')
-Keep one copy of each (in $NOTATIONS/), commit, and sync again."
+  if ! legacy="$(python3 "$HERE/migrate-stereotypes.py" --check "$target")"; then
+    die "sync: $target still uses notations and the metamodel layout from before metamodel 0.5 (DR-044):
+$legacy
+Migrate it first:  $0 migrate-stereotypes \"$target\"   (then review, commit, and sync again)"
   fi
 
   # sync overwrites the project's copies of the product files and deletes
@@ -479,10 +500,7 @@ Keep one copy of each (in $NOTATIONS/), commit, and sync again."
   # could not restore them either.
   if [ "$force" -eq 0 ]; then
     local touched dirty at_risk rc=0
-    # The old notations README goes in the move to custom/notations/ (below).
-    touched="$({ changed_paths "$target" || exit 1
-                 if [ -f "$target/$OLD_NOTATIONS/README.md" ]; then echo "$OLD_NOTATIONS/README.md"; fi; } \
-               | LC_ALL=C sort -u)" \
+    touched="$({ changed_paths "$target" || exit 1; } | LC_ALL=C sort -u)" \
       || die "sync: could not work out which files sync would change in $target"
     dirty="$(dirty_paths "$target")" || rc=$?
     if [ "$rc" -eq 2 ]; then
@@ -511,47 +529,28 @@ or run again with --force to overwrite them."
   fi
 
   echo "Syncing product files from $SRC_ROOT into $target"
-  migrate_notations "$target"
   copy_product "$target" mirror
   ensure_type_folders "$target"
   retire_type_folders "$target"
+  ensure_about "$target"
   echo
   echo "Done. Review with: git -C \"$target\" status"
 }
 
-# A project from before meta#96 keeps its own notations in _system/notations/.
-# They move, unchanged, to custom/notations/; the old README is product and goes.
-old_notations() {  # <target>: every entry of the old notations folder, NUL-separated (any name)
-  find "$1/$OLD_NOTATIONS" -mindepth 1 -maxdepth 1 -print0
-}
-
-notation_clashes() {  # <target>: names in both the old and the new notations folder
-  local t="$1" f name
-  [ -d "$t/$OLD_NOTATIONS" ] && [ -d "$t/$NOTATIONS" ] || return 0
-  while IFS= read -r -d '' f; do
-    name="${f##*/}"   # not $(basename): that would drop a trailing newline of the name
-    case "$name" in README.md|.gitkeep) continue ;; esac
-    # -L too: a dangling link there would be silently replaced
-    if [ -e "$t/$NOTATIONS/$name" ] || [ -L "$t/$NOTATIONS/$name" ]; then printf -- '- %s\n' "$name"; fi   # never empty, whatever the name
-  done < <(old_notations "$t")
-}
-
-migrate_notations() {  # <target>
-  local t="$1" f moved=0
-  [ -d "$t/$OLD_NOTATIONS" ] || return 0
-  mkdir -p "$t/$NOTATIONS"
-  while IFS= read -r -d '' f; do
-    case "${f##*/}" in README.md|.gitkeep) rm -f "$f"; continue ;; esac
-    mv "$f" "$t/$NOTATIONS/"
-    moved=$((moved + 1))
-  done < <(old_notations "$t")
-  rmdir "$t/$OLD_NOTATIONS"
-  echo "  moved $moved project notation(s) from $OLD_NOTATIONS/ to $NOTATIONS/ (meta#96)"
+# The attribution of the method (CC BY-SA 4.0, as arc42's "About arc42"): a
+# project gets ABOUT-SYSTEMS42.md once. It is no product file, so sync adds it
+# when it is missing and never overwrites what the project made of it.
+ensure_about() {  # ensure_about <target>
+  local about=ABOUT-SYSTEMS42.md
+  if [ -f "$SRC_ROOT/$about" ] && [ ! -e "$1/$about" ]; then
+    cp "$SRC_ROOT/$about" "$1/$about"
+    echo "  added $about (the method's licence and attribution)"
+  fi
 }
 
 ensure_type_folders() {  # <target>: every content type's wiki folder exists (a new type added since)
   local f folder
-  for f in "$1"/_system/metamodel/types/type-*.md; do
+  for f in "$1"/_system/metamodel/types/type.*.md; do
     folder="$(sed -n 's/^folder: *//p' "$f" | head -1)"
     [ -n "$folder" ] && [ ! -d "$1/$folder" ] || continue
     mkdir -p "$1/$folder" && touch "$1/$folder/.gitkeep"
@@ -663,7 +662,7 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
     echo
     echo "wiki/ folders the project has and this repository lacks (new content types?):"
     for n in "${folders[@]}"; do
-      echo "  wiki/$n/   →  mkdir -p wiki/$n && touch wiki/$n/.gitkeep   (plus its _templates/ file, AGENTS.md row, catalog entry)"
+      echo "  wiki/$n/   →  mkdir -p wiki/$n && touch wiki/$n/.gitkeep   (plus its type page and template, AGENTS.md row, catalog entry)"
     done
   fi
   if [ "${#drs[@]}" -gt 0 ]; then
@@ -709,6 +708,16 @@ cmd_migrate_domain_terms() {
   python3 "$HERE/migrate-domain-terms.py" "$target"
 }
 
+cmd_migrate_stereotypes() {  # migrate-stereotypes <target-dir>
+  local target="${1:-}"
+  [ -n "$target" ] || die "migrate-stereotypes: missing <target-dir>"
+  [ -f "$target/_system/wiki.yaml" ] || die "migrate-stereotypes: $target is not a Systems42 project (no _system/wiki.yaml)"
+  target="$(cd "$target" && pwd)"
+  [ "$target" != "$SRC_ROOT" ] || die "migrate-stereotypes: target is this project"
+  command -v python3 >/dev/null || die "migrate-stereotypes: python3 is required"
+  python3 "$HERE/migrate-stereotypes.py" "$target"
+}
+
 case "${1:-}" in
   new)     shift; cmd_new "$@" ;;
   sync)    shift; cmd_sync "$@" ;;
@@ -716,6 +725,7 @@ case "${1:-}" in
   migrate-decisions) shift; cmd_migrate_decisions "$@" ;;
   migrate-requirements) shift; cmd_migrate_requirements "$@" ;;
   migrate-domain-terms) shift; cmd_migrate_domain_terms "$@" ;;
+  migrate-stereotypes) shift; cmd_migrate_stereotypes "$@" ;;
   -h|--help|"") usage ;;
-  *) die "unknown command: $1 (expected new|sync|harvest|migrate-decisions|migrate-requirements|migrate-domain-terms)" ;;
+  *) die "unknown command: $1 (expected new|sync|harvest|migrate-decisions|migrate-requirements|migrate-domain-terms|migrate-stereotypes)" ;;
 esac
