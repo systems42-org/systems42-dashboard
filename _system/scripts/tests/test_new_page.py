@@ -124,10 +124,26 @@ def test_a_project_default_applies_to_an_optional_stereotype():
         assert not yaml.safe_load(mm.split(r.stdout)[0]).get("stereotype"), r.stdout
 
 
+def test_a_template_the_language_lacks_falls_back_to_english():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for rel in ("_system/metamodel", "_system/templates"):
+            shutil.copytree(REPO / rel, root / rel)
+        de = root / "_system" / "templates" / "de"
+        de.mkdir()
+        shutil.copy(REPO / "_system/templates/en/template.functional-requirement.md", de)
+        (root / "_system" / "wiki.yaml").write_text("language: de\n", encoding="utf-8")
+        r = new_page("functional-requirement", "--title", "x", "--id", "FR-999", "--stdout",
+                     "--stereotype", "agile", "--level", "story", root=root)
+        assert r.returncode == 0, r.stderr
+        assert "Acceptance criteria" in r.stdout, r.stdout
+
+
 if __name__ == "__main__":
     test_every_combination_assembles()
     test_level_blocks_follow_the_level()
     test_titles_round_trip_through_yaml()
     test_an_explicit_id_is_checked()
     test_a_project_default_applies_to_an_optional_stereotype()
+    test_a_template_the_language_lacks_falls_back_to_english()
     print("ALL PASSED")

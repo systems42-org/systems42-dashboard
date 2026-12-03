@@ -226,7 +226,9 @@ class Metamodel:
 
     def template_dirs(self, language: str | None = None) -> list[Path]:
         lang = language or self.language
-        return [self.root / "_system" / "templates" / lang, self.root / "custom" / "templates" / lang]
+        # English is the fallback for a template the language lacks, as in the dashboard.
+        return [self.root / base / "templates" / code for code in dict.fromkeys([lang, "en"])
+                for base in ("_system", "custom")]
 
     def template(self, type_name: str, stereotype: str = "", language: str | None = None) -> Path | None:
         name = f"template.{type_name}.{stereotype}.md" if stereotype else f"template.{type_name}.md"
