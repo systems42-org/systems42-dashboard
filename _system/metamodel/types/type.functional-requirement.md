@@ -6,17 +6,15 @@ aliases: [type-functional-requirement, FR]
 prefix: FR
 folder: wiki/functional-requirements
 label: Functional requirement
-label_de: Funktionale Anforderung
-block: R2
+translations: {de: Funktionale Anforderung}
 lifecycle: content
 default-stereotype: agile
 stereotypes-open: true
-naming: "Defined by the stereotype; Agile defaults to epic/feature nouns and story verbs; Cockburn use cases express actor goals"
 fields:
   - {name: stereotype, kind: enum, values: [agile, use-case, ears, prose], required: true, doc: "writing form and level vocabulary. The product stereotypes; on this open type a project stereotype under custom/stereotypes/ is valid too. An explicit choice, else default_stereotypes.functional-requirement in wiki.yaml, else default-stereotype"}
   - {name: level, kind: scalar, required: true, doc: "one of the stereotype's levels; independent of graph depth"}
   - {name: parent, kind: link-list, relation: parent, doc: "coarser item(s); several allowed, so the hierarchy is a graph"}
-  - {name: building-blocks, kind: link-list, relation: concerns, doc: "building blocks this requirement concerns; assignment, set at capture (FR-005)"}
+  - {name: building-blocks, kind: link-list, relation: concerns, doc: "building blocks this requirement concerns; assignment, set at capture"}
   - {name: priority, kind: enum, values: [Must, Should, Could, "Won't"], doc: "MoSCoW"}
   - {name: release, kind: scalar, doc: "release/milestone tag; `unscheduled` = not planned"}
   - {name: lane, kind: enum, values: [backbone, platform, display], doc: "story-map lane"}
@@ -25,7 +23,6 @@ fields:
   - {name: delivery, kind: enum, values: [partial, implemented, outdated, removed], doc: "optional implementation state on directly implementable levels; absent means no delivery record"}
   - {name: delivery-checked, kind: timestamp, doc: "optional ISO 8601 check timestamp; Git derives the implementation baseline from the commit that changes either delivery field"}
 anchors: [MoSCoW, req42]
-projections: [story-map, backlog-ranking, goal-coverage]
 ---
 
 # Type: functional requirement
@@ -59,7 +56,8 @@ values of `stereotype:` next to the product's.
 
 ## Writing a page
 
+- Title: see the stereotype's page.
 - `parent:` is a graph and may skip levels.
 - Title language: the wiki's ubiquitous language (AGENTS.md).
 - Leave `delivery` and `delivery-checked` blank: only an Implement run sets
-  them, and only on levels the stereotype lists in `implementable_levels`.
+  them, and only on levels the stereotype lists in `implementable-levels`.

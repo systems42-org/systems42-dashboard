@@ -29,23 +29,23 @@ shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
     "---\nid: ACT-001\ntype: diagram\ntitle: Order\nstatus: draft\nrelated: []\n---\n\n# Order\n",
     encoding="utf-8")
 
-# R3 is the block the type diagram names (`block: R3`).
+# R3 is the section whose `types` lists the type diagram.
 _FW = _mm / "frameworks" / "framework.req42.md"
 _R3 = re.compile(r"^  - \{id: R3,.*\}\n", re.MULTILINE)
 _ORIGINAL = _FW.read_text(encoding="utf-8")
 assert _R3.search(_ORIGINAL), "framework.req42.md declares no block R3"
-assert "block: R3\n" in (_mm / "types" / "type.diagram.md").read_text(encoding="utf-8")
+assert "types: [diagram]" in _R3.search(_ORIGINAL).group(0)
 
 
 def _declare(r3: str) -> None:
     """Write the framework with `r3` as its block R3, followed by a block
     without an ID and a block entry that is plain text."""
     _FW.write_text(_R3.sub(lambda m: f"  - {r3}\n"
-                           '  - {number: "98", title: "Block without an ID", types: [], scope: in}\n'
+                           '  - {number: "98", title: "Block without an ID", types: [diagram]}\n'
                            "  - a block that is plain text\n", _ORIGINAL, count=1), encoding="utf-8")
 
 
-_declare("{id: R3, types: [diagram], scope: in}")
+_declare("{id: R3, types: [diagram]}")
 
 os.environ["REPO_DIR"] = str(_repo)
 for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "DOCS_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
@@ -113,11 +113,11 @@ def test_blocks_without_an_id_or_as_plain_text_are_left_out():
         assert "Block without an ID" not in _get(route), route
     # the count on /metamodel is of the blocks that are shown
     n_in = sum(1 for b in loaded if b.get("scope") == "in")
-    assert f"{n_in} of {len(loaded)} blocks are captured" in _get("/metamodel")
+    assert f"{n_in} of {len(loaded)} sections are captured" in _get("/metamodel")
 
 
 def test_a_title_shows_in_both_views():
-    _declare('{id: R3, title: "Helper Models", types: [diagram], scope: in}')
+    _declare('{id: R3, title: "Helper Models", types: [diagram]}')
     _shown("Helper Models")
 
 

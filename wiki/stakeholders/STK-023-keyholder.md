@@ -15,7 +15,7 @@ interest: medium
 provides: ["visibility settings", "end session"]
 receives: ["wiki pages", "diagrams", "open issues"]
 nature: person
-context_role: Keyholder
+context-role: Keyholder
 ---
 
 # Keyholder

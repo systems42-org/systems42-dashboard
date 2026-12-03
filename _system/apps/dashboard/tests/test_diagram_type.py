@@ -19,16 +19,15 @@ REPO = Path(__file__).resolve().parents[4]
 
 # meta#102: R3 holds diagrams and keeps the entity-diagram projection
 R3 = ('  - {id: R3, number: "05", title: "Supporting Models", types: [diagram], '
-      'projections: [entity-diagram], scope: in}\n')
+      'projections: [entity-diagram]}\n')
 TYPE_DIAGRAM = """---
 type: metamodel
 construct: type
 name: diagram
 prefix: DIA
-old_prefixes: [ACT]
+old-prefixes: [ACT]
 folder: wiki/diagrams
 label: Diagram
-block: R3
 lifecycle: content
 fields:
   - {name: diagram-type, kind: enum, values: [activity, state, sequence, class, component, flowchart, mindmap, other]}

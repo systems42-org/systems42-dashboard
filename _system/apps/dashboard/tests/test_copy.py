@@ -43,7 +43,6 @@ sources: []
 related: []
 tags: [goal]
 stereotype: vision
-tile_claim: "Every piece accounted for."
 ---
 
 # A vision without objectives

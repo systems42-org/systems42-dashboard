@@ -7,8 +7,6 @@ field: raised-by
 direction: directed
 semantics: origin
 inverse: raised
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: issue, to: stakeholder, cardinality: "0..1", note: "or the literal `agent` — the one field that is link-or-literal"}
 ---

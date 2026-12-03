@@ -6,10 +6,8 @@ aliases: [type-deployment-node, DN]
 prefix: DN
 folder: wiki/deployment-nodes
 label: Deployment node
-label_de: Infrastrukturelement
-block: A3
+translations: {de: Infrastrukturelement}
 lifecycle: content
-naming: "the node's name as the operators say it"
 fields:
   - {name: stereotype, kind: enum, values: [environment, host, container, service], doc: "environment = a place that groups nodes and runs nothing itself: a cloud account, data centre, network zone, or a stage such as production or test; host = a machine with its own operating system: a physical server, VM, cloud instance, phone; container = an execution environment on a host that runs building blocks: a Docker container, Kubernetes pod, JVM or application server, browser; service = infrastructure that someone else runs for you: a managed database, object store, hosted identity provider. Unlike an external interface, a service belongs to your own deployment"}
   - {name: parent, kind: link, relation: parent, doc: "the enclosing node; empty = infrastructure level 1"}
@@ -20,7 +18,6 @@ fields:
   - {name: state, kind: enum, values: [outdated, current, planned, target], doc: "outdated = historical, no longer in use; current = in use today; planned = decided, not built yet; target = the intended end state; empty = target"}
   - {name: superseded-by, kind: link, relation: superseded-by, doc: "on a replaced page: its successor"}
 anchors: [arc42]
-projections: [deployment-diagram, concepts-applied]
 ---
 
 # Type: deployment node
@@ -39,6 +36,8 @@ infrastructure; requirements never produce nodes, and systems42 is no
 deployment manager.
 
 ## Writing a page
+
+- Title: the node's name as the operators say it, e.g. "Production web server".
 
 The deployment diagram is projected from `parent:`, `hosts:` and `connects:` — never draw it here.
 

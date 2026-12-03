@@ -10,7 +10,7 @@ related: []
 tags: [goal]
 stereotype:
 beneficiary: []
-short_title:
+short-title:
 ---
 
 ## Impact

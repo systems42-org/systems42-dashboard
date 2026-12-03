@@ -7,8 +7,6 @@ field: applies-to
 direction: directed
 semantics: association
 inverse: concepts-applied
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: crosscutting-concept, to: building-block, cardinality: "0..*"}
   - {from: crosscutting-concept, to: deployment-node, cardinality: "0..*"}

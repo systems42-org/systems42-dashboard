@@ -7,8 +7,6 @@ reads:
   - {type: runtime-scenario, fields: [steps]}
   - {type: building-block, fields: [uses, parent]}
 output: mermaid
-stored: false
-implemented: "/page/runtime-scenarios/<RS>"
 anchor: arc42
 ---
 

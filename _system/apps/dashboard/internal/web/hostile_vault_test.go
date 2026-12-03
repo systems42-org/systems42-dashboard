@@ -553,7 +553,7 @@ func TestHostileEveryType(t *testing.T) {
 	// Hostile vision goal
 	writeMeta(filepath.Join(wikiDir, "goals", "GOAL-009-vision.md"), map[string]any{
 		"id": "GOAL-009", "title": payload, "stereotype": "vision",
-		"beneficiary": []any{payload}, "tile_claim": payload, "short_title": payload,
+		"beneficiary": []any{payload}, "short-title": payload,
 	})
 	urls = append(urls, "/page/goals/GOAL-009-vision")
 

@@ -4,7 +4,11 @@ The wiki's **metamodel, made explicit**: one page per content type, relation,
 framework, projection, stereotype and rule, each with machine-readable frontmatter and a short
 human explanation. Before this folder existed the same facts were restated in
 `CLAUDE.md`, the templates, the dashboard catalog, three dictionaries in the
-dashboard app, two req42 docs and the workflows — and drifted (DR-035).
+dashboard app, two req42 docs and the workflows — and drifted.
+
+The decisions behind this metamodel are the decision records of
+[Systems42 meta](https://github.com/systems42-org/meta/tree/main/wiki/decisions).
+The pages here cite none of them: a project numbers its own decisions.
 
 Two levels, deliberately separated:
 
@@ -14,8 +18,8 @@ Two levels, deliberately separated:
 | **Meta** — the *instances* | `types/`, `stereotypes/`, `relations/`, `frameworks/`, `projections/`, `rules/` | specific, grows with the method | the content types, their stereotypes, fields and relations, the functional-requirement levels, the req42 / arc42 / commons blocks, and the projections the dashboard renders |
 
 Reuse in another project: copy the whole folder with `make new` (it is a product
-path, DR-031). Adding arc42 means adding `types/` and a `frameworks/framework.arc42.md`
-block list — the meta-meta level does not change.
+path). Adding arc42 means adding `types/` and a `frameworks/framework.arc42.md`
+section list — the meta-meta level does not change.
 
 ## Reading order
 1. `meta-metamodel.md` — the language. Its version, and when the version goes up, are in `metamodel-version.md`.
@@ -32,12 +36,12 @@ block list — the meta-meta level does not change.
   imports `AGENTS.md` for Claude Code.
 - **`_system/scripts/metamodel-lint.py`**: checks every type and stereotype page against its
   templates (field sets must match exactly), every relation against the types it
-  names, every framework block against the wiki folders, every projection against
+  names, every framework section against the wiki folders, every projection against
   the fields it reads. Run from the repo root: `python3 _system/scripts/metamodel-lint.py`.
 - **Dashboard**: `/metamodel` (≡ menu → Metamodel) renders this folder — the
-  types as a network grouped by block, the relations as arrows, and tables with
-  each construct's definition, fields and a live example page. Follow-up
-  (DR-035 consequence): `catalog.py` and the prefix/folder/label dictionaries
+  types as a network grouped by section, the relations as arrows, and tables with
+  each construct's definition, fields and a live example page. Follow-up:
+  `catalog.py` and the prefix/folder/label dictionaries
   in `app.py` are to be derived from `frameworks/` and `types/`; today they are
   still hand-maintained and the lint compares them.
 

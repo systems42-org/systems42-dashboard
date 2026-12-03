@@ -22,7 +22,7 @@ var defaultStereotypeDelivery = map[string]StereotypeDelivery{
 }
 
 // StereotypeDelivery is what one stereotype rules about delivery: its
-// implementable_levels and delivery_states. A nil list is no rule.
+// implementable-levels and delivery-states. A nil list is no rule.
 type StereotypeDelivery struct {
 	Levels []string
 	States []string
@@ -62,8 +62,8 @@ func BuildDeliveryVocab(states []string, stereotypes []map[string]any) DeliveryV
 		}
 		def := defaultStereotypeDelivery[name]
 		vocab.Stereotypes[name] = StereotypeDelivery{
-			Levels: declared(n, "implementable_levels", def.Levels),
-			States: declared(n, "delivery_states", def.States),
+			Levels: declared(n, "implementable-levels", def.Levels),
+			States: declared(n, "delivery-states", def.States),
 		}
 	}
 	for name, def := range defaultStereotypeDelivery {

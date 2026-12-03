@@ -9,8 +9,7 @@ raises when they drift, so this script diffs them:
   * every type page: its template in every language under _system/templates/
     exists, `id: {{id}}` and `type:` match, its frontmatter keys equal
     universal + declared fields (an `optional` universal field may be left
-    out), the wiki folder exists, its block is declared by some framework,
-    its anchors and projections exist, every link field names a relation
+    out), the wiki folder exists, its anchors exist, every link field names a relation
     whose edges allow this type as `from`, a field's `stereotypes:` names
     real values;
   * every stereotype (DR-044 points 20 to 27): it extends a type and is one
@@ -23,9 +22,11 @@ raises when they drift, so this script diffs them:
     in another; `default_stereotypes` in wiki.yaml names real stereotypes;
   * every `relation`: `from` / `to` types exist (or `any`), and every `from`
     type, or one of its stereotypes, declares a field for it;
-  * every `framework`: block types exist, every wiki folder sits in exactly
-    one block; `links` and block `docs` hold https:// URLs;
+  * every `framework`: section types exist, every wiki folder sits in exactly
+    one section; `links` and section `docs` hold https:// URLs;
   * every `projection`: the types and fields it reads exist;
+  * no metamodel page carries a key from before metamodel 0.6 (meta#140), and
+    no shipped metamodel page cites a bare `DR-NNN` or `FR-NNN`;
   * goal, domain-term and functional-requirement pages: a known stereotype,
     only the fields of their type and stereotype; FR pages one of the
     stereotype's levels and their required fields;
@@ -302,7 +303,7 @@ def lint_diagrams(spec: dict, universal: list[str]) -> None:
     folder = ROOT / spec["folder"]
     fields = {f["name"]: f for f in spec.get("fields", [])}
     allowed = set(universal) | set(fields)
-    prefixes = [str(spec["prefix"])] + [str(p) for p in spec.get("old_prefixes") or []]
+    prefixes = [str(spec["prefix"])] + [str(p) for p in spec.get("old-prefixes") or []]
     syntaxes = [str(v) for v in fields.get("syntax", {}).get("values") or []]
     stems = {path.stem for path in (ROOT / "wiki").rglob("*.md")} | \
             {path.stem for path in (ROOT / "raw" / "sources").glob("*.md")}
@@ -492,12 +493,33 @@ def lint_page_stereotypes(spec: dict, stereotypes: dict, model: "mmodel.Metamode
                  + (f" for stereotype {kind}" if kind else " without a stereotype"))
 
 
+# Keys a metamodel page no longer carries (meta#140), and what replaced them.
+REMOVED_KEYS: dict[str, dict[str, str]] = {
+    "type": {"block": "is gone: the framework section that lists the type is its section",
+             "naming": "is gone: the title rule is the first line of 'Writing a page'",
+             "projections": "is gone: a projection's reads name the types it reads",
+             "label_de": "is now translations: {de: …}", "old_prefixes": "is now old-prefixes"},
+    "relation": {"reciprocity": "is gone: it follows from direction: symmetric",
+                 "inverse_stored": "is gone: inverse naming a declared relation means stored",
+                 "inverse_field": "is gone: the field is the relation that inverse names"},
+    "framework": {"area": "is gone: the dashboard maps a framework to its area",
+                  "blocks": "is now sections"},
+    "projection": {"stored": "is gone: a projection is never stored",
+                   "implemented": "is gone: the dashboard knows where it shows a projection",
+                   "decision": "is gone: shipped metamodel pages cite no decision records"},
+    "rule": {"applies_to": "is now applies-to", "source": "is now derived-from"},
+    "stereotype": {"implementable_levels": "is now implementable-levels",
+                   "delivery_states": "is now delivery-states"},
+}
+_CITATION = re.compile(r"(?<![A-Za-z])((?:DR|FR)-\d{3})\b")
+
+
 def main() -> int:
     meta = frontmatter(MM / "meta-metamodel.md")
-    universal = [f["name"] for f in meta.get("universal_fields", [])]
+    universal = [f["name"] for f in meta.get("universal-fields", [])]
     # An optional universal field may sit on any page but need not be in a template.
-    optional_universal = {f["name"] for f in meta.get("universal_fields", []) if f.get("optional")}
-    kinds = set(meta.get("field_kinds", []))
+    optional_universal = {f["name"] for f in meta.get("universal-fields", []) if f.get("optional")}
+    kinds = set(meta.get("field-kinds", []))
     lifecycles = meta.get("lifecycles", {})
 
     types = load("type", "types")
@@ -513,12 +535,12 @@ def main() -> int:
     langs = languages()
     if not langs:
         fail("_system/templates/ has no language folder")
-    blocks: dict[str, tuple[str, dict]] = {}
+    sections: dict[str, tuple[str, dict]] = {}
     for fw_name, fw in frameworks.items():
-        for b in fw.get("blocks", []):
-            if b["id"] in blocks:
-                fail(f"block {b['id']} is declared by both {blocks[b['id']][0]} and {fw_name}")
-            blocks[b["id"]] = (fw_name, b)
+        for b in fw.get("sections", []):
+            if b["id"] in sections:
+                fail(f"section {b['id']} is declared by both {sections[b['id']][0]} and {fw_name}")
+            sections[b["id"]] = (fw_name, b)
 
     def stereotype_fields(type_name: str) -> list[dict]:
         return [f for (tn, _), s in stereotypes.items() if tn == type_name
@@ -584,14 +606,9 @@ def main() -> int:
             fail(f"{where}: folder {t.get('folder')} does not exist")
         if t.get("lifecycle") not in lifecycles:
             fail(f"{where}: unknown lifecycle {t.get('lifecycle')}")
-        if t.get("block") is not None and t["block"] not in blocks:
-            fail(f"{where}: block {t['block']} declared by no framework")
         for a in t.get("anchors", []):
             if a not in anchors:
                 fail(f"{where}: anchor {a} not in _system/anchors/")
-        for pr in t.get("projections", []):
-            if pr not in projections:
-                fail(f"{where}: projection {pr} has no page")
     for base, custom in ((TEMPLATES, False), (CUSTOM_TEMPLATES, True)):
         for tpl in sorted(base.glob("*/*.md")) if base.is_dir() else []:
             if tpl.name == "README.md":
@@ -649,12 +666,12 @@ def main() -> int:
             if fname in type_fields or fname in universal:
                 fail(f"{where}: field {fname} is already declared by {extends}")
             check_field(where, extends, field)
-        for level in st.get("implementable_levels") or []:
+        for level in st.get("implementable-levels") or []:
             if level not in (level_list or []):
                 fail(f"{where}: implementable level {level} is not in levels")
         delivery_values = next((f.get("values") or [] for f in t.get("fields", [])
                                 if f.get("name") == "delivery"), [])
-        for dstate in st.get("delivery_states") or []:
+        for dstate in st.get("delivery-states") or []:
             if dstate not in delivery_values:
                 fail(f"{where}: delivery state {dstate} is not a {extends} delivery value")
         needs_template = bool(seen) or extends in bodyless
@@ -717,43 +734,31 @@ def main() -> int:
             for key, url in links.items():
                 if not (isinstance(url, str) and url.startswith("https://")):
                     fail(f"{where}: links.{key} is not an https:// URL")
-        for b in fw.get("blocks", []):
+        for b in fw.get("sections", []):
             docs = b.get("docs", [])
             if not isinstance(docs, list) or not all(
                     isinstance(u, str) and u.startswith("https://") for u in docs):
-                fail(f"{where}: block {b['id']} docs must be a list of https:// URLs")
+                fail(f"{where}: section {b['id']} docs must be a list of https:// URLs")
             for projection in b.get("projections", []):
                 if projection not in projections:
-                    fail(f"{where}: block {b['id']} lists unknown projection {projection}")
+                    fail(f"{where}: section {b['id']} lists unknown projection {projection}")
             for tn in b.get("types", []):
                 if tn not in types:
-                    fail(f"{where}: block {b['id']} lists unknown type {tn}")
+                    fail(f"{where}: section {b['id']} lists unknown type {tn}")
                     continue
                 folder = Path(types[tn]["folder"]).name
                 if folder in folder_owner:
                     fail(f"{where}: folder {folder} is in {folder_owner[folder]} and {b['id']}")
                 folder_owner[folder] = b["id"]
                 listed_in.setdefault(tn, []).append(b["id"])
-    # A type's `block:` and the framework block that lists it agree (DR-044 point 21).
-    for tn, t in types.items():
-        where = t["_path"].relative_to(ROOT)
-        listed = listed_in.get(tn, [])
-        if t.get("block") is not None and listed and t["block"] not in listed:
-            fail(f"{where}: block {t['block']}, but the framework lists {tn} under {', '.join(listed)}")
-        elif t.get("block") is not None and not listed:
-            fail(f"{where}: block {t['block']}, but no framework block lists {tn}")
     wiki = ROOT / "wiki"
     for d in sorted(wiki.iterdir()) if wiki.is_dir() else []:
         if d.is_dir() and d.name not in folder_owner:
-            fail(f"wiki/{d.name}/ belongs to no framework block")
+            fail(f"wiki/{d.name}/ belongs to no framework section")
 
     # --- projections -------------------------------------------------------
     for name, pr in projections.items():
         where = pr["_path"].relative_to(ROOT)
-        if pr.get("stored") is not False:
-            fail(f"{where}: a projection is never stored")
-        if pr.get("decision"):
-            fail(f"{where}: shipped metamodel pages cite no decision records (field decision)")
         for rd in pr.get("reads", []):
             tn = rd.get("type")
             if tn not in types:
@@ -812,10 +817,10 @@ def main() -> int:
         if state is not None:
             if state not in (fr_fields.get("delivery", {}).get("values") or []):
                 fail(f"{where}: invalid delivery state {state}")
-            elif state not in (st.get("delivery_states")
+            elif state not in (st.get("delivery-states")
                                or fr_fields.get("delivery", {}).get("values") or []):
                 fail(f"{where}: delivery {state} is not allowed in stereotype {sname}")
-            if level not in (st.get("implementable_levels") or []):
+            if level not in (st.get("implementable-levels") or []):
                 fail(f"{where}: delivery is not allowed at {sname} level {level}")
             if checked is None:
                 fail(f"{where}: delivery requires delivery-checked")
@@ -846,23 +851,37 @@ def main() -> int:
 
     for name, ru in rules.items():
         where = ru["_path"].relative_to(ROOT)
-        tn = (ru.get("applies_to") or {}).get("type")
+        tn = (ru.get("applies-to") or {}).get("type")
         if tn not in types and tn != "any":
-            fail(f"{where}: applies_to unknown type {tn}")
-        ap = ru.get("applies_to") or {}
+            fail(f"{where}: applies-to unknown type {tn}")
+        ap = ru.get("applies-to") or {}
         if ap.get("notation"):
-            fail(f"{where}: applies_to.notation is now applies_to.stereotype (DR-044)")
+            fail(f"{where}: applies-to.notation is now applies-to.stereotype (DR-044)")
         if ap.get("stereotype"):
             st = stereotypes.get((str(tn), str(ap["stereotype"])))
             if not st:
-                fail(f"{where}: applies_to unknown stereotype {ap['stereotype']} of {tn}")
+                fail(f"{where}: applies-to unknown stereotype {ap['stereotype']} of {tn}")
             else:
                 lv = ap.get("level") or []
                 for level in lv if isinstance(lv, list) else [lv]:
                     if level not in (st.get("levels") or []):
-                        fail(f"{where}: applies_to unknown level {level} of {ap['stereotype']}")
+                        fail(f"{where}: applies-to unknown level {level} of {ap['stereotype']}")
         if ru.get("action") not in ("auto-fix", "ask", "issue"):
             fail(f"{where}: action must be auto-fix | ask | issue")
+
+    # Keys from before metamodel 0.6 (meta#140), and citations of meta's own
+    # decisions and requirements, which mean other pages in a derived project.
+    for construct, pages in (("type", types), ("relation", relations), ("framework", frameworks),
+                             ("projection", projections), ("rule", rules),
+                             ("stereotype", {k: v for k, v in stereotypes.items()})):
+        for page in pages.values():
+            for key in sorted(REMOVED_KEYS.get(construct, {}).keys() & page.keys()):
+                fail(f"{page['_path'].relative_to(ROOT)}: {key} {REMOVED_KEYS[construct][key]} (metamodel 0.6)")
+    for path in sorted(MM.rglob("*.md")):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for cited in _CITATION.findall(line):
+                fail(f"{path.relative_to(ROOT)}:{n}: cites {cited}; a project numbers its own, "
+                     "so state the rule or reason in words")
 
     for path in sorted((ROOT / "wiki").rglob("*.md")) if (ROOT / "wiki").is_dir() else []:
         text = _CODE_SPAN.sub("", re.sub(r"^(`{3,}|~{3,}).*?^\1", "", path.read_text(encoding="utf-8"), flags=re.M | re.S))
@@ -876,7 +895,7 @@ def main() -> int:
         return 1
     print(f"metamodel-lint: OK — {len(types)} types, {len(stereotypes)} stereotypes "
           f"({classifications} classification values without a page), {len(relations)} relations, "
-          f"{len(blocks)} blocks, {len(projections)} projections, {len(rules)} rules")
+          f"{len(sections)} sections, {len(projections)} projections, {len(rules)} rules")
     return 0
 
 

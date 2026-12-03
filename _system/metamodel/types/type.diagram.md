@@ -4,24 +4,21 @@ construct: type
 name: diagram
 aliases: [type-diagram, DIA]
 prefix: DIA
-old_prefixes: [ACT]
+old-prefixes: [ACT]
 folder: wiki/diagrams
 label: Diagram
-label_de: Diagramm
-block: R3
+translations: {de: Diagramm}
 lifecycle: content
-naming: "what the diagram shows, as a noun phrase"
 fields:
   - {name: diagram-type, kind: enum, values: [activity, state, sequence, class, component, flowchart, mindmap, other], required: true, doc: "what kind of diagram the block draws"}
   - {name: syntax, kind: enum, values: [plantuml, mermaid], required: true, doc: "the language of the one fenced block in the body"}
   - {name: shows, kind: link-list, relation: shows, doc: "the pages this diagram shows, of any type"}
 anchors: [req42]
-projections: []
 ---
 
 # Type: diagram
 
-req42 block 05, Supporting Models: a diagram written in a text syntax, so an
+req42 section 05, Supporting Models: a diagram written in a text syntax, so an
 agent can change it when the pages it shows change. The body holds a short
 description and **exactly one** fenced block (` ```plantuml ` or
 ` ```mermaid `) whose language matches `syntax:`. No binary images.
@@ -42,6 +39,8 @@ became diagrams and kept their IDs, as use cases kept `UC` when they became
 functional requirements. New diagrams take `DIA`.
 
 ## Writing a page
+
+- Title: what the diagram shows, as a noun phrase, e.g. "Order checkout flow".
 
 Exactly one diagram block, in the language `syntax:` names. Never draw what a projection already shows (context, entity diagram, white box, sequence, deployment, goal tree).
 

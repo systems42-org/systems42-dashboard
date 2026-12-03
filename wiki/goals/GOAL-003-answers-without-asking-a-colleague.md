@@ -15,7 +15,7 @@ metric: Share of 10 prepared questions that a reader who has never seen the wiki
 baseline:
 target: 8 of 10
 horizon:
-short_title: No colleague needed
+short-title: No colleague needed
 ---
 
 # Answers without asking a colleague

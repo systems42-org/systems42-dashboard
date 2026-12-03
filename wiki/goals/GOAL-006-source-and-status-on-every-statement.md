@@ -15,7 +15,7 @@ metric: Share of 10 statements for which a reader correctly names the status and
 baseline:
 target: 10 of 10
 horizon:
-short_title: Source and status
+short-title: Source and status
 ---
 
 # Source and status on every statement

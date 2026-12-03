@@ -7,8 +7,6 @@ field: drivers
 direction: directed
 semantics: rationale
 inverse: addressed-by
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: decision-record, to: goal, cardinality: "0..*"}
   - {from: decision-record, to: functional-requirement, cardinality: "0..*"}

@@ -7,11 +7,11 @@ title: Cockburn use case
 summary: "Multi-step interactions with successful alternatives and failure paths, written as Cockburn-style use cases on the goal levels kite, sea and fish."
 extends: functional-requirement
 levels: [kite, sea, fish]
-implementable_levels: [sea, fish]
-delivery_states: [partial, implemented, outdated, removed]
+implementable-levels: [sea, fish]
+delivery-states: [partial, implemented, outdated, removed]
 fields:
   - {name: primary-actor, kind: link, relation: primary-actor, required: true, doc: "stakeholder whose goal the use case is"}
-  - {name: scope-building-block, kind: link, relation: scope-building-block, required: true, doc: "exactly one building block, or the context for a whole-system use case (FR-005)"}
+  - {name: scope-building-block, kind: link, relation: scope-building-block, required: true, doc: "exactly one building block, or the context for a whole-system use case"}
 ---
 
 # Stereotype: Cockburn use case
@@ -22,6 +22,7 @@ template replaces the whole body.
 
 ## Writing a page
 
+- Title: the primary actor's goal, as a verb phrase, e.g. "Place an order".
 - Title: the primary actor's goal as verb + object. New pages get `FR-NNN`
   IDs; migrated use cases keep their `UC-NNN` IDs.
 - At Kite level, include an extension only if it changes the Kite's outcome,

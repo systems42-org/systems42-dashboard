@@ -7,8 +7,6 @@ field: primary-actor
 direction: directed
 semantics: actor
 inverse: functional-requirements
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: functional-requirement, to: stakeholder, cardinality: "1", note: "for stereotype use-case"}
 ---

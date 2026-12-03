@@ -130,7 +130,7 @@ var extraProjectionPrefixes = map[string]string{
 	"/entity-diagram": "entity-diagram",
 }
 
-// Section combines a metamodel framework block with dashboard presentation
+// Section combines a metamodel framework section with dashboard presentation
 // metadata (route, slug, colours, note).
 type Section struct {
 	ID          string
@@ -212,8 +212,8 @@ func BuildCatalog(blocks []Block) *Catalog {
 		seen[b.ID] = true
 		role := SectionRole(b)
 		known := knownSections[role]
-		scope := b.Scope
-		if scope == "" {
+		scope := "out"
+		if b.Scope == "in" {
 			scope = "in"
 		}
 		colorsCopy := make([]string, len(area.Colors))

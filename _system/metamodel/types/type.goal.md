@@ -6,16 +6,13 @@ aliases: [type-goal, GOAL]
 prefix: GOAL
 folder: wiki/goals
 label: Goal
-label_de: Ziel
-block: R1
+translations: {de: Ziel}
 lifecycle: content
-naming: "noun phrase, outcome-oriented"
 fields:
   - {name: stereotype, kind: enum, values: [vision, objective], required: true, doc: "vision = the one roof; objective = a PAM sub-goal"}
   - {name: beneficiary, kind: link-list, relation: beneficiary, doc: "who gets the benefit (PAM Advantage)"}
-  - {name: short_title, kind: scalar, doc: "label for diagram nodes; empty = title"}
+  - {name: short-title, kind: scalar, doc: "label for diagram nodes; empty = title"}
 anchors: [PAM, SMART, req42]
-projections: [goal-tree, goal-coverage]
 ---
 
 # Type: goal
@@ -38,7 +35,7 @@ for their period. Goals are the goal space (why), not the solution space
   families".
 - `beneficiary:` names the stakeholders who get the benefit. Further affected
   stakeholders go under `related:`.
-- `short_title:` is optional. Use it when the goal tree or the goal/epic map
+- `short-title:` is optional. Use it when the goal tree or the goal/epic map
   is too tight for the full title.
 - The Impact section's "Served by" is projected from the `goal:` field of FRs.
   Never maintain it by hand.

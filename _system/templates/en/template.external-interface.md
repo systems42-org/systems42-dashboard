@@ -10,7 +10,7 @@ related: []
 tags: [external-interface]
 partner:
 tier:
-short_title:
+short-title:
 flows: []
 ---
 

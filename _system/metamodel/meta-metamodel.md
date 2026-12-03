@@ -3,7 +3,7 @@ type: metamodel
 construct: meta-metamodel
 name: meta-metamodel
 aliases: [meta-metamodel, metamodel-language]
-universal_fields:
+universal-fields:
   - {name: id,      kind: scalar, doc: "TYPE-NNN, stable, never reused"}
   - {name: type,    kind: scalar, doc: "the type page's `name`"}
   - {name: title,   kind: scalar, doc: "the page title, in the wiki's ubiquitous language"}
@@ -19,7 +19,7 @@ lifecycles:
   content: [draft, review, accepted, deprecated]
   issue:   [open, in-progress, resolved, wontfix]
   source:  [ingested]
-field_kinds: [scalar, enum, bool, int, date, timestamp, list, link, link-list, structured-list, map]
+field-kinds: [scalar, enum, bool, int, date, timestamp, list, link, link-list, structured-list, map]
 constructs: [type, stereotype, relation, framework, projection, anchor, rule]
 ---
 
@@ -54,18 +54,21 @@ A kind of page the wiki stores: one folder, one template, one ID prefix.
 |-----|---------|
 | `name` | the value instances carry in `type:` |
 | `prefix` | ID prefix, e.g. `FR` |
-| `old_prefixes` | optional: prefixes that pages of this type kept from an earlier type, e.g. `[ACT]` on `diagram`. New pages never use them |
+| `old-prefixes` | optional: prefixes that pages of this type kept from an earlier type, e.g. `[ACT]` on `diagram`. New pages never use them |
 | `folder` | where instances live, e.g. `wiki/functional-requirements` |
-| `label`, `label_de` | English and German display names |
-| `block` | the framework block it belongs to (`R2`, `C4`, …) or `null` |
+| `label` | the display name, in English |
+| `translations` | optional: the label in other languages, keyed by ISO 639-1 code, e.g. `{de: Ziel}` |
 | `lifecycle` | which status list applies: `content`, `issue`, `source` |
-| `naming` | title grammar, in words |
 | `universal` | `true` (default) ⇒ carries the universal fields (an `optional` one, like `aliases`, may be left out of the template); `false` ⇒ lists every field itself |
 | `fields` | the type-specific frontmatter fields: `{name, kind, values?, required?, relation?, stereotypes?, doc}`. A type with sub-kinds declares a field `stereotype` (`kind: enum`); its `values` are the only list of its stereotypes, and its `required` says whether a page must have one. A field with `stereotypes:` applies only to pages with one of those stereotypes |
 | `default-stereotype` | optional: the stereotype a new page gets when nothing is chosen; a project may override it in `default_stereotypes:` in `wiki.yaml` |
 | `stereotypes-open` | optional, `true`: a project may add its own stereotypes for this type under `custom/stereotypes/` |
 | `anchors` | the `_system/anchors/` standards applied to instances |
-| `projections` | the projections that read this type |
+
+A type names neither its section nor its projections. Its section is the
+framework section whose `types` lists it, and the projections that read it are
+those whose `reads` name it. How to phrase a page's title is the first line of
+the type page's *Writing a page*.
 
 A field whose `kind` is `link` or `link-list` names the `relation` it instantiates.
 A `map` field maps short keys to text, as `translations: {de: Schulungsanbieter}`.
@@ -77,27 +80,24 @@ Prose wikilinks in the body are untyped edges and are not declared.
 | `field` | the frontmatter key |
 | `direction` | `directed` or `symmetric` |
 | `semantics` | one word: `hierarchy`, `association`, `provenance`, `serves`, `actor`, `beneficiary`, `structure`, `origin`, `revision`, `rationale`, `dependency`, `interaction`, `depicts` |
-| `inverse` | the name of the reverse reading (e.g. `children`) |
-| `inverse_stored` | `false` ⇒ the reverse is a **projection**; `true` ⇒ stored as `inverse_field` on the target |
-| `reciprocity` | `enforced` (the relations linter repairs missing back-links) or `none` |
+| `inverse` | the name of the reverse reading (e.g. `children`). When it names another declared relation (`sources` ↔ `ingested-pages`), the reverse is stored in that field on the target; otherwise it is a **projection** |
 | `edges` | `{from, to, cardinality, note?}` — the type pairs this field may connect; `to: any` allowed |
 
-The rule from `_system/workflows/relations.md` lives here as data: only a
+The rule from `_system/workflows/relations.md` follows from `direction`: only a
 `symmetric` relation gets its reverse side repaired; a `directed` one never does.
 
-## 3. `framework` — a cabinet of blocks
-A method's drawers (req42, arc42, or the commons they share). Each block names the
-types that live in it and whether it is captured.
+## 3. `framework` — a cabinet of sections
+A method's drawers (req42, arc42, or the commons they share). Each section names the
+types that live in it. A section with no types is not captured.
 
 | key | meaning |
 |-----|---------|
-| `area` | the dashboard area key (`requirements`, `architecture`, `commons`) |
 | `links` | optional map of name → `https://` URL for the method itself: `site`, `docs`, `examples`, `template` and others such as `faq` |
-| `blocks` | `{id, number?, title, title_de?, types, projections?, scope, docs?}` with `scope` ∈ `in` (captured), `out` (deliberately not), `planned`. `docs` lists `https://` URLs that explain this block in the method's own documentation; omit it where no page exists |
+| `sections` | `{id, number?, title, translations?, types, projections?, note?, docs?}`. `projections` names the projections shown in the section itself. `docs` lists `https://` URLs that explain this section in the method's own documentation; omit it where no page exists |
 
-Every wiki folder belongs to exactly one block across all frameworks.
+Every wiki folder belongs to exactly one section across all frameworks.
 
-An agent that needs more than the template says looks up a block's `docs` first,
+An agent that needs more than the template says looks up a section's `docs` first,
 then the framework's `links`.
 
 ## 4. `projection` — a derived view
@@ -108,9 +108,10 @@ coverage). Declaring what it **reads** is what makes "no drift by construction" 
 |-----|---------|
 | `reads` | `{type, fields}` — the fields the projection depends on |
 | `output` | `mermaid`, `table`, `nested-list`, `matrix`, `graph` |
-| `stored` | always `false`; a projection that gets persisted has become a type |
-| `implemented` | `none` or the dashboard route |
-| `anchor` | method reference. Shipped metamodel pages cite no decision records: a derived project has its own decisions, and the rationale stays in meta's wiki |
+| `anchor` | method reference |
+
+A projection is never stored: one that gets persisted has become a type.
+Where a tool shows a projection is the tool's business, not the metamodel's.
 
 ## 5. `anchor` — a standard applied to instances
 Already exists as `_system/anchors/` (frontmatter `type: anchor`, `applies-to`).
@@ -135,8 +136,8 @@ harvest never carries back.
 | `rules` | optional: checks in words that hold for pages of this stereotype |
 | `levels` | optional: ordered list, coarse → fine; the values pages carry in `level:`; not the depth in the `parent:` graph. Today only the functional-requirement stereotypes have them |
 | `anchors` | checklists: a name for every level, or `{name, levels}` for some |
-| `implementable_levels` | the levels that are implemented directly and may carry `delivery` (FR-031) |
-| `delivery_states` | the `delivery` values this stereotype allows; `partial` only where a requirement is built in slices (use case) |
+| `implementable-levels` | the levels that are implemented directly and may carry `delivery` |
+| `delivery-states` | the `delivery` values this stereotype allows; `partial` only where a requirement is built in slices (use case) |
 | `summary` | optional: one line for the `/metamodel` page |
 
 `default_stereotypes:` in `_system/wiki.yaml` names, per type, the stereotype
@@ -171,13 +172,19 @@ tests, how sure the check is, and what the agent may do about it.
 
 | key | meaning |
 |-----|---------|
-| `applies_to` | `{type, stereotype?, level?}` |
+| `applies-to` | `{type, stereotype?, level?}` |
 | `check` | the condition, in words precise enough to implement |
 | `confidence` | `high`, `medium`, `low` |
 | `action` | `auto-fix`, `ask`, `issue` — advisory enforcement, the human decides |
-| `source` | the workflow / anchor checklist the rule was extracted from |
+| `derived-from` | what the rule was extracted from, and ships with a project: a workflow, an anchor checklist or an external standard |
+
+## Citations
+Shipped metamodel pages cite no decision records and no requirements of
+Systems42 meta: a derived project numbers its own `DR-NNN` and `FR-NNN`, so
+such an ID would point to the wrong page. A page states the rule and, where it
+helps, the reason in words. The lint fails on a bare `DR-NNN` or `FR-NNN`.
 
 ## What the meta-meta level deliberately leaves out
-Routes, colours, nav labels, tile layouts: those are the dashboard's presentation
+Routes, colours, nav labels, tile layouts, dashboard areas: those are the dashboard's presentation
 of the metamodel and stay in the dashboard (systems42-org/systems42-dashboard),
-which reads `frameworks/`; the metamodel never depends on it (meta #40).
+which reads `frameworks/`; the metamodel never depends on it.

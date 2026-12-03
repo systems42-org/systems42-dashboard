@@ -3,11 +3,11 @@ type: metamodel
 construct: rule
 name: related-reciprocal
 aliases: [rule-related-reciprocal]
-applies_to: {type: any}
+applies-to: {type: any}
 check: "if A lists B in `related`, B lists A in `related`"
 confidence: high
 action: auto-fix
-source: "_system/workflows/relations.md tier 2; concept-cluster-audit.py"
+derived-from: "_system/workflows/relations.md tier 2; concept-cluster-audit.py"
 ---
 
 # Rule: related is reciprocal

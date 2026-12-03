@@ -6,8 +6,6 @@ aliases: [proj-backlog-ranking, backlog]
 reads:
   - {type: functional-requirement, fields: [stereotype, level, priority, release, order, parent]}
 output: nested-list
-stored: false
-implemented: none
 anchor: MoSCoW
 ---
 

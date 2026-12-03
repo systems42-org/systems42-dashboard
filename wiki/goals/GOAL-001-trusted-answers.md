@@ -10,8 +10,7 @@ related: ["[[CON-001-proof-of-concept-not-production-ready]]", "[[CON-002-dashbo
 tags: [goal]
 stereotype: vision
 beneficiary: ["[[STK-001-readers]]", "[[STK-008-workshop-participants-and-facilitators]]", "[[STK-013-people-learning-or-presenting-systems42]]", "[[STK-023-keyholder]]"]
-short_title: Trusted answers
-tile_claim: Answers about requirements and architecture, faster than asking a colleague.
+short-title: Trusted answers
 ---
 
 # Trusted answers about requirements and architecture

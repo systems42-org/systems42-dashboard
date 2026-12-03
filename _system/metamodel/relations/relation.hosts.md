@@ -7,8 +7,6 @@ field: hosts
 direction: directed
 semantics: structure
 inverse: deployed-on
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: deployment-node, to: building-block, cardinality: "0..*"}
 ---

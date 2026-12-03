@@ -6,23 +6,20 @@ aliases: [type-quality-requirement, QR]
 prefix: QR
 folder: wiki/quality-requirements
 label: Quality requirement
-label_de: Qualitätsanforderung
-block: C2
+translations: {de: Qualitätsanforderung}
 lifecycle: content
-naming: "the required quality, noun phrase"
 fields:
   - {name: dimensions, kind: list, values: [reliable, flexible, maintainable, efficient, usable, safe, secure, suitable, operable], doc: "Q42 dimensions, one or more"}
   - {name: priority, kind: enum, values: [must, should, could, wont], doc: "MoSCoW"}
   - {name: testable, kind: bool, doc: "true once the measure is verifiable; false ⇒ inspect raises an Issue"}
 anchors: [MoSCoW, req42, Q42]
-projections: []
 ---
 
 # Type: quality requirement
 
-req42 block 06: one or more [[Q42]] dimensions plus a Q42 quality scenario
+req42 section 06: one or more [[Q42]] dimensions plus a Q42 quality scenario
 ([quality.arc42.org](https://quality.arc42.org)) (source, stimulus,
-environment, response, measure). Shared with arc42 (commons block C2).
+environment, response, measure). Shared with arc42 (commons section C2).
 
 arc42's *quality goals* (section 1.2) are not a separate concept here: a quality
 goal is a quality requirement, and the most important ones are those with the
@@ -35,6 +32,7 @@ a strict hierarchy is not used.
 
 ## Writing a page
 
+- Title: the required quality, as a noun phrase, e.g. "Fast search while typing".
 - `dimensions:` Q42, one or more: reliable | flexible | maintainable | efficient | usable | safe | secure | suitable | operable
 - `priority:` [[MoSCoW]]: must | should | could | wont
 - `testable:` true once the measure is verifiable

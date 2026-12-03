@@ -126,19 +126,16 @@ def test_req42_route_refuses_arc42_slugs():
         assert client.get(f"/req42/{slug}").status_code == 200, slug
 
 
-def test_metamodel_route_link_stays_on_the_site():
-    for good in ("/goals", "/req42/quality", "/"):
-        m = web.help._MM_ROUTE_RE.match(good)
-        assert m and m.group(1) == good, good
-    for raw, want in (
-        ("/arc42/deployment, /page/deployment-nodes/<DN> (subtree)", "/arc42/deployment"),
-        ("/goals (covering-epic counts)", "/goals"),
-        ("/goals; /other", "/goals"),
-    ):
-        m = web.help._MM_ROUTE_RE.match(raw)
-        assert m and m.group(1) == want, (raw, m.group(1) if m else None)
-    for bad in ("//evil.example/x", "/\\evil.example/x", "https://evil.example/", "none"):
-        assert not web.help._MM_ROUTE_RE.match(bad), bad
+def test_metamodel_projection_links_stay_on_the_site():
+    # the dashboard's own table of where it shows a projection (meta#140):
+    # every link is a route of this site, and each one answers
+    for name, places in web.help.PROJECTION_PLACES.items():
+        for place in places:
+            href = place["href"]
+            if not href:
+                continue
+            assert href.startswith("/") and not href.startswith(("//", "/\\")), (name, href)
+            assert client.get(href).status_code == 200, (name, href)
 
 
 def test_issue_section_filter_ignores_case():

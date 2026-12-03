@@ -10,7 +10,7 @@ related: ["[[CTX-001-systems42-dashboard-context]]", "[[CON-002-dashboard-never-
 tags: [external-interface]
 partner: Local Systems42 derivative repository on the host filesystem
 tier:
-short_title: Systems42 wiki
+short-title: Systems42 wiki
 flows:
   - { data: "Wiki pages (wiki/**/*.md)", direction: inbound, format: "Markdown with YAML frontmatter", trigger: "Dashboard startup and page requests", label: "wiki pages" }
   - { data: "Metamodel definitions (_system/metamodel/)", direction: inbound, format: "Markdown with YAML frontmatter", trigger: "Dashboard startup and reload", label: "metamodel" }

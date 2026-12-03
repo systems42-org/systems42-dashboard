@@ -15,7 +15,7 @@ interest: medium
 provides: ["start and stop"]
 receives: ["the running dashboard", "its address and QR code"]
 nature: person
-context_role: Operator
+context-role: Operator
 ---
 
 # Operators

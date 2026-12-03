@@ -147,7 +147,7 @@ def build_area_tile(area: dict) -> dict:
                       **({"count": tiles[s["id"]]["count"], "unit": tiles[s["id"]]["unit"],
                           "unit_many": tiles[s["id"]]["unit_many"]} if s["id"] in tiles else {})}
                      for s in sections],
-        "planned": not sections or all(s["scope"] == "planned" for s in sections),
+        "empty": not sections,
     }
 
 

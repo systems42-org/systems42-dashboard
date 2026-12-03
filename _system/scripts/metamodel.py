@@ -108,8 +108,8 @@ class Metamodel:
         self.mm = self.root / "_system" / "metamodel"
         self.meta = load_yaml((self.mm / "meta-metamodel.md").read_text(encoding="utf-8")) \
             if (self.mm / "meta-metamodel.md").is_file() else {}
-        self.universal = [f["name"] for f in self.meta.get("universal_fields", [])]
-        self.optional_universal = {f["name"] for f in self.meta.get("universal_fields", [])
+        self.universal = [f["name"] for f in self.meta.get("universal-fields", [])]
+        self.optional_universal = {f["name"] for f in self.meta.get("universal-fields", [])
                                    if f.get("optional")}
         self.errors: list[str] = []
         self.types = self._load("type")

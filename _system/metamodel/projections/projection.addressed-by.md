@@ -9,8 +9,6 @@ reads:
   - {type: solution-strategy, fields: [drivers]}
   - {type: crosscutting-concept, fields: [drivers]}
 output: list
-stored: false
-implemented: "requirement detail pages (Addressed by)"
 ---
 
 # Projection: addressed by

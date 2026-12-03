@@ -68,7 +68,6 @@ metric:
 baseline:
 target:
 horizon:
-tile_claim: System X, without the paperwork.
 ---
 
 # System X Runs Itself

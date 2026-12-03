@@ -20,20 +20,20 @@ HERE = Path(__file__).resolve().parent.parent
 REPO = Path(__file__).resolve().parents[4]
 
 REQ42 = """\
-  - {id: R1, number: "01", title: "Vision & Goals", types: [goal], scope: in}
-  - {id: R2, number: "04", title: "Functional Requirements", types: [functional-requirement], scope: in}
-  - {id: R3, number: "05", title: "Supporting Models", types: [diagram], projections: [entity-diagram], scope: in}
-  - {id: R4, number: "09", title: "Resources & Team(s)", types: [], scope: out, note: "includes req42 block 10, Team Structure"}
-  - {id: R5, number: "11", title: "Roadmap", types: [], scope: out}
+  - {id: R1, number: "01", title: "Vision & Goals", types: [goal]}
+  - {id: R2, number: "04", title: "Functional Requirements", types: [functional-requirement]}
+  - {id: R3, number: "05", title: "Supporting Models", types: [diagram], projections: [entity-diagram]}
+  - {id: R4, number: "09", title: "Resources & Team(s)", types: [], note: "includes req42 block 10, Team Structure"}
+  - {id: R5, number: "11", title: "Roadmap", types: []}
 """
 COMMONS = """\
-  - {id: C1, number: "03", title: "Scope & Context", types: [context, external-interface], scope: in}
-  - {id: C2, number: "06", title: "Quality Requirements", types: [quality-requirement], scope: in}
-  - {id: C3, number: "07", title: "Constraints", types: [constraint], scope: in}
-  - {id: C4, number: "02", title: "Stakeholders", types: [stakeholder], scope: in}
-  - {id: C5, number: "08", title: "Domain Terms", types: [domain-term], scope: in}
-  - {id: C6, title: "Decisions", types: [decision-record], scope: in}
-  - {id: C7, number: "12", title: "Risks & Assumptions", types: [issue], scope: in}
+  - {id: C1, number: "03", title: "Scope & Context", types: [context, external-interface]}
+  - {id: C2, number: "06", title: "Quality Requirements", types: [quality-requirement]}
+  - {id: C3, number: "07", title: "Constraints", types: [constraint]}
+  - {id: C4, number: "02", title: "Stakeholders", types: [stakeholder]}
+  - {id: C5, number: "08", title: "Domain Terms", types: [domain-term]}
+  - {id: C6, title: "Decisions", types: [decision-record]}
+  - {id: C7, number: "12", title: "Risks & Assumptions", types: [issue]}
 """
 
 _repo = Path(tempfile.mkdtemp())
@@ -47,7 +47,7 @@ shutil.copytree(REPO / "_system" / "metamodel", _mm)
 for _name, _blocks in (("framework.req42.md", REQ42), ("framework.commons.md", COMMONS)):
     _fw = _mm / "frameworks" / _name
     _text = _fw.read_text(encoding="utf-8")
-    _fw.write_text(re.sub(r"^blocks:\n(?:  - .*\n)+", "blocks:\n" + _blocks, _text, count=1, flags=re.MULTILINE),
+    _fw.write_text(re.sub(r"^sections:\n(?:  - .*\n)+", "sections:\n" + _blocks, _text, count=1, flags=re.MULTILINE),
                    encoding="utf-8")
 
 (_repo / "wiki" / "functional-requirements" / "FR-001-order.md").write_text(

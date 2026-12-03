@@ -198,9 +198,11 @@ a path of the dashboard, and no style that loads something (`url()`).
 
 The section structure follows the Systems42 sections diagram.
 `catalog.py` holds the three areas and reads the sections from the framework
-blocks in `_system/metamodel/frameworks/` of the repository (FR-044): id,
-title, folders (from each listed type's `folder:`), scope and note. A
-section's area is the `area:` of its framework file. The dashboard adds the
+`sections:` in `_system/metamodel/frameworks/` of the repository (FR-044): id,
+title, folders (from each listed type's `folder:`) and note. A section's area
+follows from its framework: req42 is Requirements, arc42 Architecture and
+commons Commons (`FRAMEWORK_AREAS` in `metamodel.py`, metamodel 0.6). A type's
+section is the one whose `types:` lists it. The dashboard adds the
 routes and colours of the sections it knows. A section it does not know gets
 the generic list at `/section/<id>`, a generic tile and its area's colours.
 
@@ -228,9 +230,9 @@ rendered by `templates/_tile.html`. A tile carries the section ID, its title,
 a count, the maturity bar and the open-issue flag, and links to the section
 route. It names no pages (FR-019). Sections
 hidden in the view drop off the tiles; a hidden area loses its
-colour bar but its page still renders. A section's scope is `in` (captured in
-wiki folders), `out` (deliberately not captured, an inactive tile) or `planned`
-(arc42, no wiki folders yet; "not captured yet").
+colour bar but its page still renders. A section that lists types is captured
+in wiki folders. One whose `types:` is empty is deliberately not captured and
+shows as an inactive tile.
 
 | ID | Area | Tile shows | Route |
 |----|------|------------|-------|
@@ -240,10 +242,10 @@ wiki folders), `out` (deliberately not captured, an inactive tile) or `planned`
 | **R4** Supporting Models | Requirements | count of model pages: activity models and the entity diagram | `/req42/models` |
 | **R5** Team Structure | Requirements | out of scope, inactive tile | — |
 | **R6** Roadmap | Requirements | out of scope, inactive tile | — |
-| **A1** Solution Strategy | Architecture | strategy page count; "not captured yet" while the metamodel keeps A1 planned | `/arc42/strategy` |
-| **A2** Building Block View | Architecture | planned | — |
-| **A3** Deployment View | Architecture | planned | — |
-| **A4** Runtime View | Architecture | planned | — |
+| **A1** Solution Strategy | Architecture | strategy page count | `/arc42/strategy` |
+| **A2** Building Block View | Architecture | building block count | `/arc42/building-blocks` |
+| **A3** Deployment View | Architecture | deployment node count | `/arc42/deployment` |
+| **A4** Runtime View | Architecture | runtime scenario count | `/arc42/runtime` |
 | **A5** Crosscutting Concepts | Architecture | concept count (`wiki/crosscutting-concepts/`) | `/arc42/concepts` |
 | **C1** Quality Requirements | Commons | scenario count | `/req42/quality` |
 | **C2** Constraints | Commons | constraint count | `/req42/constraints` |
@@ -317,10 +319,13 @@ screen (FR-011).
 metamodel (meta DR-035) from `_system/metamodel/`, read live by `metamodel.py`:
 the content types as a cytoscape network grouped by section with every
 declared relation as a labelled arrow (`static/metamodel-graph.js`, same
-visual language as the term network), then tables — types with definition,
-fields, stereotypes and a live example page of the vault; relations with
-direction, cardinality and whether the reverse side is stored; projections
-with the fields they read and the route that renders them; the stereotypes
+visual language as the term network), then tables — types with their section
+(the one whose `types:` lists them), definition, fields, stereotypes, the
+projections that read them and a live example page of the vault; relations
+with direction, cardinality and whether the reverse side is stored (when
+`inverse` names a declared relation; reciprocity is enforced on a symmetric
+one); projections with the fields they read and where the dashboard shows
+them (its own table, `PROJECTION_PLACES` in `web/help.py`); the stereotypes
 (meta DR-044), grouped by the type they extend, with their levels, own fields
 and the level-marked sections of their template, read from
 `_system/metamodel/stereotypes/` and a project's own `custom/stereotypes/`
@@ -340,7 +345,7 @@ wiki edges (meta DR-013): `build_context_diagram()` reads each external interfac
 `flows:` and each stakeholder's `provides:`/`receives:` and emits a mermaid
 flowchart (centre = the system, blue box; systems and organizations = light-grey
 boxes; human roles = actor symbol 👤). Stakeholders are merged into shared
-nodes, hidden, or shaped (person vs. organization) via their `context_role` /
+nodes, hidden, or shaped (person vs. organization) via their `context-role` /
 `nature` frontmatter (meta DR-014). It is embedded on the context detail page
 (`/page/context/…`) and on the req42 Scope page (`/req42/scope`).
 

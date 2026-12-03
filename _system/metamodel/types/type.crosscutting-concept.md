@@ -6,10 +6,8 @@ aliases: [type-crosscutting-concept, CC]
 prefix: CC
 folder: wiki/crosscutting-concepts
 label: Crosscutting concept
-label_de: Querschnittliches Konzept
-block: A5
+translations: {de: Querschnittliches Konzept}
 lifecycle: content
-naming: "the topic, e.g. Logging, Error handling"
 fields:
   - {name: category, kind: enum, values: [domain, user-experience, safety-security, patterns, under-the-hood, development, operations], doc: "optional: arc42's concept topics"}
   - {name: applies-to, kind: link-list, relation: applies-to, doc: "the building blocks and deployment nodes that follow it; empty = the whole system"}
@@ -18,7 +16,6 @@ fields:
   - {name: state, kind: enum, values: [outdated, current, planned, target], doc: "outdated = historical, no longer in use; current = in use today; planned = decided, not built yet; target = the intended end state; empty = target"}
   - {name: superseded-by, kind: link, relation: superseded-by, doc: "on a replaced page: its successor"}
 anchors: [arc42]
-projections: [concepts-applied]
 ---
 
 # Type: crosscutting concept
@@ -32,6 +29,7 @@ Pick only the topics the system needs.
 
 ## Writing a page
 
+- Title: the topic, e.g. "Logging" or "Error handling".
 - `applies-to:` `[[BB-...]]` / `[[DN-...]]` that follow it; empty = the whole system
 - `drivers:` `[[QR-...]]` / `[[CON-...]]` it answers
 - `decisions:` `[[DR-...]]` that chose it

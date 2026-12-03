@@ -13,9 +13,6 @@
     </div>
     {% if t.scope == 'out' %}
     <p class="tile-note">{{ t.note }}</p>
-    {% elif t.scope == 'planned' %}
-    <p class="empty-state empty-state-tight">Not captured yet — arc42 content types are a planned extension.</p>
-    {% if t.note %}<p class="tile-note">{{ t.note }}</p>{% endif %}
     {% else %}
     <div class="tile-count"><span class="num">{{ t.count }}</span><span class="unit">{{ noun(t.count, t.unit, t.unit_many) }}</span></div>
     {{ maturity_bar(t.maturity) }}

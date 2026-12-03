@@ -6,10 +6,8 @@ aliases: [type-runtime-scenario, RS]
 prefix: RS
 folder: wiki/runtime-scenarios
 label: Runtime scenario
-label_de: Laufzeitszenario
-block: A4
+translations: {de: Laufzeitszenario}
 lifecycle: content
-naming: "what happens, as a verb phrase"
 fields:
   - {name: steps, kind: structured-list, relation: steps, doc: "ordered interactions {from, to, message, note?}; from/to link a building block, external interface, deployment node or stakeholder"}
   - {name: realizes, kind: link-list, relation: realizes, doc: "the functional requirement this scenario carries out"}
@@ -17,7 +15,6 @@ fields:
   - {name: state, kind: enum, values: [outdated, current, planned, target], doc: "outdated = historical, no longer in use; current = in use today; planned = decided, not built yet; target = the intended end state; empty = target"}
   - {name: superseded-by, kind: link, relation: superseded-by, doc: "on a replaced page: its successor"}
 anchors: [arc42]
-projections: [sequence-diagram]
 ---
 
 # Type: runtime scenario
@@ -31,6 +28,8 @@ FR; [[relation.realizes]] links it instead of repeating it. A step between block
 [[rule.runtime-matches-uses]].
 
 ## Writing a page
+
+- Title: what happens, as a verb phrase, e.g. "Capture a source".
 
 The sequence diagram is projected from `steps:` — never draw it here.
 

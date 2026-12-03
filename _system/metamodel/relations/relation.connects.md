@@ -7,8 +7,6 @@ field: connects
 direction: directed
 semantics: association
 inverse: connected-from
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: deployment-node, to: deployment-node, cardinality: "0..*", note: "structured entries {to, protocol?, note?}, stored on the initiating side"}
   - {from: deployment-node, to: external-interface, cardinality: "0..*"}

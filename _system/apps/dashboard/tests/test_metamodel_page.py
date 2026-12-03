@@ -150,6 +150,41 @@ def test_decision_records_link_only_to_the_exact_page():
         assert f'href="/page/decisions/{meta_stem}"' not in body, meta_stem
 
 
+def _row(body: str, anchor: str) -> str:
+    start = body.index(f'id="{anchor}"')
+    return body[start:body.index("</tr>", start)]
+
+
+def test_what_metamodel_0_6_leaves_to_the_dashboard():
+    # meta#140: sections and areas, "Read by", the reverse side of a relation
+    # and where a projection shows are derived, not declared
+    mm = metamodel.load()
+    by_name = {t["name"]: t for t in mm["types"]}
+    assert (by_name["goal"]["block"], by_name["goal"]["block_area"]) == ("R1", "requirements")
+    assert (by_name["building-block"]["block"], by_name["building-block"]["block_area"]) == ("A2", "architecture")
+    assert by_name["source"]["block"] == "" and by_name["source"]["block_area"] is None
+    scope = {b["id"]: b["scope"] for b in metamodel.blocks()}
+    assert scope["R4"] == scope["R5"] == "out" and scope["R1"] == scope["C7"] == "in", scope
+    body = app.app.test_client().get("/metamodel").get_data(as_text=True)
+    assert '<th class="mm-c-block">Section</th>' in body
+    # Read by: the projections whose `reads` name the type
+    bb = _row(body, "type-building-block")
+    assert 'Read by: <a class="wl" href="#proj-addressed-by">addressed-by</a>' in bb, bb
+    assert 'href="#proj-concepts-applied"' not in bb and 'href="#proj-sequence-diagram"' in bb, bb
+    # relations: stored when `inverse` names a relation, enforced when symmetric
+    assert "stored as <code>ingested-pages</code>" in _row(body, "rel-sources")
+    assert "stored as <code>related</code> · reciprocity enforced" in _row(body, "rel-related")
+    parent = _row(body, "rel-parent")
+    assert "projected, not stored" in parent and "reciprocity" not in parent, parent
+    # projections: the dashboard's own table
+    assert '<a class="wl" href="/req42/functional-requirements">' in _row(body, "proj-story-map")
+    assert "Concepts applied" in _row(body, "proj-concepts-applied")
+    assert "not shown in this dashboard" in _row(body, "proj-backlog-ranking")
+    assert "not rendered yet" not in body and "mm-naming" not in body
+    for name in web.help.PROJECTION_PLACES:
+        assert f'id="proj-{name}"' in body, name
+
+
 def test_menu_and_help_link_to_it():
     body = app.app.test_client().get("/help").get_data(as_text=True)
     assert 'href="/metamodel"' in body
@@ -172,6 +207,7 @@ if __name__ == "__main__":
     test_page_renders_tables_graph_and_examples()
     test_non_universal_type_shows_all_its_fields()
     test_decision_records_link_only_to_the_exact_page()
+    test_what_metamodel_0_6_leaves_to_the_dashboard()
     test_menu_and_help_link_to_it()
     test_every_type_has_a_colour_token_in_both_themes()
     print("OK: /metamodel")

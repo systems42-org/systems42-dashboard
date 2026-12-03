@@ -26,18 +26,60 @@ var mmExampleRank = map[string]int{
 	"ingested":    0,
 }
 
-func mmRouteHref(impl string) string {
-	if !strings.HasPrefix(impl, "/") {
-		return ""
+// projectionPlace is one place the dashboard shows a projection: a route,
+// or a panel on detail pages (no single route, so Href is "").
+type projectionPlace struct{ Label, Href string }
+
+// projectionPlaces says where the dashboard shows each projection. The
+// metamodel leaves this to the tool since 0.6 (meta#140). Matches
+// PROJECTION_PLACES in web/help.py; a projection not listed is not shown.
+var projectionPlaces = map[string][]projectionPlace{
+	"addressed-by":       {{"requirement detail pages (Addressed by)", ""}},
+	"bb-tree":            {{"/arc42/building-blocks", "/arc42/building-blocks"}},
+	"concepts-applied":   {{"building block and deployment node detail pages (Concepts applied)", ""}},
+	"context-diagram":    {{"/req42/scope", "/req42/scope"}},
+	"deployment-diagram": {{"/arc42/deployment", "/arc42/deployment"}, {"deployment node detail pages (subtree)", ""}},
+	"entity-diagram":     {{"/entity-diagram", "/entity-diagram"}},
+	"goal-coverage":      {{"/goals (goal-coverage matrix)", "/goals"}},
+	"goal-tree":          {{"/goals", "/goals"}, {"/req42/functional-requirements", "/req42/functional-requirements"}},
+	"sequence-diagram":   {{"runtime scenario detail pages", ""}},
+	"story-map":          {{"/req42/functional-requirements", "/req42/functional-requirements"}},
+	"terminology-graph":  {{"/graph/domain-terms", "/graph/domain-terms"}},
+	"whitebox":           {{"building block detail pages (white box)", ""}},
+}
+
+// mmProjectionPlaces returns the places of one projection as template maps.
+func mmProjectionPlaces(name string) []map[string]any {
+	out := make([]map[string]any, 0)
+	for _, p := range projectionPlaces[name] {
+		out = append(out, map[string]any{"label": p.Label, "href": p.Href})
 	}
-	if len(impl) > 1 && (impl[1] == '/' || impl[1] == '\\') {
-		return ""
+	return out
+}
+
+// mmReadBy maps a type name to the projections whose `reads` name it, in
+// page order. A type page no longer lists them (meta#140).
+func mmReadBy(projections []map[string]any) map[string][]string {
+	out := map[string][]string{}
+	for _, pr := range projections {
+		name := metamodel.StrVal(pr["name"])
+		rawReads, _ := pr["reads"].([]any)
+		for _, item := range rawReads {
+			rd, _ := item.(map[string]any)
+			t := metamodel.StrVal(rd["type"])
+			if !containsStr(out[t], name) {
+				out[t] = append(out[t], name)
+			}
+		}
 	}
-	end := strings.IndexAny(impl, " \t\r\n\f\v,;)")
-	if end >= 0 {
-		return impl[:end]
-	}
-	return impl
+	return out
+}
+
+// mmTranslation is a metamodel page's label in another language, from
+// `translations:`.
+func mmTranslation(page map[string]any, language string) string {
+	tr, _ := page["translations"].(map[string]any)
+	return metamodel.StrVal(tr[language])
 }
 
 func mmDRLink(ref, label string, decisionStems map[string]bool) string {
@@ -228,7 +270,7 @@ func buildMetamodelGraph(mm *metamodel.Data) map[string]any {
 			"id":          name,
 			"label":       lbl,
 			"prefix":      metamodel.StrVal(t["prefix"]),
-			"label_de":    metamodel.StrVal(t["label_de"]),
+			"label_de":    mmTranslation(t, "de"),
 			"url":         "#type-" + name,
 			"stereotypes": strings.Join(mmStringSlice(t["stereotypes"]), ", "),
 			"block_id":    block,
@@ -461,7 +503,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 
 	meta := mm.Meta
 	var universalFields []map[string]any
-	if rawUF, ok := meta["universal_fields"].([]any); ok {
+	if rawUF, ok := meta["universal-fields"].([]any); ok {
 		for _, item := range rawUF {
 			fm, ok := item.(map[string]any)
 			if !ok {
@@ -476,6 +518,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	readBy := mmReadBy(mm.Projections)
 	types := make([]map[string]any, 0, len(mm.Types))
 	nExamples := 0
 	for _, t := range mm.Types {
@@ -525,23 +568,33 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 			"anchor":           "type-" + name,
 			"prefix":           metamodel.StrVal(t["prefix"]),
 			"label":            lbl,
-			"label_de":         metamodel.StrVal(t["label_de"]),
+			"label_de":         mmTranslation(t, "de"),
 			"block":            metamodel.StrVal(t["block"]),
 			"block_title":      metamodel.StrVal(t["block_title"]),
 			"folder":           metamodel.StrVal(t["folder"]),
 			"lifecycle":        metamodel.StrVal(t["lifecycle"]),
 			"stereotypes":      stereos,
 			"stereotypes_open": open,
-			"naming":           metamodel.StrVal(t["naming"]),
 			"universal":        universal,
 			"fields":           fields,
 			"anchors":          anchorRefs,
-			"projections":      mmStringSlice(t["projections"]),
+			"projections":      append([]string{}, readBy[name]...),
 			"summary_html":     mmInline(metamodel.StrVal(t["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
 			"example":          ex,
 		})
 	}
 
+	// derived, not declared (meta#140): the reverse side is stored when
+	// `inverse` names a declared relation, and reciprocity is enforced on a
+	// symmetric one
+	fieldOf := map[string]string{}
+	for _, rel := range mm.Relations {
+		field := metamodel.StrVal(rel["field"])
+		if field == "" {
+			field = metamodel.StrVal(rel["name"])
+		}
+		fieldOf[metamodel.StrVal(rel["name"])] = field
+	}
 	relations := make([]map[string]any, 0, len(mm.Relations))
 	for _, rel := range mm.Relations {
 		name := metamodel.StrVal(rel["name"])
@@ -549,11 +602,11 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		if field == "" {
 			field = name
 		}
-		recip := metamodel.StrVal(rel["reciprocity"])
-		if recip == "" {
-			recip = "none"
+		recip := "none"
+		if metamodel.StrVal(rel["direction"]) == "symmetric" {
+			recip = "enforced"
 		}
-		invStored, _ := rel["inverse_stored"].(bool)
+		invField, invStored := fieldOf[metamodel.StrVal(rel["inverse"])]
 		var edges []map[string]any
 		if rawEdges, ok := rel["edges"].([]any); ok {
 			for _, item := range rawEdges {
@@ -581,7 +634,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 			"semantics":      metamodel.StrVal(rel["semantics"]),
 			"inverse":        metamodel.StrVal(rel["inverse"]),
 			"inverse_stored": invStored,
-			"inverse_field":  metamodel.StrVal(rel["inverse_field"]),
+			"inverse_field":  invField,
 			"reciprocity":    recip,
 			"edges":          edges,
 			"summary_html":   mmInline(metamodel.StrVal(rel["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
@@ -591,10 +644,6 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 	projections := make([]map[string]any, 0, len(mm.Projections))
 	for _, pr := range mm.Projections {
 		name := metamodel.StrVal(pr["name"])
-		impl := metamodel.StrVal(pr["implemented"])
-		if impl == "" {
-			impl = "none"
-		}
 		var reads []map[string]any
 		if rawReads, ok := pr["reads"].([]any); ok {
 			for _, item := range rawReads {
@@ -614,23 +663,14 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		if anc := metamodel.StrVal(pr["anchor"]); anc != "" {
 			anchorRef = mmAnchorRef(anc, methodAnchorIdx)
 		}
-		var decLinks []string
-		for _, d := range strings.Split(metamodel.StrVal(pr["decision"]), ",") {
-			d = strings.TrimSpace(d)
-			if d != "" {
-				decLinks = append(decLinks, mmDRLink(d, firstRunes(d, 6), decisionStems))
-			}
-		}
 		projections = append(projections, map[string]any{
-			"name":           name,
-			"anchor":         "proj-" + name,
-			"output":         metamodel.StrVal(pr["output"]),
-			"reads":          reads,
-			"implemented":    impl,
-			"href":           mmRouteHref(impl),
-			"anchor_ref":     anchorRef,
-			"decisions_html": strings.Join(decLinks, ", "),
-			"summary_html":   mmInline(metamodel.StrVal(pr["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
+			"name":         name,
+			"anchor":       "proj-" + name,
+			"output":       metamodel.StrVal(pr["output"]),
+			"reads":        reads,
+			"places":       mmProjectionPlaces(name),
+			"anchor_ref":   anchorRef,
+			"summary_html": mmInline(metamodel.StrVal(pr["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
 		})
 	}
 
@@ -703,7 +743,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 	rules := make([]map[string]any, 0, len(mm.Rules))
 	for _, ru := range mm.Rules {
 		name := metamodel.StrVal(ru["name"])
-		ap, _ := ru["applies_to"].(map[string]any)
+		ap, _ := ru["applies-to"].(map[string]any)
 		if ap == nil {
 			ap = map[string]any{}
 		}
@@ -717,7 +757,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 			"check":             mmInline(metamodel.StrVal(ru["check"]), mmAnchors, methodAnchorIdx, decisionStems),
 			"confidence":        metamodel.StrVal(ru["confidence"]),
 			"action":            metamodel.StrVal(ru["action"]),
-			"source":            metamodel.StrVal(ru["source"]),
+			"derived_from":      metamodel.StrVal(ru["derived-from"]),
 			"summary_html":      mmInline(metamodel.StrVal(ru["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
 		})
 	}
@@ -748,7 +788,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		"universal_fields": universalFields,
 		"lifecycles":       lifecycles,
 		"constructs":       mmStringSlice(meta["constructs"]),
-		"field_kinds":      mmStringSlice(meta["field_kinds"]),
+		"field_kinds":      mmStringSlice(meta["field-kinds"]),
 		"frameworks":       mm.Frameworks,
 		"n_blocks_in":      nIn,
 		"n_blocks":         len(mm.Blocks),

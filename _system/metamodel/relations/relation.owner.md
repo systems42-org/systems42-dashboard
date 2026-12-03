@@ -7,8 +7,6 @@ field: owner
 direction: directed
 semantics: actor
 inverse: owns
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: issue, to: stakeholder, cardinality: "0..1", note: "a stakeholder link only, no literal; empty means not yet clear who can answer"}
 ---

@@ -15,7 +15,7 @@ metric: "Share of the project team that opens the dashboard at least once a week
 baseline:
 target: "80 %"
 horizon:
-short_title: Readers come back
+short-title: Readers come back
 ---
 
 # Readers who come back

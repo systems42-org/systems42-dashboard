@@ -7,8 +7,6 @@ field: decisions
 direction: directed
 semantics: rationale
 inverse: shapes
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: building-block, to: decision-record, cardinality: "0..*"}
   - {from: solution-strategy, to: decision-record, cardinality: "0..*"}

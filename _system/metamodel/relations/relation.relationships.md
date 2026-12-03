@@ -7,8 +7,6 @@ field: relationships
 direction: directed
 semantics: structure
 inverse: referenced-by
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: domain-term, to: domain-term, cardinality: "0..*", note: "both terms carry a stereotype"}
 ---

@@ -174,7 +174,7 @@ def delivery_vocab() -> dict:
 
       states     the values of the type's `delivery` field, in declared order
       stereotypes  FR stereotype name (lower case) -> {levels, states}: its
-                   `implementable_levels` and `delivery_states`. None where
+                   `implementable-levels` and `delivery-states`. None where
                    neither the stereotype nor the defaults declare the key: no
                    rule then
     """
@@ -187,8 +187,8 @@ def delivery_vocab() -> dict:
     stereotypes = {}
     for n in metamodel.type_stereotypes("functional-requirement"):
         name = n["name"].lower()
-        stereotypes.setdefault(name, {"levels": declared(n, "implementable_levels", "levels", name),
-                                      "states": declared(n, "delivery_states", "states", name)})
+        stereotypes.setdefault(name, {"levels": declared(n, "implementable-levels", "levels", name),
+                                      "states": declared(n, "delivery-states", "states", name)})
     for name, rules in _DEFAULT_STEREOTYPE_DELIVERY.items():
         stereotypes.setdefault(name, dict(rules))
     return {"states": metamodel.field_values("functional-requirement", "delivery") or list(DELIVERY_STATES),
@@ -196,7 +196,7 @@ def delivery_vocab() -> dict:
 
 
 def _short_title(p: wiki.Page) -> str:
-    """Concise label for diagram nodes / tile rows. `short_title:` frontmatter
+    """Concise label for diagram nodes / tile rows. `short-title:` frontmatter
     field wins; falls back to the full title. Defined per goal so the same label
     is used everywhere a compact form is needed."""
-    return str(p.meta.get("short_title") or p.title).strip()
+    return str(p.meta.get("short-title") or p.title).strip()
