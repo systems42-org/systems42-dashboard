@@ -48,14 +48,14 @@ func deliveryServer(t *testing.T, pages map[string]string) *web.Server {
 	root := repoRoot(t)
 	return web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      tmp,
-			WikiDir:      wikiDir,
-			SourcesDir:   sourcesDir,
-			ConfigPath:   cfgPath,
-			DocsDir:      docsDir,
-			MetamodelDir: filepath.Join(root, "_system", "metamodel"),
-			NotationsDir: filepath.Join(root, "_system", "notations"),
-			AnchorsDir:   filepath.Join(root, "_system", "anchors"),
+			RepoDir:        tmp,
+			WikiDir:        wikiDir,
+			SourcesDir:     sourcesDir,
+			ConfigPath:     cfgPath,
+			DocsDir:        docsDir,
+			MetamodelDir:   filepath.Join(root, "_system", "metamodel"),
+			StereotypesDir: filepath.Join(root, "_system", "stereotypes"),
+			AnchorsDir:     filepath.Join(root, "_system", "anchors"),
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),
@@ -69,23 +69,23 @@ func deliveryServer(t *testing.T, pages map[string]string) *web.Server {
 func TestDeliveryStatus(t *testing.T) {
 	const hostile = `"><script>alert(1)</script>`
 	const hostileEscaped = `&#34;&gt;&lt;script&gt;alert(1)&lt;/script&gt;`
-	story := "status: draft\nnotation: agile\nlevel: story\n"
+	story := "status: draft\nstereotype: agile\nlevel: story\n"
 	pages := map[string]string{
-		"FR-001-implemented": "id: FR-001\ntitle: Implemented\nstatus: accepted\nnotation: agile\nlevel: story\n" +
+		"FR-001-implemented": "id: FR-001\ntitle: Implemented\nstatus: accepted\nstereotype: agile\nlevel: story\n" +
 			"delivery: implemented\ndelivery-checked: 2026-11-20T00:30:00+01:00",
 		"FR-002-outdated":      "id: FR-002\ntitle: Outdated\n" + story + "delivery: outdated\ndelivery-checked: 2026-10-01",
 		"FR-003-removed":       "id: FR-003\ntitle: Removed\n" + story + "delivery: removed\ndelivery-checked: '2026-09-02T08:00:00Z'",
 		"FR-004-no-record":     "id: FR-004\ntitle: No record\n" + story,
 		"FR-005-blank":         "id: FR-005\ntitle: Blank\n" + story + "delivery:\ndelivery-checked:",
 		"FR-006-unknown-state": "id: FR-006\ntitle: Unknown state\n" + story + "delivery: done",
-		"FR-007-epic":          "id: FR-007\ntitle: Epic\nstatus: draft\nnotation: agile\nlevel: epic\ndelivery: implemented",
+		"FR-007-epic":          "id: FR-007\ntitle: Epic\nstatus: draft\nstereotype: agile\nlevel: epic\ndelivery: implemented",
 		"FR-008-partial-story": "id: FR-008\ntitle: Partial story\n" + story + "delivery: partial",
 		"FR-009-hostile":       "id: FR-009\ntitle: Hostile\n" + story + "delivery: '" + hostile + "'\ndelivery-checked: '" + hostile + "'",
 		"FR-010-checked-only":  "id: FR-010\ntitle: Checked only\n" + story + "delivery-checked: 2026-11-20",
 		"FR-011-list-value":    "id: FR-011\ntitle: List value\n" + story + "delivery: [implemented, outdated]",
-		"UC-001-partial":       "id: UC-001\ntitle: Partial use case\nstatus: draft\nnotation: use-case\nlevel: sea\ndelivery: partial",
-		"UC-002-kite":          "id: UC-002\ntitle: Kite use case\nstatus: draft\nnotation: use-case\nlevel: kite\ndelivery: implemented",
-		"FR-012-no-notation":   "id: FR-012\ntitle: No notation\nstatus: draft\ndelivery: partial",
+		"UC-001-partial":       "id: UC-001\ntitle: Partial use case\nstatus: draft\nstereotype: use-case\nlevel: sea\ndelivery: partial",
+		"UC-002-kite":          "id: UC-002\ntitle: Kite use case\nstatus: draft\nstereotype: use-case\nlevel: kite\ndelivery: implemented",
+		"FR-012-no-stereotype": "id: FR-012\ntitle: No stereotype\nstatus: draft\ndelivery: partial",
 	}
 	srv := deliveryServer(t, pages)
 	get := func(url string) string {
@@ -119,7 +119,7 @@ func TestDeliveryStatus(t *testing.T) {
 		"FR-002-outdated":      {`<span class="delivery delivery-outdated">implementation outdated</span>`, "checked 2026-10-01"},
 		"FR-003-removed":       {`<span class="delivery delivery-removed">implementation removed</span>`, "checked 2026-09-02"},
 		"UC-001-partial":       {`<span class="delivery delivery-partial">partly implemented</span>`, ""},
-		"FR-012-no-notation":   {`<span class="delivery delivery-partial">partly implemented</span>`, ""},
+		"FR-012-no-stereotype": {`<span class="delivery delivery-partial">partly implemented</span>`, ""},
 		"FR-004-no-record":     {"", ""},
 		"FR-005-blank":         {"", ""},
 		"FR-010-checked-only":  {"", ""},
@@ -188,8 +188,8 @@ func TestDeliveryStatus(t *testing.T) {
 // A wiki without delivery values looks as before: no filter, no column.
 func TestNoDeliveryValuesNoFilter(t *testing.T) {
 	srv := deliveryServer(t, map[string]string{
-		"FR-001-plain": "id: FR-001\ntitle: Plain\nstatus: draft\nnotation: agile\nlevel: story\ndelivery:",
-		"FR-002-plain": "id: FR-002\ntitle: Other\nstatus: draft\nnotation: agile\nlevel: story",
+		"FR-001-plain": "id: FR-001\ntitle: Plain\nstatus: draft\nstereotype: agile\nlevel: story\ndelivery:",
+		"FR-002-plain": "id: FR-002\ntitle: Other\nstatus: draft\nstereotype: agile\nlevel: story",
 	})
 	for _, url := range []string{"/req42/functional-requirements", "/functional-requirements/FR-001-plain"} {
 		rec := doGet(srv, url)

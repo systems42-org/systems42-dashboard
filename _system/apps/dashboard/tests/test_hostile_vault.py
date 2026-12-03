@@ -46,18 +46,18 @@ _page("constraints", "CON-001-list-frontmatter", "- a\n- b")
 # blank title, scalars where lists belong
 _page("domain-terms", "DT-101-blank-title", "id: DT-101\ntitle:\nstatus: draft\ntags: single\naliases: Alias\nrelated: 7",
       "**Definition.** plain.\n")
-# scalars and numbers in notation, level, parent and goal of Agile pages and
+# scalars and numbers in stereotype, level, parent and goal of Agile pages and
 # of a use case among the FRs (meta DR-038)
 _page("functional-requirements", "FR-002-agile-scalar-parent",
-      "id: FR-002\ntitle: Agile story\nnotation: agile\nlevel: story\nparent: 7\ngoal: 7")
+      "id: FR-002\ntitle: Agile story\nstereotype: agile\nlevel: story\nparent: 7\ngoal: 7")
 _page("functional-requirements", "UC-002-use-case-scalars",
-      "id: UC-002\ntitle: Use case\nnotation: use-case\nlevel: sea\ngoal: 7\nparent: 7\n"
+      "id: UC-002\ntitle: Use case\nstereotype: use-case\nlevel: sea\ngoal: 7\nparent: 7\n"
       "primary-actor: 7\nscope-building-block: 7")
 _page("functional-requirements", "FR-003-string-parent",
-      'id: FR-003\ntitle: Under the use case\nnotation: agile\nlevel: feature\n'
+      'id: FR-003\ntitle: Under the use case\nstereotype: agile\nlevel: feature\n'
       'parent: "[[UC-002-use-case-scalars]]"\ngoal: []')
-_page("functional-requirements", "FR-004-numeric-notation",
-      "id: FR-004\ntitle: Numbers\nnotation: 7\nlevel: 7\nparent: [7]")
+_page("functional-requirements", "FR-004-numeric-stereotype",
+      "id: FR-004\ntitle: Numbers\nstereotype: 7\nlevel: 7\nparent: [7]")
 _page("stakeholders", "STK-001-list-influence",
       "id: STK-001\ntitle: Lists\ninfluence: [high]\ninterest: [low]\nprovides: 7\nreceives: 7")
 _page("context", "CTX-001-scalar-flows", "id: CTX-001\ntitle: Ctx\nrelated: 7")

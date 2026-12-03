@@ -122,19 +122,19 @@ func TestGoalsFRHierarchyAndArchProjections(t *testing.T) {
 	}
 	frs := []*wiki.Page{
 		mkPage("functional-requirements", "FR-001-epic", map[string]any{
-			"id": "FR-001", "title": "Epic A", "notation": "agile", "level": "epic", "order": 1, "goal": []any{"[[GOAL-002-fast]]"},
+			"id": "FR-001", "title": "Epic A", "stereotype": "agile", "level": "epic", "order": 1, "goal": []any{"[[GOAL-002-fast]]"},
 		}, ""),
 		mkPage("functional-requirements", "FR-002-enabler", map[string]any{
-			"id": "FR-002", "title": "Platform", "notation": "agile", "level": "epic", "order": 2, "lane": "platform",
+			"id": "FR-002", "title": "Platform", "stereotype": "agile", "level": "epic", "order": 2, "lane": "platform",
 		}, ""),
 		mkPage("functional-requirements", "FR-003-nogoal", map[string]any{
-			"id": "FR-003", "title": "Untraced", "notation": "agile", "level": "epic", "order": 3,
+			"id": "FR-003", "title": "Untraced", "stereotype": "agile", "level": "epic", "order": 3,
 		}, ""),
 		mkPage("functional-requirements", "FR-004-feat", map[string]any{
-			"id": "FR-004", "title": "Feat 1", "notation": "agile", "level": "feature", "parent": []any{"[[FR-001-epic]]"},
+			"id": "FR-004", "title": "Feat 1", "stereotype": "agile", "level": "feature", "parent": []any{"[[FR-001-epic]]"},
 		}, ""),
 		mkPage("functional-requirements", "FR-005-old", map[string]any{
-			"id": "FR-005", "title": "Retired", "notation": "agile", "level": "epic", "status": "deprecated",
+			"id": "FR-005", "title": "Retired", "stereotype": "agile", "level": "epic", "status": "deprecated",
 		}, ""),
 	}
 	byStem := map[string]*wiki.Page{}

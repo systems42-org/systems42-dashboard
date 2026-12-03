@@ -182,14 +182,14 @@ def test_old_backlog_route_is_gone():
 
 
 def test_unplaced_requirements_stay_visible():
-    """A page the Agile projection cannot place (other notation, no notation)
+    """A page the Agile projection cannot place (other stereotype, no stereotype)
     is listed, never silently dropped."""
     extra = [
-        wiki_module.Page("UC-009-find", {"id": "UC-009", "title": "Find", "notation": "use-case",
+        wiki_module.Page("UC-009-find", {"id": "UC-009", "title": "Find", "stereotype": "use-case",
                                  "level": "sea"}, "", "functional-requirements"),
-        wiki_module.Page("FR-090-unplaced", {"id": "FR-090", "title": "No notation"},
+        wiki_module.Page("FR-090-unplaced", {"id": "FR-090", "title": "No stereotype"},
                  "", "functional-requirements"),
-        wiki_module.Page("FR-091-ears", {"id": "FR-091", "title": "Shall", "notation": "ears",
+        wiki_module.Page("FR-091-ears", {"id": "FR-091", "title": "Shall", "stereotype": "ears",
                                  "level": "requirement"}, "", "functional-requirements"),
     ]
     real = wiki_module.load_folder
@@ -199,12 +199,12 @@ def test_unplaced_requirements_stay_visible():
         body = app.app.test_client().get("/req42/functional-requirements").get_data(as_text=True)
     finally:
         wiki_module.load_folder = real
-    other = {o["id"]: o for o in bl["other_notations"]}
+    other = {o["id"]: o for o in bl["other_stereotypes"]}
     assert set(other) == {"UC-009", "FR-090", "FR-091"}, other
-    assert other["FR-090"]["notation"] == "", other["FR-090"]
+    assert other["FR-090"]["stereotype"] == "", other["FR-090"]
     assert "FR-090" not in {e["id"] for e in bl["epics"]}
     section = body[body.index("Outside the Agile hierarchy"):]
-    assert "no notation · no level" in section and "ears · requirement" in section, section[:800]
+    assert "no stereotype · no level" in section and "ears · requirement" in section, section[:800]
     print("OK unplaced requirements listed:", sorted(other))
 
 
@@ -218,19 +218,19 @@ def test_features_and_stories_may_refine_a_use_case():
     of a sea- or fish-level parent use case, never those of a kite."""
     goal = 'goal: ["[[GOAL-002-faster-lending]]"]\n'
     pages = {
-        "UC-010-borrow": "notation: use-case\nlevel: sea\n" + goal,
-        "FR-091-scan": "notation: agile\nlevel: story\nparent: [\"[[UC-010-borrow]]\"]\n",
-        "FR-092-renew": "notation: agile\nlevel: feature\nparent: [\"[[UC-010-borrow]]\"]\n",
-        "FR-093-renew-online": "notation: agile\nlevel: story\nparent: [\"[[FR-092-renew]]\"]\n",
-        "UC-011-run-library": "notation: use-case\nlevel: kite\n" + goal,
-        "FR-094-under-kite": "notation: agile\nlevel: story\nparent: [\"[[UC-011-run-library]]\"]\n",
-        "FR-097-feature-under-kite": "notation: agile\nlevel: feature\nlane: backbone\ngoal: []\n"
+        "UC-010-borrow": "stereotype: use-case\nlevel: sea\n" + goal,
+        "FR-091-scan": "stereotype: agile\nlevel: story\nparent: [\"[[UC-010-borrow]]\"]\n",
+        "FR-092-renew": "stereotype: agile\nlevel: feature\nparent: [\"[[UC-010-borrow]]\"]\n",
+        "FR-093-renew-online": "stereotype: agile\nlevel: story\nparent: [\"[[FR-092-renew]]\"]\n",
+        "UC-011-run-library": "stereotype: use-case\nlevel: kite\n" + goal,
+        "FR-094-under-kite": "stereotype: agile\nlevel: story\nparent: [\"[[UC-011-run-library]]\"]\n",
+        "FR-097-feature-under-kite": "stereotype: agile\nlevel: feature\nlane: backbone\ngoal: []\n"
                                      "parent: [\"[[UC-011-run-library]]\"]\n",
-        "UC-012-reserve": "notation: use-case\nlevel: sea\n",
-        "UC-013-pick-shelf": "notation: use-case\nlevel: fish\n" + goal,
-        "FR-095-scan-shelf": "notation: agile\nlevel: feature\nlane: backbone\ngoal: []\n"
+        "UC-012-reserve": "stereotype: use-case\nlevel: sea\n",
+        "UC-013-pick-shelf": "stereotype: use-case\nlevel: fish\n" + goal,
+        "FR-095-scan-shelf": "stereotype: agile\nlevel: feature\nlane: backbone\ngoal: []\n"
                              "parent: [\"[[UC-013-pick-shelf]]\"]\n",
-        "FR-096-epic-under-uc": "notation: agile\nlevel: epic\nparent: [\"[[UC-010-borrow]]\"]\n",
+        "FR-096-epic-under-uc": "stereotype: agile\nlevel: epic\nparent: [\"[[UC-010-borrow]]\"]\n",
     }
     with tempfile.TemporaryDirectory() as tmp:
         wiki = Path(tmp) / "wiki"
@@ -270,7 +270,7 @@ def test_features_and_stories_may_refine_a_use_case():
     assert "FR-095" in served and "FR-097" not in served, served
     untraced = {p.id for p in goals["untraced"]}
     assert "FR-097" in untraced and "FR-095" not in untraced, untraced
-    other = {o["id"] for o in bl["other_notations"]}
+    other = {o["id"] for o in bl["other_stereotypes"]}
     assert "UC-010" not in other and {"UC-011", "UC-012"} <= other, other
     assert "UC-010" not in {e["id"] for e in bl["epics"]}
     assert node is uc and level == "sea", (node, level)
@@ -285,11 +285,11 @@ def test_parent_written_as_a_number_or_a_single_link():
     (Page.as_list): a number names no parent, a single link is that parent,
     in the story map, the breadcrumb and goal inheritance alike."""
     pages = {
-        "UC-080-lend": 'notation: use-case\nlevel: sea\ngoal: ["[[GOAL-002-faster-lending]]"]\n',
-        "FR-081-number": "notation: agile\nlevel: story\nparent: 7\n",
-        "FR-082-single-link": 'notation: agile\nlevel: feature\nlane: backbone\ngoal: []\n'
+        "UC-080-lend": 'stereotype: use-case\nlevel: sea\ngoal: ["[[GOAL-002-faster-lending]]"]\n',
+        "FR-081-number": "stereotype: agile\nlevel: story\nparent: 7\n",
+        "FR-082-single-link": 'stereotype: agile\nlevel: feature\nlane: backbone\ngoal: []\n'
                               'parent: "[[UC-080-lend]]"\n',
-        "FR-083-under-feature": 'notation: agile\nlevel: story\nparent: "[[FR-082-single-link]]"\n',
+        "FR-083-under-feature": 'stereotype: agile\nlevel: story\nparent: "[[FR-082-single-link]]"\n',
     }
     with tempfile.TemporaryDirectory() as tmp:
         wiki = Path(tmp) / "wiki"

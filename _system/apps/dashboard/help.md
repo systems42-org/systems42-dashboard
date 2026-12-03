@@ -80,10 +80,11 @@ which views are only ever projected from them is declared in
 projection and rule. **[Metamodel](/metamodel)** shows it: the types as a
 network grouped by section, with the relations as arrows, and tables with
 each construct's definition, its fields and a live example page from this wiki.
-It also lists the requirement notations: every functional requirement names
-its `notation:` (Agile, use case, EARS, prose or a project's own) and one of
-that notation's `level:` values, and each notation file defines its levels,
-extra fields and page sections.
+It also lists the stereotypes: a stereotype extends one type with its own
+fields and page sections, and a page names it in `stereotype:`. Every
+functional requirement names its stereotype (Agile, use case, EARS, prose or a
+project's own) and one of that stereotype's `level:` values; the sections of
+each level come from the stereotype's template.
 
 ## From requirements to architecture
 

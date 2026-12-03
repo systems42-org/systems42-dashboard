@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as temp:
     shutil.copytree(_REPO / "_system" / "metamodel", wiki_root / "_system" / "metamodel")
     shutil.copytree(_REPO / "_system" / "anchors", wiki_root / "_system" / "anchors")
     (wiki_root / "_system" / "wiki.yaml").write_text("system_name: Tracking\n", encoding="utf-8")
-    story = "status: draft\nnotation: agile\nlevel: story\n"
+    story = "status: draft\nstereotype: agile\nlevel: story\n"
     for stem, frontmatter in {
         "FR-001-built": "id: FR-001\ntitle: Built\n" + story + "delivery: implemented\ndelivery-checked: 2026-11-20",
         "FR-002-drifted": "id: FR-002\ntitle: Drifted\n" + story + "delivery: outdated",

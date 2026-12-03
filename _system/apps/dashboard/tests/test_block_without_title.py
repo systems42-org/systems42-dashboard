@@ -30,11 +30,11 @@ shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
     encoding="utf-8")
 
 # R3 is the block the type diagram names (`block: R3`).
-_FW = _mm / "frameworks" / "fw-req42.md"
+_FW = _mm / "frameworks" / "framework.req42.md"
 _R3 = re.compile(r"^  - \{id: R3,.*\}\n", re.MULTILINE)
 _ORIGINAL = _FW.read_text(encoding="utf-8")
-assert _R3.search(_ORIGINAL), "fw-req42.md declares no block R3"
-assert "block: R3\n" in (_mm / "types" / "type-diagram.md").read_text(encoding="utf-8")
+assert _R3.search(_ORIGINAL), "framework.req42.md declares no block R3"
+assert "block: R3\n" in (_mm / "types" / "type.diagram.md").read_text(encoding="utf-8")
 
 
 def _declare(r3: str) -> None:

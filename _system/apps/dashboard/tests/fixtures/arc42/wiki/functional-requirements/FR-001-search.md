@@ -8,7 +8,7 @@ updated: 2026-10-19
 sources: []
 related: []
 tags: [functional-requirement]
-notation: agile
+stereotype: agile
 level: epic
 ---
 

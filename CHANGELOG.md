@@ -15,6 +15,44 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- The dashboard supports metamodel version 0.5, types and stereotypes, and
+  only that version: a hard cut, as
+  [meta DR-044](https://github.com/systems42-org/meta/blob/main/wiki/decisions/DR-044-types-and-stereotypes-hold-the-rules-templates-hold-only-the-page.md)
+  decides ([meta#77](https://github.com/systems42-org/meta/issues/77)). A
+  wiki on an older version sees the notice in the footer, which now names
+  `migrate-stereotypes`, and `/metamodel#version` says how to run it.
+  Projects migrate first, then name this release in `dashboard_version:`.
+  - Metamodel files are read under their new names (`type.goal.md`,
+    `relation.parent.md`, `framework.req42.md`), and wikilinks between
+    metamodel pages by file name, such as `[[relation.parent]]` or
+    `[[stereotype.goal.vision|vision]]`, lead to their entry on `/metamodel`.
+  - Functional requirements are read by `stereotype:`, no longer
+    `notation:`, on the story map, the requirement list and page, the goal
+    coverage and the delivery status. The list's column and the badges say
+    "stereotype".
+  - `/metamodel` lists all stereotypes, grouped by the type they extend, in
+    place of the requirement notations: the shipped ones from
+    `_system/metamodel/stereotypes/` and a project's own from
+    `custom/stereotypes/`, with their levels, own fields and the
+    level-marked sections of their template. The sections come from
+    `_system/templates/<language>/` and `custom/templates/<language>/`, in
+    the `language:` of `wiki.yaml`, English where a template is missing.
+    A type's stereotypes link to their entry and mark the default: the
+    type's entry in `default_stereotypes:` of `wiki.yaml`, else its
+    `default-stereotype`. An open type says a project may add its own, and a
+    field that applies only to some stereotypes names them.
+  - `default_notation` in `wiki.yaml` is no longer read. `NOTATIONS_DIR` is
+    now `STEREOTYPES_DIR`.
+  - The hints on empty arc42 views name `_system/scripts/new-page.py`
+    instead of a file in `_templates/`.
+- This wiki synced the method from meta's branch for metamodel 0.5
+  ([meta#149](https://github.com/systems42-org/meta/pull/149)) after running
+  `migrate-stereotypes`, and names dashboard 0.22.0. The dashboard's own
+  `CLAUDE.md`, `Makefile`, `dashboard.sh`, `.gitignore`, `.obsidian/` and
+  `_system/README.md` stay as this repository has them.
+
 ## [0.21.0] - 2026-12-02
 
 ### Added

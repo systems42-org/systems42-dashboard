@@ -2,7 +2,7 @@
 id: FR-008
 title: unresolved
 status: draft
-notation: agile
+stereotype: agile
 level: epic
 goal: ["[[GOAL-099]]"]
 ---

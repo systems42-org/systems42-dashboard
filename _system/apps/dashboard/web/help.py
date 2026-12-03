@@ -74,6 +74,17 @@ def _mm_dr_link(ref: str, label: str = "") -> str:
     return str(text)
 
 
+_MM_FILE_NAME_RE = re.compile(r"^(?:type|relation|framework|projection|rule|stereotype)\.(?:[^.]+\.)*([^.]+)$")
+
+
+def _mm_link_text(base: str) -> str:
+    """The text of a metamodel wikilink without an alias: the construct's
+    name for a file name such as `relation.parent` or `stereotype.goal.vision`
+    (meta DR-044 point 15), else the target as written."""
+    m = _MM_FILE_NAME_RE.match(base)
+    return m.group(1) if m else base
+
+
 def _mm_wikilinks(text: str, anchors: dict[str, str]) -> str:
     """Resolve the wikilinks metamodel pages use among themselves: another
     metamodel page → an in-page anchor, a method anchor (PAM, INVEST, …) → its
@@ -84,12 +95,12 @@ def _mm_wikilinks(text: str, anchors: dict[str, str]) -> str:
         base = target.split("/")[-1]
         # a framework has no row of its own, so `[[req42]]` means the anchor
         if base in anchors and not anchors[base].startswith("fw-"):
-            return f'<a class="wl" href="#{anchors[base]}">{escape(alias or base)}</a>'
+            return f'<a class="wl" href="#{anchors[base]}">{escape(alias or _mm_link_text(base))}</a>'
         if a := render.anchor_lookup().get(base.lower()):
             return (f'<a class="wl wl-anchor" href="#{a["id"]}" '
                     f'title="{escape(render.anchor_title(a))}">{escape(alias or a["name"])}</a>')
         if base in anchors:
-            return f'<a class="wl" href="#{anchors[base]}">{escape(alias or base)}</a>'
+            return f'<a class="wl" href="#{anchors[base]}">{escape(alias or _mm_link_text(base))}</a>'
         if _MM_DR_RE.match(base):
             return _mm_dr_link(base, alias)
         return f'<span class="mm-anchor">{escape(alias or base)}</span>'
@@ -133,7 +144,18 @@ def _mm_example(t: dict) -> dict:
     best = min(pages, key=lambda p: (_MM_EXAMPLE_RANK.get(p.status, 9), p.id))
     return {"count": len(pages), "id": best.id, "title": best.title, "url": url(best),
             "status": best.status, "stereotype": best.meta.get("stereotype") or "",
-            "notation": best.meta.get("notation") or "", "level": best.meta.get("level") or ""}
+            "level": best.meta.get("level") or ""}
+
+
+def _mm_field(f: dict, anchors: dict[str, str]) -> dict:
+    """One declared field for /metamodel. `stereotypes` names the stereotypes
+    a shared field applies to; empty means every page of the type (meta DR-044
+    point 7)."""
+    only = f.get("stereotypes")
+    return {"name": f.get("name"), "kind": f.get("kind") or "", "values": f.get("values") or [],
+            "required": bool(f.get("required")), "relation": f.get("relation") or "",
+            "stereotypes": [str(x) for x in (only if isinstance(only, list) else [only] if only else [])],
+            "doc": _mm_inline(str(f.get("doc") or ""), anchors)}
 
 
 def build_metamodel_graph(mm: dict) -> dict:
@@ -234,7 +256,8 @@ def _mm_type_label(name: object, by_name: dict) -> str:
 def metamodel_view():
     """The metamodel, explained: graph + tables, every cell from
     `_system/metamodel/` and every example from the live wiki (meta DR-035)."""
-    mm = metamodel.load()
+    cfg = settings.wiki_config()
+    mm = metamodel.load(cfg["language"])
     anchors = metamodel.anchors(mm)
     by_name = {t["name"]: t for t in mm["types"]}
     meta = mm["meta"]
@@ -247,17 +270,20 @@ def metamodel_view():
         # a type page lists only its own fields; a non-universal one (Source)
         # lists all of them, because the universal set does not apply to it
         for f in t.get("fields") or []:
-            fields.append({
-                "name": f.get("name"), "kind": f.get("kind") or "", "values": f.get("values") or [],
-                "required": bool(f.get("required")), "relation": f.get("relation") or "",
-                "doc": _mm_inline(str(f.get("doc") or ""), anchors),
-            })
+            fields.append(_mm_field(f, anchors))
+        # the stereotype new pages get: wiki.yaml's choice, else the type's (meta DR-044 point 10, 11)
+        default = (cfg["default_stereotypes"].get(str(t["name"]).lower())
+                   or str(t.get("default-stereotype") or "").strip().lower())
         types.append({
             "name": t["name"], "anchor": f"type-{t['name']}", "prefix": t.get("prefix") or "",
             "label": t.get("label") or t["name"], "label_de": t.get("label_de") or "",
             "block": t.get("block") or "", "block_title": t.get("block_title") or "",
-            "folder": t.get("folder") or "", "template": t.get("template") or "",
-            "lifecycle": t.get("lifecycle") or "", "stereotypes": t.get("stereotypes") or [],
+            "folder": t.get("folder") or "",
+            "lifecycle": t.get("lifecycle") or "",
+            "stereotypes": [{"name": n, "default": n.lower() == default,
+                             "anchor": anchors.get(f"stereotype.{t['name']}.{n}", "")}
+                            for n in t.get("stereotypes") or []],
+            "stereotypes_open": t.get("stereotypes-open") is True,
             "naming": t.get("naming") or "", "universal": t.get("universal", True),
             "fields": fields, "anchors": [_mm_anchor_ref(a) for a in t.get("anchors") or []],
             "projections": t.get("projections") or [],
@@ -296,25 +322,33 @@ def metamodel_view():
             "summary_html": _mm_inline(pr.get("_summary") or "", anchors),
         })
 
-    # requirement notations (meta DR-038): the default one first, then by name.
-    # Names compare without case, as an FR's `notation:` does (_fr_notation).
-    default_notation = settings.wiki_config()["default_notation"]
-    notations = []
-    for n in sorted(mm["notations"], key=lambda n: (n["name"].lower() != default_notation,
-                                                    n["name"].lower())):
-        notations.append({
-            "name": n["name"], "anchor": f"notation-{n['name']}",
-            "title": n.get("title") or n["name"], "default": n["name"].lower() == default_notation,
+    # stereotypes (meta DR-044), grouped by the type they extend in type order;
+    # within a type the default first, then by name. Names compare without
+    # case, as an FR's `stereotype:` does (_fr_stereotype).
+    type_pos = {t["name"]: i for i, t in enumerate(mm["types"])}
+    default_of = {t["name"]: (cfg["default_stereotypes"].get(str(t["name"]).lower())
+                              or str(t.get("default-stereotype") or "").strip().lower())
+                  for t in mm["types"]}
+    stereotypes = []
+    for n in sorted(mm["stereotypes"], key=lambda n: (type_pos.get(n["extends"], len(type_pos)),
+                                                      n["name"].lower() != default_of.get(n["extends"]),
+                                                      n["name"].lower())):
+        stereotypes.append({
+            "name": n["name"], "anchor": metamodel.stereotype_anchor(n),
+            "title": n.get("title") or n["name"], "own": n.get("_own", False),
+            "default": n["name"].lower() == default_of.get(n["extends"]),
+            "extends": _mm_type_label(n["extends"], by_name),
+            "extends_anchor": anchors.get(n["extends"], ""),
             "levels": n.get("levels") or [],
             "sections": n.get("_sections") or [],
-            "fields": [f for f in n.get("fields") or [] if isinstance(f, dict)],
-            "summary_html": _mm_inline(str(n.get("summary") or ""), anchors),
+            "fields": [_mm_field(f, anchors) for f in n.get("fields") or [] if isinstance(f, dict)],
+            "summary_html": _mm_inline(str(n.get("summary") or n.get("_summary") or ""), anchors),
         })
 
     def _qualifier(ap: dict) -> str:
-        # a rule may narrow its type by stereotype, notation and level
+        # a rule may narrow its type by stereotype and level (meta DR-044 point 8)
         parts = []
-        for key in ("stereotype", "notation", "level"):
+        for key in ("stereotype", "level"):
             v = ap.get(key)
             if v:
                 parts.append(f"{key} " + ", ".join(str(x) for x in (v if isinstance(v, list) else [v])))
@@ -338,7 +372,7 @@ def metamodel_view():
     n_in = sum(1 for b in mm["blocks"] if b.get("scope") == "in")
     return render_template(
         "metamodel.html", present=mm["present"], types=types, relations=relations,
-        projections=projections, notations=notations, rules=rules, graph=graph,
+        projections=projections, stereotypes=stereotypes, rules=rules, graph=graph,
         method_anchors=build_mm_anchors(mm, anchors),
         universal=graph["universal"], universal_fields=universal_fields,
         lifecycles=meta.get("lifecycles") or {}, constructs=meta.get("constructs") or [],

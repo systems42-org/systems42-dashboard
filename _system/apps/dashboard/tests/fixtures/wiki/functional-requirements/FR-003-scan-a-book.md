@@ -9,7 +9,7 @@ sources: []
 related:
   - "[[DT-001-book]]"
 tags: [functional-requirement]
-notation: agile
+stereotype: agile
 level: story
 parent:
   - "[[FR-002-checkout]]"

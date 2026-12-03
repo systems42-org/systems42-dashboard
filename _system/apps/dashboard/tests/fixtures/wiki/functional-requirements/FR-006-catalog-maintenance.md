@@ -8,7 +8,7 @@ updated: 2026-09-06
 sources: []
 related: []
 tags: [functional-requirement]
-notation: agile
+stereotype: agile
 level: epic
 parent: []
 priority: Could

@@ -9,7 +9,7 @@ sources: []
 related:
   - "[[STK-001-librarian]]"
 tags: [functional-requirement]
-notation: agile
+stereotype: agile
 level: epic
 parent: []
 priority: Must

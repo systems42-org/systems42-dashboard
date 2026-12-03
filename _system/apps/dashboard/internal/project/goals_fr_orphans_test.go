@@ -13,10 +13,10 @@ import (
 // as an orphan or outside the Agile hierarchy. An orphaned feature keeps its
 // stories, and the counters equal what is shown.
 func TestFRHierarchyLosesNoRequirement(t *testing.T) {
-	fr := func(stem, notation, level, parent, status string) *wiki.Page {
+	fr := func(stem, stereotype, level, parent, status string) *wiki.Page {
 		meta := map[string]any{
 			"id": strings.Join(strings.SplitN(stem, "-", 3)[:2], "-"), "title": stem,
-			"notation": notation, "level": level, "status": status,
+			"stereotype": stereotype, "level": level, "status": status,
 		}
 		if parent != "" {
 			meta["parent"] = []any{"[[" + parent + "]]"}
@@ -102,7 +102,7 @@ func TestFRHierarchyLosesNoRequirement(t *testing.T) {
 		}
 		orphans[o["id"].(string)] = ids
 	}
-	addAll(h["other_notations"], "")
+	addAll(h["other_stereotypes"], "")
 
 	var live []string
 	for _, p := range frs {

@@ -76,7 +76,7 @@ def test_page_view_with_200_issues_is_fast():
 
 
 def test_a_changed_metamodel_file_is_read_again():
-    page = metamodel.METAMODEL_DIR / "types" / "type-issue.md"
+    page = metamodel.METAMODEL_DIR / "types" / "type.issue.md"
     before = metamodel.field_values("issue", "severity")
     st = page.stat()
     os.utime(page, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000))

@@ -9,37 +9,37 @@ import (
 	"github.com/systems42-org/systems42-dashboard/_system/apps/dashboard/internal/wiki"
 )
 
-// The delivery states and, per shipped notation, the levels that may carry
+// The delivery states and, per shipped stereotype, the levels that may carry
 // one and the states it allows (meta FR-031). They apply where the
 // repository's metamodel declares none, matching project/common.py.
 var defaultDeliveryStates = []string{"partial", "implemented", "outdated", "removed"}
 
-var defaultNotationDelivery = map[string]NotationDelivery{
+var defaultStereotypeDelivery = map[string]StereotypeDelivery{
 	"agile":    {Levels: []string{"story"}, States: []string{"implemented", "outdated", "removed"}},
 	"use-case": {Levels: []string{"sea", "fish"}, States: []string{"partial", "implemented", "outdated", "removed"}},
 	"ears":     {Levels: []string{"requirement"}, States: []string{"implemented", "outdated", "removed"}},
 	"prose":    {Levels: []string{"requirement"}, States: []string{"implemented", "outdated", "removed"}},
 }
 
-// NotationDelivery is what one notation rules about delivery: its
+// StereotypeDelivery is what one stereotype rules about delivery: its
 // implementable_levels and delivery_states. A nil list is no rule.
-type NotationDelivery struct {
+type StereotypeDelivery struct {
 	Levels []string
 	States []string
 }
 
 // DeliveryVocab is what the metamodel allows for a requirement's delivery
 // (CON-006): the states of the type's field in declared order, and the rules
-// per notation name in lower case.
+// per stereotype name in lower case.
 type DeliveryVocab struct {
-	States    []string
-	Notations map[string]NotationDelivery
+	States      []string
+	Stereotypes map[string]StereotypeDelivery
 }
 
 // BuildDeliveryVocab matches project/common.py's delivery_vocab(). states are
-// the values of the type's delivery field, notations the metamodel's notation
+// the values of the type's delivery field, stereotypes the metamodel's stereotype
 // pages. Whatever they leave out comes from the shipped defaults.
-func BuildDeliveryVocab(states []string, notations []map[string]any) DeliveryVocab {
+func BuildDeliveryVocab(states []string, stereotypes []map[string]any) DeliveryVocab {
 	declared := func(n map[string]any, key string, fallback []string) []string {
 		raw, ok := n[key].([]any)
 		if !ok {
@@ -51,24 +51,24 @@ func BuildDeliveryVocab(states []string, notations []map[string]any) DeliveryVoc
 		}
 		return out
 	}
-	vocab := DeliveryVocab{States: states, Notations: map[string]NotationDelivery{}}
+	vocab := DeliveryVocab{States: states, Stereotypes: map[string]StereotypeDelivery{}}
 	if len(vocab.States) == 0 {
 		vocab.States = append([]string{}, defaultDeliveryStates...)
 	}
-	for _, n := range notations {
+	for _, n := range stereotypes {
 		name := strings.ToLower(wiki.ScalarString(n["name"]))
-		if _, seen := vocab.Notations[name]; seen {
+		if _, seen := vocab.Stereotypes[name]; seen {
 			continue
 		}
-		def := defaultNotationDelivery[name]
-		vocab.Notations[name] = NotationDelivery{
+		def := defaultStereotypeDelivery[name]
+		vocab.Stereotypes[name] = StereotypeDelivery{
 			Levels: declared(n, "implementable_levels", def.Levels),
 			States: declared(n, "delivery_states", def.States),
 		}
 	}
-	for name, def := range defaultNotationDelivery {
-		if _, seen := vocab.Notations[name]; !seen {
-			vocab.Notations[name] = def
+	for name, def := range defaultStereotypeDelivery {
+		if _, seen := vocab.Stereotypes[name]; !seen {
+			vocab.Stereotypes[name] = def
 		}
 	}
 	return vocab
@@ -106,7 +106,7 @@ func FRDelivery(p *wiki.Page, vocab DeliveryVocab) map[string]any {
 	if value == "" {
 		return map[string]any{"value": "", "known": false, "checked": ""}
 	}
-	rules := vocab.Notations[FRNotation(p)]
+	rules := vocab.Stereotypes[FRStereotype(p)]
 	known := slices.Contains(vocab.States, value) &&
 		(rules.States == nil || slices.Contains(rules.States, value)) &&
 		(rules.Levels == nil || slices.Contains(rules.Levels, FRLevel(p)))

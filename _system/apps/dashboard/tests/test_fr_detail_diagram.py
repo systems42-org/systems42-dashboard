@@ -30,7 +30,7 @@ HEAD = ("---\nid: {id}\ntype: {type}\ntitle: {title}\nstatus: draft\ncreated: 20
 
 
 def _fr(stem, title, level, parent=""):
-    extra = f"notation: agile\nlevel: {level}\npriority: Should\n"
+    extra = f"stereotype: agile\nlevel: {level}\npriority: Should\n"
     if parent:
         extra += f'parent: ["[[{parent}]]"]\n'
     (_wiki / "functional-requirements" / f"{stem}.md").write_text(

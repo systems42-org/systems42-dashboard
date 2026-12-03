@@ -3,7 +3,7 @@ id: FR-004
 type: functional-requirement
 title: Main menu
 status: draft
-notation: agile
+stereotype: agile
 level: feature
 priority: Could
 tags: [functional-requirement, navigation]

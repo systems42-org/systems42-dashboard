@@ -391,20 +391,20 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 		return os.WriteFile(dst, b, 0o644)
 	})
 	// Rename C7 and add A6 + risk type + unsafe projection route
-	fwCommons := filepath.Join(dstMM, "frameworks", "fw-commons.md")
+	fwCommons := filepath.Join(dstMM, "frameworks", "framework.commons.md")
 	cb, _ := os.ReadFile(fwCommons)
 	_ = os.WriteFile(fwCommons, []byte(strings.Replace(string(cb), `title: "Risks & Assumptions"`, `title: "Open Points"`, 1)), 0o644)
 
-	fwArc := filepath.Join(dstMM, "frameworks", "fw-arc42.md")
+	fwArc := filepath.Join(dstMM, "frameworks", "framework.arc42.md")
 	ab, _ := os.ReadFile(fwArc)
 	// A6 goes after the first block line, whatever keys that line carries (docs, links)
 	firstBlock := regexp.MustCompile(`(?m)^  - \{id: A1,.*\n`)
 	_ = os.WriteFile(fwArc, []byte(firstBlock.ReplaceAllStringFunc(string(ab), func(line string) string {
 		return line + "  - {id: A6, title: \"Risks\", types: [risk], scope: in}\n"
 	})), 0o644)
-	_ = os.WriteFile(filepath.Join(dstMM, "types", "type-risk.md"), []byte(
+	_ = os.WriteFile(filepath.Join(dstMM, "types", "type.risk.md"), []byte(
 		"---\ntype: metamodel\nconstruct: type\nname: risk\nprefix: RSK\nfolder: wiki/risks\nlabel: Risk\nblock: A6\nlifecycle: content\nfields: []\n---\n\n# Type: risk\n\nA technical risk.\n"), 0o644)
-	_ = os.WriteFile(filepath.Join(dstMM, "projections", "proj-evil.md"), []byte(
+	_ = os.WriteFile(filepath.Join(dstMM, "projections", "projection.evil.md"), []byte(
 		"---\ntype: metamodel\nconstruct: projection\nname: evil-proj\noutput: table\nimplemented: //evil.example/x\nreads: []\n---\n\n# Evil\n\nTest unsafe route.\n"), 0o644)
 	_ = os.WriteFile(filepath.Join(tmp, "wiki", "risks", "RSK-001-lockin.md"), []byte(
 		"---\nid: RSK-001\ntype: risk\ntitle: Vendor lock-in\nstatus: draft\n---\n\n# Vendor lock-in\n"), 0o644)
@@ -477,14 +477,14 @@ func TestPhase3ProjectionRoutesAndFilters(t *testing.T) {
 	anchorsDir := filepath.Join(repoRoot(t), "_system", "anchors")
 	dmSrv := web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      fixtureRoot,
-			WikiDir:      filepath.Join(fixtureRoot, "wiki"),
-			SourcesDir:   filepath.Join(fixtureRoot, "raw", "sources"),
-			ConfigPath:   filepath.Join(fixtureRoot, "wiki.yaml"),
-			DocsDir:      filepath.Join(fixtureRoot, "docs"),
-			MetamodelDir: mmDir,
-			NotationsDir: filepath.Join(repoRoot(t), "_system", "notations"),
-			AnchorsDir:   anchorsDir,
+			RepoDir:        fixtureRoot,
+			WikiDir:        filepath.Join(fixtureRoot, "wiki"),
+			SourcesDir:     filepath.Join(fixtureRoot, "raw", "sources"),
+			ConfigPath:     filepath.Join(fixtureRoot, "wiki.yaml"),
+			DocsDir:        filepath.Join(fixtureRoot, "docs"),
+			MetamodelDir:   mmDir,
+			StereotypesDir: filepath.Join(repoRoot(t), "_system", "stereotypes"),
+			AnchorsDir:     anchorsDir,
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),
@@ -607,14 +607,14 @@ func TestPhase4And5SearchSettingsHelpAbout(t *testing.T) {
 	shutdownCh := make(chan string, 1)
 	aboutSrv := web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      tmp,
-			WikiDir:      filepath.Join(tmp, "wiki"),
-			SourcesDir:   filepath.Join(tmp, "raw", "sources"),
-			ConfigPath:   cfgPath,
-			DocsDir:      docs,
-			MetamodelDir: filepath.Join(repoRoot(t), "_system", "metamodel"),
-			NotationsDir: filepath.Join(repoRoot(t), "_system", "notations"),
-			AnchorsDir:   filepath.Join(repoRoot(t), "_system", "anchors"),
+			RepoDir:        tmp,
+			WikiDir:        filepath.Join(tmp, "wiki"),
+			SourcesDir:     filepath.Join(tmp, "raw", "sources"),
+			ConfigPath:     cfgPath,
+			DocsDir:        docs,
+			MetamodelDir:   filepath.Join(repoRoot(t), "_system", "metamodel"),
+			StereotypesDir: filepath.Join(repoRoot(t), "_system", "stereotypes"),
+			AnchorsDir:     filepath.Join(repoRoot(t), "_system", "anchors"),
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),

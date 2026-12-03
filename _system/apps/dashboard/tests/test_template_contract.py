@@ -1,4 +1,4 @@
-"""`_templates/` and `app.py` are two halves of one contract — no pytest.
+"""`_system/templates/` and `app.py` are two halves of one contract — no pytest.
 
 Frontmatter keys, `TYPE-NNN` ID prefixes and body-structure markers are shared
 between the template the agent writes from and the parser the dashboard reads
@@ -15,19 +15,24 @@ Three instances of exactly that were found in this repo:
     said `AM`, so the relations panel showed the raw code `ACT` as a group
     heading and the `AM` entries were dead code.
 
-This suite diffs the two halves instead of trusting a reader to notice.
+This suite diffs the two halves instead of trusting a reader to notice. Since
+metamodel 0.5 (meta DR-044) a template holds only the page: `id: {{id}}` is
+filled by `_system/scripts/new-page.py`, so a type template's prefix is its
+type page's `prefix:`.
 
 Run from the dashboard dir:
     .venv/bin/python tests/test_template_contract.py
 """
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-TEMPLATES = REPO / "_templates"
+TEMPLATES = REPO / "_system" / "templates" / "en"
+NEW_PAGE = REPO / "_system" / "scripts" / "new-page.py"
 
 WIKI_FOLDERS = [
     "domain-terms", "goals", "stakeholders", "context", "external-interfaces",
@@ -60,15 +65,31 @@ NON_WIKI_PREFIXES = {"SRC"}
 
 
 def _templates() -> list[Path]:
-    files = sorted(TEMPLATES.glob("*.md"))
+    files = sorted(TEMPLATES.glob("template.*.md"))
     assert files, f"no templates found under {TEMPLATES}"
     return files
 
 
+def _type_templates() -> list[Path]:
+    """The templates of the types, `template.<type>.md`, without the
+    stereotypes' `template.<type>.<stereotype>.md`."""
+    return [f for f in _templates() if f.name.count(".") == 2]
+
+
 def _frontmatter(path: Path) -> str:
+    """The frontmatter of a template, "" for a stereotype template that adds
+    no keys of its own."""
     m = _FRONTMATTER_RE.match(path.read_text(encoding="utf-8"))
-    assert m, f"{path.name} has no frontmatter block"
-    return m.group(1)
+    return m.group(1) if m else ""
+
+
+def _prefix(path: Path) -> str:
+    """The ID prefix a type template's pages get: its type page's `prefix:`."""
+    m = re.search(r"^type:\s*([a-z-]+)", _frontmatter(path), re.MULTILINE)
+    assert m, f"{path.name} declares no `type:`"
+    decl = {d["name"]: d for d in app.catalog.metamodel.type_decls()}.get(m.group(1))
+    assert decl and decl["prefix"], f"{path.name}: the metamodel has no prefix for {m.group(1)}"
+    return decl["prefix"]
 
 
 def test_every_key_app_reads_is_declared_by_some_template():
@@ -93,10 +114,8 @@ def test_every_key_app_reads_is_declared_by_some_template():
 def test_every_template_id_prefix_is_known_to_the_type_maps():
     """The `ACT` vs `AM` failure class: the prefix the template emits must be
     the prefix the parser maps to a folder and a human label."""
-    for f in _templates():
-        m = re.search(r"^id:\s*([A-Z]+)-", _frontmatter(f), re.MULTILINE)
-        assert m, f"{f.name} declares no `id: TYPE-NNN`"
-        prefix = m.group(1)
+    for f in _type_templates():
+        prefix = _prefix(f)
         if prefix in NON_WIKI_PREFIXES:
             continue
         assert app.catalog.folder_for_prefix(prefix), \
@@ -110,10 +129,7 @@ def test_every_template_id_prefix_is_known_to_the_type_maps():
 def test_no_type_map_entry_is_dead():
     """The other half of the same check: a mapped prefix no template emits is a
     key that can never match a page."""
-    emitted = set()
-    for f in _templates():
-        m = re.search(r"^id:\s*([A-Z]+)-", _frontmatter(f), re.MULTILINE)
-        emitted.add(m.group(1))
+    emitted = {_prefix(f) for f in _type_templates()}
     for name, keys in (("the catalog's prefix lookup", set(app.catalog._TYPE_BY_PREFIX)),
                        ("the catalog's group order", set(app.catalog.prefix_order()))):
         # UC, ACT: old prefixes that migrated pages keep (meta DR-038, meta#102).
@@ -131,24 +147,21 @@ def test_goal_template_body_markers_are_extractable():
     """`## Vision` (vision) and the `- **Purpose.**` / `- **Advantage.**`
     bullets (objective) are parsed out of the goal body for /goals and the
     home hero."""
-    tpl = (TEMPLATES / "goal.md").read_text(encoding="utf-8")
-    base = (tpl.replace("{{date}}", "2026-09-06")
-               .replace("{{title}}", "System X Runs Itself")
-               .replace("<Name>", "System X Runs Itself")
-               .replace("<target group>", "Role B")
-               .replace("<need / problem>", "need Entity A handled")
-               .replace("<system>", "System X")
-               .replace("<category>", "platform")
-               .replace("<key benefit>", "does the bookkeeping")
-               .replace("<the outcome sought, not an activity>", "The outcome.")
-               .replace("<for whom (see `beneficiary:`), what concrete benefit — \"so what?\">",
-                        "Role B saves time.")
-               .replace("<the one indicator (see `metric:` / `baseline:` / `target:`)>",
-                        "Indicator A."))
-    vision = (base.replace("id: GOAL-NNN", "id: GOAL-001")
-                  .replace("stereotype: objective", "stereotype: vision"))
-    objective = (base.replace("id: GOAL-NNN", "id: GOAL-002")
-                     .replace("title: System X Runs Itself", "title: Objective A"))
+    def page(stereotype: str, title: str, pid: str) -> str:
+        # assembled as an agent does (meta DR-044 point 5), placeholders filled in
+        text = subprocess.run([sys.executable, str(NEW_PAGE), "goal", "--stereotype", stereotype,
+                               "--title", title, "--stdout"], cwd=REPO, check=True,
+                              capture_output=True, text=True).stdout
+        text = re.sub(r"^id: .*$", f"id: {pid}", text, count=1, flags=re.MULTILINE)
+        for placeholder, value in (("{target group}", "Role B"), ("{need or problem}", "need Entity A handled"),
+                                   ("{system}", "System X"), ("{category}", "platform"),
+                                   ("{key benefit}", "does the bookkeeping"),
+                                   ("{the outcome sought}", "The outcome."),
+                                   ("{for whom, what concrete benefit}", "Role B saves time.")):
+            text = text.replace(placeholder, value)
+        return re.sub(r"\{the one indicator[^}]*\}", "Indicator A.", text)
+    vision = page("vision", "System X Runs Itself", "GOAL-001")
+    objective = page("objective", "Objective A", "GOAL-002")
     vp = _wiki / "goals" / "GOAL-001-system-x.md"
     op = _wiki / "goals" / "GOAL-002-objective-a.md"
     vp.write_text(vision, encoding="utf-8")

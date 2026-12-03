@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 # Path settings that settings.py, wiki.py and metamodel.py read from the environment.
 PATH_SETTINGS = ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR",
-                 "METAMODEL_DIR", "NOTATIONS_DIR", "ANCHORS_DIR")
+                 "METAMODEL_DIR", "STEREOTYPES_DIR", "ANCHORS_DIR")
 
 
 def main() -> None:
@@ -49,7 +49,7 @@ def main() -> None:
     # replace the dashboard's own. So the server starts in this folder. The
     # wiki's path is resolved above. A relative path setting gets the folder it
     # was given in put in front. It is not resolved, so a symlink stays as
-    # given: metamodel.py finds notations/ and anchors/ next to METAMODEL_DIR.
+    # given: metamodel.py finds anchors/ and templates/ next to METAMODEL_DIR.
     start = os.getcwd()
     for name in PATH_SETTINGS:
         value = os.environ.get(name)

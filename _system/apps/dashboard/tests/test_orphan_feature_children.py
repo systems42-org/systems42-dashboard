@@ -20,7 +20,7 @@ _FR = _VAULT / "functional-requirements"
 _FR.mkdir(parents=True)
 
 
-def _page(stem, level, parent="", notation="agile", status="draft"):
+def _page(stem, level, parent="", stereotype="agile", status="draft"):
     fid = "-".join(stem.split("-")[:2])
     title = stem.split("-", 2)[2].replace("-", " ").capitalize()
     refs = ", ".join(f'"[[{p}]]"' for p in parent.split()) if parent else ""
@@ -29,7 +29,7 @@ id: {fid}
 type: functional-requirement
 title: {title}
 status: {status}
-notation: {notation}
+stereotype: {stereotype}
 level: {level}
 parent: [{refs}]
 priority: Must
@@ -72,13 +72,13 @@ _page("FR-070-story-of-a-story", "story", "FR-003-scan-a-book")
 _page("FR-071-feature-of-a-feature", "feature", "FR-002-checkout")
 _page("FR-072-its-story", "story", "FR-071-feature-of-a-feature")
 _page("FR-073-feature-of-a-story", "feature", "FR-003-scan-a-book")
-_page("UC-001-summary", "kite", notation="use-case")
+_page("UC-001-summary", "kite", stereotype="use-case")
 _page("FR-074-story-of-a-kite", "story", "UC-001-summary")
 # a use case that roots a feature and its story, and one without children
-_page("UC-002-borrow", "sea", notation="use-case")
+_page("UC-002-borrow", "sea", stereotype="use-case")
 _page("FR-080-reserve", "feature", "UC-002-borrow")
 _page("FR-081-reserve-online", "story", "FR-080-reserve")
-_page("UC-003-renew", "fish", notation="use-case")
+_page("UC-003-renew", "fish", stereotype="use-case")
 # an unknown level
 _page("FR-090-odd-level", "saga")
 
@@ -106,7 +106,7 @@ def _shown(bl):
     for o in bl["orphans"]:
         out.append((o["stem"], o["level"]))
         out += [(s["stem"], "story") for s in o.get("stories") or []]
-    out += [(o["stem"], o["level"]) for o in bl["other_notations"]]
+    out += [(o["stem"], o["level"]) for o in bl["other_stereotypes"]]
     return out
 
 
@@ -140,7 +140,7 @@ def test_orphans_keep_their_stories():
     assert [(f["id"], [s["id"] for s in f["stories"]]) for f in epics["FR-030"]["features"]] \
         == [("FR-031", ["FR-032"])]
     assert [u["id"] for u in bl["use_cases"]] == ["UC-002"]
-    assert sorted(o["id"] for o in bl["other_notations"]) == ["FR-090", "UC-001", "UC-003"]
+    assert sorted(o["id"] for o in bl["other_stereotypes"]) == ["FR-090", "UC-001", "UC-003"]
     print("OK orphans keep their stories")
 
 

@@ -4,7 +4,7 @@
     .venv/bin/python tests/test_fr_under_use_case.py
 
 Copies the neutral fixture vault to a temp dir and adds one use case (the
-use-case notation, level sea) with a goal, one story that names it as parent
+use-case stereotype, level sea) with a goal, one story that names it as parent
 and carries no goal of its own, and one use case without children. Use cases
 live in wiki/functional-requirements/ like every other requirement. The shared fixture stays untouched, so the
 counts other suites assert on do not move.
@@ -29,7 +29,7 @@ updated: 2026-10-19
 sources: []
 related: []
 tags: [functional-requirement]
-notation: use-case
+stereotype: use-case
 level: sea
 primary-actor: "[[STK-001-librarian]]"
 scope-building-block:
@@ -49,7 +49,7 @@ updated: 2026-10-19
 sources: []
 related: []
 tags: [functional-requirement]
-notation: use-case
+stereotype: use-case
 level: sea
 priority: Could
 goal: []
@@ -67,7 +67,7 @@ updated: 2026-10-19
 sources: []
 related: []
 tags: [functional-requirement]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[UC-001-borrow-a-book]]"]
 priority: Could
@@ -107,9 +107,9 @@ def test_use_case_is_a_hierarchy_root():
     node, kind = project.requirements._fr_hierarchy_node(bl, "UC-001-borrow-a-book")
     assert kind == "sea" and node is uc, (node, kind)
     # the use case without children is listed outside the story map
-    other = {o["id"]: o for o in bl["other_notations"]}
+    other = {o["id"]: o for o in bl["other_stereotypes"]}
     assert set(other) == {"UC-002"}, other
-    assert (other["UC-002"]["notation"], other["UC-002"]["level"]) == ("use-case", "sea")
+    assert (other["UC-002"]["stereotype"], other["UC-002"]["level"]) == ("use-case", "sea")
     print("OK use case as root:", uc["id"], "->", [s["id"] for s in uc["direct_stories"]])
 
 

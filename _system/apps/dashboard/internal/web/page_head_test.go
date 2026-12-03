@@ -39,12 +39,12 @@ func TestRequirementPageHead(t *testing.T) {
 	const hostile = `<script>alert(1)</script>`
 	const hostileAttr = `"><img src=x onerror=alert(2)>`
 	hostileTags := "tags:\n  - zebra-tag\n  - '" + hostile + "'\n  - '" + hostileAttr + "'"
-	agile := "status: draft\nnotation: agile\nlevel: story\n"
+	agile := "status: draft\nstereotype: agile\nlevel: story\n"
 	body := "# T\n\nText.\n"
 	fr := "functional-requirements"
 	writePage(t, wikiDir, fr, "FR-001-agile", "id: FR-001\ntitle: Agile story\n"+agile+
 		"created: 2026-03-04\nupdated: 2026-05-06\ntags: [zebra-tag, second-tag]", body)
-	writePage(t, wikiDir, fr, "UC-001-use-case", "id: UC-001\ntitle: A use case\nstatus: draft\nnotation: use-case\nlevel: user-goal\n"+
+	writePage(t, wikiDir, fr, "UC-001-use-case", "id: UC-001\ntitle: A use case\nstatus: draft\nstereotype: use-case\nlevel: user-goal\n"+
 		"created: 2026-07-08\nupdated: 2026-09-10\ntags: [uc-tag]", body)
 	writePage(t, wikiDir, fr, "FR-002-bare", "id: FR-002\ntitle: Bare\n"+agile, body)
 	writePage(t, wikiDir, fr, "FR-003-blank", "id: FR-003\ntitle: Blank\n"+agile+"created:\nupdated:\ntags:", body)
@@ -59,14 +59,14 @@ func TestRequirementPageHead(t *testing.T) {
 	root := repoRoot(t)
 	srv := web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      tmp,
-			WikiDir:      wikiDir,
-			SourcesDir:   sourcesDir,
-			ConfigPath:   cfgPath,
-			DocsDir:      docsDir,
-			MetamodelDir: filepath.Join(root, "_system", "metamodel"),
-			NotationsDir: filepath.Join(root, "_system", "notations"),
-			AnchorsDir:   filepath.Join(root, "_system", "anchors"),
+			RepoDir:        tmp,
+			WikiDir:        wikiDir,
+			SourcesDir:     sourcesDir,
+			ConfigPath:     cfgPath,
+			DocsDir:        docsDir,
+			MetamodelDir:   filepath.Join(root, "_system", "metamodel"),
+			StereotypesDir: filepath.Join(root, "_system", "stereotypes"),
+			AnchorsDir:     filepath.Join(root, "_system", "anchors"),
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),

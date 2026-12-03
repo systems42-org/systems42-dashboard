@@ -55,47 +55,47 @@ _page("goals", "GOAL-007-ears-only", "Served by an EARS requirement only", "acce
 
 _FR = "functional-requirements"
 _page(_FR, "FR-001-served-epic", "Served epic", "accepted",
-      notation="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-002-served]]"]')
+      stereotype="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-002-served]]"]')
 _page(_FR, "FR-002-untraced-epic", "Untraced epic", "draft",
-      notation="agile", level="epic", lane="backbone", parent="[]", goal="[]")
+      stereotype="agile", level="epic", lane="backbone", parent="[]", goal="[]")
 _page(_FR, "FR-003-platform-epic", "Platform epic", "accepted",
-      notation="agile", level="epic", lane="platform", parent="[]", goal="[]")
+      stereotype="agile", level="epic", lane="platform", parent="[]", goal="[]")
 _page(_FR, "FR-004-feature", "A feature", "accepted",
-      notation="agile", level="feature", lane="backbone", parent='["[[FR-001-served-epic]]"]',
+      stereotype="agile", level="feature", lane="backbone", parent='["[[FR-001-served-epic]]"]',
       goal='["[[GOAL-002-served]]"]')
 _page(_FR, "FR-005-display-epic", "Display epic", "draft",
-      notation="agile", level="epic", lane="display", parent="[]", goal="[]")
+      stereotype="agile", level="epic", lane="display", parent="[]", goal="[]")
 _page(_FR, "FR-006-draft-epic", "Draft epic", "draft",
-      notation="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-002-served]]"]')
+      stereotype="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-002-served]]"]')
 # lane platform, but it names a goal: no enabler (rel-goal)
 _page(_FR, "FR-007-platform-with-goal", "Platform epic with a goal", "draft",
-      notation="agile", level="epic", lane="platform", parent="[]", goal='["[[GOAL-004-draft]]"]')
+      stereotype="agile", level="epic", lane="platform", parent="[]", goal='["[[GOAL-004-draft]]"]')
 # the only requirement serving GOAL-005: a feature, no matrix column
 _page(_FR, "FR-008-feature-only", "Feature for goal five", "draft",
-      notation="agile", level="feature", lane="backbone", parent='["[[FR-001-served-epic]]"]',
+      stereotype="agile", level="feature", lane="backbone", parent='["[[FR-001-served-epic]]"]',
       goal='["[[GOAL-005-features-only]]"]')
 # goal: values that look truthy but name no objective, and two odd spellings
 # that do: each backbone epic is either marked "no goal" or marks its goal
 _page(_FR, "FR-009-names-the-vision", "Names the vision", "draft",
-      notation="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-001-vision]]"]')
+      stereotype="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-001-vision]]"]')
 _page(_FR, "FR-010-names-a-missing-goal", "Names a missing goal", "draft",
-      notation="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-099-x]]"]')
+      stereotype="agile", level="epic", lane="backbone", parent="[]", goal='["[[GOAL-099-x]]"]')
 _page(_FR, "FR-011-unquoted-goal", "Unquoted goal", "draft",
-      notation="agile", level="epic", lane="backbone", parent="[]", goal="[[GOAL-002-served]]")
+      stereotype="agile", level="epic", lane="backbone", parent="[]", goal="[[GOAL-002-served]]")
 _page(_FR, "FR-012-scalar-goal", "Scalar goal", "draft",
-      notation="agile", level="epic", lane="backbone", parent="[]", goal='"[[GOAL-002-served]]"')
+      stereotype="agile", level="epic", lane="backbone", parent="[]", goal='"[[GOAL-002-served]]"')
 # GOAL-006: a draft epic and an agreed feature
 _page(_FR, "FR-013-draft-epic-for-six", "Draft epic for six", "draft",
-      notation="agile", level="epic", lane="backbone", parent="[]",
+      stereotype="agile", level="epic", lane="backbone", parent="[]",
       goal='["[[GOAL-006-draft-epic-agreed-feature]]"]')
 _page(_FR, "FR-014-agreed-feature-for-six", "Agreed feature for six", "accepted",
-      notation="agile", level="feature", lane="backbone", parent='["[[FR-013-draft-epic-for-six]]"]',
+      stereotype="agile", level="feature", lane="backbone", parent='["[[FR-013-draft-epic-for-six]]"]',
       goal='["[[GOAL-006-draft-epic-agreed-feature]]"]')
-# the only requirement serving GOAL-007: another notation (meta DR-038), no column
-_page(_FR, "FR-015-ears-shall", "The system shall", "draft", notation="ears", level="requirement",
+# the only requirement serving GOAL-007: another stereotype (meta DR-038), no column
+_page(_FR, "FR-015-ears-shall", "The system shall", "draft", stereotype="ears", level="requirement",
       parent="[]", goal='["[[GOAL-007-ears-only]]"]')
-# a use case is a functional requirement in the use-case notation (meta DR-038)
-_page(_FR, "UC-001-borrow", "Borrow", "draft", notation="use-case", level="sea",
+# a use case is a functional requirement in the use-case stereotype (meta DR-038)
+_page(_FR, "UC-001-borrow", "Borrow", "draft", stereotype="use-case", level="sea",
       goal='["[[GOAL-004-draft]]"]')
 
 BODY = app.app.test_client().get("/goals").get_data(as_text=True)
@@ -232,7 +232,7 @@ def test_goal_served_only_by_features_is_no_gap():
     assert "No requirement yet" not in row
 
 
-def test_goal_served_only_by_another_notation_is_no_gap():
+def test_goal_served_only_by_another_stereotype_is_no_gap():
     # an EARS or prose requirement is no column, but it serves the goal
     row = _rows()["GOAL-007"]
     assert "gm-dot" not in row and "gm-gap" not in _head("GOAL-007"), _head("GOAL-007")

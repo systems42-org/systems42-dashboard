@@ -3,7 +3,7 @@ id: FR-007
 type: functional-requirement
 title: Search the wiki
 status: draft
-notation: agile
+stereotype: agile
 level: epic
 priority: Should
 tags: [functional-requirement]

@@ -236,7 +236,7 @@ wiki folders), `out` (deliberately not captured, an inactive tile) or `planned`
 |----|------|------------|-------|
 | **R1** Vision & Goals | Requirements | goal count, the vision and its objectives | `/goals` |
 | **R2** Resources & Staff | Requirements | out of scope, inactive tile | — |
-| **R3** Functional Requirements | Requirements | count of all functional requirements of every notation (meta DR-038) | `/req42/functional-requirements` |
+| **R3** Functional Requirements | Requirements | count of all functional requirements of every stereotype (meta DR-038, DR-044) | `/req42/functional-requirements` |
 | **R4** Supporting Models | Requirements | count of model pages: activity models and the entity diagram | `/req42/models` |
 | **R5** Team Structure | Requirements | out of scope, inactive tile | — |
 | **R6** Roadmap | Requirements | out of scope, inactive tile | — |
@@ -320,10 +320,14 @@ declared relation as a labelled arrow (`static/metamodel-graph.js`, same
 visual language as the term network), then tables — types with definition,
 fields, stereotypes and a live example page of the vault; relations with
 direction, cardinality and whether the reverse side is stored; projections
-with the fields they read and the route that renders them; the requirement
-notations (meta DR-038) with their levels, extra fields and level-marked page
-sections, read from `_system/metamodel/notations/` and a project's own
-`custom/notations/` (`_system/notations/` before meta#96), the `default_notation:` of `wiki.yaml` first; the rules; and the meta-meta language
+with the fields they read and the route that renders them; the stereotypes
+(meta DR-044), grouped by the type they extend, with their levels, own fields
+and the level-marked sections of their template, read from
+`_system/metamodel/stereotypes/` and a project's own `custom/stereotypes/`
+(templates from `_system/templates/<language>/` and `custom/templates/<language>/`,
+`language:` of `wiki.yaml`, English as the fallback), the default of each type
+first (`default_stereotypes:` of `wiki.yaml`, else the type's
+`default-stereotype`); the rules; and the meta-meta language
 (constructs, universal fields, lifecycles). Metamodel wikilinks resolve to
 in-page anchors, decision-record links to `/decisions`, method anchors to
 chips. It is the metamodel of the repository the dashboard runs on
@@ -443,7 +447,7 @@ _system/apps/dashboard/
     goals.py         the vision, the objectives, the requirements that serve them, the goal
                      coverage matrix and the goal tree. May import wiki, links, render,
                      project.common and project.requirements
-    requirements.py  the functional requirements: notation, level and delivery status, the
+    requirements.py  the functional requirements: stereotype, level and delivery status, the
                      hierarchy with the story map, its Mermaid trees, and the quality scenarios.
                      May import wiki, links, render and project.common
     terms.py         the domain terms: the term network, the links of a page ("Links to",
@@ -552,7 +556,7 @@ terms, context and focus filters),
 contract, the `/reload` control (server-side caches cleared, `static_url`
 versioning), the copy contract (client wording with correct plurals, no glyph
 abbreviations), and two contracts that would otherwise
-drift in silence — `_templates/` against `wiki.py`'s parser, and the skills the
+drift in silence — `_system/templates/` against `wiki.py`'s parser, and the skills the
 workflows name against the ones vendored under `.agents/skills/`. The
 three-area restructure is pinned by `test_catalog.py` (every wiki folder
 belongs to exactly one section), `test_sections_from_metamodel.py` (a renamed

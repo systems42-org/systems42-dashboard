@@ -20,7 +20,7 @@ import wiki  # paths, pages, parse cache and loaders
 
 # Frontmatter fields searched as plain words (FR-006). Link fields (parent,
 # sources, related, drivers …) are left out: their values are file names.
-SEARCH_FIELDS = ["tags", "status", "stereotype", "notation", "level", "priority", "kind", "state",
+SEARCH_FIELDS = ["tags", "status", "stereotype", "level", "priority", "kind", "state",
                  "category", "dimensions"]
 
 _MD_LINK_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")

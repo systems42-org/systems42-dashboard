@@ -69,9 +69,9 @@ _page("constraints", "CON-001-not-an-int", "id: CON-001\ntitle: Not an int\nprio
 _config.write_text("system_name: Dated\nstarted: 2026-13-01\n", encoding="utf-8")
 
 # --- metamodel ------------------------------------------------------------------
-_bad_type = _metamodel / "types" / "type-constraint.md"
+_bad_type = _metamodel / "types" / "type.constraint.md"
 _bad_type.write_bytes(_bad_type.read_bytes() + b"\nGr\xfc\xdfe\n")
-_dated_type = _metamodel / "types" / "type-goal.md"
+_dated_type = _metamodel / "types" / "type.goal.md"
 _dated_type.write_text(_dated_type.read_text(encoding="utf-8").replace("---\n", "---\nchecked: 2026-02-30\n", 1),
                        encoding="utf-8")
 _bad_anchor = _repo / "_system" / "anchors" / "zz-latin1.md"

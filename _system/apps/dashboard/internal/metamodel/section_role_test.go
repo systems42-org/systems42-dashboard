@@ -50,7 +50,7 @@ func renumberedMetamodel(t *testing.T) string {
 		t.Fatal(err)
 	}
 	blocks := regexp.MustCompile(`(?m)^blocks:\n(?:  - .*\n)+`)
-	for name, repl := range map[string]string{"fw-req42.md": renumberedReq42, "fw-commons.md": renumberedCommons} {
+	for name, repl := range map[string]string{"framework.req42.md": renumberedReq42, "framework.commons.md": renumberedCommons} {
 		p := filepath.Join(dst, "frameworks", name)
 		b, err := os.ReadFile(p)
 		if err != nil {
@@ -139,7 +139,7 @@ func TestSectionRoleFallsBackOnFolders(t *testing.T) {
 // Matches tests/test_diagram_type.py.
 func TestSupportingModelsHoldDiagrams(t *testing.T) {
 	dir := renumberedMetamodel(t)
-	fw := filepath.Join(dir, "frameworks", "fw-req42.md")
+	fw := filepath.Join(dir, "frameworks", "framework.req42.md")
 	b, err := os.ReadFile(fw)
 	if err != nil {
 		t.Fatal(err)
@@ -152,7 +152,7 @@ func TestSupportingModelsHoldDiagrams(t *testing.T) {
 	if err := os.WriteFile(fw, []byte(out), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Remove(filepath.Join(dir, "types", "type-activity-model.md")); err != nil && !os.IsNotExist(err) {
+	if err := os.Remove(filepath.Join(dir, "types", "type.activity-model.md")); err != nil && !os.IsNotExist(err) {
 		t.Fatal(err)
 	}
 	writeType(t, dir, "diagram", "prefix: DIA\nfolder: wiki/diagrams\nlabel: Diagram\n")

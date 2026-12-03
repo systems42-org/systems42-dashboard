@@ -68,15 +68,15 @@ for _f in ("functional-requirements", "diagrams", "domain-terms", "runtime-scena
 (_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
 _mm = _repo / "_system" / "metamodel"
 shutil.copytree(REPO / "_system" / "metamodel", _mm)
-(_mm / "types" / "type-activity-model.md").unlink(missing_ok=True)
-(_mm / "relations" / "rel-actors.md").unlink(missing_ok=True)
-(_mm / "types" / "type-diagram.md").write_text(TYPE_DIAGRAM, encoding="utf-8")
-(_mm / "relations" / "rel-shows.md").write_text(REL_SHOWS, encoding="utf-8")
-(_mm / "relations" / "rel-realizes.md").write_text(REL_REALIZES, encoding="utf-8")
-_fw = _mm / "frameworks" / "fw-req42.md"
+(_mm / "types" / "type.activity-model.md").unlink(missing_ok=True)
+(_mm / "relations" / "relation.actors.md").unlink(missing_ok=True)
+(_mm / "types" / "type.diagram.md").write_text(TYPE_DIAGRAM, encoding="utf-8")
+(_mm / "relations" / "relation.shows.md").write_text(REL_SHOWS, encoding="utf-8")
+(_mm / "relations" / "relation.realizes.md").write_text(REL_REALIZES, encoding="utf-8")
+_fw = _mm / "frameworks" / "framework.req42.md"
 _text = _fw.read_text(encoding="utf-8")
 _new = re.sub(r"^  - \{id: R3,.*\n", R3, _text, count=1, flags=re.MULTILINE)
-assert _new != _text, "fw-req42.md: no R3 block replaced"
+assert _new != _text, "framework.req42.md: no R3 block replaced"
 _fw.write_text(_new, encoding="utf-8")
 
 

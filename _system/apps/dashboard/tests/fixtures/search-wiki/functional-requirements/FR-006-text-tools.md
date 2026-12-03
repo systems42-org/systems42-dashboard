@@ -3,7 +3,7 @@ id: FR-006
 type: functional-requirement
 title: Text tools
 status: draft
-notation: agile
+stereotype: agile
 level: feature
 priority: Could
 tags: [functional-requirement]

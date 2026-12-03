@@ -353,16 +353,16 @@ func (s *Server) handleFunctionalRequirements(w http.ResponseWriter, r *http.Req
 			deliveries = deliveryOptions(vocab)
 		}
 		rows = append(rows, map[string]any{
-			"id":       p.ID(),
-			"title":    p.Title(),
-			"url":      "/functional-requirements/" + p.Stem,
-			"notation": project.FRNotation(p),
-			"level":    project.FRLevel(p),
-			"priority": strings.TrimSpace(p.MetaString("priority")),
-			"release":  strings.TrimSpace(p.MetaString("release")),
-			"order":    strings.TrimSpace(p.MetaString("order")),
-			"status":   p.Status(),
-			"delivery": delivery,
+			"id":         p.ID(),
+			"title":      p.Title(),
+			"url":        "/functional-requirements/" + p.Stem,
+			"stereotype": project.FRStereotype(p),
+			"level":      project.FRLevel(p),
+			"priority":   strings.TrimSpace(p.MetaString("priority")),
+			"release":    strings.TrimSpace(p.MetaString("release")),
+			"order":      strings.TrimSpace(p.MetaString("order")),
+			"status":     p.Status(),
+			"delivery":   delivery,
 		})
 	}
 
@@ -439,7 +439,7 @@ func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 		"id":             page.ID(),
 		"title":          page.Title(),
 		"stem":           stem,
-		"notation":       project.FRNotation(page),
+		"stereotype":     project.FRStereotype(page),
 		"level":          level,
 		"priority":       strings.TrimSpace(page.MetaString("priority")),
 		"release":        strings.TrimSpace(page.MetaString("release")),

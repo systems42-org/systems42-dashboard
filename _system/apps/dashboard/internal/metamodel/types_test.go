@@ -124,7 +124,7 @@ func TestOldPrefixFollowsTheDeclaredType(t *testing.T) {
 // The trace panels ask the relation pages which types a link may point at.
 func TestRelationTargetsFromTheRelationPages(t *testing.T) {
 	dir := t.TempDir()
-	p := filepath.Join(dir, "relations", "rel-realizes.md")
+	p := filepath.Join(dir, "relations", "relation.realizes.md")
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}

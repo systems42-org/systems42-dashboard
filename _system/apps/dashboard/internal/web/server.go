@@ -471,7 +471,6 @@ func (s *Server) baseContext(r *http.Request, cat *metamodel.Catalog, nonce stri
 		"tagline":                   cfg.Tagline,
 		"about_href":                cfg.AboutHref,
 		"about_label":               cfg.AboutLabel,
-		"default_notation":          cfg.DefaultNotation,
 		"active_brand": map[string]any{
 			"mark_dark":  s.brandURL(brandSrc, "mark-dark.svg"),
 			"mark_light": s.brandURL(brandSrc, "mark-light.svg"),
@@ -1076,10 +1075,8 @@ func (s *Server) handleDisconnectAll(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// newMetamodelReader reads the metamodel, the project's own notations (with
-// the pre-meta#96 fallback) and the anchors that paths name.
+// newMetamodelReader reads the metamodel, the project's own stereotypes and
+// the anchors that paths name.
 func newMetamodelReader(p wiki.Paths) *metamodel.Reader {
-	r := metamodel.NewReader(p.MetamodelDir, p.NotationsDir, p.AnchorsDir)
-	r.LegacyNotationsDir = p.LegacyNotationsDir
-	return r
+	return metamodel.NewReader(p.MetamodelDir, p.StereotypesDir, p.AnchorsDir)
 }

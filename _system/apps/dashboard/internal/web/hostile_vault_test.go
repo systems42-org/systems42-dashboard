@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"testing"
 
@@ -65,8 +66,8 @@ func TestHostileVault(t *testing.T) {
 	writePage(t, wikiDir, "issues", "ISS-001-string-frontmatter", "just a string", "# T\n")
 	writePage(t, wikiDir, "constraints", "CON-001-list-frontmatter", "- a\n- b", "# T\n")
 	writePage(t, wikiDir, "domain-terms", "DT-101-blank-title", "id: DT-101\ntitle:\nstatus: draft\ntags: single\naliases: Alias\nrelated: 7", "**Definition.** plain.\n")
-	writePage(t, wikiDir, "functional-requirements", "FR-001-scalar-parent", "id: FR-001\ntitle: Scalar parent\nnotation: agile\nlevel: story\nparent: 7\ngoal: 7\nrelated: 7", "# T\n")
-	writePage(t, wikiDir, "functional-requirements", "UC-001-scalar-goal", "id: UC-001\ntitle: Use case\nnotation: use-case\nlevel: sea\ngoal: 7\nrelated: 7\nparent: 7", "# T\n")
+	writePage(t, wikiDir, "functional-requirements", "FR-001-scalar-parent", "id: FR-001\ntitle: Scalar parent\nstereotype: agile\nlevel: story\nparent: 7\ngoal: 7\nrelated: 7", "# T\n")
+	writePage(t, wikiDir, "functional-requirements", "UC-001-scalar-goal", "id: UC-001\ntitle: Use case\nstereotype: use-case\nlevel: sea\ngoal: 7\nrelated: 7\nparent: 7", "# T\n")
 	writePage(t, wikiDir, "stakeholders", "STK-001-list-influence", "id: STK-001\ntitle: Lists\ninfluence: [high]\ninterest: [low]\nprovides: 7\nreceives: 7", "# T\n")
 	writePage(t, wikiDir, "context", "CTX-001-scalar-flows", "id: CTX-001\ntitle: Ctx\nrelated: 7", "# T\n")
 	writePage(t, wikiDir, "external-interfaces", "EIF-001-scalar-flows", "id: EIF-001\ntitle: Eif\npartner: x\nflows: 7", "# T\n")
@@ -141,14 +142,14 @@ func TestHostileVault(t *testing.T) {
 	mmDir := filepath.Join(repoRoot(t), "_system", "metamodel")
 	anchorsDir := filepath.Join(repoRoot(t), "_system", "anchors")
 	paths := wiki.Paths{
-		RepoDir:      repo,
-		WikiDir:      wikiDir,
-		SourcesDir:   sourcesDir,
-		ConfigPath:   cfgPath,
-		DocsDir:      docsDir,
-		MetamodelDir: mmDir,
-		NotationsDir: filepath.Join(repoRoot(t), "_system", "notations"),
-		AnchorsDir:   anchorsDir,
+		RepoDir:        repo,
+		WikiDir:        wikiDir,
+		SourcesDir:     sourcesDir,
+		ConfigPath:     cfgPath,
+		DocsDir:        docsDir,
+		MetamodelDir:   mmDir,
+		StereotypesDir: filepath.Join(repoRoot(t), "custom", "stereotypes"),
+		AnchorsDir:     anchorsDir,
 	}
 	srv := web.NewServer(web.Options{
 		Paths:       paths,
@@ -469,18 +470,38 @@ func TestHostileEveryType(t *testing.T) {
 	}
 
 	placeholderRE := regexp.MustCompile(`\{\{\w+\}\}`)
+	frontRE := regexp.MustCompile(`(?s)^---\s*\n(.*?)\n---`)
+	prefixRE := regexp.MustCompile(`(?m)^prefix:\s*(\S+)`)
+	// the keys of a type's template and of all its stereotypes' templates
+	// (meta DR-044 point 13), with the type page's prefix in `id`
 	templateFields := func(name string) map[string]any {
-		b, err := os.ReadFile(filepath.Join(root, "_templates", name+".md"))
-		if err != nil {
-			t.Fatal(err)
+		folder := filepath.Join(root, "_system", "templates", "en")
+		files := []string{filepath.Join(folder, "template."+name+".md")}
+		more, _ := filepath.Glob(filepath.Join(folder, "template."+name+".*.md"))
+		sort.Strings(more)
+		m := map[string]any{}
+		for _, f := range append(files, more...) {
+			b, err := os.ReadFile(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fm := frontRE.FindStringSubmatch(string(b))
+			if fm == nil {
+				continue
+			}
+			var part map[string]any
+			_ = yaml.Unmarshal([]byte(placeholderRE.ReplaceAllString(fm[1], "x")), &part)
+			for k, v := range part {
+				m[k] = v
+			}
 		}
-		parts := strings.SplitN(string(b), "---", 3)
-		clean := placeholderRE.ReplaceAllString(parts[1], "x")
-		var m map[string]any
-		_ = yaml.Unmarshal([]byte(clean), &m)
-		if m == nil {
-			m = map[string]any{}
+		prefix := "X"
+		if b, err := os.ReadFile(filepath.Join(root, "_system", "metamodel", "types", "type."+name+".md")); err == nil {
+			if pm := prefixRE.FindSubmatch(b); pm != nil {
+				prefix = string(pm[1])
+			}
 		}
+		m["id"] = prefix + "-000"
 		return m
 	}
 
@@ -571,19 +592,20 @@ func TestHostileEveryType(t *testing.T) {
 	cfgBytes, _ := yaml.Marshal(map[string]any{
 		"system_name": payload, "tagline": payload,
 		"about": "docs/brand/about.md", "about_label": payload, "intro": "off",
+		"language": payload, "default_stereotypes": map[string]any{"functional-requirement": payload, payload: payload},
 	})
 	_ = os.WriteFile(cfgPath, cfgBytes, 0o644)
 
 	srv := web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      tmp,
-			WikiDir:      wikiDir,
-			SourcesDir:   sourcesDir,
-			ConfigPath:   cfgPath,
-			DocsDir:      docsDir,
-			MetamodelDir: mmDir,
-			NotationsDir: filepath.Join(tmp, "notations"),
-			AnchorsDir:   anchorsDir,
+			RepoDir:        tmp,
+			WikiDir:        wikiDir,
+			SourcesDir:     sourcesDir,
+			ConfigPath:     cfgPath,
+			DocsDir:        docsDir,
+			MetamodelDir:   mmDir,
+			StereotypesDir: filepath.Join(tmp, "stereotypes"),
+			AnchorsDir:     anchorsDir,
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),

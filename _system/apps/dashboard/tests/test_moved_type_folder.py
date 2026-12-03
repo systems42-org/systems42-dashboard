@@ -30,8 +30,8 @@ _mm = _repo / "_system" / "metamodel"
 shutil.copytree(REPO / "_system" / "metamodel", _mm)
 shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
 
-_term_type = _mm / "types" / "type-domain-term.md"
-_goal_type = _mm / "types" / "type-goal.md"
+_term_type = _mm / "types" / "type.domain-term.md"
+_goal_type = _mm / "types" / "type.goal.md"
 
 
 def _declare(path: Path, old: str, new: str) -> None:
@@ -71,7 +71,7 @@ _page("aims", "GOAL-002-faster",
       "id: GOAL-002\ntype: goal\ntitle: Faster checkout\nstatus: draft\nstereotype: objective\n"
       'parent: ["[[GOAL-001-vision]]"]\nrelated: []')
 _page("functional-requirements", "FR-001-checkout",
-      "id: FR-001\ntype: functional-requirement\ntitle: Checkout\nstatus: draft\nnotation: agile\n"
+      "id: FR-001\ntype: functional-requirement\ntitle: Checkout\nstatus: draft\nstereotype: agile\n"
       'level: feature\npriority: Must\ngoal: ["[[GOAL-002-faster]]"]\n'
       'related: ["[[DT-002-order]]"]',
       "## Story\n\nAs a [[DT-001-customer]] I want to pay.")
