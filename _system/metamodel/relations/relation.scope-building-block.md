@@ -7,8 +7,6 @@ field: scope-building-block
 direction: directed
 semantics: scope
 inverse: use-cases-scoped
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: functional-requirement, to: building-block, cardinality: "0..1", note: "for stereotype use-case; alternative to context, exactly one scope target in total"}
   - {from: functional-requirement, to: context, cardinality: "0..1", note: "for stereotype use-case; the whole system, alternative to building-block"}
@@ -24,5 +22,4 @@ alternatives, not two separate scopes. No whole-system building-block page
 is needed merely to provide a scope target.
 
 Further blocks that take part in or realise the use case are
-[[relation.concerns|concerns]] links
-([[FR-005-link-a-requirement-to-a-building-block|FR-005]]).
+[[relation.concerns|concerns]] links.

@@ -7,8 +7,6 @@ field: steps
 direction: directed
 semantics: interaction
 inverse: takes-part-in
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: runtime-scenario, to: building-block, cardinality: "0..*", note: "structured entries {from, to, message, note?}, in order"}
   - {from: runtime-scenario, to: external-interface, cardinality: "0..*"}

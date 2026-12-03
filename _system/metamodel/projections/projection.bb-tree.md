@@ -6,8 +6,6 @@ aliases: [proj-bb-tree]
 reads:
   - {type: building-block, fields: [parent, uses]}
 output: tree + diagram
-stored: false
-implemented: "/arc42/building-blocks"
 anchor: arc42
 ---
 

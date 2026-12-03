@@ -7,8 +7,6 @@ field: realizes
 direction: directed
 semantics: serves
 inverse: realized-by
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: runtime-scenario, to: functional-requirement, cardinality: "0..*"}
 ---

@@ -10,7 +10,7 @@ one in `_system/metamodel/stereotypes/` and change it:
 
 - the page here, `stereotype.<type>.<name>.md`, with `type: metamodel`,
   `construct: stereotype`, `name`, `extends`, `fields`, and for a functional
-  requirement `levels`, `anchors`, `implementable_levels`; its body explains
+  requirement `levels`, `anchors`, `implementable-levels`; its body explains
   how to write such a page;
 - its template in `custom/templates/<language>/template.<type>.<name>.md`,
   with the keys of its fields as frontmatter and the page body, cut into

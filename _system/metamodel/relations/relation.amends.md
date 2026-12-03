@@ -7,8 +7,6 @@ field: amends
 direction: directed
 semantics: revision
 inverse: amended-by
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: decision-record, to: decision-record, cardinality: "0..*", note: "this record changes some points of the target, which stays in force"}
 ---

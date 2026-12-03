@@ -7,8 +7,6 @@ reads:
   - {type: building-block, fields: [parent, uses]}
   - {type: external-interface, fields: []}
 output: diagram
-stored: false
-implemented: "/page/building-blocks/<BB> (white box)"
 anchor: arc42
 ---
 

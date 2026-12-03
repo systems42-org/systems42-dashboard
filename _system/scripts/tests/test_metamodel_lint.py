@@ -25,7 +25,7 @@ def test_metamodel_lint_passes():
 
 def test_broken_input_is_a_finding_not_a_crash():
     # a copy of the files the lint reads, then broken on purpose: a template
-    # without frontmatter, no wiki/, no Agile notation, a block declared twice
+    # without frontmatter, no wiki/, no Agile notation, a section declared twice
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for rel in ("_system/metamodel", "_system/anchors", "_system/templates"):
@@ -37,13 +37,13 @@ def test_broken_input_is_a_finding_not_a_crash():
         (root / "_system" / "metamodel" / "stereotypes" / "stereotype.functional-requirement.agile.md").unlink()
         fw = root / "_system" / "metamodel" / "frameworks" / "framework.commons.md"
         fw.write_text(fw.read_text(encoding="utf-8").replace(
-            "blocks:\n", "blocks:\n  - {id: R3, title: Functional Requirements, types: [], scope: in}\n", 1),
+            "sections:\n", "sections:\n  - {id: R3, title: Functional Requirements, types: []}\n", 1),
             encoding="utf-8")
         r = subprocess.run([sys.executable, str(root / LINT)], capture_output=True, text=True, cwd=root)
     assert r.returncode == 1, r.stdout + r.stderr
     assert "Traceback" not in r.stderr, r.stderr
     assert "_system/templates/en/template.goal.md: no frontmatter" in r.stdout, r.stdout
-    assert "block R3 is declared by both" in r.stdout, r.stdout
+    assert "section R3 is declared by both" in r.stdout, r.stdout
 
 
 def _lint_copy(setup) -> subprocess.CompletedProcess:
@@ -148,7 +148,7 @@ def test_templates_hold_only_the_page():
     def setup(root):
         en = root / "_system" / "templates" / "en"
         p = en / "template.goal.vision.md"
-        p.write_text(p.read_text(encoding="utf-8").replace("tile_claim:\n", "tile_claim:\nslogan:\n")
+        p.write_text(p.read_text(encoding="utf-8").replace("---\n---\n", "---\nslogan:\n---\n", 1)
                      .replace("**Objectives.**", "<!-- fill this in -->\n{a {nested} placeholder}\n**Objectives.**"),
                      encoding="utf-8")
         p = en / "template.constraint.md"
@@ -342,16 +342,34 @@ def test_diagram_pages_hold_one_block_in_their_syntax():
     assert "XYZ-001-wrong-prefix.md: ID and filename must use the prefix DIA or ACT" in out, out
 
 
-def test_shipped_projections_cite_no_decision_records():
-    """Shipped metamodel pages cite no decision records: a derived project has
-    its own (systems42-dashboard ISS-003, meta#37)."""
+def test_shipped_metamodel_pages_cite_no_decisions_or_requirements():
+    """A derived project numbers its own DRs and FRs, so a shipped metamodel
+    page cites none of meta's (meta#140, decision 4). ADR-0012 is no citation."""
     def setup(root):
-        p = root / "_system" / "metamodel" / "projections" / "projection.goal-tree.md"
-        p.write_text(p.read_text(encoding="utf-8").replace(
-            "stored: false\n", "stored: false\ndecision: DR-016-goals-content-type\n", 1), encoding="utf-8")
+        p = root / "_system" / "metamodel" / "types" / "type.issue.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\nSee DR-003 and FR-005, not ADR-0012.\n", encoding="utf-8")
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
-    assert "projection.goal-tree.md: shipped metamodel pages cite no decision records" in r.stdout, r.stdout
+    assert "type.issue.md" in r.stdout and "cites DR-003" in r.stdout, r.stdout
+    assert "cites FR-005" in r.stdout, r.stdout
+    assert "ADR-0012" not in r.stdout, r.stdout
+
+
+def test_keys_from_before_metamodel_0_6_are_findings():
+    """meta#140: removed and renamed keys are named with what replaced them."""
+    def setup(root):
+        t = root / "_system" / "metamodel" / "types" / "type.goal.md"
+        t.write_text(t.read_text(encoding="utf-8").replace("\nprefix: GOAL\n", "\nprefix: GOAL\nblock: R1\nnaming: x\n"), encoding="utf-8")
+        p = root / "_system" / "metamodel" / "projections" / "projection.goal-tree.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("\noutput: mermaid\n", "\noutput: mermaid\nstored: false\n"), encoding="utf-8")
+        r = root / "_system" / "metamodel" / "rules" / "rule.fr-traces-to-goal.md"
+        r.write_text(r.read_text(encoding="utf-8").replace("applies-to:", "applies_to:"), encoding="utf-8")
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    assert "type.goal.md: block is gone" in r.stdout, r.stdout
+    assert "type.goal.md: naming is gone" in r.stdout, r.stdout
+    assert "projection.goal-tree.md: stored is gone" in r.stdout, r.stdout
+    assert "rule.fr-traces-to-goal.md: applies_to is now applies-to" in r.stdout, r.stdout
 
 
 def test_quality_requirements_name_q42_dimensions():
@@ -411,14 +429,6 @@ def test_translations_map_language_codes_to_text():
         assert ok not in out, out
 
 
-def test_a_type_block_and_its_framework_block_agree():
-    def setup(root):
-        t = root / "_system" / "metamodel" / "types" / "type.goal.md"
-        t.write_text(t.read_text(encoding="utf-8").replace("\nblock: R1\n", "\nblock: R2\n"), encoding="utf-8")
-    r = _lint_copy(setup)
-    assert "type.goal.md: block R2, but the framework lists goal under R1" in r.stdout, r.stdout
-
-
 def test_code_in_a_template_is_no_placeholder():
     def setup(root):
         t = root / "_system" / "templates" / "en" / "template.constraint.md"
@@ -444,10 +454,10 @@ if __name__ == "__main__":
     test_use_case_implemented_only_with_its_refining_stories()
     test_use_case_delivery_ignores_withdrawn_stories_and_resolves_path_links()
     test_diagram_pages_hold_one_block_in_their_syntax()
-    test_shipped_projections_cite_no_decision_records()
+    test_shipped_metamodel_pages_cite_no_decisions_or_requirements()
+    test_keys_from_before_metamodel_0_6_are_findings()
     test_quality_requirements_name_q42_dimensions()
     test_two_pages_never_share_an_id()
     test_translations_map_language_codes_to_text()
-    test_a_type_block_and_its_framework_block_agree()
     test_code_in_a_template_is_no_placeholder()
     print("ALL PASSED")

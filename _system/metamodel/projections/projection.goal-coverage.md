@@ -7,8 +7,6 @@ reads:
   - {type: functional-requirement, fields: [stereotype, level, goal, lane]}
   - {type: goal, fields: [stereotype]}
 output: matrix
-stored: false
-implemented: "/goals (goal-coverage matrix)"
 anchor: story-mapping
 ---
 

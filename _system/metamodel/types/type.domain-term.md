@@ -6,10 +6,8 @@ aliases: [type-domain-term, DT]
 prefix: DT
 folder: wiki/domain-terms
 label: Domain term
-label_de: Domänenbegriff
-block: C5
+translations: {de: Domänenbegriff}
 lifecycle: content
-naming: One canonical term per meaning and bounded context.
 fields:
   - {name: bounded-context, kind: scalar}
   - {name: agreed, kind: bool}
@@ -18,7 +16,6 @@ fields:
   - {name: attributes, kind: structured-list, stereotypes: [entity, value-object, sum-type], doc: "{name, type, multiplicity, identifier}"}
   - {name: relationships, kind: structured-list, relation: relationships, stereotypes: [entity, value-object, sum-type], doc: "{to, label, kind, multiplicity}"}
 anchors: [req42]
-projections: [terminology-graph, entity-diagram]
 ---
 
 # Type: domain term
@@ -32,6 +29,7 @@ attributes and typed relationships. [[relation.related]] applies to all terms.
 
 ## Writing a page
 
+- Title: the term itself, one canonical term per meaning and bounded context, e.g. "Training provider".
 - **Definition** is one canonical sentence.
 - **In context** says where this meaning applies.
 - **Distinguish from** names related terms and how they differ.

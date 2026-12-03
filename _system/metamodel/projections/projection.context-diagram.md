@@ -4,12 +4,10 @@ construct: projection
 name: context-diagram
 aliases: [proj-context-diagram]
 reads:
-  - {type: external-interface, fields: [partner, short_title, tier, flows, status]}
-  - {type: stakeholder, fields: [provides, receives, nature, context_role]}
+  - {type: external-interface, fields: [partner, short-title, tier, flows, status]}
+  - {type: stakeholder, fields: [provides, receives, nature, context-role]}
   - {type: context, fields: [kind]}
 output: mermaid
-stored: false
-implemented: "/req42/scope"
 anchor: req42
 ---
 

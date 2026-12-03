@@ -7,8 +7,6 @@ field: beneficiary
 direction: directed
 semantics: beneficiary
 inverse: benefits-from
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: goal, to: stakeholder, cardinality: "0..*", note: "PAM Advantage: who gets the benefit"}
 ---

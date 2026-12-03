@@ -11,6 +11,7 @@
 #   _system/scripts/new-project.sh migrate-requirements <target-dir>
 #   _system/scripts/new-project.sh migrate-domain-terms <target-dir>
 #   _system/scripts/new-project.sh migrate-stereotypes <target-dir>
+#   _system/scripts/new-project.sh migrate-keys <target-dir>
 #
 # `new`  copies the PRODUCT paths (schema, templates, anchors, workflows,
 #        skills, dashboard, docs) into an empty <target-dir>, resets the
@@ -52,6 +53,12 @@
 #        and `_templates/` and the old files go. It stops before deleting a
 #        file git could not bring back, and at a project's own notations,
 #        which no project had. Uncommitted, for review. `sync` refuses a
+#        project that still needs it.
+# `migrate-keys` upgrades a project's page keys to metamodel 0.6 (meta#140):
+#        `short_title` becomes `short-title`, `context_role` `context-role`,
+#        `tile_claim` goes (its values are printed), and `dashboard_version`
+#        is pinned to the first release that reads 0.6. Run it after
+#        migrate-stereotypes. Uncommitted, for review. `sync` refuses a
 #        project that still needs it.
 #
 # Run it from the project you want to copy FROM: every Systems42 instance
@@ -490,6 +497,11 @@ and sync again."
 $legacy
 Migrate it first:  $0 migrate-stereotypes \"$target\"   (then review, commit, and sync again)"
   fi
+  if ! legacy="$(python3 "$HERE/migrate-keys.py" --check "$target")"; then
+    die "sync: $target still uses page keys from before metamodel 0.6 (meta#140):
+$legacy
+Migrate it first:  $0 migrate-keys \"$target\"   (then review, commit, and sync again)"
+  fi
 
   # sync overwrites the project's copies of the product files and deletes
   # stale ones in the mirrored folders. Method edits made there and not yet
@@ -718,6 +730,16 @@ cmd_migrate_stereotypes() {  # migrate-stereotypes <target-dir>
   python3 "$HERE/migrate-stereotypes.py" "$target"
 }
 
+cmd_migrate_keys() {  # migrate-keys <target-dir>
+  local target="${1:-}"
+  [ -n "$target" ] || die "migrate-keys: missing <target-dir>"
+  [ -f "$target/_system/wiki.yaml" ] || die "migrate-keys: $target is not a Systems42 project (no _system/wiki.yaml)"
+  target="$(cd "$target" && pwd)"
+  [ "$target" != "$SRC_ROOT" ] || die "migrate-keys: target is this project"
+  command -v python3 >/dev/null || die "migrate-keys: python3 is required"
+  python3 "$HERE/migrate-keys.py" "$target"
+}
+
 case "${1:-}" in
   new)     shift; cmd_new "$@" ;;
   sync)    shift; cmd_sync "$@" ;;
@@ -726,6 +748,7 @@ case "${1:-}" in
   migrate-requirements) shift; cmd_migrate_requirements "$@" ;;
   migrate-domain-terms) shift; cmd_migrate_domain_terms "$@" ;;
   migrate-stereotypes) shift; cmd_migrate_stereotypes "$@" ;;
+  migrate-keys) shift; cmd_migrate_keys "$@" ;;
   -h|--help|"") usage ;;
-  *) die "unknown command: $1 (expected new|sync|harvest|migrate-decisions|migrate-requirements|migrate-domain-terms|migrate-stereotypes)" ;;
+  *) die "unknown command: $1 (expected new|sync|harvest|migrate-decisions|migrate-requirements|migrate-domain-terms|migrate-stereotypes|migrate-keys)" ;;
 esac

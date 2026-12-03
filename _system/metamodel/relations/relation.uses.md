@@ -7,8 +7,6 @@ field: uses
 direction: directed
 semantics: dependency
 inverse: used-by
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: building-block, to: building-block, cardinality: "0..*"}
   - {from: building-block, to: external-interface, cardinality: "0..*", note: "a neighbour system, drawn outside the white box"}

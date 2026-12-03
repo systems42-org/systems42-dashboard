@@ -1,5 +1,4 @@
 ---
-tile_claim:
 ---
 
 # {{title}}

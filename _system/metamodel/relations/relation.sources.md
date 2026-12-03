@@ -7,9 +7,6 @@ field: sources
 direction: directed
 semantics: provenance
 inverse: ingested-pages
-inverse_stored: true
-inverse_field: ingested-pages
-reciprocity: none
 edges:
   - {from: any, to: source, cardinality: "0..*", note: "empty sources and no [!assumption] ⇒ inspect raises an Issue"}
 ---

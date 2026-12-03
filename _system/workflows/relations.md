@@ -18,9 +18,10 @@ judgment call (same stance as `inspect.md`).
    linked in `related:`. Add the missing back-link on whichever side omits it.
 2. **Asymmetric `related:` (high — auto-fix).** A lists B in `related:` but B omits A.
    Repair reciprocity — but **only** for the symmetric relation `related:`. Never touch
-   the *directional* fields (`parent:`, `sources:`, `goal:`): their reverse side is a
-   projection (Children, the source's `ingested-pages:`, Goal-coverage), not a
-   back-link.
+   the *directional* fields (`parent:`, `sources:`, `goal:`). The reverse of `parent:`
+   and `goal:` is a projection (Children, Goal-coverage). The reverse of `sources:` is
+   the source's `ingested-pages:`, which capture writes (step 5); this audit never
+   repairs it.
 3. **Entity ⇄ import-format / boundary-owner (medium — candidate).** A data entity marked
    *configuration* (loaded from a file — body says "loaded via CSV/file", or a
    `raw/drafts/*-format-proposal.md` shares its slug) should link the boundary node that

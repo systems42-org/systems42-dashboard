@@ -6,17 +6,14 @@ aliases: [type-solution-strategy, SOL]
 prefix: SOL
 folder: wiki/solution-strategy
 label: Solution strategy
-label_de: Lösungsstrategie
-block: A1
+translations: {de: Lösungsstrategie}
 lifecycle: content
-naming: "the system's name"
 fields:
   - {name: drivers, kind: link-list, relation: drivers, doc: "the quality goals, goals and constraints the strategy answers"}
   - {name: decisions, kind: link-list, relation: shaped-by, doc: "the decision records it summarises — linked, never restated"}
   - {name: state, kind: enum, values: [outdated, current, planned, target], doc: "outdated = historical, no longer in use; current = in use today; planned = decided, not built yet; target = the intended end state; empty = target"}
   - {name: superseded-by, kind: link, relation: superseded-by, doc: "on a replaced page: its successor"}
 anchors: [arc42]
-projections: []
 ---
 
 # Type: solution strategy
@@ -30,6 +27,7 @@ explains why they fit together, it never restates them.
 
 ## Writing a page
 
+- Title: the system's name, e.g. "Systems42"; there is one strategy per system.
 - `drivers:` `[[QR-...]]`, `[[GOAL-...]]`, `[[CON-...]]` the strategy answers
 - `decisions:` `[[DR-...]]` it summarises (link, never restate)
 - `state:` outdated | current | planned | target; empty = target

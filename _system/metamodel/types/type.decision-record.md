@@ -6,10 +6,8 @@ aliases: [type-decision-record, DR]
 prefix: DR
 folder: wiki/decisions
 label: Decision record
-label_de: Entscheidung
-block: C6
+translations: {de: Entscheidung}
 lifecycle: content
-naming: "the decision, as an active statement"
 fields:
   - {name: aliases, kind: list, doc: "former IDs, e.g. ADR-0012"}
   - {name: kind, kind: enum, values: [architecture, business, undefined], doc: "`undefined` only when genuinely unclear"}
@@ -21,7 +19,6 @@ fields:
   - {name: amends, kind: link-list, relation: amends}
   - {name: superseded-by, kind: link-list, relation: superseded-by, doc: "set together with status: deprecated"}
 anchors: [MADR]
-projections: []
 ---
 
 # Type: decision record
@@ -30,9 +27,11 @@ A choice among named alternatives that is **cross-cutting**, **expensive to
 reverse** and **a real choice** — all three tests from [[MADR]]. A standing rule
 or wanted capability is a requirement (FR, QR, CON) instead; a field addition,
 rename or naming convention is a `CHANGELOG.md` entry. `kind: architecture`
-records are the arc42 section 9 slice; both kinds live in commons block C6.
+records are the arc42 section 9 slice; both kinds live in commons section C6.
 
 ## Writing a page
+
+- Title: the decision, as an active statement, e.g. "Diagrams use PlantUML or Mermaid".
 
 A decision record passes all three tests in [[MADR]]: cross-cutting, expensive to reverse, a real choice among named alternatives. A standing rule or wanted capability is a requirement (FR, QR, CON) instead; a field addition, rename or naming convention is a CHANGELOG.md entry. When unsure, ask the human.
 

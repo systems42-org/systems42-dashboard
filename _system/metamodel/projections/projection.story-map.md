@@ -6,8 +6,6 @@ aliases: [proj-story-map]
 reads:
   - {type: functional-requirement, fields: [stereotype, level, parent, order, priority, release, lane]}
 output: table
-stored: false
-implemented: none
 anchor: story-mapping
 ---
 
@@ -18,5 +16,4 @@ and stories by `priority`, swim-lanes = `release`. Fully derivable from the fiel
 above, so it is never hand-authored ([[story-mapping]]). Other stereotypes remain
 in the unified FR list and are not forced into this projection. One exception: a
 sea- or fish-level use case that Agile features or stories name as `parent:`
-appears as a root beside the epics, with those children under it (DR-038
-amendment).
+appears as a root beside the epics, with those children under it.

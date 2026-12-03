@@ -7,8 +7,6 @@ field: superseded-by
 direction: directed
 semantics: revision
 inverse: supersedes
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: decision-record, to: decision-record, cardinality: "0..1", note: "set on the old record together with status: deprecated"}
   - {from: building-block, to: building-block, cardinality: "0..1", note: "replaced by its successor; status unchanged, state outdated once gone"}

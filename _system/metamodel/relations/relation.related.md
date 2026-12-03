@@ -7,9 +7,6 @@ field: related
 direction: symmetric
 semantics: association
 inverse: related
-inverse_stored: true
-inverse_field: related
-reciprocity: enforced
 edges:
   - {from: any, to: any, cardinality: "0..*", note: "same-slug pages of different types may represent the same concept across views"}
 ---

@@ -7,8 +7,6 @@ field: shows
 direction: directed
 semantics: depicts
 inverse: shown-in
-inverse_stored: false
-reciprocity: none
 edges:
   - {from: diagram, to: any, cardinality: "0..*"}
 ---

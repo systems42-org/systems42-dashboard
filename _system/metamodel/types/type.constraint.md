@@ -6,17 +6,18 @@ aliases: [type-constraint, CON]
 prefix: CON
 folder: wiki/constraints
 label: Constraint
-label_de: Randbedingung
-block: C3
+translations: {de: Randbedingung}
 lifecycle: content
-naming: "constraint summary"
 fields:
   - {name: category, kind: enum, values: [technical, organizational, legal, political, economic]}
 anchors: [req42]
-projections: []
 ---
 
 # Type: constraint
 
-req42 block 07: a limit on the solution space imposed from outside. Shared with
-arc42 (commons block C3).
+req42 section 07: a limit on the solution space imposed from outside. Shared with
+arc42 (commons section C3).
+
+## Writing a page
+
+- Title: the limit in a few words, e.g. "Runs offline on a laptop".

@@ -32,8 +32,6 @@ Grilling resumes as normal from the first real `capture.md` run onward.
    `python3 _system/scripts/new-page.py goal --stereotype vision --title "…"`, following the Geoffrey Moore frame: *for [target group]
    who [need], [system] is a [category] that [key benefit]*. This is the one
    goal page with no `parent:`; every objective captured later points at it.
-   Also fill `tile_claim:` — one short line the dashboard shows on its Vision
-   tile; leave it empty and the tile's claim line stays blank.
 4. **Capture the first domain terms.** Ask the group: "what's a word you've
    already disagreed about?" Write a `DT-NNN` page per term with
    `python3 _system/scripts/new-page.py domain-term --title "…"`, even if `agreed: false` for now — a contested

@@ -6,8 +6,6 @@ aliases: [proj-concepts-applied]
 reads:
   - {type: crosscutting-concept, fields: [applies-to]}
 output: list
-stored: false
-implemented: "block and node detail pages (Concepts applied)"
 ---
 
 # Projection: concepts applied

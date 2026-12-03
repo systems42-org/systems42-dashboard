@@ -8,8 +8,6 @@ reads:
   - {type: building-block, fields: []}
   - {type: external-interface, fields: []}
 output: mermaid
-stored: false
-implemented: "/arc42/deployment, /page/deployment-nodes/<DN> (subtree)"
 anchor: arc42
 ---
 
