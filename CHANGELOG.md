@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-03
+
 ### Changed
 
 - The dashboard supports metamodel version 0.5, types and stereotypes, and
