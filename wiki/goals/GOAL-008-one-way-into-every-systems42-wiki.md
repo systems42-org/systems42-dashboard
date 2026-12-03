@@ -15,7 +15,7 @@ metric:
 baseline:
 target:
 horizon:
-short_title: One way into every wiki
+short-title: One way into every wiki
 ---
 
 # One way into every Systems42 wiki

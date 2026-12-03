@@ -15,7 +15,7 @@ metric: "Share of `drivers:` links shown on both linked pages."
 baseline:
 target: "100 %"
 horizon:
-short_title: Traced architecture
+short-title: Traced architecture
 ---
 
 # Architecture and decisions traced to requirements

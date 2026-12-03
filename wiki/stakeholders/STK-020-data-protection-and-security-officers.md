@@ -15,7 +15,7 @@ interest: low
 provides: []
 receives: []
 nature: person
-context_role: none
+context-role: none
 ---
 
 # Data protection and security officers

@@ -15,7 +15,7 @@ metric: "Time a product owner or tester needs to list the requirements of the ne
 baseline:
 target: under 2 minutes
 horizon:
-short_title: Reasons and checks
+short-title: Reasons and checks
 ---
 
 # Requirements with their reasons and their checks

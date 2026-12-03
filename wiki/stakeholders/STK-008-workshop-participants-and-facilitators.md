@@ -15,7 +15,7 @@ interest: high
 provides: []
 receives: ["wiki pages", "diagrams", "open issues"]
 nature: person
-context_role: "Reader, e.g. product owners, requirements engineers, development teams"
+context-role: "Reader, e.g. product owners, requirements engineers, development teams"
 ---
 
 # Workshop participants and facilitators

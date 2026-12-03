@@ -15,7 +15,7 @@ metric:
 baseline:
 target:
 horizon:
-short_title: Show the method
+short-title: Show the method
 ---
 
 # Show what Systems42 can do
