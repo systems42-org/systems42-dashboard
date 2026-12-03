@@ -9,6 +9,7 @@ sources: []
 related: []
 tags: [domain-term]
 aliases: []
+translations: {}
 bounded-context:
 agreed: false
 stereotype:

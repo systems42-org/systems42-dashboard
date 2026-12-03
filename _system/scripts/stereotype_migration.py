@@ -23,6 +23,7 @@ FR_FOLDER = "wiki/functional-requirements"
 LEGACY_LEVELS = ("epic", "feature", "story")
 # The first dashboard release that reads the layout of metamodel 0.5. Step 2
 # of DR-044 point 30 publishes it; the migration pins a project to it.
+# 0.20.0 and 0.21.0 shipped without it (metamodel 0.3 and 0.4).
 DASHBOARD_VERSION = "0.22.0"
 
 
