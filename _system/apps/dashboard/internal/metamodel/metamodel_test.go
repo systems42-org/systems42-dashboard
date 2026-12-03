@@ -29,15 +29,15 @@ func TestVersionCheck(t *testing.T) {
 
 	// Supported version in meta-metamodel.md
 	metaPath := filepath.Join(dir, "meta-metamodel.md")
-	_ = os.WriteFile(metaPath, []byte("---\nversion: 0.5\n---\n"), 0o644)
-	if got := r.VersionCheck(); got.State != "supported" || got.Version != "0.5" || got.File != "meta-metamodel.md" || got.Older {
-		t.Fatalf("expected supported 0.5, got %+v", got)
+	_ = os.WriteFile(metaPath, []byte("---\nversion: 0.6\n---\n"), 0o644)
+	if got := r.VersionCheck(); got.State != "supported" || got.Version != "0.6" || got.File != "meta-metamodel.md" || got.Older {
+		t.Fatalf("expected supported 0.6, got %+v", got)
 	}
 
-	// An older version is unsupported and names the migration (meta DR-044 point 29)
-	_ = os.WriteFile(metaPath, []byte("---\nversion: \"0.4\"\n---\n"), 0o644)
+	// An older version is unsupported and names the migration (meta#140)
+	_ = os.WriteFile(metaPath, []byte("---\nversion: \"0.5\"\n---\n"), 0o644)
 	if got := r.VersionCheck(); got.State != "unsupported" || !got.Older {
-		t.Fatalf("expected unsupported older 0.4, got %+v", got)
+		t.Fatalf("expected unsupported older 0.5, got %+v", got)
 	}
 
 	// Raw scalar preservation: 0.10 must stay "0.10", not float "0.1"
@@ -47,7 +47,7 @@ func TestVersionCheck(t *testing.T) {
 		t.Fatalf("expected unsupported 0.10 from metamodel-version.md, got %+v", got)
 	}
 	if got := r.VersionCheck(); got.Older {
-		t.Fatalf("0.10 is newer than 0.5, not older: %+v", got)
+		t.Fatalf("0.10 is newer than 0.6, not older: %+v", got)
 	}
 }
 
@@ -222,15 +222,15 @@ func TestBlockWithoutTitleShowsItsID(t *testing.T) {
 	fwPath := filepath.Join(dir, "frameworks", "framework.req42.md")
 	declare := func(r4 string) {
 		t.Helper()
-		text := "---\ntype: metamodel\nconstruct: framework\nname: req42\narea: requirements\nblocks:\n" +
+		text := "---\ntype: metamodel\nconstruct: framework\nname: req42\nsections:\n" +
 			"  - " + r4 + "\n" +
-			"  - {number: \"98\", title: \"Block without an ID\", types: [], scope: in}\n" +
+			"  - {number: \"98\", title: \"Block without an ID\", types: []}\n" +
 			"  - a block that is plain text\n---\n\n# Framework: req42\n"
 		if err := os.WriteFile(fwPath, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	typePage := "---\ntype: metamodel\nconstruct: type\nname: activity-model\nblock: R4\n" +
+	typePage := "---\ntype: metamodel\nconstruct: type\nname: activity-model\n" +
 		"folder: wiki/activity-models\n---\n\n# Type: activity-model\n"
 	if err := os.WriteFile(filepath.Join(dir, "types", "type.activity-model.md"), []byte(typePage), 0o644); err != nil {
 		t.Fatal(err)
@@ -252,9 +252,9 @@ func TestBlockWithoutTitleShowsItsID(t *testing.T) {
 		}
 	}
 
-	declare("{id: R4, types: [activity-model], scope: in}")
+	declare("{id: R4, types: [activity-model]}")
 	shown("R4")
-	declare("{id: R4, title: \"Helper Models\", types: [activity-model], scope: in}")
+	declare("{id: R4, title: \"Helper Models\", types: [activity-model]}")
 	shown("Helper Models")
 }
 

@@ -39,11 +39,11 @@ _commons.write_text(_text.replace('title: "Risks & Assumptions"', f'title: "{REN
 _arc = _mm / "frameworks" / "framework.arc42.md"
 _text = _arc.read_text(encoding="utf-8")
 _a5 = re.search(r"^  - \{id: A5,.*\n", _text, re.MULTILINE)
-_arc.write_text(_text[:_a5.end()] + f'  - {{id: A6, title: "{ADDED}", types: [risk], scope: in}}\n'
+_arc.write_text(_text[:_a5.end()] + f'  - {{id: A6, title: "{ADDED}", types: [risk]}}\n'
                 + _text[_a5.end():], encoding="utf-8")
 (_mm / "types" / "type.risk.md").write_text(
     "---\ntype: metamodel\nconstruct: type\nname: risk\nprefix: RSK\nfolder: wiki/risks\n"
-    "label: Risk\nblock: A6\nlifecycle: content\nfields: []\n---\n\n# Type: risk\n\n"
+    "label: Risk\nlifecycle: content\nfields: []\n---\n\n# Type: risk\n\n"
     "A risk or a piece of technical debt.\n", encoding="utf-8")
 
 for _n, _title in ((1, "Vendor lock-in"), (2, "No load tests")):

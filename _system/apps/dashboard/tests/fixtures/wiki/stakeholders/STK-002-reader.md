@@ -16,7 +16,7 @@ interest: high
 provides: []
 receives: []
 nature: person
-context_role:
+context-role:
 ---
 
 # Reader

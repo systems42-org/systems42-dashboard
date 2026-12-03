@@ -256,9 +256,9 @@ def test_the_states_come_from_the_metamodel():
     agile = _mm / "stereotypes" / "stereotype.functional-requirement.agile.md"
     was_type = _edit(type_page, lambda t: t.replace("values: [partial, implemented, outdated, removed]",
                                                     "values: [implemented, verified]"))
-    was_agile = _edit(agile, lambda t: t.replace("delivery_states: [implemented, outdated, removed]",
-                                                 "delivery_states: [implemented, verified, done]")
-                      .replace("implementable_levels: [story]", "implementable_levels: [story, epic]"))
+    was_agile = _edit(agile, lambda t: t.replace("delivery-states: [implemented, outdated, removed]",
+                                                 "delivery-states: [implemented, verified, done]")
+                      .replace("implementable-levels: [story]", "implementable-levels: [story, epic]"))
     (_fr / "FR-013-verified.md").write_text(
         f"---\nid: FR-013\ntitle: Verified\n{STORY}delivery: verified\n---\n# T\n", encoding="utf-8")
     try:
@@ -280,7 +280,7 @@ def test_a_metamodel_without_the_declarations_gets_the_shipped_defaults():
     type_page = _mm / "types" / "type.functional-requirement.md"
     was = {type_page: _edit(type_page, lambda t: re.sub(r"^  - \{name: delivery,.*\n", "", t, flags=re.M))}
     for stereotype in sorted((_mm / "stereotypes").glob("stereotype.functional-requirement.*.md")):
-        was[stereotype] = _edit(stereotype, lambda t: re.sub(r"^(implementable_levels|delivery_states):.*\n", "", t,
+        was[stereotype] = _edit(stereotype, lambda t: re.sub(r"^(implementable-levels|delivery-states):.*\n", "", t,
                                                          flags=re.M))
     try:
         test_a_delivery_value_shows_as_a_badge_next_to_the_status()

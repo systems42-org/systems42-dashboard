@@ -81,8 +81,8 @@
     <p class="area-subtitle">{{ a.subtitle }}</p>
     {% if a.open_issues %}<span class="tile-flag" title="Open issues that point at pages of this area">{{ a.open_issues }} open {{ noun(a.open_issues, 'issue') }}</span>{% endif %}
   </div>
-  {% if a.planned %}
-  <p class="empty-state empty-state-tight">Not captured yet{% if a.key == 'architecture' %} — arc42 content types are a planned extension{% endif %}.</p>
+  {% if a.empty %}
+  <p class="empty-state empty-state-tight">Not captured yet.</p>
   {% else %}
   <div class="tile-count"><span class="num">{{ a.count }}</span><span class="unit">{{ noun(a.count, 'page') }}</span></div>
   {{ maturity_bar(a.maturity) }}

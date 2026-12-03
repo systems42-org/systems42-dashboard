@@ -10,7 +10,7 @@ The rules that replaced it (meta DR-026):
   * a neighbour with flows in BOTH directions draws ONE `<-->` line, not two;
   * the line carries ONE short label, deduplicated, in the order the flows are
     written — the per-direction detail moves to build_context_flows();
-  * node labels prefer `short_title`, then `title`, and only fall back to
+  * node labels prefer `short-title`, then `title`, and only fall back to
     `partner`;
   * `tier:` groups nodes into subgraphs, and decides which side of the centre a
     neighbour is ranked on, so mermaid stops scattering them;
@@ -60,7 +60,7 @@ def _eif(num, title, tier, flows, short_title=None, partner=None, status="draft"
         f"partner: {partner or title}", f"tier: {tier}",
     ]
     if short_title:
-        front.append(f"short_title: {short_title}")
+        front.append(f"short-title: {short_title}")
     front.append("flows:")
     front += [f"  - {{ {f} }}" for f in flows]
     front += ["---", "", f"# {title}", ""]
@@ -78,7 +78,7 @@ _eif("002", "Buyers", "demand", [
     "data: purchase intent and payment, direction: inbound, label: orders",
     "data: confirmations, direction: outbound, label: orders",
 ], short_title="Buyers")
-# one-way only, and no short_title -> falls back to `title`, never to `partner`
+# one-way only, and no short-title -> falls back to `title`, never to `partner`
 _eif("003", "Regulator", "core-operations", [
     "data: tax filings, direction: outbound, label: filings",
 ], partner="Tax authorities, AML/KYC providers and law enforcement")
@@ -125,8 +125,8 @@ def test_edge_labels_are_short_deduplicated_and_in_document_order():
 
 def test_node_label_prefers_short_title_then_title_never_partner():
     d = _diagram()
-    assert '["Artists"]' in d, "short_title should label the node"
-    assert '["Regulator"]' in d, "with no short_title the node falls back to `title`"
+    assert '["Artists"]' in d, "short-title should label the node"
+    assert '["Regulator"]' in d, "with no short-title the node falls back to `title`"
     assert "Tax authorities, AML/KYC" not in d, \
         "`partner:` is a sentence and must never reach a node label"
     assert "individual creators who submit work" not in d, "`partner:` leaked into the diagram"

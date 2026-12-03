@@ -16,10 +16,10 @@ import (
 )
 
 // SupportedVersions lists the exact metamodel versions this release supports
-// (FR-043). Matches metamodel.py. 0.5 is a hard cut (meta DR-044 point 29):
-// types and stereotypes, new file names and template folders, so no older
-// version is read; an older wiki runs `migrate-stereotypes` first.
-var SupportedVersions = []string{"0.5"}
+// (FR-043). Matches metamodel.py. 0.6 is a hard cut, like 0.5 (meta#140):
+// renamed and removed keys, so no older version is read; an older wiki runs
+// `new-project.sh migrate-keys` first.
+var SupportedVersions = []string{"0.6"}
 
 // VersionFiles are checked in order under the metamodel directory. The first
 // file that exists supplies the declared version.
@@ -39,6 +39,16 @@ var frameworkOrder = map[string]int{
 	"req42":   0,
 	"commons": 1,
 	"arc42":   2,
+}
+
+// FrameworkAreas maps each framework to the dashboard area its sections
+// belong to. The area is the dashboard's presentation, not the metamodel's:
+// frameworks carry no `area:` since metamodel 0.6 (meta#140). A framework not
+// named here has no area. Matches FRAMEWORK_AREAS in metamodel.py.
+var FrameworkAreas = map[string]string{
+	"req42":   "requirements",
+	"arc42":   "architecture",
+	"commons": "commons",
 }
 
 // Data holds everything read from _system/metamodel/ and custom/stereotypes/
@@ -91,7 +101,8 @@ func (v VersionStatus) ToMap() map[string]any {
 	}
 }
 
-// Block is one framework block declared under _system/metamodel/frameworks/.
+// Block is one framework section declared in `sections:` under
+// _system/metamodel/frameworks/.
 type Block struct {
 	ID          string
 	Title       string
@@ -424,11 +435,12 @@ func (r *Reader) load(folder, construct string) []map[string]any {
 	return out
 }
 
-// declaredBlocks returns the blocks a framework page declares, each as a copy
-// with "id" as trimmed text. An entry that is no mapping or has no ID declares
-// no block.
+// declaredBlocks returns the sections a framework page declares in
+// `sections:`, each as a copy with "id" as trimmed text, "area" from
+// FrameworkAreas and "scope": "in" when it lists types, else "out"
+// (meta#140). An entry that is no mapping or has no ID declares no section.
 func declaredBlocks(fw map[string]any) []map[string]any {
-	rawBlocks, _ := fw["blocks"].([]any)
+	rawBlocks, _ := fw["sections"].([]any)
 	out := make([]map[string]any, 0, len(rawBlocks))
 	for _, item := range rawBlocks {
 		bm, ok := item.(map[string]any)
@@ -444,6 +456,14 @@ func declaredBlocks(fw map[string]any) []map[string]any {
 			cp[k] = v
 		}
 		cp["id"] = id
+		cp["area"] = nil
+		if area, ok := FrameworkAreas[strVal(fw["name"])]; ok {
+			cp["area"] = area
+		}
+		cp["scope"] = "out"
+		if len(names(bm["types"])) > 0 {
+			cp["scope"] = "in"
+		}
 		out = append(out, cp)
 	}
 	return out
@@ -458,8 +478,9 @@ func BlockTitle(title, id string) string {
 	return title
 }
 
-// Blocks returns every framework block in framework-filename then block order,
-// resolving each listed type name to its wiki subfolder via types/*.md.
+// Blocks returns every framework section in framework-filename then section
+// order, resolving each listed type name to its wiki subfolder via
+// types/*.md. Area and scope are derived as in declaredBlocks.
 func (r *Reader) Blocks() []Block {
 	folderOf := map[string]string{}
 	for _, t := range r.load("types", "type") {
@@ -473,7 +494,6 @@ func (r *Reader) Blocks() []Block {
 	var out []Block
 	for _, fw := range r.load("frameworks", "framework") {
 		fwName := strVal(fw["name"])
-		fwArea := strVal(fw["area"])
 		for _, bm := range declaredBlocks(fw) {
 			id := strVal(bm["id"])
 			typeNames := names(bm["types"])
@@ -483,10 +503,6 @@ func (r *Reader) Blocks() []Block {
 					folders = append(folders, f)
 				}
 			}
-			scope := strVal(bm["scope"])
-			if scope == "" {
-				scope = "in"
-			}
 			number := strVal(bm["number"])
 			if number != "" && strings.Trim(number, "0123456789") == "" && len(number) < 2 {
 				number = "0" + number
@@ -495,8 +511,8 @@ func (r *Reader) Blocks() []Block {
 				ID:          id,
 				Title:       BlockTitle(strVal(bm["title"]), id),
 				Framework:   fwName,
-				Area:        fwArea,
-				Scope:       scope,
+				Area:        strVal(bm["area"]),
+				Scope:       strVal(bm["scope"]),
 				Note:        strVal(bm["note"]),
 				Folders:     folders,
 				Types:       typeNames,
@@ -834,15 +850,19 @@ func (r *Reader) Load(language string) *Data {
 
 	blocks := make([]map[string]any, 0)
 	blockPos := map[string]int{}
-	blockByID := map[string]map[string]any{}
+	blockOf := map[string]map[string]any{}
 	for _, fw := range frameworks {
 		for _, cp := range declaredBlocks(fw) {
 			bid := strVal(cp["id"])
 			cp["title"] = BlockTitle(strVal(cp["title"]), bid)
 			cp["framework"] = fw["name"]
-			cp["area"] = fw["area"]
 			blockPos[bid] = len(blocks)
-			blockByID[bid] = cp
+			// a type's section is the first one whose `types` lists it (meta#140)
+			for _, tn := range names(cp["types"]) {
+				if _, seen := blockOf[tn]; !seen {
+					blockOf[tn] = cp
+				}
+			}
 			blocks = append(blocks, cp)
 		}
 	}
@@ -850,14 +870,12 @@ func (r *Reader) Load(language string) *Data {
 	stereos := r.Stereotypes(language)
 	types := r.load("types", "type")
 	for _, t := range types {
-		bid := strings.TrimSpace(strVal(t["block"]))
-		if bid != "" {
-			t["block"] = bid // as text, like the block's ID
-		}
-		if b, ok := blockByID[bid]; ok {
+		if b, ok := blockOf[strVal(t["name"])]; ok {
+			t["block"] = strVal(b["id"])
 			t["block_title"] = strVal(b["title"])
 			t["block_area"] = b["area"]
 		} else {
+			t["block"] = ""
 			t["block_title"] = ""
 			t["block_area"] = nil
 		}

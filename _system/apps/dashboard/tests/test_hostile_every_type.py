@@ -120,7 +120,7 @@ for _name, _folder in TYPE_FOLDERS.items():
 # a second goal that is the vision, so the objective above has one to hang under
 _write(_wiki / "goals" / "GOAL-009-vision.md",
        {"id": "GOAL-009", "title": PAYLOAD, "stereotype": "vision", "beneficiary": [PAYLOAD],
-        "tile_claim": PAYLOAD, "short_title": PAYLOAD})
+        "short-title": PAYLOAD})
 # domain terms: add the fields of the fixture's structured term to the template's pages
 _dt = (HERE / "fixtures/domain-model/wiki/domain-terms/DT-001-customer.md").read_text(encoding="utf-8")
 _dt_fields = yaml.safe_load(_dt.split("---")[1])
@@ -214,7 +214,7 @@ for _p in _mm.rglob("*.md"):
 _fw = _mm / "frameworks" / "framework.commons.md"
 _m = re.match(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", _fw.read_text(encoding="utf-8"), re.DOTALL)
 _front = yaml.safe_load(_m.group(1))
-_front["blocks"].append({"id": "X9", "title": PAYLOAD, "types": [], "scope": "in", "note": PAYLOAD})
+_front["sections"].append({"id": "X9", "title": PAYLOAD, "types": ["risk"], "note": PAYLOAD})
 _fw.write_text("---\n" + yaml.safe_dump(_front, allow_unicode=True, sort_keys=False)
                + "---\n" + _m.group(2), encoding="utf-8")
 

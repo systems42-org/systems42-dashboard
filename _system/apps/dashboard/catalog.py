@@ -3,9 +3,9 @@ repository's metamodel declares (FR-044, CON-006), following the sections
 graphic `static/systems42-sections.svg` (R = req42, A = arc42, C = common). Its
 source and generator live in meta, `docs/sections/`.
 
-Each section's id, title, folders, scope and note come from the framework
-blocks in `_system/metamodel/frameworks/` (via `metamodel.blocks()`), its area
-from the `area:` of the framework file that declares it. This module adds only
+Each section's id, title, folders and note come from the framework sections
+in `_system/metamodel/frameworks/` (via `metamodel.blocks()`), its area from
+the framework that declares it (`metamodel.FRAMEWORK_AREAS`). This module adds only
 presentation: the areas, and for the sections the dashboard knows, their route
 and colours. A section it does not know gets the generic route
 `/section/<id>` and its area's colours.
@@ -15,8 +15,9 @@ requirements (req42), "arc" blue = architecture (arc42), "fuse" teal = commons,
 shared by both. Every area has one colour, and every section takes its area's
 colour (#232).
 
-`scope`: "in" = captured in wiki folders · "out" = deliberately not captured
-(no route) · "planned" = no wiki folders yet. Only an "in" section has a route.
+`scope`: "in" = the section lists types and is captured in wiki folders ·
+"out" = it lists none and is deliberately not captured (no route). Only an
+"in" section has a route.
 
 The folder, ID prefix and label of each type come from its type page in
 `_system/metamodel/types/` (via `metamodel.type_decls()`). `folder()`,
@@ -117,7 +118,7 @@ def build(blocks: list[dict]) -> list[dict]:
         seen.add(sid)
         role = section_role(b)
         known = _KNOWN.get(role, {})
-        scope = str(b.get("scope") or "in")
+        scope = "in" if b.get("scope") == "in" else "out"
         out.append({
             "id": sid, "role": role, "area": area, "title": metamodel.block_title(b),
             "folders": list(b.get("folders") or []),

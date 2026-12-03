@@ -68,19 +68,19 @@ def version_section(page: str) -> str:
     return page.split('id="version"', 1)[1].split("</section>", 1)[0]
 
 
-def test_release_supports_only_0_5():
-    # a hard cut: types and stereotypes (meta DR-044 point 29)
-    assert metamodel.SUPPORTED_VERSIONS == ("0.5",)
+def test_release_supports_only_0_6():
+    # a hard cut: renamed and removed keys (meta#140)
+    assert metamodel.SUPPORTED_VERSIONS == ("0.6",)
 
 
 def test_supported_version_shows_no_notice():
-    use_metamodel("version: 0.5")
+    use_metamodel("version: 0.6")
     check = metamodel.version_check()
-    assert check == {"version": "0.5", "file": "meta-metamodel.md",
-                     "supported": ["0.5"], "state": "supported", "older": False}, check
+    assert check == {"version": "0.6", "file": "meta-metamodel.md",
+                     "supported": ["0.6"], "state": "supported", "older": False}, check
     assert notice(get("/")) == ""
     section = version_section(get("/metamodel"))
-    assert "<code>0.5</code>, from <code>_system/metamodel/meta-metamodel.md</code>" in section, section
+    assert "<code>0.6</code>, from <code>_system/metamodel/meta-metamodel.md</code>" in section, section
     assert f"Dashboard {app.DASHBOARD_VERSION} supports" in section, section
     assert "To fix it" not in section
 
@@ -90,7 +90,7 @@ def test_version_outside_the_set_shows_a_notice_on_every_page():
     assert metamodel.version_check()["state"] == "unsupported"
     for path in ("/", "/domain-terms", "/metamodel", "/help"):
         line = notice(get(path))
-        assert "version 0.9" in line and "supports 0.5" in line, (path, line)
+        assert "version 0.9" in line and "supports 0.6" in line, (path, line)
         assert app.DASHBOARD_VERSION in line, (path, line)
         assert 'href="/metamodel#version"' in line, (path, line)
 
@@ -98,9 +98,9 @@ def test_version_outside_the_set_shows_a_notice_on_every_page():
 def test_metamodel_page_names_both_versions_and_the_next_step():
     use_metamodel("version: 0.9")
     section = version_section(get("/metamodel"))
-    assert "<code>0.9</code>" in section and "<code>0.5</code>" in section, section
+    assert "<code>0.9</code>" in section and "<code>0.6</code>" in section, section
     # a newer version is no case for the migration
-    assert "migrate-stereotypes" not in section and not metamodel.version_check()["older"], section
+    assert "migrate-keys" not in section and not metamodel.version_check()["older"], section
     assert f"Dashboard {app.DASHBOARD_VERSION} does not support metamodel version 0.9" in section, section
     assert "dashboard_version:" in section and "_system/metamodel/" in section, section
 
@@ -110,7 +110,7 @@ def test_missing_version_has_its_own_wording():
     check = metamodel.version_check()
     assert check["state"] == "missing" and check["version"] == "" and check["file"] == "meta-metamodel.md", check
     line = notice(get("/"))
-    assert "declares no version" in line and "supports 0.5" in line, line
+    assert "declares no version" in line and "supports 0.6" in line, line
     assert "version 0." not in line, line           # not the wording for a version outside the set
     section = version_section(get("/metamodel"))
     assert "has no <code>version:</code>" in section and "declares no version" in section, section
@@ -132,11 +132,11 @@ def test_metamodel_version_file_takes_precedence():
     assert check["state"] == "unsupported"
     assert "version 0.9" in notice(get("/"))
     # meta's file since 0.2 (ISS-004): version quoted, with the step rule below
-    use_metamodel(None, '---\nversion: "0.5"\n---\n\n# Metamodel version\n')
+    use_metamodel(None, '---\nversion: "0.6"\n---\n\n# Metamodel version\n')
     check = metamodel.version_check()
-    assert (check["version"], check["state"]) == ("0.5", "supported"), check
+    assert (check["version"], check["state"]) == ("0.6", "supported"), check
     assert notice(get("/")) == ""
-    use_metamodel("version: 0.9", '---\nversion: "0.5"\n---\n')
+    use_metamodel("version: 0.9", '---\nversion: "0.6"\n---\n')
     assert metamodel.version_check()["state"] == "supported"
     # once the file exists it is the place: no fallback to meta-metamodel.md
     use_metamodel("version: 0.1", "---\ntitle: Metamodel version\n---\n")
@@ -145,14 +145,14 @@ def test_metamodel_version_file_takes_precedence():
 
 
 def test_older_version_names_the_migration():
-    # a wiki from before metamodel 0.5 migrates (meta DR-044 point 29)
-    use_metamodel(None, '---\nversion: "0.4"\n---\n')
+    # a wiki from before metamodel 0.6 migrates (meta#140)
+    use_metamodel(None, '---\nversion: "0.5"\n---\n')
     check = metamodel.version_check()
     assert (check["state"], check["older"]) == ("unsupported", True), check
     line = notice(get("/"))
-    assert "version 0.4" in line and "<code>migrate-stereotypes</code>" in line, line
+    assert "version 0.5" in line and "<code>migrate-keys</code>" in line, line
     section = version_section(get("/metamodel"))
-    assert "new-project.sh migrate-stereotypes" in section, section
+    assert "new-project.sh migrate-keys" in section, section
 
 
 def test_version_is_read_as_text():
@@ -163,7 +163,7 @@ def test_version_is_read_as_text():
 
 if __name__ == "__main__":
     try:
-        test_release_supports_only_0_5()
+        test_release_supports_only_0_6()
         test_supported_version_shows_no_notice()
         test_version_outside_the_set_shows_a_notice_on_every_page()
         test_metamodel_page_names_both_versions_and_the_next_step()

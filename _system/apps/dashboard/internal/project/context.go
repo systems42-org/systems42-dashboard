@@ -37,7 +37,7 @@ func tierSide(tier string) string {
 }
 
 func eifNodeLabel(p *wiki.Page) string {
-	if s := p.MetaString("short_title"); s != "" {
+	if s := p.MetaString("short-title"); s != "" {
 		return CleanLabel(s, true)
 	}
 	if s := p.Title(); s != "" {
@@ -179,7 +179,7 @@ func BuildContextDiagram(systemName string, eifs, stakeholders []*wiki.Page) (st
 		if len(prov) == 0 && len(recv) == 0 {
 			continue
 		}
-		rawRole := p.Meta["context_role"]
+		rawRole := p.Meta["context-role"]
 		if rs, ok := rawRole.(string); ok && strings.EqualFold(strings.TrimSpace(rs), "none") {
 			continue
 		}

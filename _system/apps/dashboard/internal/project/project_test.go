@@ -22,7 +22,7 @@ func mkPage(folder, stem string, meta map[string]any, body string) *wiki.Page {
 func TestContextDiagramAndFlows(t *testing.T) {
 	eifs := []*wiki.Page{
 		mkPage("external-interfaces", "EIF-001-erp", map[string]any{
-			"id": "EIF-001", "title": "ERP System (legacy)", "short_title": "ERP", "tier": "supply",
+			"id": "EIF-001", "title": "ERP System (legacy)", "short-title": "ERP", "tier": "supply",
 			"partner": "Corporate ERP", "status": "accepted",
 			"flows": []any{
 				map[string]any{"direction": "inbound", "label": "Orders", "data": "Order list", "format": "JSON", "trigger": "daily"},
@@ -36,13 +36,13 @@ func TestContextDiagramAndFlows(t *testing.T) {
 	}
 	stks := []*wiki.Page{
 		mkPage("stakeholders", "STK-001-a", map[string]any{
-			"id": "STK-001", "title": "Alice", "context_role": "Reader", "provides": []any{"Search query"},
+			"id": "STK-001", "title": "Alice", "context-role": "Reader", "provides": []any{"Search query"},
 		}, ""),
 		mkPage("stakeholders", "STK-002-b", map[string]any{
-			"id": "STK-002", "title": "Bob", "context_role": "Reader", "receives": []any{"Search results"},
+			"id": "STK-002", "title": "Bob", "context-role": "Reader", "receives": []any{"Search results"},
 		}, ""),
 		mkPage("stakeholders", "STK-003-hidden", map[string]any{
-			"id": "STK-003", "title": "Hidden", "context_role": "none", "provides": []any{"X"},
+			"id": "STK-003", "title": "Hidden", "context-role": "none", "provides": []any{"X"},
 		}, ""),
 		mkPage("stakeholders", "STK-004-org", map[string]any{
 			"id": "STK-004", "title": "Auditor Org", "nature": "organization", "receives": []any{"Reports"},

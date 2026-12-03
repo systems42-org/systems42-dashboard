@@ -751,11 +751,7 @@ func (s *Server) buildAreaTile(sn *requestSnapshot, cat *metamodel.Catalog, area
 	var folders []string
 	var pages []*wiki.Page
 	tiles := map[string]map[string]any{}
-	allPlanned := true
 	for _, sec := range sections {
-		if sec.Scope != "planned" {
-			allPlanned = false
-		}
 		for _, f := range sec.Folders {
 			folders = append(folders, f)
 			pages = append(pages, sn.folder(f)...)
@@ -796,7 +792,7 @@ func (s *Server) buildAreaTile(sn *requestSnapshot, cat *metamodel.Catalog, area
 		"maturity":    wiki.ComputeMaturity(statusesOf(pages)).ToMap(),
 		"open_issues": unionIssueCount(flags, folders, true),
 		"sections":    secMaps,
-		"planned":     len(sections) == 0 || allPlanned,
+		"empty":       len(sections) == 0,
 	}
 }
 

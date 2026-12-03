@@ -528,8 +528,8 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     assert m, "framework.req42.md declares no block R3"
     fw_req42.write_text(text.replace(
         m.group(0),
-        "  - {id: R3, types: [activity-model], scope: in}\n"
-        '  - {number: "98", title: "Block without an ID", types: [], scope: in}\n'
+        "  - {id: R3, types: [diagram]}\n"
+        '  - {number: "98", title: "Block without an ID", types: []}\n'
         "  - a block that is plain text\n", 1), encoding="utf-8")
     wikis.append((
         "synthetic:moved-folders",
@@ -550,24 +550,24 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     (renumbered / "_system" / "wiki.yaml").write_text('system_name: "Renumbered"\n', encoding="utf-8")
     for fw_name, blocks in (
         ("framework.req42.md",
-         '  - {id: R1, number: "01", title: "Vision & Goals", types: [goal], scope: in}\n'
-         '  - {id: R2, number: "04", title: "Functional Requirements", types: [functional-requirement], scope: in}\n'
-         '  - {id: R3, number: "05", title: "Supporting Models", types: [activity-model], scope: in}\n'
-         '  - {id: R4, number: "09", title: "Resources & Team(s)", types: [], scope: out}\n'
-         '  - {id: R5, number: "11", title: "Roadmap", types: [], scope: out}\n'),
+         '  - {id: R1, number: "01", title: "Vision & Goals", types: [goal]}\n'
+         '  - {id: R2, number: "04", title: "Functional Requirements", types: [functional-requirement]}\n'
+         '  - {id: R3, number: "05", title: "Supporting Models", types: [diagram]}\n'
+         '  - {id: R4, number: "09", title: "Resources & Team(s)", types: []}\n'
+         '  - {id: R5, number: "11", title: "Roadmap", types: []}\n'),
         ("framework.commons.md",
-         '  - {id: C1, number: "03", title: "Scope & Context", types: [context, external-interface], scope: in}\n'
-         '  - {id: C2, number: "06", title: "Quality Requirements", types: [quality-requirement], scope: in}\n'
-         '  - {id: C3, number: "07", title: "Constraints", types: [constraint], scope: in}\n'
-         '  - {id: C4, number: "02", title: "Stakeholders", types: [stakeholder], scope: in}\n'
-         '  - {id: C5, number: "08", title: "Domain Terms", types: [domain-term], scope: in}\n'
-         '  - {id: C6, title: "Decisions", types: [decision-record], scope: in}\n'
-         '  - {id: C7, number: "12", title: "Risks & Assumptions", types: [issue], scope: in}\n'),
+         '  - {id: C1, number: "03", title: "Scope & Context", types: [context, external-interface]}\n'
+         '  - {id: C2, number: "06", title: "Quality Requirements", types: [quality-requirement]}\n'
+         '  - {id: C3, number: "07", title: "Constraints", types: [constraint]}\n'
+         '  - {id: C4, number: "02", title: "Stakeholders", types: [stakeholder]}\n'
+         '  - {id: C5, number: "08", title: "Domain Terms", types: [domain-term]}\n'
+         '  - {id: C6, title: "Decisions", types: [decision-record]}\n'
+         '  - {id: C7, number: "12", title: "Risks & Assumptions", types: [issue]}\n'),
     ):
         fw = renumbered / "_system" / "metamodel" / "frameworks" / fw_name
         text = fw.read_text(encoding="utf-8")
-        new = re.sub(r"^blocks:\n(?:  - .*\n)+", "blocks:\n" + blocks, text, count=1, flags=re.MULTILINE)
-        assert new != text, f"{fw_name}: no blocks list replaced"
+        new = re.sub(r"^sections:\n(?:  - .*\n)+", "sections:\n" + blocks, text, count=1, flags=re.MULTILINE)
+        assert new != text, f"{fw_name}: no sections list replaced"
         fw.write_text(new, encoding="utf-8")
     wikis.append((
         "synthetic:renumbered",
@@ -591,8 +591,8 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     (mm / "types" / "type.activity-model.md").unlink(missing_ok=True)
     (mm / "relations" / "relation.actors.md").unlink(missing_ok=True)
     (mm / "types" / "type.diagram.md").write_text(
-        "---\ntype: metamodel\nconstruct: type\nname: diagram\nprefix: DIA\nold_prefixes: [ACT]\n"
-        "folder: wiki/diagrams\nlabel: Diagram\nblock: R3\nlifecycle: content\nfields:\n"
+        "---\ntype: metamodel\nconstruct: type\nname: diagram\nprefix: DIA\nold-prefixes: [ACT]\n"
+        "folder: wiki/diagrams\nlabel: Diagram\nlifecycle: content\nfields:\n"
         "  - {name: diagram-type, kind: enum, values: [activity, state, sequence, class, component, flowchart, mindmap, other]}\n"
         "  - {name: syntax, kind: enum, values: [plantuml, mermaid]}\n"
         "  - {name: shows, kind: link-list, relation: shows}\n---\n\n# Type: diagram\n", encoding="utf-8")
@@ -606,7 +606,7 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     fw = mm / "frameworks" / "framework.req42.md"
     text = fw.read_text(encoding="utf-8")
     new = re.sub(r"^  - \{id: R3,.*\n", '  - {id: R3, number: "05", title: "Supporting Models", '
-                 'types: [diagram], projections: [entity-diagram], scope: in}\n', text, count=1, flags=re.MULTILINE)
+                 'types: [diagram], projections: [entity-diagram]}\n', text, count=1, flags=re.MULTILINE)
     assert new != text, "framework.req42.md: no R3 block replaced"
     fw.write_text(new, encoding="utf-8")
     for folder, stem, front, body in (
@@ -647,7 +647,7 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     (delivery / "custom" / "stereotypes").mkdir(parents=True)
     (delivery / "custom" / "stereotypes" / "stereotype.functional-requirement.shall.md").write_text(
         "---\ntype: metamodel\nconstruct: stereotype\nname: Shall\ntitle: Shall\nextends: functional-requirement\n"
-        "levels: [rule, group]\nimplementable_levels: [rule]\ndelivery_states: [implemented]\n---\n\n# {{title}}\n",
+        "levels: [rule, group]\nimplementable-levels: [rule]\ndelivery-states: [implemented]\n---\n\n# {{title}}\n",
         encoding="utf-8")
     (delivery / "custom" / "templates" / "en").mkdir(parents=True)
     (delivery / "custom" / "templates" / "en" / "template.functional-requirement.Shall.md").write_text(

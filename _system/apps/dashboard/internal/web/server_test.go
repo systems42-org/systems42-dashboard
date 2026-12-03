@@ -400,10 +400,10 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 	// A6 goes after the first block line, whatever keys that line carries (docs, links)
 	firstBlock := regexp.MustCompile(`(?m)^  - \{id: A1,.*\n`)
 	_ = os.WriteFile(fwArc, []byte(firstBlock.ReplaceAllStringFunc(string(ab), func(line string) string {
-		return line + "  - {id: A6, title: \"Risks\", types: [risk], scope: in}\n"
+		return line + "  - {id: A6, title: \"Risks\", types: [risk]}\n"
 	})), 0o644)
 	_ = os.WriteFile(filepath.Join(dstMM, "types", "type.risk.md"), []byte(
-		"---\ntype: metamodel\nconstruct: type\nname: risk\nprefix: RSK\nfolder: wiki/risks\nlabel: Risk\nblock: A6\nlifecycle: content\nfields: []\n---\n\n# Type: risk\n\nA technical risk.\n"), 0o644)
+		"---\ntype: metamodel\nconstruct: type\nname: risk\nprefix: RSK\nfolder: wiki/risks\nlabel: Risk\nlifecycle: content\nfields: []\n---\n\n# Type: risk\n\nA technical risk.\n"), 0o644)
 	_ = os.WriteFile(filepath.Join(dstMM, "projections", "projection.evil.md"), []byte(
 		"---\ntype: metamodel\nconstruct: projection\nname: evil-proj\noutput: table\nimplemented: //evil.example/x\nreads: []\n---\n\n# Evil\n\nTest unsafe route.\n"), 0o644)
 	_ = os.WriteFile(filepath.Join(tmp, "wiki", "risks", "RSK-001-lockin.md"), []byte(

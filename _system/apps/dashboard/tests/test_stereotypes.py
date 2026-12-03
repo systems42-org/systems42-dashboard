@@ -231,7 +231,8 @@ def test_metamodel_page_shows_levels_fields_and_sections():
     own = _row(body, f"stereotype-{FR}-ReportBrief")
     assert "brief → metric" in own and "<code>audience</code> *" in own and ">project<" in own
     vision = _row(body, "stereotype-goal-vision")
-    assert 'href="#type-goal"' in vision and "<code>tile_claim</code>" in vision
+    # the vision declares no own fields since metamodel 0.6 (meta#140)
+    assert 'href="#type-goal"' in vision and "tile_claim" not in vision, vision
     # the type row links its stereotypes, marks the default, and says it is open
     fr_type = _row(body, "type-functional-requirement")
     assert f'href="#stereotype-{FR}-agile" title="default stereotype"' in fr_type, fr_type

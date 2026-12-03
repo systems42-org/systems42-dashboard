@@ -29,10 +29,10 @@ _TIER_LABEL = {k: lbl for k, lbl, _ in _TIER_BANDS}
 
 
 def _eif_node_label(p) -> str:
-    """Short label for a diagram node: `short_title` wins, then `title`, and
+    """Short label for a diagram node: `short-title` wins, then `title`, and
     `partner` only as a last resort — `partner` is a full sentence by design and
     is what made the projection unreadable at fourteen nodes."""
-    return project.common._clean_label(p.meta.get("short_title") or p.title or p.meta.get("partner"))
+    return project.common._clean_label(p.meta.get("short-title") or p.title or p.meta.get("partner"))
 
 
 def _flow_edge_label(flows: list[dict]) -> str:
@@ -98,7 +98,7 @@ def build_context_flows() -> list[dict]:
 # and each stakeholder's `provides:`/`receives:` — into a mermaid flowchart.
 # Center = the system (blueish box); systems/organizations = light-grey boxes;
 # human roles = actor symbol ("Person"). Stakeholders are merged/hidden/shaped per their
-# `context_role`/`nature` fields (meta DR-014). No node links (not needed yet).
+# `context-role`/`nature` fields (meta DR-014). No node links (not needed yet).
 
 
 def build_context_diagram(system_name: str, center: str | None = None,
@@ -150,8 +150,8 @@ def build_context_diagram(system_name: str, center: str | None = None,
         drawn.append(project.common._node_link(p))
 
     # user roles — flows live on the stakeholder, not as EIF nodes. meta DR-014:
-    # several stakeholders sharing a `context_role` merge into ONE node (union of
-    # their flows); `context_role: none` hides the role; `nature: organization`
+    # several stakeholders sharing a `context-role` merge into ONE node (union of
+    # their flows); `context-role: none` hides the role; `nature: organization`
     # draws a box instead of the person/actor symbol.
     def _union(dst: list, src) -> None:
         for x in (src or []):
@@ -163,7 +163,7 @@ def build_context_diagram(system_name: str, center: str | None = None,
         prov, recv = p.as_list("provides"), p.as_list("receives")
         if not (prov or recv):
             continue
-        raw_role = p.meta.get("context_role")
+        raw_role = p.meta.get("context-role")
         if isinstance(raw_role, str) and raw_role.strip().lower() == "none":
             continue
         label = project.common._clean_label(raw_role) if raw_role else project.common._clean_label(p.title)

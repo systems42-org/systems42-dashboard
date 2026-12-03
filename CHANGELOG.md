@@ -15,6 +15,41 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- The dashboard supports metamodel version 0.6, and only that version: a
+  hard cut like 0.5. Metamodel 0.6 renames the keys whose names misled and
+  drops the keys that followed from others
+  ([meta#140](https://github.com/systems42-org/meta/issues/140)). A wiki on
+  0.5 sees the notice in the footer, which now names `migrate-keys`, and
+  `/metamodel#version` says how to run it.
+  - Sections are read from a framework's `sections:` (was `blocks:`). A
+    type's section is the one whose `types:` lists it, and a section that
+    lists no types is not captured: types lose `block:`, sections lose
+    `scope:`. The tile for a "planned" section is gone.
+  - A section's area follows from its framework: req42 is Requirements,
+    arc42 Architecture, commons Commons. Frameworks lose `area:`. `hidden:`
+    in `_system/dashboard.yaml` takes area keys and section IDs as before.
+  - `/metamodel` says "section" where it said "block". Its "Read by" line
+    lists the projections whose `reads:` name the type, so a building block
+    now shows addressed-by, deployment-diagram and sequence-diagram and no
+    longer concepts-applied. The "Title:" line of a type is gone.
+  - Where a projection shows is the dashboard's own table. addressed-by and
+    concepts-applied name their panels on detail pages, the story map links
+    to `/req42/functional-requirements`, and the sequence diagram and the
+    white box no longer link to a route with a placeholder in it.
+  - A relation's reverse side counts as stored when its `inverse` names a
+    declared relation, and its reciprocity as enforced when it is
+    symmetric.
+  - Rules are read with `derived-from` and `applies-to`, the type's German
+    label from `translations: {de: …}`, the meta-metamodel's
+    `universal-fields` and `field-kinds`, and a stereotype's
+    `implementable-levels` and `delivery-states`.
+  - On pages, `short-title` (goals and external interfaces) and
+    `context-role` (stakeholders) replace `short_title` and `context_role`.
+- This wiki ran `migrate-keys` and synced the method from meta's branch
+  `metamodel/140-key-renames`. It names dashboard 0.23.0.
+
 ## [0.22.0] - 2026-12-03
 
 ### Changed

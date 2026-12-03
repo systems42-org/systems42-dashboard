@@ -46,9 +46,9 @@ func CleanLabel(s string, dropParenthetical bool) string {
 	return strings.TrimSpace(collapseWSRE.ReplaceAllString(t, " "))
 }
 
-// ShortTitle returns short_title frontmatter if set, else page title.
+// ShortTitle returns short-title frontmatter if set, else page title.
 func ShortTitle(p *wiki.Page) string {
-	if s := strings.TrimSpace(p.MetaString("short_title")); s != "" {
+	if s := strings.TrimSpace(p.MetaString("short-title")); s != "" {
 		return s
 	}
 	return strings.TrimSpace(p.Title())

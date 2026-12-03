@@ -42,8 +42,8 @@ func TestDeliveryVocabDefaults(t *testing.T) {
 func TestDeliveryVocabFromMetamodel(t *testing.T) {
 	vocab := BuildDeliveryVocab([]string{"implemented", "verified"}, []map[string]any{{
 		"name":                 "agile",
-		"implementable_levels": []any{"story", "epic"},
-		"delivery_states":      []any{"implemented", "verified", "done"},
+		"implementable-levels": []any{"story", "epic"},
+		"delivery-states":      []any{"implemented", "verified", "done"},
 	}})
 	cases := []struct {
 		level, value string

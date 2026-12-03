@@ -57,8 +57,40 @@ def help_view():
 # from the metamodel pages, and the examples from the vault.
 
 _MM_DR_RE = re.compile(r"^DR-\d{3}\b")
-# a same-site path only: `//host` and `/\host` would leave the site
-_MM_ROUTE_RE = re.compile(r"^(/(?![/\\])[^\s,;)]*)")
+
+# Where the dashboard shows each projection: a route, or a panel on detail
+# pages (no single route, so no link). The metamodel leaves this to the tool
+# since 0.6 (meta#140); internal/web/metamodel.go keeps the same table.
+# A projection not listed here is not shown.
+PROJECTION_PLACES: dict[str, list[dict]] = {
+    "addressed-by": [{"label": "requirement detail pages (Addressed by)", "href": ""}],
+    "bb-tree": [{"label": "/arc42/building-blocks", "href": "/arc42/building-blocks"}],
+    "concepts-applied": [{"label": "building block and deployment node detail pages (Concepts applied)",
+                          "href": ""}],
+    "context-diagram": [{"label": "/req42/scope", "href": "/req42/scope"}],
+    "deployment-diagram": [{"label": "/arc42/deployment", "href": "/arc42/deployment"},
+                           {"label": "deployment node detail pages (subtree)", "href": ""}],
+    "entity-diagram": [{"label": "/entity-diagram", "href": "/entity-diagram"}],
+    "goal-coverage": [{"label": "/goals (goal-coverage matrix)", "href": "/goals"}],
+    "goal-tree": [{"label": "/goals", "href": "/goals"},
+                  {"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"}],
+    "sequence-diagram": [{"label": "runtime scenario detail pages", "href": ""}],
+    "story-map": [{"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"}],
+    "terminology-graph": [{"label": "/graph/domain-terms", "href": "/graph/domain-terms"}],
+    "whitebox": [{"label": "building block detail pages (white box)", "href": ""}],
+}
+
+
+def mm_read_by(projections: list[dict]) -> dict[str, list[str]]:
+    """Type name -> the projections whose `reads` name it, in page order.
+    A type page no longer lists them (meta#140)."""
+    out: dict[str, list[str]] = {}
+    for pr in projections:
+        for rd in pr.get("reads") or []:
+            names = out.setdefault(str(rd.get("type") if isinstance(rd, dict) else ""), [])
+            if pr["name"] not in names:
+                names.append(pr["name"])
+    return out
 
 
 def _mm_dr_link(ref: str, label: str = "") -> str:
@@ -160,7 +192,7 @@ def _mm_field(f: dict, anchors: dict[str, str]) -> dict:
 
 def build_metamodel_graph(mm: dict) -> dict:
     """The metamodel as cytoscape elements: one node per type, a compound
-    parent per framework block that holds a type, one directed edge per
+    parent per framework section that holds a type, one directed edge per
     declared relation edge between two named types. Relations declared on
     `any` (sources, related) would connect everything to everything, so they
     are returned separately as `universal` and the page states them in words.
@@ -175,7 +207,7 @@ def build_metamodel_graph(mm: dict) -> dict:
                                    "is_block": True, "area": b.get("area") or ""}})
     for t in mm["types"]:
         d = {"id": t["name"], "label": t.get("label") or t["name"], "prefix": t.get("prefix") or "",
-             "label_de": t.get("label_de") or "", "url": f"#type-{t['name']}",
+             "label_de": _mm_translation(t, "de"), "url": f"#type-{t['name']}",
              "stereotypes": ", ".join(t.get("stereotypes") or []), "block_id": t.get("block") or ""}
         if t.get("block"):
             d["parent"] = f"block:{t['block']}"
@@ -202,6 +234,12 @@ def build_metamodel_graph(mm: dict) -> dict:
                 d["loop_dir"] = ("-45deg", "45deg", "135deg", "-135deg")[k % 4]
             edges.append({"data": d})
     return {"nodes": nodes, "edges": edges, "universal": universal}
+
+
+def _mm_translation(page: dict, language: str) -> str:
+    """A metamodel page's label in another language, from `translations:`."""
+    tr = page.get("translations")
+    return str(tr.get(language) or "") if isinstance(tr, dict) else ""
 
 
 def _mm_anchor_ref(name: object) -> dict:
@@ -262,7 +300,8 @@ def metamodel_view():
     by_name = {t["name"]: t for t in mm["types"]}
     meta = mm["meta"]
     universal_fields = [{**f, "doc_html": _mm_inline(str(f.get("doc") or ""), anchors)}
-                        for f in meta.get("universal_fields") or []]
+                        for f in meta.get("universal-fields") or []]
+    read_by = mm_read_by(mm["projections"])
 
     types = []
     for t in mm["types"]:
@@ -276,7 +315,7 @@ def metamodel_view():
                    or str(t.get("default-stereotype") or "").strip().lower())
         types.append({
             "name": t["name"], "anchor": f"type-{t['name']}", "prefix": t.get("prefix") or "",
-            "label": t.get("label") or t["name"], "label_de": t.get("label_de") or "",
+            "label": t.get("label") or t["name"], "label_de": _mm_translation(t, "de"),
             "block": t.get("block") or "", "block_title": t.get("block_title") or "",
             "folder": t.get("folder") or "",
             "lifecycle": t.get("lifecycle") or "",
@@ -284,20 +323,25 @@ def metamodel_view():
                              "anchor": anchors.get(f"stereotype.{t['name']}.{n}", "")}
                             for n in t.get("stereotypes") or []],
             "stereotypes_open": t.get("stereotypes-open") is True,
-            "naming": t.get("naming") or "", "universal": t.get("universal", True),
+            "universal": t.get("universal", True),
             "fields": fields, "anchors": [_mm_anchor_ref(a) for a in t.get("anchors") or []],
-            "projections": t.get("projections") or [],
+            "projections": read_by.get(t["name"], []),
             "summary_html": _mm_inline(t.get("_summary") or "", anchors),
             "example": _mm_example(t),
         })
 
+    # derived, not declared (meta#140): the reverse side is stored when
+    # `inverse` names a declared relation, and reciprocity is enforced on a
+    # symmetric one
+    field_of = {r["name"]: r.get("field") or r["name"] for r in mm["relations"]}
     relations = []
     for r in mm["relations"]:
         relations.append({
             "name": r["name"], "anchor": f"rel-{r['name']}", "field": r.get("field") or r["name"],
             "direction": r.get("direction") or "", "semantics": r.get("semantics") or "",
-            "inverse": r.get("inverse") or "", "inverse_stored": bool(r.get("inverse_stored")),
-            "inverse_field": r.get("inverse_field") or "", "reciprocity": r.get("reciprocity") or "none",
+            "inverse": r.get("inverse") or "", "inverse_stored": str(r.get("inverse") or "") in field_of,
+            "inverse_field": field_of.get(str(r.get("inverse") or ""), ""),
+            "reciprocity": "enforced" if r.get("direction") == "symmetric" else "none",
             "edges": [{"from": _mm_type_label(e.get("from"), by_name), "to": _mm_type_label(e.get("to"), by_name),
                        "from_anchor": anchors.get(str(e.get("from")), ""), "to_anchor": anchors.get(str(e.get("to")), ""),
                        "cardinality": str(e.get("cardinality") or ""),
@@ -308,17 +352,13 @@ def metamodel_view():
 
     projections = []
     for pr in mm["projections"]:
-        impl = str(pr.get("implemented") or "none")
-        m = _MM_ROUTE_RE.match(impl)
         projections.append({
             "name": pr["name"], "anchor": f"proj-{pr['name']}", "output": pr.get("output") or "",
             "reads": [{"type": _mm_type_label(rd.get("type"), by_name),
                        "type_anchor": anchors.get(str(rd.get("type")), ""),
                        "fields": rd.get("fields") or []} for rd in pr.get("reads") or []],
-            "implemented": impl, "href": m.group(1) if m else "",
+            "places": PROJECTION_PLACES.get(pr["name"], []),
             "anchor_ref": _mm_anchor_ref(pr["anchor"]) if pr.get("anchor") else None,
-            "decisions_html": ", ".join(_mm_dr_link(d.strip(), d.strip()[:6])
-                                        for d in str(pr.get("decision") or "").split(",") if d.strip()),
             "summary_html": _mm_inline(pr.get("_summary") or "", anchors),
         })
 
@@ -356,7 +396,7 @@ def metamodel_view():
 
     rules = []
     for ru in mm["rules"]:
-        ap = ru.get("applies_to") or {}
+        ap = ru.get("applies-to") or {}
         rules.append({
             "name": ru["name"], "anchor": f"rule-{ru['name']}",
             "applies_type": _mm_type_label(ap.get("type"), by_name),
@@ -364,7 +404,7 @@ def metamodel_view():
             "applies_qualifier": _qualifier(ap),
             "check": _mm_inline(str(ru.get("check") or ""), anchors),
             "confidence": ru.get("confidence") or "", "action": ru.get("action") or "",
-            "source": ru.get("source") or "",
+            "derived_from": ru.get("derived-from") or "",
             "summary_html": _mm_inline(ru.get("_summary") or "", anchors),
         })
 
@@ -376,7 +416,7 @@ def metamodel_view():
         method_anchors=build_mm_anchors(mm, anchors),
         universal=graph["universal"], universal_fields=universal_fields,
         lifecycles=meta.get("lifecycles") or {}, constructs=meta.get("constructs") or [],
-        field_kinds=meta.get("field_kinds") or [],
+        field_kinds=meta.get("field-kinds") or [],
         frameworks=mm["frameworks"], n_blocks_in=n_in, n_blocks=len(mm["blocks"]),
         n_examples=sum(1 for t in types if t["example"]["count"]),
         decision_html=_mm_dr_link("DR-035-explicit-metamodel", "meta DR-035"),

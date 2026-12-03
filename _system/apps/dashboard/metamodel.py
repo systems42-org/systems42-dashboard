@@ -64,6 +64,13 @@ _BLOCK_NAME = re.compile(r"^(?:##\s+(.+?)|\*\*(.+?)\*\*.*)$", re.MULTILINE)
 # what both peaks share, then the planned solution space.
 _FRAMEWORK_ORDER = ["req42", "commons", "arc42"]
 
+# The dashboard area each framework's sections belong to. The area is the
+# dashboard's presentation, not the metamodel's: frameworks carry no `area:`
+# since metamodel 0.6 (meta#140). A framework not named here has no area, and
+# its sections are left out of the navigation.
+FRAMEWORK_AREAS: dict[str, str] = {"req42": "requirements", "arc42": "architecture",
+                                   "commons": "commons"}
+
 
 # (path, parser) -> ((mtime_ns, size), parsed page or None). The dashboard
 # asks the metamodel per issue on every page view (FR-027), so a parse is kept
@@ -134,11 +141,11 @@ def _parse(path: Path) -> dict | None:
 
 # The metamodel versions this dashboard release supports, compared as text.
 # The version goes up one step whenever a dashboard has to react to an added,
-# removed or renamed type, field, relation, block or projection (ISS-004,
-# meta's `metamodel-version.md`). 0.5 is a hard cut (meta DR-044 point 29):
-# types and stereotypes, new file names and template folders, so no older
-# version is read; an older wiki runs `migrate-stereotypes` first.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.5",)
+# removed or renamed type, field, relation, section or projection (ISS-004,
+# meta's `metamodel-version.md`). 0.6 is a hard cut, like 0.5 (meta#140):
+# renamed and removed keys, so no older version is read; an older wiki runs
+# `new-project.sh migrate-keys` first.
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.6",)
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
@@ -173,7 +180,7 @@ def version_check() -> dict:
       supported   the versions this release supports
       state       "supported", "unsupported" or "missing"
       older       True when the version is below every supported one: the
-                  wiki predates this release and migrates (meta DR-044 point 29)
+                  wiki predates this release and migrates (meta#140)
     """
     version, file = "", ""
     for name in VERSION_FILES:
@@ -309,14 +316,26 @@ def _load(folder: str, construct: str) -> list[dict]:
 
 
 def _declared_blocks(fw: dict) -> list[tuple[str, dict]]:
-    """The blocks a framework page declares, as (ID, block). An entry that is
-    no mapping or has no ID declares no block."""
-    declared = fw.get("blocks")
+    """The sections a framework page declares in `sections:`, as (ID,
+    section). An entry that is no mapping or has no ID declares no section.
+    Each section keeps its own keys and gets `area` (`FRAMEWORK_AREAS`) and
+    `scope`: "in" when it lists types, else "out" (meta#140)."""
+    declared = fw.get("sections")
     out = []
     for b in declared if isinstance(declared, list) else []:
         if isinstance(b, dict) and str(b.get("id") or "").strip():
-            out.append((str(b["id"]).strip(), b))
+            out.append((str(b["id"]).strip(),
+                        {**b, "area": FRAMEWORK_AREAS.get(str(fw.get("name") or "")),
+                         "scope": "in" if _type_names(b) else "out"}))
     return out
+
+
+def _type_names(block: dict) -> list[str]:
+    """The type names a section lists in `types:`; one name alone counts as a
+    list of one."""
+    names = block.get("types") or []
+    names = [names] if isinstance(names, str) else names if isinstance(names, list) else []
+    return [str(n) for n in names if n is not None and str(n) != ""]
 
 
 def block_title(block: dict) -> str:
@@ -329,11 +348,13 @@ def load(language: str = "en") -> dict:
     """Everything the page needs, as plain dicts:
 
       meta         the meta-metamodel page (universal fields, lifecycles, constructs)
-      frameworks   in display order, each with its `blocks`
-      blocks       flat, in framework order, each with `framework` added and
-                   `title` as shown (`block_title`); entries `blocks()` leaves
-                   out are left out here too
-      types        in block order (then page order); `block_title` added
+      frameworks   in display order, each with its `sections`
+      blocks       the sections, flat, in framework order, each with
+                   `framework`, `area` and `scope` added and `title` as shown
+                   (`block_title`); entries `blocks()` leaves out are left out
+                   here too
+      types        in section order (then page order); `block` (the section
+                   whose `types` lists it), `block_title` and `block_area` added
       relations    page order; `edges` as declared
       stereotypes  shipped and project-specific stereotypes (meta DR-044),
                    each with `extends`
@@ -349,16 +370,19 @@ def load(language: str = "en") -> dict:
     for fw in frameworks:
         for bid, b in _declared_blocks(fw):
             blocks.append({**b, "id": bid, "title": block_title({**b, "id": bid}),
-                           "framework": fw.get("name"), "area": fw.get("area")})
+                           "framework": fw.get("name")})
     block_pos = {b["id"]: i for i, b in enumerate(blocks)}
-    block_by_id = {b["id"]: b for b in blocks}
+    # a type's section is the first one whose `types` lists it (meta#140)
+    block_of: dict[str, dict] = {}
+    for b in blocks:
+        for name in _type_names(b):
+            block_of.setdefault(name, b)
 
     stereos = stereotypes(language)
     types = _load("types", "type")
     for t in types:
-        if t.get("block"):
-            t["block"] = str(t["block"]).strip()     # as text, like the block's ID
-        b = block_by_id.get(t.get("block"))
+        b = block_of.get(str(t.get("name") or ""))
+        t["block"] = b["id"] if b else ""
         t["block_title"] = b["title"] if b else ""
         t["block_area"] = b["area"] if b else None
         # the stereotype field's values are the list (meta#106, DR-044 point 18);
@@ -384,21 +408,18 @@ def load(language: str = "en") -> dict:
 
 
 def blocks() -> list[dict]:
-    """Every framework block, the source of the dashboard's sections (FR-044).
-    Frameworks by file name, blocks in file order. Each block keeps its own
-    keys and gets `framework`, `area` (the framework's `area:`) and `folders`:
-    the wiki folder of each type it lists, from the type page's `folder:`.
-    A type without a page adds no folder."""
+    """Every framework section, the source of the dashboard's sections
+    (FR-044). Frameworks by file name, sections in file order. Each keeps its
+    own keys and gets `framework`, `area` (`FRAMEWORK_AREAS`), `scope` and
+    `folders`: the wiki folder of each type it lists, from the type page's
+    `folder:`. A type without a page adds no folder."""
     folder_of = {str(t.get("name")): Path(str(t.get("folder") or "")).name
                  for t in _load("types", "type") if t.get("folder")}
     out: list[dict] = []
     for fw in _load("frameworks", "framework"):
         for bid, b in _declared_blocks(fw):
-            names = b.get("types") or []
-            names = [names] if isinstance(names, str) else names if isinstance(names, list) else []
-            folders = [folder_of[str(n)] for n in names if str(n) in folder_of]
-            out.append({**b, "id": bid, "framework": fw.get("name"),
-                        "area": fw.get("area"), "folders": folders})
+            folders = [folder_of[n] for n in _type_names(b) if n in folder_of]
+            out.append({**b, "id": bid, "framework": fw.get("name"), "folders": folders})
     return out
 
 
