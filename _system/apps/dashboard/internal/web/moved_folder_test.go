@@ -40,8 +40,8 @@ func TestMovedTypeFolders(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	declare("type-domain-term.md", "wiki/domain-terms", "wiki/terms")
-	declare("type-goal.md", "wiki/goals", "wiki/aims")
+	declare("type.domain-term.md", "wiki/domain-terms", "wiki/terms")
+	declare("type.goal.md", "wiki/goals", "wiki/aims")
 
 	wikiDir := filepath.Join(tmp, "wiki")
 	writePage(t, wikiDir, "terms", "DT-001-customer",
@@ -58,7 +58,7 @@ func TestMovedTypeFolders(t *testing.T) {
 		"id: GOAL-002\ntype: goal\ntitle: Faster checkout\nstatus: draft\nstereotype: objective\nrelated: []",
 		"\n# Faster checkout\n")
 	writePage(t, wikiDir, "functional-requirements", "FR-001-checkout",
-		"id: FR-001\ntype: functional-requirement\ntitle: Checkout\nstatus: draft\nnotation: agile\n"+
+		"id: FR-001\ntype: functional-requirement\ntitle: Checkout\nstatus: draft\nstereotype: agile\n"+
 			"level: feature\npriority: Must\n"+`goal: ["[[GOAL-002-faster]]"]`+"\nrelated: []",
 		"\n# Checkout\n\n## Story\n\nAs a [[DT-001-customer]] I want to pay.\n")
 	writePage(t, wikiDir, "stakeholders", "STK-001-sales",
@@ -67,14 +67,14 @@ func TestMovedTypeFolders(t *testing.T) {
 
 	srv := web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      tmp,
-			WikiDir:      wikiDir,
-			SourcesDir:   filepath.Join(tmp, "raw", "sources"),
-			ConfigPath:   filepath.Join(tmp, "wiki.yaml"),
-			DocsDir:      filepath.Join(tmp, "docs"),
-			MetamodelDir: mm,
-			NotationsDir: filepath.Join(tmp, "_system", "notations"),
-			AnchorsDir:   filepath.Join(root, "_system", "anchors"),
+			RepoDir:        tmp,
+			WikiDir:        wikiDir,
+			SourcesDir:     filepath.Join(tmp, "raw", "sources"),
+			ConfigPath:     filepath.Join(tmp, "wiki.yaml"),
+			DocsDir:        filepath.Join(tmp, "docs"),
+			MetamodelDir:   mm,
+			StereotypesDir: filepath.Join(tmp, "_system", "stereotypes"),
+			AnchorsDir:     filepath.Join(root, "_system", "anchors"),
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),
@@ -149,7 +149,7 @@ func TestMovedTypeFolders(t *testing.T) {
 	has("/page/aims/GOAL-002-faster", "/functional-requirements/FR-001-checkout")
 
 	// an edited declaration shows on the next request
-	declare("type-domain-term.md", "wiki/terms", "wiki/domain-terms")
+	declare("type.domain-term.md", "wiki/terms", "wiki/domain-terms")
 	list = get("/domain-terms")
 	if !strings.Contains(list, `href="/page/domain-terms/DT-009-leftover"`) || strings.Contains(list, "/page/terms/") {
 		t.Fatal("the term list did not follow the edited declaration")

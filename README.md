@@ -15,7 +15,7 @@ and the viewer for them.
 `raw/` holds the sources: notes, drafts, transcripts. They are dropped in and
 never edited. `wiki/` holds the structured, interlinked requirements (glossary,
 stakeholders, goals, requirements, decisions, issues and more), written from those
-sources. `AGENTS.md`, `_templates/`, `_system/anchors/` and `_system/metamodel/`
+sources. `AGENTS.md`, `_system/templates/`, `_system/anchors/` and `_system/metamodel/`
 define the content types and conventions.
 
 ## Quick start

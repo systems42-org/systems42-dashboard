@@ -9,12 +9,7 @@ sources: ["[[SRC-003-vision-of-the-systems42-dashboard]]"]
 related: ["[[CON-001-proof-of-concept-not-production-ready]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]"]
 tags: [goal]
 stereotype: vision
-parent: []
 beneficiary: ["[[STK-001-readers]]", "[[STK-008-workshop-participants-and-facilitators]]", "[[STK-013-people-learning-or-presenting-systems42]]", "[[STK-023-keyholder]]"]
-metric:
-baseline:
-target:
-horizon:
 short_title: Trusted answers
 tile_claim: Answers about requirements and architecture, faster than asking a colleague.
 ---

@@ -16,7 +16,7 @@ SRC_ROOT="$(cd "$HERE/../.." && pwd)"
 SCRIPT="$HERE/new-project.sh"
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/new-project-test.XXXXXX")"
-trap 'rm -rf "$TMP"' EXIT
+trap '[ -n "${KEEP_TMP:-}" ] || rm -rf "$TMP"' EXIT
 TARGET="$TMP/foo-shop"
 
 failures=0
@@ -33,7 +33,7 @@ cp "$SRC_ROOT/_system/wiki.yaml" "$TMP/src-wiki.yaml"
 
 # product shipped
 for p in AGENTS.md CLAUDE.md README.md CHANGELOG.md Makefile dashboard.sh .gitignore _system/README.md _system/writing-style.md \
-         _templates/goal.md _system/anchors/req42.md _system/workflows/bootstrap.md \
+         _system/templates/en/template.goal.md _system/metamodel/types/type.goal.md _system/anchors/req42.md _system/workflows/bootstrap.md \
          _system/workflows/capture.md \
          _system/scripts/new-project.sh .agents/skills/capture/SKILL.md \
          .agents/skills/grill-requirements/SKILL.md .agents/skills/new-project/SKILL.md \
@@ -44,6 +44,14 @@ done
 cmp -s "$SRC_ROOT/AGENTS.md" "$TARGET/AGENTS.md"; check $? "AGENTS.md is byte-identical to the source"
 cmp -s "$SRC_ROOT/CLAUDE.md" "$TARGET/CLAUDE.md"; check $? "CLAUDE.md is byte-identical to the source"
 cmp -s "$SRC_ROOT/_system/writing-style.md" "$TARGET/_system/writing-style.md"; check $? "writing style is byte-identical to the source"
+cmp -s "$SRC_ROOT/README.md" "$TARGET/README.md"; check $? "new starts the project's README from the source's"
+grep -q '^## \[Unreleased\]$' "$TARGET/CHANGELOG.md" && grep -q 'Foo Shop' "$TARGET/CHANGELOG.md" \
+  && [ "$(grep -c '^## ' "$TARGET/CHANGELOG.md")" -eq 1 ]
+check $? "new writes a fresh CHANGELOG.md, not the source's history (meta#141)"
+# the method's attribution, as arc42's "About arc42"; the licence files stay in the source
+cmp -s "$SRC_ROOT/ABOUT-SYSTEMS42.md" "$TARGET/ABOUT-SYSTEMS42.md"; check $? "new writes ABOUT-SYSTEMS42.md"
+[ ! -e "$TARGET/LICENSE" ] && [ ! -e "$TARGET/LICENSE-MIT" ] && [ ! -e "$TARGET/LICENSE-CC-BY-SA-4.0" ]
+check $? "new ships no LICENSE files"
 # Skills live once in .agents/skills; Claude Code reaches each through a link (DR-037).
 for s in "$SRC_ROOT"/.agents/skills/*/; do
   s="$(basename "$s")"
@@ -56,7 +64,8 @@ make -C "$TARGET" help 2>/dev/null | grep -q "make clean" && ! make -C "$TARGET"
 check $? "project 'make help' lists clean, not sync"
 [ ! -e "$TARGET/_system/adr" ]; check $? "no _system/adr/ (decisions are wiki content, DR-034)"
 [ -d "$TARGET/wiki/decisions" ] && only_gitkeep "$TARGET/wiki/decisions"; check $? "wiki/decisions exists and is empty"
-[ -e "$TARGET/_templates/decision-record.md" ]; check $? "ships the decision-record template"
+[ -e "$TARGET/_system/templates/en/template.decision-record.md" ]; check $? "ships the decision-record template"
+[ ! -e "$TARGET/_templates" ]; check $? "ships no _templates/ (DR-044)"
 [ -e "$TARGET/_system/anchors/madr.md" ]; check $? "ships the MADR anchor"
 # Shipped Markdown states its rules in place and links no decision of this
 # repository (DR-034): a [[DR- link would dangle or hit the project's own DR.
@@ -79,7 +88,9 @@ done
 [ -d "$TARGET/raw/sources" ]  && only_gitkeep "$TARGET/raw/sources";  check $? "raw/sources exists and is empty"
 [ -d "$TARGET/raw/assets" ]   && only_gitkeep "$TARGET/raw/assets";   check $? "raw/assets exists and is empty"
 [ -z "$(find "$TARGET/raw" -maxdepth 1 -type f ! -name .gitkeep -print -quit)" ]; check $? "raw/ inbox is empty"
-[ "$(ls -A "$TARGET/custom/notations")" = "README.md" ]; check $? "custom/notations ships only its README"
+[ "$(ls -A "$TARGET/custom/stereotypes")" = "README.md" ] && [ "$(ls -A "$TARGET/custom/templates")" = "README.md" ]
+check $? "custom/stereotypes and custom/templates ship only their READMEs"
+[ ! -e "$TARGET/custom/conventions.md" ]; check $? "new ships no custom/conventions.md (meta#142)"
 [ ! -e "$TARGET/_system/notations" ]; check $? "no _system/notations in a new project (meta#96)"
 [ -z "$(grep -rl -E '\[\[(GOAL|STK|GLO|SRC|ISS|FR|QR|CON|CTX|EIF|DM|AM|UC|DR)-[0-9]{3}' "$TARGET/_system/index.md" 2>/dev/null)" ]
 check $? "index carries no page links from the source project"
@@ -112,6 +123,8 @@ echo "planted" > "$TARGET/wiki/goals/GOAL-001-foo.md"
 echo "project-specific edit" >> "$TARGET/CLAUDE.md"
 echo "project-specific edit" >> "$TARGET/AGENTS.md"
 echo "project-specific edit" >> "$TARGET/_system/writing-style.md"
+echo "project's own README" > "$TARGET/README.md"
+echo "project's own changelog" > "$TARGET/CHANGELOG.md"
 # a project from before DR-037: a real skill folder where a link now belongs
 rm "$TARGET/.claude/skills/capture" && mkdir -p "$TARGET/.claude/skills/capture" \
   && echo "old copy" > "$TARGET/.claude/skills/capture/SKILL.md"
@@ -120,17 +133,16 @@ printf -- '---\nid: DR-001\ntitle: "Own decision"\n---\n' > "$TARGET/wiki/decisi
 mkdir -p "$TARGET/.claude/skills/own-skill" && echo "mine" > "$TARGET/.claude/skills/own-skill/SKILL.md"
 mkdir -p "$TARGET/.agents/skills/own-agent-skill" && echo "mine" > "$TARGET/.agents/skills/own-agent-skill/SKILL.md"
 cp "$TARGET/_system/wiki.yaml" "$TMP/wiki.yaml.before"
+# the project adds a line of its own to the attribution note
+printf '\nOwn line of the project.\n' >> "$TARGET/ABOUT-SYSTEMS42.md"
 # an older project still has its log.md (meta#95): sync must leave it alone
 printf '# Log\n\n## [2026-01-01] capture | Old\n' > "$TARGET/_system/log.md"
 cp "$TARGET/_system/log.md" "$TMP/log.md.before"
 printf 'hidden: [C6]\n' > "$TARGET/_system/dashboard.yaml"
-# project-specific notations (FR-023): one new, one shadowing a name the product might ship,
-# still in _system/notations/ as in a project from before meta#96
-rm -rf "$TARGET/custom"
-mkdir -p "$TARGET/_system/notations"
-echo "old readme" > "$TARGET/_system/notations/README.md"
-echo "mine" > "$TARGET/_system/notations/custom-theme-story.md"
-echo "mine" > "$TARGET/_system/notations/agile.md"
+# a project-specific stereotype (FR-023, DR-044) with its template, and the project's conventions
+echo "own rule" > "$TARGET/custom/conventions.md"
+echo "mine" > "$TARGET/custom/stereotypes/stereotype.functional-requirement.theme-story.md"
+mkdir -p "$TARGET/custom/templates/en" && echo "mine" > "$TARGET/custom/templates/en/template.functional-requirement.theme-story.md"
 # a project from before the arc42 types (DR-040): their folders do not exist yet
 rm -rf "$TARGET/wiki/deployment-nodes" "$TARGET/wiki/runtime-scenarios"
 # a project from before meta#102: an empty activity-models folder, no diagrams folder
@@ -155,29 +167,31 @@ cmp -s "$SRC_ROOT/AGENTS.md" "$TARGET/AGENTS.md"; check $? "sync refreshes AGENT
 cmp -s "$SRC_ROOT/_system/writing-style.md" "$TARGET/_system/writing-style.md"; check $? "sync refreshes the writing style from the source"
 [ -L "$TARGET/.claude/skills/capture" ]; check $? "sync turns an old real skill folder into the link"
 cmp -s "$TMP/wiki.yaml.before" "$TARGET/_system/wiki.yaml"; check $? "sync leaves wiki.yaml alone"
+[ "$(cat "$TARGET/custom/conventions.md")" = "own rule" ]; check $? "sync keeps custom/conventions.md (meta#142)"
+[ "$(cat "$TARGET/README.md")" = "project's own README" ]; check $? "sync keeps the project's README (meta#141)"
+[ "$(cat "$TARGET/CHANGELOG.md")" = "project's own changelog" ]; check $? "sync keeps the project's CHANGELOG.md (meta#141)"
 cmp -s "$TMP/log.md.before" "$TARGET/_system/log.md"; check $? "sync leaves an older project's log.md alone"
+grep -q 'Own line of the project.' "$TARGET/ABOUT-SYSTEMS42.md"; check $? "sync never overwrites ABOUT-SYSTEMS42.md"
 grep -q '^hidden: \[C6\]' "$TARGET/_system/dashboard.yaml"; check $? "sync leaves dashboard.yaml alone"
 [ -e "$TARGET/wiki/decisions/DR-001-own-decision.md" ]; check $? "sync keeps the project's own decision records"
 [ ! -e "$TARGET/wiki/decisions/DR-034-decisions-as-madr-records-in-the-wiki.md" ]; check $? "sync ships no decision record of this repository"
 [ -e "$TARGET/.claude/skills/own-skill/SKILL.md" ]; check $? "sync keeps the project's own skills"
 [ -e "$TARGET/.agents/skills/own-agent-skill/SKILL.md" ]; check $? "sync keeps the project's own .agents skills"
 [ ! -e "$TARGET/docs/superpowers" ]; check $? "sync still excludes docs/superpowers"
-[ "$(cat "$TARGET/custom/notations/custom-theme-story.md")" = "mine" ]; check $? "sync moves the project's own notation to custom/notations"
-[ "$(cat "$TARGET/custom/notations/agile.md")" = "mine" ]; check $? "sync never overwrites a project notation file"
-cmp -s "$SRC_ROOT/custom/notations/README.md" "$TARGET/custom/notations/README.md"; check $? "sync ships the README to custom/notations"
-[ ! -e "$TARGET/_system/notations" ]; check $? "sync removes the old _system/notations folder"
-grep -q 'moved 2 project notation(s)' "$TMP/sync.out"; check $? "sync reports the moved notations"
+[ "$(cat "$TARGET/custom/stereotypes/stereotype.functional-requirement.theme-story.md")" = "mine" ] \
+  && [ "$(cat "$TARGET/custom/templates/en/template.functional-requirement.theme-story.md")" = "mine" ]
+check $? "sync never touches a project stereotype or its template"
+cmp -s "$SRC_ROOT/custom/stereotypes/README.md" "$TARGET/custom/stereotypes/README.md" \
+  && cmp -s "$SRC_ROOT/custom/templates/README.md" "$TARGET/custom/templates/README.md"
+check $? "sync ships the READMEs to custom/stereotypes and custom/templates"
 
 # a second sync right after the first changes nothing, so the first one's
 # uncommitted result must not block it (openrsync lists unchanged files as transfers)
 "$SCRIPT" sync "$TARGET" >"$TMP/sync-again.out" 2>&1; check $? "a second sync with nothing to change is not blocked"
-# a notation in both the old and the new folder: sync cannot tell which to keep
-mkdir -p "$TARGET/_system/notations" && echo "other" > "$TARGET/_system/notations/agile.md"
-! "$SCRIPT" sync "$TARGET" >"$TMP/clash-sync.out" 2>&1; check $? "sync refuses a notation in both folders"
-grep -q 'agile.md' "$TMP/clash-sync.out" && [ "$(cat "$TARGET/custom/notations/agile.md")" = "mine" ] \
-  && [ "$(cat "$TARGET/_system/notations/agile.md")" = "other" ]
-check $? "the refusal names the notation and leaves both copies alone"
-rm -rf "$TARGET/_system/notations"
+# a project from before the note: sync adds it
+rm -f "$TARGET/ABOUT-SYSTEMS42.md"
+"$SCRIPT" sync "$TARGET" >"$TMP/sync-about.out" 2>&1 && cmp -s "$SRC_ROOT/ABOUT-SYSTEMS42.md" "$TARGET/ABOUT-SYSTEMS42.md"
+check $? "sync adds a missing ABOUT-SYSTEMS42.md"
 commit_all() { git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test@example.invalid \
   commit -q -m "$1"; }
 commit_all "synced"
@@ -197,60 +211,12 @@ commit_all "old quality requirement"
 check $? "sync refuses a project whose quality requirements still use attribute:, and keeps them"
 sed -i.bak 's/^attribute: usability$/dimensions: [usable]/' "$TARGET/wiki/quality-requirements/QR-001-x.md" \
   && rm -f "$TARGET/wiki/quality-requirements/QR-001-x.md.bak" && commit_all "quality requirements migrated"
-# a dangling link with the same name counts as a clash too: mv would replace it
-mkdir -p "$TARGET/_system/notations" && echo "mine" > "$TARGET/_system/notations/linked.md"
-ln -s nowhere.md "$TARGET/custom/notations/linked.md"
-! "$SCRIPT" sync "$TARGET" >"$TMP/link-clash.out" 2>&1 && [ -L "$TARGET/custom/notations/linked.md" ]
-check $? "sync refuses a dangling link in custom/notations with an old notation's name"
-rm -rf "$TARGET/_system/notations" "$TARGET/custom/notations/linked.md"
-# any name moves, even one starting with two dots
-mkdir -p "$TARGET/_system/notations" && echo "mine" > "$TARGET/_system/notations/..notes.md"
-commit_all "dotted notation"
-"$SCRIPT" sync "$TARGET" >"$TMP/dots-sync.out" 2>&1 && [ -f "$TARGET/custom/notations/..notes.md" ] \
-  && [ ! -e "$TARGET/_system/notations" ]
-check $? "sync moves a notation whose name starts with two dots"
-# names are kept exactly: one ending in a newline is not notes.md, and not the README
-echo "mine" > "$TARGET/custom/notations/notes.md"
-mkdir -p "$TARGET/_system/notations"
-echo "theirs" > "$TARGET/_system/notations/notes.md"$'\n'
-echo "theirs" > "$TARGET/_system/notations/README.md"$'\n'
-commit_all "newline names"
-"$SCRIPT" sync "$TARGET" >"$TMP/newline-sync.out" 2>&1 && [ "$(cat "$TARGET/custom/notations/notes.md")" = "mine" ] \
-  && [ -f "$TARGET/custom/notations/notes.md"$'\n' ] && [ -f "$TARGET/custom/notations/README.md"$'\n' ]
-check $? "sync keeps names exactly (a trailing newline neither clashes nor counts as the README)"
-# a name echo would swallow (-n) or one of newlines only still counts as a clash
-commit_all "newline names moved"
-for odd in "-n" $'\n'; do
-  echo "mine" > "$TARGET/custom/notations/$odd"
-  mkdir -p "$TARGET/_system/notations" && echo "theirs" > "$TARGET/_system/notations/$odd"
-  commit_all "odd name"
-  ! "$SCRIPT" sync "$TARGET" >"$TMP/odd-sync.out" 2>&1 && [ "$(cat "$TARGET/custom/notations/$odd")" = "mine" ]
-  check $? "sync refuses a clash on an odd name ($(printf %q "$odd"))"
-  rm -rf "$TARGET/_system/notations" "$TARGET/custom/notations/$odd" && commit_all "odd name gone"
-done
-commit_all "dotted notation moved"
-# a linked old folder: moving out of it would change the folder it points to
-mkdir -p "$TMP/elsewhere" && echo "mine" > "$TMP/elsewhere/x.md" && echo "theirs" > "$TMP/elsewhere/README.md"
-ln -s "$TMP/elsewhere" "$TARGET/_system/notations"
-commit_all "linked notations"
-! "$SCRIPT" sync "$TARGET" >"$TMP/linked-sync.out" 2>&1 && grep -q 'symbolic link' "$TMP/linked-sync.out" \
-  && [ -f "$TMP/elsewhere/x.md" ] && [ -f "$TMP/elsewhere/README.md" ]
-check $? "sync refuses a linked _system/notations and leaves its target alone"
-rm "$TARGET/_system/notations" && commit_all "unlinked"
-# the old README is a product file sync deletes: an uncommitted edit there blocks it
-mkdir -p "$TARGET/_system/notations" && echo "old readme" > "$TARGET/_system/notations/README.md"
-commit_all "old readme"
-echo "local edit" >> "$TARGET/_system/notations/README.md"
-! "$SCRIPT" sync "$TARGET" >"$TMP/readme-sync.out" 2>&1 && grep -q '_system/notations/README.md' "$TMP/readme-sync.out" \
-  && grep -q 'local edit' "$TARGET/_system/notations/README.md"
-check $? "sync refuses an uncommitted edit to the old notations README"
-rm -rf "$TARGET/_system/notations" && commit_all "old readme gone"
 # an uncommitted file only the project has, in a mirrored folder: sync would delete it
-echo "mine" > "$TARGET/_templates/local-only.md"
+echo "mine" > "$TARGET/_system/templates/en/local-only.md"
 ! "$SCRIPT" sync "$TARGET" >"$TMP/sync-delete.out" 2>&1; check $? "sync refuses to delete an uncommitted file in a mirrored folder"
-grep -q '_templates/local-only.md' "$TMP/sync-delete.out"; check $? "the refusal names the file it would delete"
-[ -f "$TARGET/_templates/local-only.md" ]; check $? "the refused sync left it in place"
-rm "$TARGET/_templates/local-only.md"
+grep -q '_system/templates/en/local-only.md' "$TMP/sync-delete.out"; check $? "the refusal names the file it would delete"
+[ -f "$TARGET/_system/templates/en/local-only.md" ]; check $? "the refused sync left it in place"
+rm "$TARGET/_system/templates/en/local-only.md"
 # Type conflicts, each committed in the project and then edited locally, so
 # only the edited path itself shows in `git status`.
 commit_t() { git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test@example.invalid commit -q -m "$1"; }
@@ -286,13 +252,13 @@ rm -rf "$TARGET/docs/superpowers"
 # restore it, so sync must not delete it unasked (pattern in .git/info/exclude,
 # since .gitignore itself is a product file sync would overwrite)
 echo '*.local.md' >> "$TARGET/.git/info/exclude"
-echo "mine" > "$TARGET/_templates/notes.local.md"
+echo "mine" > "$TARGET/_system/templates/en/notes.local.md"
 echo "mine" > "$TARGET/docs/notes.local.md"
 ! "$SCRIPT" sync "$TARGET" >"$TMP/sync-ignored.out" 2>&1; check $? "sync refuses to delete a git-ignored file in a mirrored folder"
-grep -q '^  _templates/notes.local.md$' "$TMP/sync-ignored.out" && ! grep -q 'docs/notes.local.md' "$TMP/sync-ignored.out" \
-  && [ -f "$TARGET/_templates/notes.local.md" ]
+grep -q '^  _system/templates/en/notes.local.md$' "$TMP/sync-ignored.out" && ! grep -q 'docs/notes.local.md' "$TMP/sync-ignored.out" \
+  && [ -f "$TARGET/_system/templates/en/notes.local.md" ]
 check $? "the refusal names it (not the ignored file sync would keep), and it stays"
-rm "$TARGET/_templates/notes.local.md" "$TARGET/docs/notes.local.md"
+rm "$TARGET/_system/templates/en/notes.local.md" "$TARGET/docs/notes.local.md"
 # a local virtualenv (excluded and ignored) neither blocks sync nor is touched by it
 mkdir -p "$TARGET/_system/scripts/.venv/bin" && echo "venv" > "$TARGET/_system/scripts/.venv/bin/python"
 "$SCRIPT" sync "$TARGET" >"$TMP/sync-venv.out" 2>&1; check $? "a local .venv does not block sync"
@@ -306,7 +272,7 @@ mkdir -p "$TARGET/docs/superpowers" && echo "plan" > "$TARGET/docs/superpowers/p
 check $? "and sync keeps them"
 
 echo "== harvest"
-tmpl="$(ls "$TARGET/_templates"/*.md | head -1)"
+tmpl="$(ls "$TARGET/_system/templates/en"/*.md | head -1)"
 echo "# harvested tweak" >> "$tmpl"
 mkdir -p "$TARGET/wiki/risk-registers" && touch "$TARGET/wiki/risk-registers/.gitkeep"
 printf -- '---\nid: DR-002\ntitle: "Risk registers as a content type"\n---\n' > "$TARGET/wiki/decisions/DR-002-risk-registers.md"
@@ -322,11 +288,12 @@ echo junk > "$TARGET/.agents/skills/.DS_Store"
 mkdir -p "$TARGET/docs/superpowers" && echo "dev notes" > "$TARGET/docs/superpowers/notes.md"
 "$SCRIPT" harvest "$TARGET" --out "$TMP/h.patch" >"$TMP/harvest.out" 2>&1 || { cat "$TMP/harvest.out"; echo "harvest failed"; exit 1; }
 grep -q '^+# harvested tweak' "$TMP/h.patch"; check $? "patch carries the template edit"
-grep -q "^+++ b/_templates/$(basename "$tmpl")" "$TMP/h.patch"; check $? "patch paths carry a/ b/ prefixes"
+grep -q "^+++ b/_system/templates/en/$(basename "$tmpl")" "$TMP/h.patch"; check $? "patch paths carry a/ b/ prefixes"
 grep -q '^+++ b/.claude/skills/own-skill/SKILL.md' "$TMP/h.patch"; check $? "patch carries a skill the project added"
 grep -q '^+++ b/.agents/skills/own-agent-skill/SKILL.md' "$TMP/h.patch"; check $? "patch carries an .agents skill the project added"
 grep -q '^--- /dev/null' "$TMP/h.patch"; check $? "added files use /dev/null so git apply creates them"
 ! grep -q 'wiki.yaml\|GOAL-002\|identity: changed' "$TMP/h.patch"; check $? "patch excludes identity files and wiki content"
+! grep -q '^+++ b/README.md\|^+++ b/CHANGELOG.md' "$TMP/h.patch"; check $? "patch leaves the project's README and changelog out (meta#141)"
 ! grep -q '1970-01-01' "$TMP/h.patch"; check $? "no epoch timestamps left in the patch"
 [ "$(grep -c '^+# harvested skill tweak' "$TMP/h.patch")" -eq 1 ]; check $? "a skill edit appears once in the patch"
 grep -q '^+++ b/.agents/skills/capture/SKILL.md' "$TMP/h.patch"; check $? "the skill edit comes through its canonical .agents path"
@@ -349,7 +316,7 @@ grep -q 'DR-002-risk-registers — Risk registers as a content type' "$TMP/harve
 ! grep -q 'DR-001-record-architecture-decisions' "$TMP/harvest.out"; check $? "does not list this repository's decision records"
 grep -q 'as DR-[0-9][0-9][0-9] onward' "$TMP/harvest.out"; check $? "names the next free DR number here"
 ! grep -q 'decisions/DR-' "$TMP/h.patch"; check $? "patch carries no decision record"
-! grep -q 'custom-theme-story\|notations/agile\.md' "$TMP/h.patch"; check $? "patch carries no project notation"
+! grep -q 'theme-story' "$TMP/h.patch"; check $? "patch carries no project stereotype"
 "$SCRIPT" harvest "$TARGET" >"$TMP/harvest2.out" 2>&1; check $? "harvest without --out succeeds"
 ls "$SRC_ROOT"/harvest-foo-shop-[0-9]*.patch >/dev/null 2>&1; check $? "default patch lands in the source root, named after the project (no yaml comment in the name)"
 rm -f "$SRC_ROOT"/harvest-foo-shop-*.patch
@@ -428,7 +395,12 @@ grep -qF '[[wiki/functional-requirements/UC-001-find-course|Find course]]' "$stk
   && grep -qF '](../functional-requirements/UC-001-find-course.md)' "$stk" && grep -qF '[[UC-001-find-course]]' "$stk"
 check $? "path-qualified links follow the moved use case; bare links stay"
 ! grep -q 'use-cases/' "$stk"; check $? "no link into wiki/use-cases/ is left"
-"$SCRIPT" sync "$OLDFR" --force >/dev/null 2>&1; check $? "sync --force succeeds after the migration"
+! "$SCRIPT" sync "$OLDFR" --force >"$TMP/oldfr-sync2.out" 2>&1 && grep -q 'migrate-stereotypes' "$TMP/oldfr-sync2.out"
+check $? "after migrate-requirements, sync still asks for migrate-stereotypes"
+"$SCRIPT" migrate-stereotypes "$OLDFR" >"$TMP/migrate-st-fr.out" 2>&1 \
+  && grep -q '^stereotype: agile$' "$fr" && grep -q '^stereotype: use-case$' "$uc" && ! grep -q '^notation:' "$fr" "$uc"
+check $? "migrate-stereotypes renames notation: to stereotype:"
+"$SCRIPT" sync "$OLDFR" --force >/dev/null 2>&1; check $? "sync --force succeeds after the migrations"
 
 echo "== sync: a product folder held in a git submodule"
 SUBP="$TMP/subproj"
@@ -565,6 +537,75 @@ check $? "migration rewrites wiki links and provenance frontmatter"
 "$SCRIPT" sync "$OLDTERMS" > "$TMP/dt-sync.out" 2>&1 &&
     python3 "$OLDTERMS/_system/scripts/metamodel-lint.py" > "$TMP/dt-lint.out" 2>&1
 check $? "migrated terms sync and pass metamodel lint"
+
+echo "== legacy project: notations and metamodel names before metamodel 0.5 (DR-044)"
+OLDST="$TMP/oldst"
+"$SCRIPT" new "$OLDST" --name "Old Stereotypes" >/dev/null 2>&1 || { echo "new (oldst) failed"; exit 1; }
+commit_st() { git -C "$OLDST" add -A && git -C "$OLDST" -c user.name=test -c user.email=test@example.invalid commit -q -m "$1"; }
+# the layout of metamodel 0.4: _templates/, old metamodel names, notation READMEs, notation: on pages
+rm -rf "$OLDST/custom/stereotypes" "$OLDST/custom/templates"
+mkdir -p "$OLDST/_templates" "$OLDST/_system/metamodel/notations" "$OLDST/custom/notations" "$OLDST/_system/notations"
+echo "old" > "$OLDST/_templates/goal.md"
+echo "old" > "$OLDST/_system/metamodel/notations/notation-agile.md"
+echo "old" > "$OLDST/_system/metamodel/types/type-goal.md"
+echo "readme" > "$OLDST/custom/notations/README.md"
+echo "readme" > "$OLDST/_system/notations/README.md"
+printf -- '---\nid: FR-001\ntype: functional-requirement\ntitle: Ship\nstatus: draft\nnotation: ears\nlevel: requirement\n---\n\n# Ship\n\nWritten as [[notation-use-case|use cases]] elsewhere; see [[type-goal]] and [guide](docs/type-guide.md).\n' \
+  > "$OLDST/wiki/functional-requirements/FR-001-ship.md"
+chmod 640 "$OLDST/wiki/functional-requirements/FR-001-ship.md"
+printf -- '---\nid: GOAL-001\ntype: goal\ntitle: Vision\nstatus: draft\nstereotype: vision\nparent: []\nbeneficiary: []\nmetric:\ntarget: "a filled key stays"\n---\n\n# Vision\n' \
+  > "$OLDST/wiki/goals/GOAL-001-vision.md"
+sed -i.bak 's/^# default_stereotypes:.*$/default_notation: ears/' "$OLDST/_system/wiki.yaml" && rm -f "$OLDST/_system/wiki.yaml.bak"
+commit_st "metamodel 0.4 layout"
+! "$SCRIPT" sync "$OLDST" >"$TMP/oldst-sync.out" 2>&1 && grep -q 'migrate-stereotypes' "$TMP/oldst-sync.out"
+check $? "sync refuses a project from before metamodel 0.5 and names migrate-stereotypes"
+# a project notation: no project has one, so it stops and changes nothing
+printf -- '---\ntype: metamodel\nconstruct: notation\nname: shall\n---\n\n# {{title}}\n' > "$OLDST/_system/notations/shall.md" && commit_st "own notation"
+! "$SCRIPT" migrate-stereotypes "$OLDST" >"$TMP/oldst-own.out" 2>&1 && grep -q '_system/notations/shall.md' "$TMP/oldst-own.out" \
+  && grep -q 'custom/stereotypes/README.md' "$TMP/oldst-own.out" \
+  && grep -q '^notation: ears$' "$OLDST/wiki/functional-requirements/FR-001-ship.md" && [ -f "$OLDST/_templates/goal.md" ]
+check $? "migrate-stereotypes stops at a project notation and changes nothing"
+git -C "$OLDST" rm -q _system/notations/shall.md && commit_st "own notation moved by hand"
+# a file the migration would delete has an uncommitted edit: it stops before any change
+echo "local edit" >> "$OLDST/_templates/goal.md"
+! "$SCRIPT" migrate-stereotypes "$OLDST" >"$TMP/oldst-unsafe.out" 2>&1 && grep -q '_templates/goal.md' "$TMP/oldst-unsafe.out" \
+  && grep -q '^notation: ears$' "$OLDST/wiki/functional-requirements/FR-001-ship.md" && grep -q 'local edit' "$OLDST/_templates/goal.md"
+check $? "migrate-stereotypes stops before deleting an uncommitted file, and changes nothing"
+git -C "$OLDST" checkout -q -- _templates/goal.md
+# a page whose frontmatter does not parse: it stops before the first write
+printf -- '---\nid: GOAL-009\ntitle: [unclosed\n---\n' > "$OLDST/wiki/goals/GOAL-009-broken.md" && commit_st "broken page"
+! "$SCRIPT" migrate-stereotypes "$OLDST" >"$TMP/oldst-broken.out" 2>&1 && grep -q 'GOAL-009-broken.md' "$TMP/oldst-broken.out" \
+  && grep -q '^notation: ears$' "$OLDST/wiki/functional-requirements/FR-001-ship.md" && [ -f "$OLDST/_templates/goal.md" ]
+check $? "migrate-stereotypes refuses a page with broken frontmatter and writes nothing"
+git -C "$OLDST" rm -q wiki/goals/GOAL-009-broken.md && commit_st "broken page fixed"
+# a document linked from outside the project is left alone
+printf 'See [[type-goal]].\n' > "$TMP/outside.md" && mkdir -p "$OLDST/docs" && ln -s "$TMP/outside.md" "$OLDST/docs/linked.md" && commit_st "linked doc"
+"$SCRIPT" migrate-stereotypes "$OLDST" >"$TMP/oldst-migrate.out" 2>&1; check $? "migrate-stereotypes succeeds"
+fr="$OLDST/wiki/functional-requirements/FR-001-ship.md"
+grep -q '^stereotype: ears$' "$fr" && ! grep -q '^notation:' "$fr"; check $? "notation: became stereotype:"
+grep -qF '[[stereotype.functional-requirement.use-case|use cases]]' "$fr" && grep -qF '[[type.goal]]' "$fr" \
+  && grep -qF '[guide](docs/type-guide.md)' "$fr"
+check $? "links to old metamodel names are rewritten, other links stay"
+[ "$(python3 -c 'import os,stat,sys; print(oct(stat.S_IMODE(os.stat(sys.argv[1]).st_mode)))' "$fr")" = "0o640" ]
+check $? "a rewritten page keeps its permissions"
+grep -qF '[[type-goal]]' "$TMP/outside.md" && grep -q 'docs/linked.md' "$TMP/oldst-migrate.out"
+check $? "a symbolic link out of the project is not followed, and the migration names it"
+goal="$OLDST/wiki/goals/GOAL-001-vision.md"
+! grep -q '^metric:' "$goal" && ! grep -q '^parent:' "$goal" && grep -q '^target: "a filled key stays"' "$goal"
+check $? "empty keys outside the vision go, a filled one stays for Inspect"
+grep -q '^default_stereotypes:' "$OLDST/_system/wiki.yaml" && grep -q '  functional-requirement: ears' "$OLDST/_system/wiki.yaml" \
+  && ! grep -q '^default_notation' "$OLDST/_system/wiki.yaml"
+check $? "default_notation became default_stereotypes"
+[ ! -e "$OLDST/_templates" ] && [ ! -e "$OLDST/_system/metamodel/notations" ] && [ ! -e "$OLDST/_system/metamodel/types/type-goal.md" ] \
+  && [ ! -e "$OLDST/custom/notations" ] && [ ! -e "$OLDST/_system/notations" ]
+check $? "the old files and folders are gone"
+[ -n "$(git -C "$OLDST" status --porcelain)" ]; check $? "the migration commits nothing"
+commit_st "migrated"
+"$SCRIPT" sync "$OLDST" >"$TMP/oldst-sync2.out" 2>&1; check $? "the migrated project syncs"
+python3 "$OLDST/_system/scripts/metamodel-lint.py" >"$TMP/oldst-lint.out" 2>&1
+grep -q '2 finding' "$TMP/oldst-lint.out" && grep -q 'GOAL-001-vision.md: field target is not declared by goal for stereotype vision' "$TMP/oldst-lint.out" \
+  && grep -q 'docs/linked.md: links type-goal' "$TMP/oldst-lint.out"
+check $? "its metamodel lint reports only what the migration left for review: the filled key and the linked document"
 
 echo "== sync refuses a non-project directory"
 mkdir -p "$TMP/not-a-project"

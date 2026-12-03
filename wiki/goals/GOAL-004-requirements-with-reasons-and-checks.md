@@ -16,7 +16,6 @@ baseline:
 target: under 2 minutes
 horizon:
 short_title: Reasons and checks
-tile_claim:
 ---
 
 # Requirements with their reasons and their checks

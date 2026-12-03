@@ -50,14 +50,14 @@ func TestTranslations(t *testing.T) {
 	root := repoRoot(t)
 	srv := web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      tmp,
-			WikiDir:      wikiDir,
-			SourcesDir:   filepath.Join(tmp, "raw", "sources"),
-			ConfigPath:   filepath.Join(tmp, "wiki.yaml"),
-			DocsDir:      filepath.Join(tmp, "docs"),
-			MetamodelDir: filepath.Join(root, "_system", "metamodel"),
-			NotationsDir: filepath.Join(root, "_system", "notations"),
-			AnchorsDir:   filepath.Join(root, "_system", "anchors"),
+			RepoDir:        tmp,
+			WikiDir:        wikiDir,
+			SourcesDir:     filepath.Join(tmp, "raw", "sources"),
+			ConfigPath:     filepath.Join(tmp, "wiki.yaml"),
+			DocsDir:        filepath.Join(tmp, "docs"),
+			MetamodelDir:   filepath.Join(root, "_system", "metamodel"),
+			StereotypesDir: filepath.Join(root, "_system", "stereotypes"),
+			AnchorsDir:     filepath.Join(root, "_system", "anchors"),
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),

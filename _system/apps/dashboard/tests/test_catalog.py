@@ -55,7 +55,7 @@ def test_sections_are_the_metamodel_blocks():
         b = want[sid]
         assert (s["title"], s["folders"], s["scope"], s["area"]) == \
             (b["title"], b["folders"], b["scope"], b["area"]), sid
-    # use cases are functional requirements in use-case notation (meta DR-038)
+    # use cases are functional requirements in use-case stereotype (meta DR-038)
     assert catalog.SECTION_BY_ID["R2"]["folders"] == ["functional-requirements"]
 
 

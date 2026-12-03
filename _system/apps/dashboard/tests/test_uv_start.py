@@ -79,7 +79,7 @@ def test_relative_path_settings_keep_the_folder_they_were_given_in(tmp):
     spec.loader.exec_module(cli)
     start = Path(tmp).resolve()
     names = ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR",
-             "METAMODEL_DIR", "NOTATIONS_DIR", "ANCHORS_DIR")
+             "METAMODEL_DIR", "STEREOTYPES_DIR", "ANCHORS_DIR")
     saved = {k: os.environ.get(k) for k in (*names, "REPO_DIR", "PYTHONPATH")}
     saved_argv, saved_cwd, saved_execv = sys.argv, os.getcwd(), os.execv
     seen = {}
@@ -88,7 +88,7 @@ def test_relative_path_settings_keep_the_folder_they_were_given_in(tmp):
             os.environ[k] = f"rel/{k.lower()}"
         os.environ["WIKI_CONFIG"] = "/abs/custom.yaml"
         # An absolute path through a symlink stays as given: metamodel.py
-        # finds notations/ and anchors/ next to METAMODEL_DIR.
+        # finds stereotypes/ and anchors/ next to METAMODEL_DIR.
         (start / "shared" / "metamodel").mkdir(parents=True)
         (start / "schema").mkdir()
         (start / "schema" / "metamodel").symlink_to(start / "shared" / "metamodel")

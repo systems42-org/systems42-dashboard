@@ -30,18 +30,18 @@ _mm = _repo / "_system" / "metamodel"
 shutil.copytree(REPO / "_system" / "metamodel", _mm)
 
 # the rename: C7 gets the title req42 uses in German ("Offene Punkte")
-_commons = _mm / "frameworks" / "fw-commons.md"
+_commons = _mm / "frameworks" / "framework.commons.md"
 _text = _commons.read_text(encoding="utf-8")
 assert 'title: "Risks & Assumptions"' in _text
 _commons.write_text(_text.replace('title: "Risks & Assumptions"', f'title: "{RENAMED}"', 1), encoding="utf-8")
 
 # the addition: arc42 section 11 as A6, holding a new type
-_arc = _mm / "frameworks" / "fw-arc42.md"
+_arc = _mm / "frameworks" / "framework.arc42.md"
 _text = _arc.read_text(encoding="utf-8")
 _a5 = re.search(r"^  - \{id: A5,.*\n", _text, re.MULTILINE)
 _arc.write_text(_text[:_a5.end()] + f'  - {{id: A6, title: "{ADDED}", types: [risk], scope: in}}\n'
                 + _text[_a5.end():], encoding="utf-8")
-(_mm / "types" / "type-risk.md").write_text(
+(_mm / "types" / "type.risk.md").write_text(
     "---\ntype: metamodel\nconstruct: type\nname: risk\nprefix: RSK\nfolder: wiki/risks\n"
     "label: Risk\nblock: A6\nlifecycle: content\nfields: []\n---\n\n# Type: risk\n\n"
     "A risk or a piece of technical debt.\n", encoding="utf-8")
@@ -56,7 +56,7 @@ for _n, _title in ((1, "Vendor lock-in"), (2, "No load tests")):
     encoding="utf-8")
 
 for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
-             "NOTATIONS_DIR", "ANCHORS_DIR"):
+             "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)
 os.environ["DASH_STARTUP_GRACE"] = "3600"

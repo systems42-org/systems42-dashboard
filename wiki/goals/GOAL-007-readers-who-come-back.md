@@ -16,7 +16,6 @@ baseline:
 target: "80 %"
 horizon:
 short_title: Readers come back
-tile_claim:
 ---
 
 # Readers who come back

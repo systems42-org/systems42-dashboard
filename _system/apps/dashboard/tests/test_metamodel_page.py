@@ -7,8 +7,8 @@ Run from the dashboard dir:
 
 WIKI_DIR points at tests/fixtures/wiki; the metamodel is the real one, since
 the page's whole point is to agree with it. The anchors are a temporary
-folder of their own (ANCHORS_DIR). The requirement notations (meta DR-038) are
-tested in test_notations.py, against fixture notation files.
+folder of their own (ANCHORS_DIR). The requirement stereotypes (meta DR-038) are
+tested in test_stereotypes.py, against fixture stereotype files.
 """
 import os
 import sys
@@ -40,7 +40,7 @@ def test_loader_reads_every_construct():
     assert mm["present"]
     assert len(mm["types"]) == 17, [t["name"] for t in mm["types"]]
     assert mm["relations"] and mm["projections"] and mm["rules"]
-    assert isinstance(mm["notations"], list)
+    assert isinstance(mm["stereotypes"], list)
     assert [f["name"] for f in mm["frameworks"]] == ["req42", "commons", "arc42"]
     # types come in block order: goals (R1) first, the blockless source last
     assert mm["types"][0]["name"] == "goal" and mm["types"][-1]["name"] == "source"
@@ -85,7 +85,7 @@ def test_page_renders_tables_graph_and_examples():
     assert r.status_code == 200
     body = r.get_data(as_text=True)
     for section in ("id=\"graph\"", "id=\"types\"", "id=\"relations\"", "id=\"projections\"",
-                    "id=\"notations\"", "id=\"rules\"", "id=\"language\""):
+                    "id=\"stereotypes\"", "id=\"rules\"", "id=\"language\""):
         assert section in body, section
     # one row per type, anchored by construct-prefixed ids
     for t in metamodel.load()["types"]:
@@ -104,7 +104,19 @@ def test_page_renders_tables_graph_and_examples():
         assert 'href="/page/decisions/DR-001-carts-expire-after-a-day">DR-001</a>' in web.help._mm_wikilinks(
             "[[DR-001-carts-expire-after-a-day|DR-001]]", {})
     assert '<a class="mm-anchor" href="#anchor-pam"' in body and 'id="anchor-pam"' in body
-    assert "Requirement notations" in body
+    assert 'id="stereotypes"' in body and 'id="stereotype-goal-vision"' in body
+    assert 'id="stereotype-functional-requirement-use-case"' in body
+    # file-name wikilinks resolve (meta DR-044 point 15): [[stereotype.goal.vision|vision]] on the goal page
+    assert 'href="#stereotype-goal-vision">vision</a>' in body, body[:200]
+    # without an alias a file name shows the construct's name
+    assert '<a class="wl" href="#rel-related">related</a>' in body
+    assert ">relation.related</a>" not in body
+    # a framework link by file name has a target on the page
+    assert 'id="fw-commons"' in body
+    with app.app.test_request_context("/metamodel"):
+        import metamodel as _mm
+        link = web.help._mm_wikilinks("[[framework.commons]]", _mm.anchors(_mm.load()))
+    assert link == '<a class="wl" href="#fw-commons">commons</a>', link
     # the graph script and data are on the page
     assert "metamodel-graph.js" in body and 'id="mm-graph-data"' in body
 

@@ -69,7 +69,7 @@ func TestTermLinksCarryTheDefinition(t *testing.T) {
 		"**Definition.** A stakeholder is no term.\n\n"+
 			strings.TrimSpace(strings.Repeat("[[DT-001-order]] and [[DT-002-item]]. ", 40)), "")
 	page("functional-requirements", "FR-001-buy", "functional-requirement", "Buy",
-		"## Story\n\nAs a reader I want an [[DT-001-order]].", "\nnotation: agile\nlevel: story")
+		"## Story\n\nAs a reader I want an [[DT-001-order]].", "\nstereotype: agile\nlevel: story")
 	if err := os.MkdirAll(sourcesDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -81,14 +81,14 @@ func TestTermLinksCarryTheDefinition(t *testing.T) {
 	root := repoRoot(t)
 	srv := web.NewServer(web.Options{
 		Paths: wiki.Paths{
-			RepoDir:      tmp,
-			WikiDir:      wikiDir,
-			SourcesDir:   sourcesDir,
-			ConfigPath:   filepath.Join(tmp, "wiki.yaml"),
-			DocsDir:      filepath.Join(tmp, "docs"),
-			MetamodelDir: filepath.Join(root, "_system", "metamodel"),
-			NotationsDir: filepath.Join(root, "_system", "notations"),
-			AnchorsDir:   filepath.Join(root, "_system", "anchors"),
+			RepoDir:        tmp,
+			WikiDir:        wikiDir,
+			SourcesDir:     sourcesDir,
+			ConfigPath:     filepath.Join(tmp, "wiki.yaml"),
+			DocsDir:        filepath.Join(tmp, "docs"),
+			MetamodelDir:   filepath.Join(root, "_system", "metamodel"),
+			StereotypesDir: filepath.Join(root, "_system", "stereotypes"),
+			AnchorsDir:     filepath.Join(root, "_system", "anchors"),
 		},
 		StaticFS:    dashboard.StaticFS(),
 		TemplatesFS: dashboard.TemplatesFS(),

@@ -10,13 +10,16 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
 )
 
 // SupportedVersions lists the exact metamodel versions this release supports
-// (FR-043). Matches metamodel.py.
-var SupportedVersions = []string{"0.1", "0.2", "0.3", "0.4"}
+// (FR-043). Matches metamodel.py. 0.5 is a hard cut (meta DR-044 point 29):
+// types and stereotypes, new file names and template folders, so no older
+// version is read; an older wiki runs `migrate-stereotypes` first.
+var SupportedVersions = []string{"0.5"}
 
 // VersionFiles are checked in order under the metamodel directory. The first
 // file that exists supplies the declared version.
@@ -38,14 +41,14 @@ var frameworkOrder = map[string]int{
 	"arc42":   2,
 }
 
-// Data holds everything read from _system/metamodel/ and custom/notations/
+// Data holds everything read from _system/metamodel/ and custom/stereotypes/
 // for /metamodel, matching metamodel.py's load().
 type Data struct {
 	Meta        map[string]any
 	Frameworks  []map[string]any
 	Blocks      []map[string]any
 	Types       []map[string]any
-	Notations   []map[string]any
+	Stereotypes []map[string]any
 	Relations   []map[string]any
 	Projections []map[string]any
 	Rules       []map[string]any
@@ -70,6 +73,9 @@ type VersionStatus struct {
 	File      string
 	Supported []string
 	State     string // "supported", "unsupported", or "missing"
+	// Older is true when the version is below every supported one: the wiki
+	// predates this release and migrates (meta DR-044 point 29).
+	Older bool
 }
 
 // ToMap converts VersionStatus to the dict shape expected by base.html and metamodel.html.
@@ -81,6 +87,7 @@ func (v VersionStatus) ToMap() map[string]any {
 		"file":      v.File,
 		"supported": sup,
 		"state":     v.State,
+		"older":     v.Older,
 	}
 }
 
@@ -169,12 +176,11 @@ type anchorEntry struct {
 // Reader parses _system/metamodel/ and _system/anchors/ pages and caches them
 // by (mtime_ns, size).
 type Reader struct {
-	Dir          string
-	NotationsDir string
-	// LegacyNotationsDir is read instead of NotationsDir while that is absent
-	// and this exists: _system/notations/ of a project from before meta#96.
-	LegacyNotationsDir string
-	AnchorsDir         string
+	Dir string
+	// StereotypesDir holds the project's own stereotypes (custom/stereotypes/);
+	// their templates are in custom/templates/ next to it.
+	StereotypesDir string
+	AnchorsDir     string
 
 	mu          sync.RWMutex
 	cache       map[cacheKey]entry
@@ -183,13 +189,13 @@ type Reader struct {
 }
 
 // NewReader creates a metamodel Reader for the given directories.
-func NewReader(dir, notationsDir, anchorsDir string) *Reader {
+func NewReader(dir, stereotypesDir, anchorsDir string) *Reader {
 	return &Reader{
-		Dir:          dir,
-		NotationsDir: notationsDir,
-		AnchorsDir:   anchorsDir,
-		cache:        map[cacheKey]entry{},
-		anchorCache:  map[string]anchorEntry{},
+		Dir:            dir,
+		StereotypesDir: stereotypesDir,
+		AnchorsDir:     anchorsDir,
+		cache:          map[cacheKey]entry{},
+		anchorCache:    map[string]anchorEntry{},
 	}
 }
 
@@ -362,7 +368,37 @@ func (r *Reader) VersionCheck() VersionStatus {
 		File:      file,
 		Supported: sup,
 		State:     state,
+		Older:     state == "unsupported" && olderVersion(version),
 	}
+}
+
+func versionKey(v string) ([]int, bool) {
+	parts := strings.Split(v, ".")
+	out := make([]int, 0, len(parts))
+	for _, p := range parts {
+		n, err := strconv.Atoi(p)
+		if err != nil || strings.TrimSpace(p) != p || p == "" {
+			return nil, false
+		}
+		out = append(out, n)
+	}
+	return out, true
+}
+
+// olderVersion reports whether version is below every supported version,
+// compared as numbers, like metamodel.py's _older.
+func olderVersion(version string) bool {
+	k, ok := versionKey(version)
+	if !ok {
+		return false
+	}
+	var lowest []int
+	for _, s := range SupportedVersions {
+		if sk, ok := versionKey(s); ok && (lowest == nil || slices.Compare(sk, lowest) < 0) {
+			lowest = sk
+		}
+	}
+	return lowest != nil && slices.Compare(k, lowest) < 0
 }
 
 func (r *Reader) load(folder, construct string) []map[string]any {
@@ -574,9 +610,9 @@ func (r *Reader) TypeForFolder(folder string) string {
 	return ""
 }
 
-// NotationSections extracts the `<!-- levels: ... -->`-marked template blocks
-// from a notation page body, in order.
-func NotationSections(body string) []map[string]any {
+// TemplateSections extracts the `<!-- levels: ... -->`-marked blocks of a
+// stereotype template, in order (meta DR-044 point 14).
+func TemplateSections(body string) []map[string]any {
 	marks := levelsRE.FindAllStringSubmatchIndex(body, -1)
 	out := make([]map[string]any, 0, len(marks))
 	for i, m := range marks {
@@ -608,25 +644,99 @@ func NotationSections(body string) []map[string]any {
 	return out
 }
 
-// ownNotationsDir is NotationsDir, or LegacyNotationsDir while only that one
-// exists. Checked on every read, so a sync while the dashboard runs is picked up.
-func (r *Reader) ownNotationsDir() string {
-	if r.LegacyNotationsDir != "" && !isDir(r.NotationsDir) && isDir(r.LegacyNotationsDir) {
-		return r.LegacyNotationsDir
-	}
-	return r.NotationsDir
-}
-
 func isDir(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && info.IsDir()
 }
 
-// Notations returns shipped notations under _system/metamodel/notations/ plus
-// project-specific notations under custom/notations/, sorted by name.
-func (r *Reader) Notations() []map[string]any {
-	raw := r.load("notations", "notation")
-	if dir := r.ownNotationsDir(); dir != "" {
+func isFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
+}
+
+// TemplateDirs lists where the templates of a language live, product first:
+// _system/templates/<language>/ and the project's custom/templates/<language>/
+// (meta DR-044 points 4, 12). English follows as the fallback. Matches
+// metamodel.py's template_dirs.
+func (r *Reader) TemplateDirs(language string) []string {
+	product := filepath.Join(filepath.Dir(r.Dir), "templates")
+	own := ""
+	if r.StereotypesDir != "" {
+		own = filepath.Join(filepath.Dir(r.StereotypesDir), "templates")
+	}
+	langs := []string{language}
+	if language != "en" {
+		langs = append(langs, "en")
+	}
+	var out []string
+	for _, lang := range langs {
+		out = append(out, filepath.Join(product, lang))
+		if own != "" {
+			out = append(out, filepath.Join(own, lang))
+		}
+	}
+	return out
+}
+
+// TemplatePath returns the template of a type, or of one of its
+// stereotypes, `template.<type>[.<stereotype>].md`, in the first template
+// folder that has it, or "".
+func (r *Reader) TemplatePath(typeName, stereotype, language string) string {
+	name := "template." + typeName + ".md"
+	if stereotype != "" {
+		name = "template." + typeName + "." + stereotype + ".md"
+	}
+	if strings.ContainsAny(name, "/\\\x00") {
+		return ""
+	}
+	for _, d := range r.TemplateDirs(language) {
+		if p := filepath.Join(d, name); isFile(p) && resolvesInside(filepath.Dir(d), p) {
+			return p
+		}
+	}
+	return ""
+}
+
+// resolvesInside reports whether path resolves, symlinks included, to a file
+// below folder, so a template symlink cannot lead out of its folder.
+// TemplatePath passes the templates folder, not the language folder, so a
+// symlinked language folder cannot either.
+func resolvesInside(folder, path string) bool {
+	root, err := filepath.EvalSymlinks(folder)
+	if err != nil {
+		return false
+	}
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(root, target)
+	return err == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+
+func parseTemplate(path string) map[string]any {
+	raw, err := os.ReadFile(path)
+	if err != nil || !utf8.Valid(raw) {
+		return nil
+	}
+	// as Python's universal newlines: a CRLF template keeps its markers
+	text := strings.ReplaceAll(strings.ReplaceAll(string(raw), "\r\n", "\n"), "\r", "\n")
+	return map[string]any{"sections": TemplateSections(text)}
+}
+
+// Stereotypes returns every stereotype (meta DR-044): the shipped ones under
+// _system/metamodel/stereotypes/, then the project's own under
+// custom/stereotypes/, sorted by the type they extend, then by name. Each has
+// "name", "extends", "levels", "_own" and "_sections" (the level-marked
+// blocks of its template). Matches metamodel.py's stereotypes().
+func (r *Reader) Stereotypes(language string) []map[string]any {
+	var raw []map[string]any
+	for _, n := range r.load("stereotypes", "stereotype") {
+		cp := copyMap(n)
+		cp["_own"] = false
+		raw = append(raw, cp)
+	}
+	if dir := r.StereotypesDir; dir != "" {
 		entries, err := os.ReadDir(dir)
 		var paths []string
 		if err == nil {
@@ -640,19 +750,22 @@ func (r *Reader) Notations() []map[string]any {
 		r.forgetMissing(dir, paths)
 		for _, p := range paths {
 			n := r.readCached(p, "page", parseMetamodelPage)
-			if n != nil && strVal(n["construct"]) == "notation" {
-				raw = append(raw, n)
+			if n != nil && strVal(n["construct"]) == "stereotype" {
+				cp := copyMap(n)
+				cp["_own"] = true
+				raw = append(raw, cp)
 			}
 		}
 	}
 	out := make([]map[string]any, 0, len(raw))
 	for _, n := range raw {
 		name := strings.TrimSpace(strVal(n["name"]))
-		if name == "" {
+		extends := strings.TrimSpace(strVal(n["extends"]))
+		if name == "" || extends == "" {
 			continue
 		}
 		n["name"] = name
-		n["_sections"] = NotationSections(strVal(n["_body"]))
+		n["extends"] = extends
 		levels := []string{}
 		if rawLevels, ok := n["levels"].([]any); ok {
 			for _, v := range rawLevels {
@@ -660,16 +773,50 @@ func (r *Reader) Notations() []map[string]any {
 			}
 		}
 		n["levels"] = levels
+		sections := []map[string]any{}
+		if p := r.TemplatePath(extends, name, language); p != "" {
+			if t := r.readCached(p, "template", parseTemplate); t != nil {
+				if s, ok := t["sections"].([]map[string]any); ok {
+					sections = s
+				}
+			}
+		}
+		n["_sections"] = sections
 		out = append(out, n)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
+		ei, ej := strVal(out[i]["extends"]), strVal(out[j]["extends"])
+		if ei != ej {
+			return ei < ej
+		}
 		return strings.ToLower(strVal(out[i]["name"])) < strings.ToLower(strVal(out[j]["name"]))
 	})
 	return out
 }
 
-// Load parses the entire metamodel directory for /metamodel, matching metamodel.py's load().
-func (r *Reader) Load() *Data {
+// TypeStereotypes returns the stereotypes that extend one type.
+func (r *Reader) TypeStereotypes(typeName string) []map[string]any {
+	var out []map[string]any
+	for _, n := range r.Stereotypes("en") {
+		if strVal(n["extends"]) == typeName {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+func copyMap(m map[string]any) map[string]any {
+	cp := make(map[string]any, len(m)+2)
+	for k, v := range m {
+		cp[k] = v
+	}
+	return cp
+}
+
+// Load parses the entire metamodel directory for /metamodel, matching
+// metamodel.py's load(). language picks the template folder for the
+// stereotypes' sections.
+func (r *Reader) Load(language string) *Data {
 	meta := r.readCached(filepath.Join(r.Dir, "meta-metamodel.md"), "page", parseMetamodelPage)
 	if meta == nil {
 		meta = map[string]any{}
@@ -700,6 +847,7 @@ func (r *Reader) Load() *Data {
 		}
 	}
 
+	stereos := r.Stereotypes(language)
 	types := r.load("types", "type")
 	for _, t := range types {
 		bid := strings.TrimSpace(strVal(t["block"]))
@@ -713,9 +861,22 @@ func (r *Reader) Load() *Data {
 			t["block_title"] = ""
 			t["block_area"] = nil
 		}
-		if len(names(t["stereotypes"])) == 0 { // since 0.3 the stereotype field's values are the only list (meta#106)
-			t["stereotypes"] = stereotypeValues(t)
+		// the stereotype field's values are the list (meta#106, DR-044 point
+		// 18); an open type adds the project's own stereotypes (point 12)
+		list := stereotypeValues(t)
+		if open, ok := t["stereotypes-open"].(bool); ok && open {
+			seen := map[string]bool{}
+			for _, v := range list {
+				seen[strVal(v)] = true
+			}
+			for _, n := range stereos {
+				if strVal(n["extends"]) == strVal(t["name"]) && !seen[strVal(n["name"])] {
+					list = append(list, n["name"])
+					seen[strVal(n["name"])] = true
+				}
+			}
 		}
+		t["stereotypes"] = list
 	}
 	sort.SliceStable(types, func(i, j int) bool {
 		pi, ok := blockPos[strVal(types[i]["block"])]
@@ -737,7 +898,7 @@ func (r *Reader) Load() *Data {
 		Frameworks:  frameworks,
 		Blocks:      blocks,
 		Types:       types,
-		Notations:   r.Notations(),
+		Stereotypes: stereos,
 		Relations:   r.load("relations", "relation"),
 		Projections: r.load("projections", "projection"),
 		Rules:       r.load("rules", "rule"),
@@ -756,6 +917,9 @@ func Anchors(mm *Data) map[string]string {
 				continue
 			}
 			anchor := prefix + name
+			if prefix == "" {
+				anchor = StereotypeAnchor(p)
+			}
 			out[name] = anchor
 			if aliases, ok := p["aliases"].([]any); ok {
 				for _, a := range aliases {
@@ -771,9 +935,34 @@ func Anchors(mm *Data) map[string]string {
 	add(mm.Frameworks, "fw-")
 	add(mm.Projections, "proj-")
 	add(mm.Rules, "rule-")
-	add(mm.Notations, "notation-")
+	add(mm.Stereotypes, "")
 	add(mm.Types, "type-")
+	// file names last: unique, so they win over a name or alias they repeat
+	// ([[relation.parent]], [[stereotype.goal.vision]], meta DR-044 point 15)
+	for _, group := range []struct {
+		items  []map[string]any
+		prefix string
+	}{{mm.Relations, "rel-"}, {mm.Frameworks, "fw-"}, {mm.Projections, "proj-"},
+		{mm.Rules, "rule-"}, {mm.Stereotypes, ""}, {mm.Types, "type-"}} {
+		for _, p := range group.items {
+			stem := strings.TrimSuffix(strVal(p["_file"]), ".md")
+			if stem == "" || strVal(p["name"]) == "" {
+				continue
+			}
+			if group.prefix == "" {
+				out[stem] = StereotypeAnchor(p)
+			} else {
+				out[stem] = group.prefix + strVal(p["name"])
+			}
+		}
+	}
 	return out
+}
+
+// StereotypeAnchor is a stereotype's in-page anchor on /metamodel: by type
+// and name, because two types may have stereotypes of the same name.
+func StereotypeAnchor(n map[string]any) string {
+	return "stereotype-" + strVal(n["extends"]) + "-" + strVal(n["name"])
 }
 
 // StrVal converts a YAML scalar value to string (matching PyYAML's str()).

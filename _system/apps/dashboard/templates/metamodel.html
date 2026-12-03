@@ -30,6 +30,7 @@ framework-agnostic — and the req42 instances, which is everything else on this
 Pages built from the metamodel may show wrong or missing content. The dashboard keeps showing the wiki.</p>
 <p class="mm-lead">To fix it, do one of these:</p>
 <ul>
+  {% if mc.older %}<li>Migrate the wiki to metamodel {{ mc.supported|last }}: from Systems42 meta, run <code>_system/scripts/new-project.sh migrate-stereotypes &lt;this wiki&gt;</code>, review and commit, then <code>sync</code>. The migration also names the dashboard release in <code>dashboard_version:</code>.</li>{% endif %}
   <li>{% if mc.state == "missing" %}Update the metamodel in <code>_system/metamodel/</code> to one that declares its version as <code>version:</code> in the frontmatter of <code>metamodel-version.md</code> or <code>meta-metamodel.md</code>.{% else %}Update the metamodel in <code>_system/metamodel/</code> to a version {{ dash_mid }} supports.{% endif %}</li>
   <li>{% if mc.state == "missing" %}Name a dashboard release that supports this wiki's metamodel{% else %}Name a dashboard release that supports version {{ mc.version }}{% endif %} in <code>dashboard_version:</code> of <code>_system/wiki.yaml</code>. <code>CHANGELOG.md</code> of the dashboard names the versions each release supports.</li>
 </ul>
@@ -46,7 +47,7 @@ Pages built from the metamodel may show wrong or missing content. The dashboard 
   <a href="#types">Types</a>
   <a href="#relations">Relations</a>
   <a href="#projections">Projections</a>
-  <a href="#notations">Requirement notations</a>
+  <a href="#stereotypes">Stereotypes</a>
   <a href="#rules">Rules</a>
   <a href="#anchors">Anchors</a>
   <a href="#language">Language</a>
@@ -118,14 +119,14 @@ that type in this wiki ({{ n_examples }} of {{ types|length }} types have one so
     <td class="c-def">{{ t.summary_html | safe }}
       {% if t.naming %}<span class="mm-naming">Title: {{ t.naming }}</span>{% endif %}</td>
     <td class="mm-c-structure">
-      {% if t.stereotypes %}<div class="mm-stereos">{% for s in t.stereotypes %}<span class="badge mm-stereo">{{ s }}</span>{% endfor %}</div>{% endif %}
+      {% if t.stereotypes %}<div class="mm-stereos">{% for s in t.stereotypes %}{% if s.anchor %}<a class="badge mm-stereo" href="#{{ s.anchor }}"{% if s.default %} title="default stereotype"{% endif %}>{{ s.name }}{% if s.default %} ·&nbsp;default{% endif %}</a>{% else %}<span class="badge mm-stereo"{% if s.default %} title="default stereotype"{% endif %}>{{ s.name }}{% if s.default %} ·&nbsp;default{% endif %}</span>{% endif %}{% endfor %}{% if t.stereotypes_open %}<span class="aliases">open: a project may add its own</span>{% endif %}</div>{% endif %}
       <details class="mm-fields">
         <summary>{{ t.fields|length }} field{{ 's' if t.fields|length != 1 }}{% if t.universal %} + universal{% endif %}</summary>
         <dl class="mm-field-list">
         {% for f in t.fields %}
           <dt><code>{{ f.name }}</code>{% if f.required %}<span class="mm-req" title="required">*</span>{% endif %}
             <span class="mm-kind">{{ f.kind }}{% if f.relation %} → <a class="wl" href="#rel-{{ f.relation }}">{{ f.relation }}</a>{% endif %}</span></dt>
-          <dd>{% if f['values'] %}<span class="mm-values">{{ f['values']|join(' | ') }}</span>{% endif %}{% if f.doc %} {{ f.doc | safe }}{% endif %}</dd>
+          <dd>{% if f['values'] %}<span class="mm-values">{{ f['values']|join(' | ') }}</span>{% endif %}{% if f.stereotypes %} <span class="mm-only">only {{ f.stereotypes|join(', ') }}</span>{% endif %}{% if f.doc %} {{ f.doc | safe }}{% endif %}</dd>
         {% endfor %}
         </dl>
         {% if t.anchors %}<p class="mm-small">Standards: {% for a in t.anchors %}{{ anchor_chip(a) }}{% endfor %}</p>{% endif %}
@@ -135,7 +136,7 @@ that type in this wiki ({{ n_examples }} of {{ types|length }} types have one so
     <td class="mm-c-example">
       {% if t.example.count %}
       <a class="term term-link" href="{{ t.example.url }}"><code>{{ t.example.id }}</code> {{ t.example.title }}</a>
-      <span class="aliases">{% if t.example.notation %}{{ t.example.notation }}{% if t.example.level %} · {{ t.example.level }}{% endif %} · {% elif t.example.stereotype %}{{ t.example.stereotype }} · {% endif %}<span class="status status-{{ t.example.status }}">{{ t.example.status }}</span> · {{ t.example.count }} page{{ 's' if t.example.count != 1 }}</span>
+      <span class="aliases">{% if t.example.stereotype %}{{ t.example.stereotype }}{% if t.example.level %} · {{ t.example.level }}{% endif %} · {% endif %}<span class="status status-{{ t.example.status }}">{{ t.example.status }}</span> · {{ t.example.count }} page{{ 's' if t.example.count != 1 }}</span>
       {% else %}<span class="muted">none yet</span>{% endif %}
     </td>
   </tr>
@@ -214,20 +215,24 @@ got persisted would have become a type.</p>
 </div>
 </section>
 
-{# --------------------------------------------------------- FR notations #}
-<section class="mm-section" id="notations">
-<h2 class="mm-h2">Requirement notations <span class="count-pill">{{ notations|length }}</span></h2>
-<p class="mm-lead">Every functional requirement stores its <code>notation:</code> and one of
-that notation's <code>level:</code> values (meta DR-038). Each notation file defines its ordered
-levels, extra fields and anchors, and is the page template itself. <code>parent:</code> stays
-a separate graph and may skip levels. Project notations live in <code>custom/notations/</code> (<code>_system/notations/</code> in a project from before meta#96).</p>
-{% if notations %}
+{# ---------------------------------------------------------- stereotypes #}
+<section class="mm-section" id="stereotypes">
+<h2 class="mm-h2">Stereotypes <span class="count-pill">{{ stereotypes|length }}</span></h2>
+<p class="mm-lead">A stereotype extends exactly one type with its own fields, rules, guidance
+and template (meta DR-044). A page chooses it in <code>stereotype:</code>. The functional
+requirement's stereotypes also define its ordered <code>level:</code> values; <code>parent:</code>
+stays a separate graph and may skip levels. A value of a <code>stereotype</code> field without a
+page here is a plain classification. A project adds its own to an open type in
+<code>custom/stereotypes/</code>, with templates in <code>custom/templates/</code>, and chooses
+its default per type in <code>default_stereotypes:</code> of <code>_system/wiki.yaml</code>.</p>
+{% if stereotypes %}
 <div class="table-card mm-table">
-<table><thead><tr><th>Notation</th><th>Levels</th><th>Extra fields</th><th>Sections (levels)</th></tr></thead><tbody>
-{% for n in notations %}
+<table><thead><tr><th>Stereotype</th><th>Extends</th><th>Levels</th><th>Own fields</th><th>Sections (levels)</th></tr></thead><tbody>
+{% for n in stereotypes %}
 <tr id="{{ n.anchor }}" class="mm-row">
-  <td class="c-term"><span class="term">{{ n.title }}</span>{% if n.default %} <span class="badge">default</span>{% endif %}<span class="aliases"><code>{{ n.name }}</code></span>{{ n.summary_html|safe }}</td>
-  <td>{{ n.levels|join(' → ') }}</td>
+  <td class="c-term"><span class="term">{{ n.title }}</span>{% if n.default %} <span class="badge">default</span>{% endif %}{% if n.own %} <span class="badge">project</span>{% endif %}<span class="aliases"><code>{{ n.name }}</code></span>{{ n.summary_html|safe }}</td>
+  <td>{% if n.extends_anchor %}<a class="wl" href="#{{ n.extends_anchor }}">{{ n.extends }}</a>{% else %}{{ n.extends }}{% endif %}</td>
+  <td>{{ n.levels|join(' → ') if n.levels else '—' }}</td>
   <td>{% for f in n.fields %}<code>{{ f.name }}</code>{% if f.required %} *{% endif %}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td>
   <td>{% for s in n.sections %}<code>{{ s.heading }}</code>{% if s.levels|length < n.levels|length %} <span class="aliases">{{ s.levels|join(', ') }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td>
 </tr>
@@ -235,7 +240,7 @@ a separate graph and may skip levels. Project notations live in <code>custom/not
 </tbody></table>
 </div>
 {% else %}
-<p class="muted">No requirement notations declared in <code>_system/metamodel/notations/</code>.</p>
+<p class="muted">No stereotypes declared in <code>_system/metamodel/stereotypes/</code>.</p>
 {% endif %}
 </section>
 
@@ -321,7 +326,7 @@ They know nothing about req42; adding arc42 later adds instances, never construc
     <h3 class="mm-h3">Field kinds</h3>
     <p class="mm-small">{% for k in field_kinds %}<code>{{ k }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</p>
     <h3 class="mm-h3">Frameworks</h3>
-    <p class="mm-small">{% for fw in frameworks %}<strong>{{ fw.name }}</strong> ({{ fw.blocks|length }} blocks){% if not loop.last %} · {% endif %}{% endfor %} — {{ n_blocks_in }} of {{ n_blocks }} blocks are captured in wiki folders.</p>
+    <p class="mm-small">{% for fw in frameworks %}<strong id="fw-{{ fw.name }}">{{ fw.name }}</strong> ({{ fw.blocks|length }} blocks){% if not loop.last %} · {% endif %}{% endfor %} — {{ n_blocks_in }} of {{ n_blocks }} blocks are captured in wiki folders.</p>
   </div>
 </div>
 <p class="mm-small">Source: <code>_system/metamodel/</code>, checked by <code>_system/scripts/metamodel-lint.py</code>. Decision: {{ decision_html | safe }}.</p>

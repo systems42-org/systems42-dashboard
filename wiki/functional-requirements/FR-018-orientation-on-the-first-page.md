@@ -8,7 +8,7 @@ updated: 2026-11-24
 sources: ["[[SRC-013-browse-by-area-and-section]]", "[[SRC-014-grilling-session-on-browsing]]"]
 related: ["[[GOAL-001-trusted-answers]]"]
 tags: ["functional-requirement", "navigation"]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 priority: Must

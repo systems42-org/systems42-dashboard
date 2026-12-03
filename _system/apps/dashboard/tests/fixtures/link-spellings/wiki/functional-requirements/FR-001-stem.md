@@ -2,7 +2,7 @@
 id: FR-001
 title: stem
 status: draft
-notation: agile
+stereotype: agile
 level: epic
 goal: ["[[GOAL-002-shorter-waiting-times]]"]
 ---

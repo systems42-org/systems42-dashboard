@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -34,7 +35,63 @@ type Config struct {
 	AboutPath        string
 	AboutHref        string
 	AboutLabel       string
-	DefaultNotation  string
+	// DefaultStereotypes is `default_stereotypes:`, type -> stereotype in
+	// lower case (meta DR-044 point 11). A type missing here falls back to
+	// its page's `default-stereotype`.
+	DefaultStereotypes map[string]string
+	// Language names the template folder under _system/templates/ (meta
+	// DR-044 point 4); "en" when unset or not a language code.
+	Language string
+}
+
+// pyRepr shows a value roughly as Python's repr does in settings.py's warnings.
+func pyRepr(v any) string {
+	if s, ok := v.(string); ok {
+		return "'" + s + "'"
+	}
+	return fmt.Sprintf("%v", v)
+}
+
+var languageRE = regexp.MustCompile(`^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$`)
+
+// defaultStereotypes reads `default_stereotypes:` as {type: stereotype}, lower
+// case. Anything but a mapping of names to names is left out, with a warning.
+// Matches settings.py's _default_stereotypes.
+func defaultStereotypes(val any, warn func(string)) map[string]string {
+	out := map[string]string{}
+	if val == nil {
+		return out
+	}
+	m, ok := val.(map[string]any)
+	if !ok {
+		if warn != nil {
+			warn(fmt.Sprintf("default_stereotypes: %s: must map a type to a stereotype, ignoring it", pyRepr(val)))
+		}
+		return out
+	}
+	for k, v := range m {
+		s, isStr := v.(string)
+		if !isStr || strings.TrimSpace(s) == "" {
+			continue
+		}
+		out[strings.ToLower(strings.TrimSpace(k))] = strings.ToLower(strings.TrimSpace(s))
+	}
+	return out
+}
+
+// configLanguage reads `language:`; matches settings.py's _language.
+func configLanguage(val any, warn func(string)) string {
+	text := strings.ToLower(strings.TrimSpace(scalarString(val)))
+	if text == "" {
+		return "en"
+	}
+	if !languageRE.MatchString(text) {
+		if warn != nil {
+			warn(fmt.Sprintf("language: %s is no language code such as de, using en", pyRepr(val)))
+		}
+		return "en"
+	}
+	return text
 }
 
 func introOn(val any) bool {
@@ -103,22 +160,18 @@ func LoadConfig(paths Paths, warn func(string)) Config {
 		}
 	}
 
-	defaultNotation := strings.ToLower(strings.TrimSpace(scalarString(data["default_notation"])))
-	if defaultNotation == "" {
-		defaultNotation = "agile"
-	}
-
 	return Config{
-		Brand:            brand,
-		Intro:            introOn(data["intro"]),
-		DashboardVersion: dashVersion,
-		SystemName:       effectiveName,
-		SystemNameSet:    name != "",
-		Tagline:          strings.TrimSpace(scalarString(data["tagline"])),
-		AboutPath:        aboutPath,
-		AboutHref:        aboutHref,
-		AboutLabel:       aboutLabel,
-		DefaultNotation:  defaultNotation,
+		Brand:              brand,
+		Intro:              introOn(data["intro"]),
+		DashboardVersion:   dashVersion,
+		SystemName:         effectiveName,
+		SystemNameSet:      name != "",
+		Tagline:            strings.TrimSpace(scalarString(data["tagline"])),
+		AboutPath:          aboutPath,
+		AboutHref:          aboutHref,
+		AboutLabel:         aboutLabel,
+		DefaultStereotypes: defaultStereotypes(data["default_stereotypes"], warn),
+		Language:           configLanguage(data["language"], warn),
 	}
 }
 

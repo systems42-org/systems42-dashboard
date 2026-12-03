@@ -8,7 +8,7 @@ updated: 2026-11-19
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-001-readers]]", "[[FR-039-the-term-page]]", "[[FR-051-reveal-related-page-types-layer-by-layer]]"]
 tags: [functional-requirement, domain-terms]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[FR-040-two-views-of-the-same-terms]]"]
 priority: Should

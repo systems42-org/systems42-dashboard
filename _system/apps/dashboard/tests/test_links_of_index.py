@@ -85,7 +85,7 @@ os.environ["WIKI_CONFIG"] = str(_config)
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
 os.environ["DOCS_DIR"] = str(_repo / "docs")
 os.environ["METAMODEL_DIR"] = str(_repo / "_system" / "metamodel")
-for _name in ("NOTATIONS_DIR", "ANCHORS_DIR"):
+for _name in ("STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_name, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"

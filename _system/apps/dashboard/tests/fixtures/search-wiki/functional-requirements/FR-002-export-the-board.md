@@ -3,7 +3,7 @@ id: FR-002
 type: functional-requirement
 title: Export the board
 status: draft
-notation: agile
+stereotype: agile
 level: feature
 priority: Must
 tags: [functional-requirement]

@@ -38,7 +38,7 @@ FOLDERS = {
     "external-interfaces": ("EIF", "external-interface", ""),
     "diagrams": ("ACT", "diagram", "diagram-type: activity\nsyntax: mermaid\n"),   # migrated ACT IDs (meta#102)
     "functional-requirements": ("FR", "functional-requirement",
-                                "notation: agile\nlevel: epic\npriority: Must\nrelease: R1\norder: 2\n"),
+                                "stereotype: agile\nlevel: epic\npriority: Must\nrelease: R1\norder: 2\n"),
     "building-blocks": ("BB", "building-block", "state: current\n"),
     "deployment-nodes": ("DN", "deployment-node", "state: planned\nstereotype: host\n"),
     "runtime-scenarios": ("RS", "runtime-scenario", "state: current\n"),

@@ -28,6 +28,8 @@ except ImportError:  # pragma: no cover
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fr_hierarchy  # noqa: E402
+import metamodel  # noqa: E402
+import stereotype_migration  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 WIKI = ROOT / "wiki" / "functional-requirements"
@@ -53,6 +55,11 @@ def metadata(text: str) -> dict:
     if not isinstance(data, dict):
         raise ValueError("page frontmatter is not a YAML mapping")
     return data
+
+
+def metadata_text(text: str) -> str:
+    m = FM.match(text)
+    return m.group(1) if m else ""
 
 
 def strip_delivery_lines(text: str) -> str:
@@ -169,6 +176,10 @@ def inspect_page(path: Path, dry_run: bool, root: Path) -> tuple[bool, str]:
     except RuntimeError as exc:
         return True, f"ERROR {requirement_id}: cannot read baseline {baseline[:12]}: {exc}"
 
+    # A baseline from before migrate-stereotypes is compared as the migration
+    # would have rewritten it: its own changes are no drift (DR-044 point 28).
+    if re.search(r"^notation:", metadata_text(baseline_text), re.M):
+        baseline_text = stereotype_migration.migrate_page(baseline_text, metamodel.Metamodel(root))
     old = strip_delivery_lines(baseline_text).splitlines(keepends=True)
     current = strip_delivery_lines(text).splitlines(keepends=True)
     if old == current:
@@ -204,7 +215,7 @@ def refining_stories_of(selected: set[str], pages: dict[str, dict]) -> set[str]:
     children = fr_hierarchy.agile_children(pages)
     out: set[str] = set()
     for stem in selected:
-        if str(pages.get(stem, {}).get("notation") or "") == "use-case":
+        if str(pages.get(stem, {}).get("stereotype") or "") == "use-case":
             out |= set(fr_hierarchy.refining_stories(stem, pages, children)[0])
     return out
 
@@ -220,7 +231,7 @@ def use_cases_to_recheck(pages: dict[str, dict], drifted: set[str],
     children = fr_hierarchy.agile_children(pages)
     out = []
     for stem, data in pages.items():
-        if (str(data.get("notation") or "") != "use-case"
+        if (str(data.get("stereotype") or "") != "use-case"
                 or data.get("delivery") not in {"implemented", "partial"}):
             continue
         stories = fr_hierarchy.refining_stories(stem, pages, children)[0]

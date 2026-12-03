@@ -99,7 +99,7 @@ Ask for what you need, e.g.:
 | **Domain terms** | One meaning per term. Structured terms can have attributes and UML relationships. |
 | **Stakeholder** | A simplified persona: goals, concerns, influence/interest. |
 | **Activity model** | A process: trigger → steps → outcome. |
-| **Functional requirement** | One req42 type with `notation:` and notation-specific `level:`; Agile defaults to Epic → Feature → Story, and Cockburn use cases are FRs too. |
+| **Functional requirement** | One req42 type with `stereotype:` and stereotype-specific `level:`; Agile defaults to Epic → Feature → Story, and Cockburn use cases are FRs too. |
 | **Quality requirement** | A measurable target (performance, security, …). |
 | **Constraint** | A fixed limit on the solution. |
 | **Issue** | An open question, contradiction, or gap — tracked until resolved. |
@@ -125,7 +125,7 @@ Ask for what you need, e.g.:
 ├── wiki/               ← the AI-maintained requirements (one folder per type)
 ├── raw/                ← you drop sources here (AI never edits these)
 │   └── examples/       ← optional worked examples to seed a workshop
-├── _templates/         ← page structures the AI follows when filing
+├── _system/templates/  ← page structures new-page.py assembles new pages from
 ├── _system/            ← workflows, anchors, index.md (bookkeeping)
 │   ├── wiki.yaml       ← project identity (system name, tagline, dashboard release) read by the dashboard
 │   ├── dashboard.yaml  ← dashboard settings (hide list)
@@ -136,8 +136,8 @@ Ask for what you need, e.g.:
 ├── .claude/skills/     ← links to the same skills, for Claude Code
 ├── AGENTS.md           ← the AI's schema/rules (read first if curious)
 ├── CLAUDE.md           ← one line: imports AGENTS.md for Claude Code
-├── README.md           ← repo overview
-├── CHANGELOG.md        ← what changed in the method, templates, skills and dashboard
+├── README.md           ← repo overview, the project's own after creation
+├── CHANGELOG.md        ← what changed in this wiki's setup and conventions
 ├── Makefile            ← make dev / down / clean (dashboard); the meta repo adds new / sync / harvest
 └── dashboard.sh        ← starts the live, browsable dashboard release (Docker)
 ```
@@ -150,7 +150,7 @@ You only ever *touch* `raw/`. Everything in `wiki/` is the AI's job.
 ## Keeping the vault clean
 
 The repo ships with an Obsidian setting (in `.obsidian/app.json`) that **excludes**
-the machinery — `_system/`, `_templates/`, `docs/`, `AGENTS.md`, `CLAUDE.md`, `README.md` — from
+the machinery — `_system/`, `docs/`, `AGENTS.md`, `CLAUDE.md`, `README.md` — from
 graph view, search, quick-switcher, and link autocomplete. So when you browse or
 graph, you see requirements content, not bookkeeping. The `.agents/` and `.claude/`
 skills folders are hidden automatically (dot-folders).

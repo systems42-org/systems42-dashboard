@@ -2,7 +2,7 @@
 id: FR-005
 title: path
 status: draft
-notation: agile
+stereotype: agile
 level: epic
 goal: ["[[goals/GOAL-002-shorter-waiting-times]]"]
 ---

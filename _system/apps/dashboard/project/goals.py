@@ -14,7 +14,7 @@ import re
 
 import links as links_module  # link resolver and indexes
 import project.common  # labels shared by the projections
-import project.requirements  # a requirement's notation, level and parent
+import project.requirements  # a requirement's stereotype, level and parent
 import render  # sanitizer, wikilinks and Markdown
 import wiki  # paths, pages, parse cache and loaders
 
@@ -117,7 +117,7 @@ def is_enabler(fr: wiki.Page, goals: list) -> bool:
 def breaks_fr_traces_to_goal(fr: wiki.Page, goals: list) -> bool:
     """rule-fr-traces-to-goal: an Agile epic or feature serves a goal (`goals`,
     its own or its use-case parent's) or is an enabler. Advisory only."""
-    if project.requirements._fr_notation(fr) != "agile" or project.requirements._fr_level(fr) not in ("epic", "feature"):
+    if project.requirements._fr_stereotype(fr) != "agile" or project.requirements._fr_level(fr) not in ("epic", "feature"):
         return False
     return not goals and not _in_enabler_lane(fr)
 
@@ -140,7 +140,7 @@ def load_goals() -> dict:
       enablers   — FR-Pages that serve no goal, in lane platform or display
       untraced   — FR-Pages that break rule-fr-traces-to-goal
       frs        — every FR-Page that is not a use case, sorted by id
-      ucs        — the FR-Pages in the use-case notation, sorted by id
+      ucs        — the FR-Pages in the use-case stereotype, sorted by id
                    (meta DR-038; a use case with goal: [] is simply untraced, not
                    an enabler)
 
@@ -156,8 +156,8 @@ def load_goals() -> dict:
     objectives = [p for p in goals if p is not vision]
 
     all_frs = sorted(wiki.load_type("functional-requirement"), key=lambda p: p.id)
-    ucs = [p for p in all_frs if project.requirements._fr_notation(p) == "use-case"]
-    frs = [p for p in all_frs if project.requirements._fr_notation(p) != "use-case"]
+    ucs = [p for p in all_frs if project.requirements._fr_stereotype(p) == "use-case"]
+    frs = [p for p in all_frs if project.requirements._fr_stereotype(p) != "use-case"]
     # the use cases Agile features and stories may refine (meta DR-038 amendment),
     # the same set the story map roots them under
     uc_by_stem = {u.stem: u for u in ucs if project.requirements._fr_level(u) in project.requirements.UC_REFINABLE_LEVELS}
@@ -173,7 +173,7 @@ def load_goals() -> dict:
     untraced: list[wiki.Page] = []
     for fr in frs:
         gids = served(fr)
-        if not gids and project.requirements._fr_notation(fr) == "agile" and project.requirements._fr_level(fr) in ("feature", "story"):
+        if not gids and project.requirements._fr_stereotype(fr) == "agile" and project.requirements._fr_level(fr) in ("feature", "story"):
             # an Agile feature/story whose first parent is a sea- or fish-level
             # use case serves that use case's goals (rule-fr-traces-to-goal)
             first = project.requirements._fr_first_parent(fr)
@@ -205,7 +205,7 @@ def _goal_matrix(data: dict) -> tuple[list[dict], list[dict]]:
     enabler_ids = {fr.id for fr in data["enablers"]}
     untraced_ids = {fr.id for fr in data["untraced"]}
     epics = [fr for fr in data["frs"]
-             if project.requirements._fr_notation(fr) == "agile" and project.requirements._fr_level(fr) == "epic"]
+             if project.requirements._fr_stereotype(fr) == "agile" and project.requirements._fr_level(fr) == "epic"]
 
     def col(p: wiki.Page) -> dict:
         return {"id": p.id, "title": p.title, "url": links_module._page_url(p.folder, p.stem),
@@ -224,12 +224,12 @@ def _goal_matrix(data: dict) -> tuple[list[dict], list[dict]]:
         if not any(p.id in col_ids for p in serving):
             for kind, label in (("feature", "features"), ("story", "stories")):
                 links = [{"id": p.id, "url": links_module._page_url(p.folder, p.stem)} for p in serving
-                         if project.requirements._fr_notation(p) == "agile" and project.requirements._fr_level(p) == kind]
+                         if project.requirements._fr_stereotype(p) == "agile" and project.requirements._fr_level(p) == kind]
                 if links:
                     groups.append({"label": label, "links": links})
-            # requirements in another notation (EARS, prose …) are no column either
+            # requirements in another stereotype (EARS, prose …) are no column either
             others = [{"id": p.id, "url": links_module._page_url(p.folder, p.stem)} for p in serving
-                      if project.requirements._fr_notation(p) not in ("agile", "use-case")]
+                      if project.requirements._fr_stereotype(p) not in ("agile", "use-case")]
             if others:
                 groups.append({"label": "other requirements", "links": others})
         return {"gap": not serving, "served": groups}

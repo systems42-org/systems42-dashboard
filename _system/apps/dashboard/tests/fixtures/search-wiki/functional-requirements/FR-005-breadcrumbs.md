@@ -3,7 +3,7 @@ id: FR-005
 type: functional-requirement
 title: Breadcrumbs
 status: draft
-notation: agile
+stereotype: agile
 level: feature
 priority: Could
 tags: [functional-requirement]

@@ -3,7 +3,7 @@ id: FR-008
 type: functional-requirement
 title: Wiki search tips
 status: draft
-notation: agile
+stereotype: agile
 level: feature
 priority: Should
 tags: [functional-requirement]

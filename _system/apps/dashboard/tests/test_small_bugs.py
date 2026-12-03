@@ -48,7 +48,7 @@ def _page(folder, stem, title, status="draft", body="", **fields):
 # no vision page: two objectives, one served by an epic
 _page("goals", "GOAL-002-served", "Served goal", stereotype="objective", related="[]")
 _page("goals", "GOAL-003-unserved", "Unserved goal", stereotype="objective", related="[]")
-_page("functional-requirements", "FR-001-epic", "An epic", notation="agile", level="epic",
+_page("functional-requirements", "FR-001-epic", "An epic", stereotype="agile", level="epic",
       lane="backbone", parent="[]", goal='["[[GOAL-002-served]]"]', related="[]")
 _page("constraints", "CON-001-small", "Small", related="[]")
 _page("quality-requirements", "QR-001-fast", "Fast", related="[]", body=(

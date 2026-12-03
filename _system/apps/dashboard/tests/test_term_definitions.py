@@ -79,7 +79,7 @@ _page("stakeholders", "STK-002-other", "stakeholder", "Other",
       "**Definition.** A stakeholder is no term.\n\n"
       + " ".join("[[DT-001-order]] and [[DT-002-item]]." for _ in range(40)))
 _page(FRS, "FR-001-buy", "functional-requirement", "Buy",
-      "## Story\n\nAs a reader I want an [[DT-001-order]].", extra="notation: agile\nlevel: story\n")
+      "## Story\n\nAs a reader I want an [[DT-001-order]].", extra="stereotype: agile\nlevel: story\n")
 (_sources / "SRC-001-notes.md").write_text(
     '---\nid: SRC-001\ntitle: Notes\ntype: source\ningested-pages: "[[DT-004-hostile]] <b>x</b>"\n---\n\nNotes.\n',
     encoding="utf-8")

@@ -33,14 +33,16 @@ writing. The first gates starting a capture; the second gates filing an Issue.
 convention in `AGENTS.md`). You may grill and ask in any
 language, but every page you write below is captured **in English.**
 
-When a content type or notation becomes relevant, read its template or notation
-file and apply any Capture guidance at the step it concerns.
+When a content type or stereotype becomes relevant, read its type page in
+`_system/metamodel/types/` and its stereotype page in
+`_system/metamodel/stereotypes/` (or `custom/stereotypes/`), and apply their
+guidance at the step it concerns.
 
 ## Steps
 
 1. **Capture provenance.** Confirm the human's source file is in the `raw/` **inbox**
-   (top level). Create a **slim** `SRC-NNN` provenance record from `_templates/source.md`
-   — only frontmatter plus a one-line summary — in **`raw/sources/`**. Compute
+   (top level). Create a **slim** `SRC-NNN` provenance record with
+   `python3 _system/scripts/new-page.py source --title "…"` — only frontmatter plus a one-line summary — in **`raw/sources/`**. Compute
    a body sha256 for drift detection (`shasum -a 256 <file>`); record it in frontmatter.
    The record holds no narrative. Step 6 adds the closing round and the
    grilling decisions to it.
@@ -59,14 +61,17 @@ file and apply any Capture guidance at the step it concerns.
    human which findings no longer hold before asking about them.
 4. **Extract by type.** For each piece of requirements knowledge, decide its type
    (domain-term / goal / stakeholder / context / external-interface /
-   diagram / functional-requirement with `notation:` and `level:` /
+   diagram / functional-requirement with `stereotype:` and `level:` /
    quality-requirement / constraint / building-block / solution-strategy /
    runtime-scenario / deployment-node / crosscutting-concept). Prefer extending an existing page
    over creating a near-duplicate — check `_system/index.md` first.
-5. **Write / update pages.** Use the matching template. Assign the next free
-   `TYPE-NNN`: one above the highest ID ever used, never a retired one of this wiki.
-   Git knows retired pages too:
-   `git log --all --name-only --format= -- wiki/ raw/sources/ | grep -oE 'FR-[0-9]{3}' | sort -u | tail -1`. Wikilink every cross-reference. Add a stereotype and structure to an
+5. **Write / update pages.** Create every new page with
+   `python3 _system/scripts/new-page.py <type> --title "…" [--stereotype <s>] [--level <l>]`;
+   never assemble one by hand. It assembles the type's and stereotype's
+   templates, keeps the blocks of the page's level and takes the next free
+   `TYPE-NNN`: one above the highest ID ever used, never a retired one of this
+   wiki (it asks Git for retired pages too). Then replace or delete every
+   `{…}` placeholder on the page. Wikilink every cross-reference. Add a stereotype and structure to an
    existing domain term when needed. Keep one term page per meaning and context. If the page is the *same domain concept*
    as an existing page of another type (same slug/title — e.g. a building block that implements an
    existing domain term), add the reciprocal `related:` link on **both** pages now
@@ -83,15 +88,12 @@ file and apply any Capture guidance at the step it concerns.
    diagram check
    ([systems42-dashboard#250](https://github.com/systems42-org/systems42-dashboard/issues/250))
    on every diagram you wrote or changed.
-   A **functional requirement** takes its notation in this order: one the human
-   chose explicitly for it; else `default_notation` in `_system/wiki.yaml`; else
-   `agile` (FR-004, FR-023). Building-block defaults (FR-019) are not configurable
-   yet; when the human names one, treat it as an explicit choice. Store the result
-   in `notation:` and never change it later without asking. The page is the shared
-   frontmatter of `_templates/functional-requirement.md` plus the body of the
-   notation file (`_system/metamodel/notations/notation-<name>.md`, or
-   `custom/notations/<name>.md` for a project notation), keeping only the
-   blocks whose `levels:` marker names the page's `level:`. Set
+   A **functional requirement** takes its stereotype in this order: one the human
+   chose explicitly for it; else `default_stereotypes` in `_system/wiki.yaml`;
+   else the type's `default-stereotype`, `agile` (FR-004, FR-023). Building-block defaults (FR-019) are not configurable
+   yet; when the human names one, treat it as an explicit choice. Pass it to
+   `new-page.py --stereotype`; it lands in `stereotype:`, and you never change it
+   later without asking. Set
    `building-blocks:` to the blocks the requirement concerns (FR-005).
    Before changing an FR with `delivery: implemented` or `partial`, tell the
    human that this edit makes its implementation claim subject to a drift check.

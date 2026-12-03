@@ -2,7 +2,7 @@
 id: FR-004
 title: heading
 status: draft
-notation: agile
+stereotype: agile
 level: epic
 goal: ["[[GOAL-002#Metric]]"]
 ---

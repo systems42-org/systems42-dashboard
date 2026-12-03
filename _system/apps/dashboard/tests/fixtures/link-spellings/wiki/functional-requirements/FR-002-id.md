@@ -2,7 +2,7 @@
 id: FR-002
 title: id
 status: draft
-notation: agile
+stereotype: agile
 level: epic
 goal: ["[[GOAL-002]]"]
 ---

@@ -69,7 +69,7 @@ func deliveryLabel(state string) string {
 // delivery (CON-006).
 func (s *Server) loadDeliveryVocab() project.DeliveryVocab {
 	return project.BuildDeliveryVocab(
-		s.Metamodel.FieldValues("functional-requirement", "delivery"), s.Metamodel.Notations())
+		s.Metamodel.FieldValues("functional-requirement", "delivery"), s.Metamodel.TypeStereotypes("functional-requirement"))
 }
 
 // deliveryBadge matches web/common.py's delivery_badge(): a requirement's

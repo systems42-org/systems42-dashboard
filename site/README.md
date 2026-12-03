@@ -33,7 +33,7 @@ make site-show
 make site-down
 ```
 
-Set `SITE_PORT=8091` if port `8090` is already in use. Nothing in `wiki/`, `raw/`, `_system/`, `_templates/` or `docs/` is modified.
+Set `SITE_PORT=8091` if port `8090` is already in use. Nothing in `wiki/`, `raw/`, `_system/` or `docs/` is modified.
 
 ## Switching the demo wiki (for example to `isaqb-atrium`)
 

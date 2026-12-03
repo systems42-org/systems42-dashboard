@@ -36,10 +36,10 @@ shutil.copytree(_system / "metamodel", _mm)
 shutil.copytree(_system / "anchors", _repo / "_system" / "anchors")
 
 HOSTILE = '"><script>alert(1)</script>'
-STORY = "status: draft\nnotation: agile\nlevel: story\n"
+STORY = "status: draft\nstereotype: agile\nlevel: story\n"
 
 PAGES = {
-    "FR-001-implemented": "id: FR-001\ntitle: Implemented\nstatus: accepted\nnotation: agile\nlevel: story\n"
+    "FR-001-implemented": "id: FR-001\ntitle: Implemented\nstatus: accepted\nstereotype: agile\nlevel: story\n"
                           "delivery: implemented\ndelivery-checked: 2026-11-20T00:30:00+01:00",
     "FR-002-outdated": "id: FR-002\ntitle: Outdated\n" + STORY + "delivery: outdated\ndelivery-checked: 2026-10-01",
     "FR-003-removed": "id: FR-003\ntitle: Removed\n" + STORY
@@ -49,18 +49,18 @@ PAGES = {
     # not a state of the metamodel
     "FR-006-unknown-state": "id: FR-006\ntitle: Unknown state\n" + STORY + "delivery: done",
     # an epic is not implemented directly, so it may not carry the field
-    "FR-007-epic": "id: FR-007\ntitle: Epic\nstatus: draft\nnotation: agile\nlevel: epic\ndelivery: implemented",
-    # `partial` belongs to use cases, the Agile notation does not allow it
+    "FR-007-epic": "id: FR-007\ntitle: Epic\nstatus: draft\nstereotype: agile\nlevel: epic\ndelivery: implemented",
+    # `partial` belongs to use cases, the Agile stereotype does not allow it
     "FR-008-partial-story": "id: FR-008\ntitle: Partial story\n" + STORY + "delivery: partial",
     "FR-009-hostile": "id: FR-009\ntitle: Hostile\n" + STORY + f"delivery: '{HOSTILE}'\ndelivery-checked: '{HOSTILE}'",
     "FR-010-checked-only": "id: FR-010\ntitle: Checked only\n" + STORY + "delivery-checked: 2026-11-20",
     "FR-011-list-value": "id: FR-011\ntitle: List value\n" + STORY + "delivery: [implemented, outdated]",
-    "UC-001-partial": "id: UC-001\ntitle: Partial use case\nstatus: draft\nnotation: use-case\nlevel: sea\n"
+    "UC-001-partial": "id: UC-001\ntitle: Partial use case\nstatus: draft\nstereotype: use-case\nlevel: sea\n"
                       "delivery: partial",
-    "UC-002-kite": "id: UC-002\ntitle: Kite use case\nstatus: draft\nnotation: use-case\nlevel: kite\n"
+    "UC-002-kite": "id: UC-002\ntitle: Kite use case\nstatus: draft\nstereotype: use-case\nlevel: kite\n"
                    "delivery: implemented",
-    # no notation: only the type's list of states applies
-    "FR-012-no-notation": "id: FR-012\ntitle: No notation\nstatus: draft\ndelivery: partial",
+    # no stereotype: only the type's list of states applies
+    "FR-012-no-stereotype": "id: FR-012\ntitle: No stereotype\nstatus: draft\ndelivery: partial",
 }
 
 
@@ -79,7 +79,7 @@ os.environ["WIKI_CONFIG"] = str(_config)
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
 os.environ["DOCS_DIR"] = str(_repo / "docs")
 os.environ["METAMODEL_DIR"] = str(_mm)
-for _name in ("NOTATIONS_DIR", "ANCHORS_DIR"):
+for _name in ("STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_name, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
@@ -149,8 +149,8 @@ def test_a_value_that_is_not_allowed_shows_as_written_and_unstyled():
     for stem, text in (("FR-006-unknown-state", "done"), ("FR-007-epic", "implemented"),
                        ("FR-008-partial-story", "partial"), ("UC-002-kite", "implemented")):
         assert _badge(stem) == (f'<span class="delivery"{_NOT_ALLOWED}>{text}</span>', None), (stem, _badge(stem))
-    # without a notation only the type's own list of states counts
-    assert _badge("FR-012-no-notation") == (
+    # without a stereotype only the type's own list of states counts
+    assert _badge("FR-012-no-stereotype") == (
         '<span class="delivery delivery-partial">partly implemented</span>', None)
 
 
@@ -252,8 +252,8 @@ def _edit(path, change):
 
 
 def test_the_states_come_from_the_metamodel():
-    type_page = _mm / "types" / "type-functional-requirement.md"
-    agile = _mm / "notations" / "notation-agile.md"
+    type_page = _mm / "types" / "type.functional-requirement.md"
+    agile = _mm / "stereotypes" / "stereotype.functional-requirement.agile.md"
     was_type = _edit(type_page, lambda t: t.replace("values: [partial, implemented, outdated, removed]",
                                                     "values: [implemented, verified]"))
     was_agile = _edit(agile, lambda t: t.replace("delivery_states: [implemented, outdated, removed]",
@@ -265,7 +265,7 @@ def test_the_states_come_from_the_metamodel():
         # a state the dashboard has no words for shows under its own name
         assert _badge("FR-013-verified") == ('<span class="delivery delivery-verified">verified</span>', None)
         assert _badge("FR-007-epic") == ('<span class="delivery delivery-implemented">implemented</span>', None)
-        # the type's list decides first: neither `outdated` nor the notation's `done` is in it
+        # the type's list decides first: neither `outdated` nor the stereotype's `done` is in it
         assert _badge("FR-002-outdated")[0] == f'<span class="delivery"{_NOT_ALLOWED}>outdated</span>'
         assert _badge("FR-006-unknown-state")[0] == f'<span class="delivery"{_NOT_ALLOWED}>done</span>'
         assert _options(_get(LIST)) == [
@@ -277,10 +277,10 @@ def test_the_states_come_from_the_metamodel():
 
 
 def test_a_metamodel_without_the_declarations_gets_the_shipped_defaults():
-    type_page = _mm / "types" / "type-functional-requirement.md"
+    type_page = _mm / "types" / "type.functional-requirement.md"
     was = {type_page: _edit(type_page, lambda t: re.sub(r"^  - \{name: delivery,.*\n", "", t, flags=re.M))}
-    for notation in sorted((_mm / "notations").glob("notation-*.md")):
-        was[notation] = _edit(notation, lambda t: re.sub(r"^(implementable_levels|delivery_states):.*\n", "", t,
+    for stereotype in sorted((_mm / "stereotypes").glob("stereotype.functional-requirement.*.md")):
+        was[stereotype] = _edit(stereotype, lambda t: re.sub(r"^(implementable_levels|delivery_states):.*\n", "", t,
                                                          flags=re.M))
     try:
         test_a_delivery_value_shows_as_a_badge_next_to_the_status()

@@ -260,11 +260,11 @@ def test_supporting_models_count_model_pages():
 
 def test_use_cases_are_functional_requirements():
     """meta DR-038: a use case is a functional requirement in the use-case
-    notation. It counts on the R2 tile, not R3, and counts once."""
+    stereotype. It counts on the R2 tile, not R3, and counts once."""
     f = _write("functional-requirements", "UC-001-borrow", id="UC-001",
                type="functional-requirement", title="Borrow a book")
     f.write_text(f.read_text(encoding="utf-8").replace(
-        "tags: [functional-requirement]\n", "tags: [functional-requirement]\nnotation: use-case\nlevel: sea\n"),
+        "tags: [functional-requirement]\n", "tags: [functional-requirement]\nstereotype: use-case\nlevel: sea\n"),
         encoding="utf-8")
     try:
         body = _area("/req42")

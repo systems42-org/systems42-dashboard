@@ -98,7 +98,7 @@ def build_section_tile(section: dict) -> dict:
     if role == "goal":
         t["unit"] = "goal"
     elif role == "functional-requirement":
-        # every functional requirement of every notation (meta DR-038)
+        # every functional requirement of every stereotype (meta DR-038)
         t["unit"] = "requirement"
     elif role == "diagram":
         t["unit"] = "diagram"

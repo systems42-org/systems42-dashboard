@@ -69,9 +69,9 @@ _page("constraints", "CON-001-not-an-int", "id: CON-001\ntitle: Not an int\nprio
 _config.write_text("system_name: Dated\nstarted: 2026-13-01\n", encoding="utf-8")
 
 # --- metamodel ------------------------------------------------------------------
-_bad_type = _metamodel / "types" / "type-constraint.md"
+_bad_type = _metamodel / "types" / "type.constraint.md"
 _bad_type.write_bytes(_bad_type.read_bytes() + b"\nGr\xfc\xdfe\n")
-_dated_type = _metamodel / "types" / "type-goal.md"
+_dated_type = _metamodel / "types" / "type.goal.md"
 _dated_type.write_text(_dated_type.read_text(encoding="utf-8").replace("---\n", "---\nchecked: 2026-02-30\n", 1),
                        encoding="utf-8")
 _bad_anchor = _repo / "_system" / "anchors" / "zz-latin1.md"
@@ -84,7 +84,7 @@ os.environ["WIKI_CONFIG"] = str(_config)
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
 os.environ["DOCS_DIR"] = str(_repo / "docs")
 os.environ["METAMODEL_DIR"] = str(_metamodel)
-for _name in ("NOTATIONS_DIR", "ANCHORS_DIR"):
+for _name in ("STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_name, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"

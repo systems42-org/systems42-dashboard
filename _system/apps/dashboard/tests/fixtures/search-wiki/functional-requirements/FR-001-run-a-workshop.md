@@ -3,7 +3,7 @@ id: FR-001
 type: functional-requirement
 title: Run a workshop
 status: accepted
-notation: agile
+stereotype: agile
 level: feature
 priority: Must
 tags: [functional-requirement]

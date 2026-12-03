@@ -54,7 +54,12 @@ def legacy_frs(root: Path) -> list[Path]:
     out = []
     for p in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         parts = split(p.read_text(encoding="utf-8"))
-        if parts and re.search(r"^stereotype:", parts[0], re.M):
+        # Before DR-038, `stereotype:` held the level. Since DR-044 it holds
+        # the stereotype (agile, use-case, …) next to a `level:`, so an old
+        # page is one whose value is a level and that has no `level:` yet. A
+        # page that fits neither stays as it is, for review.
+        if parts and value(parts[0], "stereotype").lower() in ("epic", "feature", "story") \
+                and not re.search(r"^level:", parts[0], re.M):
             out.append(p)
     return out
 

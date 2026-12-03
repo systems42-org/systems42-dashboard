@@ -1069,7 +1069,7 @@ html.etsu-disconnected {
   padding: .25rem 0; border-bottom: 1px solid var(--line); }
 .fr-stories li:last-child { border-bottom: 0; }
 .fr-stories .fr-stories { flex-basis: 100%; margin: 0 0 0 1.2rem; }
-.fr-other-notations { margin-top: 1.4rem; }
+.fr-other-stereotypes { margin-top: 1.4rem; }
 .fr-stories a { color: var(--ink); text-decoration: none; }
 .fr-stories a:hover { color: var(--accent); }
 
@@ -1396,6 +1396,8 @@ a.mm-anchor:hover { color: var(--accent); border-color: var(--accent); }
 .mm-c-structure { min-width: 0; }
 .mm-stereos { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .4rem; }
 .mm-stereo { color: var(--ink); border-color: var(--line); }
+a.mm-stereo { text-decoration: none; }
+a.mm-stereo:hover { border-color: var(--accent); }
 .mm-fields > summary { cursor: pointer; color: var(--accent); font-size: .85rem; list-style: none; }
 .mm-fields > summary::before { content: "\25B8"; display: inline-block; margin-right: .3rem; transition: transform .12s; }
 .mm-fields[open] > summary::before { transform: rotate(90deg); }
@@ -1406,6 +1408,7 @@ a.mm-anchor:hover { color: var(--accent); border-color: var(--accent); }
 .mm-req { color: var(--warn); margin-left: .1rem; }
 .mm-kind { color: var(--ink-dim); font-size: .78rem; margin-left: .35rem; }
 .mm-values { font-family: var(--font-mono); font-size: .78rem; color: var(--ink-soft); }
+.mm-only { font-size: .78rem; color: var(--ink-dim); font-style: italic; }
 .mm-c-example { min-width: 0; }
 .mm-c-example .term { display: inline; }
 .mm-c-example code { color: var(--ink-dim); margin-right: .2rem; }

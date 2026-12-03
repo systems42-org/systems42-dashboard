@@ -1,6 +1,6 @@
 """The functional requirements (req42 section 04) and the quality scenarios.
 
-Owns a requirement's notation, level and delivery status, the requirement hierarchy with the
+Owns a requirement's stereotype, level and delivery status, the requirement hierarchy with the
 story map (build_fr_hierarchy), a requirement's node and ancestors in it, the
 Mermaid trees of goals with epics and of one requirement with its building
 blocks, and the scenario rows of a quality requirement.
@@ -21,23 +21,23 @@ import wiki  # paths, pages, parse cache and loaders
 
 # --- functional requirements (req42 block 04) ----------------------------
 #
-# One content type `functional-requirement`; every page stores its `notation:`
-# (agile, use-case, ears, prose or a project's own) and one of that notation's
+# One content type `functional-requirement`; every page stores its `stereotype:`
+# (agile, use-case, ears, prose or a project's own) and one of that stereotype's
 # `level:` values (meta DR-038). The hierarchy edge is the `parent:` wikilink field,
-# a graph independent of notation and level. build_fr_hierarchy is the story
+# a graph independent of stereotype and level. build_fr_hierarchy is the story
 # map: a pure projection over the Agile epic/feature/story pages (plus the use
 # cases Agile features and stories refine) — the single source for the
 # /req42/functional-requirements page. Everything it cannot
-# place is listed under the other notations.
+# place is listed under the other stereotypes.
 
 
 def _fr_level(p: "wiki.Page") -> str:
     return str(p.meta.get("level") or "").strip().lower()
 
 
-def _fr_notation(p: "wiki.Page") -> str:
-    # No fallback: a page without `notation:` is unplaced, not silently Agile.
-    return str(p.meta.get("notation") or "").strip().lower()
+def _fr_stereotype(p: "wiki.Page") -> str:
+    # No fallback: a page without `stereotype:` is unplaced, not silently Agile.
+    return str(p.meta.get("stereotype") or "").strip().lower()
 
 
 AGILE_LEVELS = ("epic", "feature", "story")
@@ -72,7 +72,7 @@ def _fr_node(p: "wiki.Page") -> dict:
     return {
         "id": p.id, "title": p.title, "stem": p.stem,
         "priority": str(p.meta.get("priority") or "").strip(),
-        "level": _fr_level(p), "notation": _fr_notation(p),
+        "level": _fr_level(p), "stereotype": _fr_stereotype(p),
         "status": p.status,
     }
 
@@ -100,9 +100,9 @@ def fr_delivery(p: "wiki.Page") -> dict:
       value    `delivery:` as written, "" when the page has none. Absent means
                no delivery record, not "not implemented"
       known    whether the metamodel allows the value on this page: it is one
-               of the type's states, and the page's notation allows the state
+               of the type's states, and the page's stereotype allows the state
                and lists the page's level as implementable. A page without a
-               known notation is held to the type's states only
+               known stereotype is held to the type's states only
       checked  the day of `delivery-checked:`, "" without one or without a value
     """
     raw = p.meta.get("delivery")
@@ -110,7 +110,7 @@ def fr_delivery(p: "wiki.Page") -> dict:
     if not value:
         return {"value": "", "known": False, "checked": ""}
     vocab = project.common.delivery_vocab()
-    rules = vocab["notations"].get(_fr_notation(p)) or {}
+    rules = vocab["stereotypes"].get(_fr_stereotype(p)) or {}
     known = (value in vocab["states"]
              and (rules.get("states") is None or value in rules["states"])
              and (rules.get("levels") is None or _fr_level(p) in rules["levels"]))
@@ -129,19 +129,19 @@ def build_fr_hierarchy() -> dict:
                        what the page renders), plus priority/release/status.
       total_epics / total_features / total_stories — aggregate counters:
                        every feature and story the roots and the orphans show.
-      use_cases      — use cases (use-case notation, level sea or fish) that
+      use_cases      — use cases (use-case stereotype, level sea or fish) that
                        Agile features or stories name as `parent:` (meta DR-038
                        amendment), shaped like an epic row (features,
                        direct_stories, counts); a use case without such
-                       children stays under other_notations only.
+                       children stays under other_stereotypes only.
       orphans        — Agile feature/story pages no root shows: a feature
                        whose parent is not an epic or a refinable use case,
                        a story whose parent is none of epic, feature and
                        refinable use case (no parent, a dangling or retired
                        one, a cycle, a self-parent). An orphaned feature
                        carries its `stories`. Normally empty.
-      other_notations — every live FR the story map cannot place: other
-                       notations, and pages with a missing or unknown notation
+      other_stereotypes — every live FR the story map cannot place: other
+                       stereotypes, and pages with a missing or unknown stereotype
                        or level (still visible, never silently Agile).
     """
     # A deprecated item has been retired — split, superseded or withdrawn — so it
@@ -151,10 +151,10 @@ def build_fr_hierarchy() -> dict:
     all_pages = [p for p in wiki.load_type("functional-requirement")
                  if p.status != "deprecated"]
     pages = [p for p in all_pages
-             if _fr_notation(p) == "agile" and _fr_level(p) in AGILE_LEVELS]
+             if _fr_stereotype(p) == "agile" and _fr_level(p) in AGILE_LEVELS]
     by_stem = {p.stem: p for p in pages}
     uc_by_stem = {p.stem: p for p in all_pages
-                  if _fr_notation(p) == "use-case" and _fr_level(p) in UC_REFINABLE_LEVELS}
+                  if _fr_stereotype(p) == "use-case" and _fr_level(p) in UC_REFINABLE_LEVELS}
 
     parent_stem = _fr_first_parent
 
@@ -201,7 +201,7 @@ def build_fr_hierarchy() -> dict:
 
     # A use case at level sea or fish that Agile features or stories refine
     # (meta DR-038 amendment) is a root beside the epics; an epic never names a use
-    # case. Use cases without such children are listed under other_notations.
+    # case. Use cases without such children are listed under other_stereotypes.
     uc_rows = []
     for u in sorted(uc_by_stem.values(), key=_fr_sort_key):
         if not (kids(u.stem, "feature") or kids(u.stem, "story")):
@@ -239,7 +239,7 @@ def build_fr_hierarchy() -> dict:
         "total_features": total_features,
         "total_stories": total_stories,
         "orphans": orphans,
-        "other_notations": sorted((_fr_node(p) for p in all_pages if p.stem not in placed),
+        "other_stereotypes": sorted((_fr_node(p) for p in all_pages if p.stem not in placed),
                                   key=lambda r: r["id"]),
     }
 
@@ -258,7 +258,7 @@ def _mermaid_goal_epic_tree(goals: dict, hierarchy: dict,
     `links`, when given, receives every node that opens a page (QR-001)."""
     epics = hierarchy.get("epics") or []
     coverage = goals.get("coverage") or {}
-    has_uc = any(_fr_notation(p) == "use-case" for ps in coverage.values() for p in ps)
+    has_uc = any(_fr_stereotype(p) == "use-case" for ps in coverage.values() for p in ps)
     if not epics and not has_uc:
         return None
     epic_by_id = {e["id"]: e for e in epics}
@@ -300,7 +300,7 @@ def _mermaid_goal_epic_tree(goals: dict, hierarchy: dict,
         lines.append(f'  click {gid} "/goals#{o.id}"')
         drawn.append({"id": o.id, "title": o.title, "url": f"/goals#{o.id}"})
         for fr in coverage.get(o.id, []):
-            if _fr_notation(fr) == "use-case":
+            if _fr_stereotype(fr) == "use-case":
                 uc_edge(gid, fr)
                 continue
             e = epic_by_id.get(fr.id)
@@ -402,7 +402,7 @@ def _fr_hierarchy_node(hierarchy: dict, stem: str) -> tuple[dict | None, str | N
     Returns (node, level) with level ∈ {epic, feature, story}, or the use case's
     own level (sea, fish) for a use case that roots Agile children. An orphan
     is found too, with its stories if it is a feature. (None, None) if the
-    stem is not an FR in the hierarchy (another notation, or an unknown page)."""
+    stem is not an FR in the hierarchy (another stereotype, or an unknown page)."""
     use_cases = hierarchy.get("use_cases") or []
     for root, is_uc in [(e, False) for e in hierarchy["epics"]] + [(u, True) for u in use_cases]:
         if root["stem"] == stem:
@@ -427,7 +427,7 @@ def _fr_hierarchy_node(hierarchy: dict, stem: str) -> tuple[dict | None, str | N
 
 def _fr_ancestors(stem: str) -> list[dict]:
     """The parent chain for an FR (root first), walked over the first-parent
-    `parent:` edge across notations (a story may sit under a use case,
+    `parent:` edge across stereotypes (a story may sit under a use case,
     meta DR-038). Powers the FR-page breadcrumb. Cycle-guarded."""
     pages = {p.stem: p for p in wiki.load_type("functional-requirement")}
     out: list[dict] = []

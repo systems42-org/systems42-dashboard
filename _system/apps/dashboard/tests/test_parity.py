@@ -38,7 +38,7 @@ REPO = HERE.parents[2]
 FIXTURES_DIR = HERE / "tests" / "fixtures"
 
 # Fixture directories that hold helper data rather than a wiki.
-NON_WIKI_FIXTURES = {"notations"}
+NON_WIKI_FIXTURES: set[str] = set()
 
 # Routes not ported to Go yet, grouped by the phase in issue #80 that ports
 # them. Exact paths live in UNPORTED_EXACT; prefixes in UNPORTED_PREFIXES.
@@ -522,10 +522,10 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
         encoding="utf-8")
     # A block without a title that a type names, a block without an ID and a
     # block entry that is plain text (issue #205).
-    fw_req42 = moved / "_system" / "metamodel" / "frameworks" / "fw-req42.md"
+    fw_req42 = moved / "_system" / "metamodel" / "frameworks" / "framework.req42.md"
     text = fw_req42.read_text(encoding="utf-8")
     m = re.search(r"^  - \{id: R3,.*\}\n", text, re.MULTILINE)
-    assert m, "fw-req42.md declares no block R3"
+    assert m, "framework.req42.md declares no block R3"
     fw_req42.write_text(text.replace(
         m.group(0),
         "  - {id: R3, types: [activity-model], scope: in}\n"
@@ -549,13 +549,13 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     shutil.copytree(REPO / "_system" / "anchors", renumbered / "_system" / "anchors")
     (renumbered / "_system" / "wiki.yaml").write_text('system_name: "Renumbered"\n', encoding="utf-8")
     for fw_name, blocks in (
-        ("fw-req42.md",
+        ("framework.req42.md",
          '  - {id: R1, number: "01", title: "Vision & Goals", types: [goal], scope: in}\n'
          '  - {id: R2, number: "04", title: "Functional Requirements", types: [functional-requirement], scope: in}\n'
          '  - {id: R3, number: "05", title: "Supporting Models", types: [activity-model], scope: in}\n'
          '  - {id: R4, number: "09", title: "Resources & Team(s)", types: [], scope: out}\n'
          '  - {id: R5, number: "11", title: "Roadmap", types: [], scope: out}\n'),
-        ("fw-commons.md",
+        ("framework.commons.md",
          '  - {id: C1, number: "03", title: "Scope & Context", types: [context, external-interface], scope: in}\n'
          '  - {id: C2, number: "06", title: "Quality Requirements", types: [quality-requirement], scope: in}\n'
          '  - {id: C3, number: "07", title: "Constraints", types: [constraint], scope: in}\n'
@@ -588,30 +588,30 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     shutil.copytree(REPO / "_system" / "metamodel", mm)
     shutil.copytree(REPO / "_system" / "anchors", diagrams / "_system" / "anchors")
     (diagrams / "_system" / "wiki.yaml").write_text('system_name: "Diagrams"\n', encoding="utf-8")
-    (mm / "types" / "type-activity-model.md").unlink(missing_ok=True)
-    (mm / "relations" / "rel-actors.md").unlink(missing_ok=True)
-    (mm / "types" / "type-diagram.md").write_text(
+    (mm / "types" / "type.activity-model.md").unlink(missing_ok=True)
+    (mm / "relations" / "relation.actors.md").unlink(missing_ok=True)
+    (mm / "types" / "type.diagram.md").write_text(
         "---\ntype: metamodel\nconstruct: type\nname: diagram\nprefix: DIA\nold_prefixes: [ACT]\n"
         "folder: wiki/diagrams\nlabel: Diagram\nblock: R3\nlifecycle: content\nfields:\n"
         "  - {name: diagram-type, kind: enum, values: [activity, state, sequence, class, component, flowchart, mindmap, other]}\n"
         "  - {name: syntax, kind: enum, values: [plantuml, mermaid]}\n"
         "  - {name: shows, kind: link-list, relation: shows}\n---\n\n# Type: diagram\n", encoding="utf-8")
-    (mm / "relations" / "rel-shows.md").write_text(
+    (mm / "relations" / "relation.shows.md").write_text(
         "---\ntype: metamodel\nconstruct: relation\nname: shows\nfield: shows\ndirection: directed\n"
         "edges:\n  - {from: diagram, to: functional-requirement, cardinality: \"0..*\"}\n---\n", encoding="utf-8")
-    (mm / "relations" / "rel-realizes.md").write_text(
+    (mm / "relations" / "relation.realizes.md").write_text(
         "---\ntype: metamodel\nconstruct: relation\nname: realizes\nfield: realizes\ndirection: directed\n"
         "edges:\n  - {from: runtime-scenario, to: functional-requirement, cardinality: \"0..*\"}\n---\n",
         encoding="utf-8")
-    fw = mm / "frameworks" / "fw-req42.md"
+    fw = mm / "frameworks" / "framework.req42.md"
     text = fw.read_text(encoding="utf-8")
     new = re.sub(r"^  - \{id: R3,.*\n", '  - {id: R3, number: "05", title: "Supporting Models", '
                  'types: [diagram], projections: [entity-diagram], scope: in}\n', text, count=1, flags=re.MULTILINE)
-    assert new != text, "fw-req42.md: no R3 block replaced"
+    assert new != text, "framework.req42.md: no R3 block replaced"
     fw.write_text(new, encoding="utf-8")
     for folder, stem, front, body in (
         ("functional-requirements", "FR-001-order", "id: FR-001\ntype: functional-requirement\ntitle: Order\n"
-         "status: draft\nnotation: agile\nlevel: story\n", "# Order\n"),
+         "status: draft\nstereotype: agile\nlevel: story\n", "# Order\n"),
         ("diagrams", "ACT-001-capture", 'id: ACT-001\ntype: diagram\ntitle: Capture\nstatus: draft\n'
          'diagram-type: activity\nsyntax: plantuml\nshows: ["[[FR-001-order]]"]\n',
          "# Capture\n\nHow input gets in.\n\n```plantuml\n@startuml\n|Human|\nstart\n:Provide input;\n|AI|\n"
@@ -636,7 +636,7 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
 
     # Requirements with delivery values (issue #91, FR-048): every state, values
     # the metamodel does not allow, the forms of a check timestamp, and a
-    # project notation that rules on delivery itself.
+    # project stereotype that rules on delivery itself.
     delivery = tmp / "delivery"
     fr = delivery / "wiki" / "functional-requirements"
     fr.mkdir(parents=True)
@@ -644,38 +644,42 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
     shutil.copytree(REPO / "_system" / "metamodel", delivery / "_system" / "metamodel")
     shutil.copytree(REPO / "_system" / "anchors", delivery / "_system" / "anchors")
     (delivery / "_system" / "wiki.yaml").write_text('system_name: "Tracking"\n', encoding="utf-8")
-    (delivery / "_system" / "notations").mkdir()
-    (delivery / "_system" / "notations" / "shall.md").write_text(
-        "---\ntype: metamodel\nconstruct: notation\nname: Shall\ntitle: Shall\nextends: functional-requirement\n"
+    (delivery / "custom" / "stereotypes").mkdir(parents=True)
+    (delivery / "custom" / "stereotypes" / "stereotype.functional-requirement.shall.md").write_text(
+        "---\ntype: metamodel\nconstruct: stereotype\nname: Shall\ntitle: Shall\nextends: functional-requirement\n"
         "levels: [rule, group]\nimplementable_levels: [rule]\ndelivery_states: [implemented]\n---\n\n# {{title}}\n",
         encoding="utf-8")
-    story = "status: draft\nnotation: agile\nlevel: story\n"
+    (delivery / "custom" / "templates" / "en").mkdir(parents=True)
+    (delivery / "custom" / "templates" / "en" / "template.functional-requirement.Shall.md").write_text(
+        "# {{title}}\n\n<!-- levels: rule, group -->\n## Rule\n\n<!-- levels: group -->\n**Scope.** {…}\n",
+        encoding="utf-8")
+    story = "status: draft\nstereotype: agile\nlevel: story\n"
     hostile = "'\"><script>alert(1)</script>'"
     for i, (name, frontmatter) in enumerate([
-        ("implemented", "status: accepted\nnotation: agile\nlevel: story\n"
+        ("implemented", "status: accepted\nstereotype: agile\nlevel: story\n"
                         "delivery: implemented\ndelivery-checked: 2026-11-20T00:30:00+01:00"),
         ("outdated", story + "delivery: outdated\ndelivery-checked: 2026-10-01"),
         ("removed", story + "delivery: removed\ndelivery-checked: '2026-09-02T08:00:00Z'"),
         ("no-record", story),
         ("blank", story + "delivery:\ndelivery-checked:"),
         ("unknown-state", story + "delivery: done\ndelivery-checked: soon"),
-        ("epic", "status: draft\nnotation: agile\nlevel: epic\ndelivery: implemented"),
+        ("epic", "status: draft\nstereotype: agile\nlevel: epic\ndelivery: implemented"),
         ("partial-story", story + "delivery: partial"),
         ("hostile", story + f"delivery: {hostile}\ndelivery-checked: {hostile}"),
         ("checked-only", story + "delivery-checked: 2026-11-20"),
         ("list-value", story + "delivery: [implemented, outdated]\ndelivery-checked: [2026-11-20]"),
-        ("use-case", "status: draft\nnotation: use-case\nlevel: sea\ndelivery: partial\n"
+        ("use-case", "status: draft\nstereotype: use-case\nlevel: sea\ndelivery: partial\n"
                      "delivery-checked: 2026-11-19 23:30:00 -05:00"),
-        ("kite", "status: draft\nnotation: use-case\nlevel: kite\ndelivery: implemented"),
-        ("no-notation", "status: draft\ndelivery: partial\ndelivery-checked: 2026-11-20t10:00:00.5Z"),
+        ("kite", "status: draft\nstereotype: use-case\nlevel: kite\ndelivery: implemented"),
+        ("no-stereotype", "status: draft\ndelivery: partial\ndelivery-checked: 2026-11-20t10:00:00.5Z"),
         ("utc", story + "delivery: implemented\ndelivery-checked: 2026-11-20T23:59:59Z"),
         ("no-zone", story + "delivery: implemented\ndelivery-checked: 2026-11-20T10:00:00"),
         ("impossible-date", story + "delivery: implemented\ndelivery-checked: 2026-13-01T10:00:00Z"),
         ("upper-case", story + "delivery: Implemented"),
         ("number", story + "delivery: 3\ndelivery-checked: 20261120"),
-        ("shall-rule", "status: draft\nnotation: shall\nlevel: rule\ndelivery: implemented"),
-        ("shall-outdated", "status: draft\nnotation: shall\nlevel: rule\ndelivery: outdated"),
-        ("shall-group", "status: draft\nnotation: shall\nlevel: group\ndelivery: implemented"),
+        ("shall-rule", "status: draft\nstereotype: shall\nlevel: rule\ndelivery: implemented"),
+        ("shall-outdated", "status: draft\nstereotype: shall\nlevel: rule\ndelivery: outdated"),
+        ("shall-group", "status: draft\nstereotype: shall\nlevel: group\ndelivery: implemented"),
     ], start=1):
         (fr / f"FR-{i:03d}-{name}.md").write_text(
             f"---\nid: FR-{i:03d}\ntype: functional-requirement\ntitle: {name}\n{frontmatter}\n---\n\n# {name}\n\nText.\n",
@@ -806,7 +810,7 @@ def _compare_session_body(label: str, route: str, body: str,
 def _start_python(port: int, env_overrides: dict[str, str]) -> subprocess.Popen:
     env = {k: v for k, v in os.environ.items() if k not in (
         "REPO_DIR", "WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR",
-        "DOCS_DIR", "METAMODEL_DIR", "NOTATIONS_DIR", "ANCHORS_DIR",
+        "DOCS_DIR", "METAMODEL_DIR", "STEREOTYPES_DIR", "ANCHORS_DIR",
     )}
     env.update(env_overrides)
     env.update({
@@ -836,7 +840,7 @@ def _start_python(port: int, env_overrides: dict[str, str]) -> subprocess.Popen:
 def _start_go(binary: Path, port: int, env_overrides: dict[str, str]) -> subprocess.Popen:
     env = {k: v for k, v in os.environ.items() if k not in (
         "REPO_DIR", "WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR",
-        "DOCS_DIR", "METAMODEL_DIR", "NOTATIONS_DIR", "ANCHORS_DIR",
+        "DOCS_DIR", "METAMODEL_DIR", "STEREOTYPES_DIR", "ANCHORS_DIR",
     )}
     env.update(env_overrides)
     env.update({

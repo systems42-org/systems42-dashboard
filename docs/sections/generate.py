@@ -76,7 +76,7 @@ com = [
 
 def check_against_frameworks():
     known = {}
-    for fw in sorted((ROOT / '_system/metamodel/frameworks').glob('fw-*.md')):
+    for fw in sorted((ROOT / '_system/metamodel/frameworks').glob('framework.*.md')):
         for m in re.finditer(r'\{id: (\w+),.*?title: "([^"]+)"', fw.read_text()):
             known[m.group(1)] = m.group(2)
     problems = []

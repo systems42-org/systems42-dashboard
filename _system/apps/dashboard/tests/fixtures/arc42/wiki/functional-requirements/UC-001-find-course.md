@@ -8,7 +8,7 @@ updated: 2026-10-19
 sources: []
 related: []
 tags: [functional-requirement]
-notation: use-case
+stereotype: use-case
 level: kite
 primary-actor: "[[STK-001-business-analysts]]"
 scope-building-block: "[[BB-001-booking]]"

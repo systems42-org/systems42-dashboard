@@ -8,7 +8,7 @@ updated: 2026-11-19
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-008-workshop-participants-and-facilitators]]", "[[GOAL-006-source-and-status-on-every-statement]]", "[[FR-047-see-the-requirements-as-a-story-map]]"]
 tags: [functional-requirement, story-map]
-notation: agile
+stereotype: agile
 level: story
 parent: ["[[FR-047-see-the-requirements-as-a-story-map]]"]
 priority: Could

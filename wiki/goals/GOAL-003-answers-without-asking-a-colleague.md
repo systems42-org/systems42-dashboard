@@ -16,7 +16,6 @@ baseline:
 target: 8 of 10
 horizon:
 short_title: No colleague needed
-tile_claim:
 ---
 
 # Answers without asking a colleague

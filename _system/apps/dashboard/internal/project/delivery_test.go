@@ -17,24 +17,24 @@ func TestDeliveryVocabDefaults(t *testing.T) {
 	if !reflect.DeepEqual(vocab.States, []string{"partial", "implemented", "outdated", "removed"}) {
 		t.Errorf("states = %v", vocab.States)
 	}
-	story := map[string]any{"notation": "agile", "level": "story", "delivery": "implemented"}
+	story := map[string]any{"stereotype": "agile", "level": "story", "delivery": "implemented"}
 	if d := FRDelivery(frPage(story), vocab); d["known"] != true || d["value"] != "implemented" {
 		t.Errorf("story: %v", d)
 	}
 	for name, meta := range map[string]map[string]any{
-		"epic":          {"notation": "agile", "level": "epic", "delivery": "implemented"},
-		"partial story": {"notation": "agile", "level": "story", "delivery": "partial"},
-		"kite use case": {"notation": "use-case", "level": "kite", "delivery": "implemented"},
-		"unknown state": {"notation": "agile", "level": "story", "delivery": "done"},
+		"epic":          {"stereotype": "agile", "level": "epic", "delivery": "implemented"},
+		"partial story": {"stereotype": "agile", "level": "story", "delivery": "partial"},
+		"kite use case": {"stereotype": "use-case", "level": "kite", "delivery": "implemented"},
+		"unknown state": {"stereotype": "agile", "level": "story", "delivery": "done"},
 	} {
 		if d := FRDelivery(frPage(meta), vocab); d["known"] != false {
 			t.Errorf("%s: %v", name, d)
 		}
 	}
-	// a project's own notation that declares neither key has no rule of its own
-	own := map[string]any{"notation": "own", "level": "anything", "delivery": "partial"}
+	// a project's own stereotype that declares neither key has no rule of its own
+	own := map[string]any{"stereotype": "own", "level": "anything", "delivery": "partial"}
 	if d := FRDelivery(frPage(own), vocab); d["known"] != true {
-		t.Errorf("own notation: %v", d)
+		t.Errorf("own stereotype: %v", d)
 	}
 }
 
@@ -52,11 +52,11 @@ func TestDeliveryVocabFromMetamodel(t *testing.T) {
 		{"story", "verified", true},
 		{"epic", "implemented", true},
 		{"story", "outdated", false}, // no state of the type any more
-		{"story", "done", false},     // the notation alone does not make a state
+		{"story", "done", false},     // the stereotype alone does not make a state
 		{"feature", "verified", false},
 	}
 	for _, c := range cases {
-		d := FRDelivery(frPage(map[string]any{"notation": "agile", "level": c.level, "delivery": c.value}), vocab)
+		d := FRDelivery(frPage(map[string]any{"stereotype": "agile", "level": c.level, "delivery": c.value}), vocab)
 		if d["known"] != c.known {
 			t.Errorf("%s %s: known = %v, want %v", c.level, c.value, d["known"], c.known)
 		}

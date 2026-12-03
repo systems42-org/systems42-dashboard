@@ -53,7 +53,7 @@ _page("goals", "GOAL-002-fewer-calls", ["id: GOAL-002", "type: goal", "title: Fe
       'parent: ["[[GOAL-001-self-service]]"]', "metric: help desk calls"])
 _page("functional-requirements", "FR-001-reset", ["id: FR-001", "type: functional-requirement",
       "title: Reset on your own", "status: draft", "tags: [functional-requirement]", "related: []",
-      "notation: agile", "level: epic", "parent: []", "priority: Must",
+      "stereotype: agile", "level: epic", "parent: []", "priority: Must",
       'goal: ["[[GOAL-002-fewer-calls]]"]'])
 _page("external-interfaces", "EIF-002-directory", ["id: EIF-002", "type: external-interface",
       "title: Directory", "status: draft", "tags: [external-interface]", "related: []",

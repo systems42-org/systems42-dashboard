@@ -15,7 +15,7 @@ import (
 
 // SearchFields lists the frontmatter fields indexed as plain words (FR-006).
 var SearchFields = []string{
-	"tags", "status", "stereotype", "notation", "level", "priority", "kind", "state",
+	"tags", "status", "stereotype", "level", "priority", "kind", "state",
 	"category", "dimensions",
 }
 

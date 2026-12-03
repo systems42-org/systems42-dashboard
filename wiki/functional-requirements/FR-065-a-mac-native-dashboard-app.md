@@ -8,7 +8,7 @@ updated: 2026-12-01
 sources: ["[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
 related: ["[[FR-055-an-installable-dashboard-app]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]", "[[BB-007-mac-native-dashboard-app]]", "[[FR-043-the-dashboard-checks-the-metamodel-version]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[FR-046-shared-session-in-a-workshop]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[QR-003-works-in-every-current-browser]]"]
 tags: ["functional-requirement", "product"]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-029-the-dashboard-as-a-product]]"]
 priority: Should

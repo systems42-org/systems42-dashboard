@@ -432,7 +432,7 @@ def data_model_view():
 
 @bp.route("/req42/functional-requirements")
 def functional_requirements_view():
-    """req42 block 04 — Functional Requirements across notation-specific levels
+    """req42 block 04 — Functional Requirements across stereotype-specific levels
     (meta DR-038): the Agile story map (epics, and the use cases Agile features and
     stories refine), then every requirement the story map cannot place.
     A dedicated rich view for the `functional-requirements` slug (the other /req42/<slug> blocks
@@ -444,12 +444,12 @@ def functional_requirements_view():
     diagram = project.requirements._mermaid_goal_epic_tree(goals, hierarchy, diagram_links)
     block = catalog.SECTION_BY_SLUG.get("functional-requirements") or abort(404)
     # the flat list under the hierarchy (FR-021): every requirement of every
-    # notation once, sortable by priority, release and order
+    # stereotype once, sortable by priority, release and order
     rows = []
     for p in sorted(wiki.load_type("functional-requirement"), key=lambda q: q.id):
         rows.append({"id": p.id, "title": p.title,
                      "url": f"/functional-requirements/{p.stem}",
-                     "notation": project.requirements._fr_notation(p), "level": project.requirements._fr_level(p),
+                     "stereotype": project.requirements._fr_stereotype(p), "level": project.requirements._fr_level(p),
                      "priority": str(p.meta.get("priority") or "").strip(),
                      "release": str(p.meta.get("release") or "").strip(),
                      "order": str(p.meta.get("order") if p.meta.get("order") is not None else "").strip(),
@@ -464,7 +464,7 @@ def functional_requirements_view():
 
 @bp.route("/functional-requirements/<stem>")
 def fr_view(stem):
-    """Rich detail page for a functional requirement of any notation and level
+    """Rich detail page for a functional requirement of any stereotype and level
     (meta DR-038), mirroring the wiki/functional-requirements/ folder.
     Shows the FR's full text plus — for non-leaf FRs — its own Feature→Story
     breakdown (mermaid + cards); for a use case, the Agile features and
@@ -485,7 +485,7 @@ def fr_view(stem):
     node, kind = project.requirements._fr_hierarchy_node(hierarchy, stem)
     fr = {
         "id": page.id, "title": page.title, "stem": stem,
-        "notation": project.requirements._fr_notation(page),
+        "stereotype": project.requirements._fr_stereotype(page),
         "level": kind or project.requirements._fr_level(page),
         "priority": str(page.meta.get("priority") or "").strip(),
         "release": str(page.meta.get("release") or "").strip(),
@@ -500,7 +500,7 @@ def fr_view(stem):
         fr["n_stories"] = len(fr["stories"])
 
     diagram_links: list[dict] = []
-    # a requirement outside the hierarchy (another notation) still shows its blocks
+    # a requirement outside the hierarchy (another stereotype) still shows its blocks
     diagram = project.requirements._mermaid_fr_subtree(node or {"id": page.id, "title": page.title},
                                   project.requirements.fr_building_blocks(stem), diagram_links)
     trace = project.architecture.build_trace(stem, fr_folder)

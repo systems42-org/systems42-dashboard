@@ -45,31 +45,31 @@ HOSTILE = '<script>alert(1)</script>'
 HOSTILE_ATTR = '"><img src=x onerror=alert(2)>'
 
 _page("functional-requirements", "FR-001-agile",
-      "id: FR-001\ntitle: Agile story\nstatus: draft\nnotation: agile\nlevel: story\n"
+      "id: FR-001\ntitle: Agile story\nstatus: draft\nstereotype: agile\nlevel: story\n"
       "created: 2026-03-04\nupdated: 2026-05-06\ntags: [zebra-tag, second-tag]")
 _page("functional-requirements", "UC-001-use-case",
-      "id: UC-001\ntitle: A use case\nstatus: draft\nnotation: use-case\nlevel: user-goal\n"
+      "id: UC-001\ntitle: A use case\nstatus: draft\nstereotype: use-case\nlevel: user-goal\n"
       "created: 2026-07-08\nupdated: 2026-09-10\ntags: [uc-tag]")
 _page("functional-requirements", "FR-002-bare",
-      "id: FR-002\ntitle: Bare\nstatus: draft\nnotation: agile\nlevel: story")
+      "id: FR-002\ntitle: Bare\nstatus: draft\nstereotype: agile\nlevel: story")
 _page("functional-requirements", "FR-003-blank",
-      "id: FR-003\ntitle: Blank\nstatus: draft\nnotation: agile\nlevel: story\ncreated:\nupdated:\ntags:")
+      "id: FR-003\ntitle: Blank\nstatus: draft\nstereotype: agile\nlevel: story\ncreated:\nupdated:\ntags:")
 _page("functional-requirements", "FR-004-hostile",
-      "id: FR-004\ntitle: Hostile\nstatus: draft\nnotation: agile\nlevel: story\n"
+      "id: FR-004\ntitle: Hostile\nstatus: draft\nstereotype: agile\nlevel: story\n"
       f"created: 2026-01-02\ntags:\n  - '{HOSTILE}'\n  - '{HOSTILE_ATTR}'")
 # one tag written as a scalar, an impossible date (arrives as written, PR 186)
 _page("functional-requirements", "FR-005-odd",
-      "id: FR-005\ntitle: Odd\nstatus: draft\nnotation: agile\nlevel: story\n"
+      "id: FR-005\ntitle: Odd\nstatus: draft\nstereotype: agile\nlevel: story\n"
       "created: 2026-13-01\ntags: lonely")
 # only an updated date
 _page("functional-requirements", "FR-006-updated-only",
-      "id: FR-006\ntitle: Updated only\nstatus: draft\nnotation: agile\nlevel: story\nupdated: 2026-11-12")
+      "id: FR-006\ntitle: Updated only\nstatus: draft\nstereotype: agile\nlevel: story\nupdated: 2026-11-12")
 # the same values on a generic page, to compare the markup
 _page("constraints", "CON-001-generic",
       "id: CON-001\ntitle: Generic\nstatus: draft\n"
       f"created: 2026-03-04\nupdated: 2026-05-06\ntags:\n  - zebra-tag\n  - '{HOSTILE}'\n  - '{HOSTILE_ATTR}'")
 _page("functional-requirements", "FR-007-like-generic",
-      "id: FR-007\ntitle: Like generic\nstatus: draft\nnotation: agile\nlevel: story\n"
+      "id: FR-007\ntitle: Like generic\nstatus: draft\nstereotype: agile\nlevel: story\n"
       f"created: 2026-03-04\nupdated: 2026-05-06\ntags:\n  - zebra-tag\n  - '{HOSTILE}'\n  - '{HOSTILE_ATTR}'")
 _page("constraints", "CON-002-bare", "id: CON-002\ntitle: Bare\nstatus: draft")
 
@@ -79,7 +79,7 @@ os.environ["WIKI_CONFIG"] = str(_config)
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
 os.environ["DOCS_DIR"] = str(_repo / "docs")
 os.environ["METAMODEL_DIR"] = str(_repo / "_system" / "metamodel")
-for _name in ("NOTATIONS_DIR", "ANCHORS_DIR"):
+for _name in ("STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_name, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"

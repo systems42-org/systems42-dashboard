@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import zlib
 from pathlib import Path
 
@@ -97,9 +98,42 @@ def wiki_config() -> dict:
         "about_href": "/about" if about else "",
         "about_label": str(data.get("about_label") or "").strip()
                        or f"About {name or DEFAULT_SYSTEM_NAME}",
-        # the notation new functional requirements get (meta FR-004, meta DR-038); agile when unset
-        "default_notation": str(data.get("default_notation") or "").strip().lower() or "agile",
+        # the stereotype new pages of a type get (meta FR-004, DR-044 point 11), per
+        # type; a type missing here falls back to its page's `default-stereotype`
+        "default_stereotypes": _default_stereotypes(data.get("default_stereotypes")),
+        # the language of the templates (meta DR-044 point 4); en when unset
+        "language": _language(data.get("language")),
     }
+
+
+_LANGUAGE_RE = re.compile(r"^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$")
+
+
+def _language(value) -> str:
+    """`language:` as a code such as `de` or `pt-br`: it names a folder under
+    `_system/templates/`, so anything else falls back to `en`, with a warning."""
+    text = str(value or "").strip().lower()
+    if not text:
+        return "en"
+    if not _LANGUAGE_RE.match(text):
+        _config_warning(f"language: {value!r} is no language code such as de, using en")
+        return "en"
+    return text
+
+
+def _default_stereotypes(value) -> dict[str, str]:
+    """`default_stereotypes:` as {type: stereotype}, lower case. Anything but
+    a mapping of names to names is left out, with a warning."""
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        _config_warning(f"default_stereotypes: {value!r}: must map a type to a stereotype, ignoring it")
+        return {}
+    out = {}
+    for k, v in value.items():
+        if isinstance(v, str) and v.strip():
+            out[str(k).strip().lower()] = v.strip().lower()
+    return out
 
 
 # Project documentation (`docs/`), mounted read-only. Only `/about` reads it:

@@ -7,7 +7,7 @@ Produce a view over the wiki for a specific audience or question. Reports are
 
 - **Open issues** — current `ISS-NNN` by severity/status, read from `wiki/issues/`.
   Generated on demand; no standing file.
-- **Requirements coverage** — Agile epics → features → stories → acceptance criteria, plus other FR notations;
+- **Requirements coverage** — Agile epics → features → stories → acceptance criteria, plus the other FR stereotypes;
   highlight gaps.
 - **Stakeholder matrix** — influence × interest grid, with linked goals/concerns.
 - **Quality scenarios** — all `QR-NNN` as a table of their Q42 dimensions and scenarios; flag untestable ones.

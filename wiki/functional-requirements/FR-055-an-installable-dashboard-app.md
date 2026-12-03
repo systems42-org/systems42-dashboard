@@ -8,7 +8,7 @@ updated: 2026-12-01
 sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
 related: ["[[FR-054-a-start-without-a-container-engine]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]", "[[FR-043-the-dashboard-checks-the-metamodel-version]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]", "[[FR-065-a-mac-native-dashboard-app]]"]
 tags: ["functional-requirement", "product"]
-notation: agile
+stereotype: agile
 level: feature
 parent: ["[[FR-029-the-dashboard-as-a-product]]"]
 priority: Should

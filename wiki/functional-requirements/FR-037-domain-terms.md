@@ -8,7 +8,7 @@ updated: 2026-12-01
 sources: ["[[SRC-025-domain-terms-and-their-two-views]]", "[[SRC-026-grilling-session-on-domain-terms]]"]
 related: ["[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[FR-003-related-words-from-aliases-and-glossary]]", "[[FR-017-browse-by-area-and-section]]", "[[STK-001-readers]]"]
 tags: ["functional-requirement", "domain-terms"]
-notation: agile
+stereotype: agile
 level: epic
 parent: []
 priority: Must

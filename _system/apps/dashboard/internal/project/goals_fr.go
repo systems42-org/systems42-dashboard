@@ -35,9 +35,9 @@ type GoalsData struct {
 	UCs        []*wiki.Page
 }
 
-// FRNotation returns lower-cased frontmatter notation: without any fallback.
-func FRNotation(p *wiki.Page) string {
-	return strings.ToLower(strings.TrimSpace(p.MetaString("notation")))
+// FRStereotype returns lower-cased frontmatter stereotype: without any fallback.
+func FRStereotype(p *wiki.Page) string {
+	return strings.ToLower(strings.TrimSpace(p.MetaString("stereotype")))
 }
 
 // FRLevel returns lower-cased frontmatter level:.
@@ -114,7 +114,7 @@ func LoadGoals(goals, frs []*wiki.Page, byStem map[string]*wiki.Page) *GoalsData
 	var ucs, nonUCs []*wiki.Page
 	ucByStem := map[string]*wiki.Page{}
 	for _, p := range allFRs {
-		if FRNotation(p) == "use-case" {
+		if FRStereotype(p) == "use-case" {
 			ucs = append(ucs, p)
 			if ucRefinableLevels[FRLevel(p)] {
 				ucByStem[p.Stem] = p
@@ -137,7 +137,7 @@ func LoadGoals(goals, frs []*wiki.Page, byStem map[string]*wiki.Page) *GoalsData
 	var enablers, untraced []*wiki.Page
 	for _, fr := range nonUCs {
 		gids := served(fr)
-		if len(gids) == 0 && FRNotation(fr) == "agile" && (FRLevel(fr) == "feature" || FRLevel(fr) == "story") {
+		if len(gids) == 0 && FRStereotype(fr) == "agile" && (FRLevel(fr) == "feature" || FRLevel(fr) == "story") {
 			if first := frFirstParent(fr, byStem); first != "" {
 				if uc, ok := ucByStem[first]; ok {
 					gids = served(uc)
@@ -146,7 +146,7 @@ func LoadGoals(goals, frs []*wiki.Page, byStem map[string]*wiki.Page) *GoalsData
 		}
 		if len(gids) == 0 && inEnablerLane(fr) {
 			enablers = append(enablers, fr)
-		} else if FRNotation(fr) == "agile" && (FRLevel(fr) == "epic" || FRLevel(fr) == "feature") && len(gids) == 0 && !inEnablerLane(fr) {
+		} else if FRStereotype(fr) == "agile" && (FRLevel(fr) == "epic" || FRLevel(fr) == "feature") && len(gids) == 0 && !inEnablerLane(fr) {
 			untraced = append(untraced, fr)
 		}
 		for _, gid := range gids {
@@ -230,7 +230,7 @@ func GoalMatrix(data *GoalsData) ([]map[string]any, []map[string]any) {
 	}
 	var epics []*wiki.Page
 	for _, fr := range data.FRs {
-		if FRNotation(fr) == "agile" && FRLevel(fr) == "epic" {
+		if FRStereotype(fr) == "agile" && FRLevel(fr) == "epic" {
 			epics = append(epics, fr)
 		}
 	}
@@ -279,7 +279,7 @@ func GoalMatrix(data *GoalsData) ([]map[string]any, []map[string]any) {
 			for _, kl := range [][2]string{{"feature", "features"}, {"story", "stories"}} {
 				var links []map[string]any
 				for _, p := range serving {
-					if FRNotation(p) == "agile" && FRLevel(p) == kl[0] {
+					if FRStereotype(p) == "agile" && FRLevel(p) == kl[0] {
 						links = append(links, map[string]any{
 							"id":  p.ID(),
 							"url": wiki.PageURL(p.Folder, p.Stem),
@@ -292,7 +292,7 @@ func GoalMatrix(data *GoalsData) ([]map[string]any, []map[string]any) {
 			}
 			var others []map[string]any
 			for _, p := range serving {
-				n := FRNotation(p)
+				n := FRStereotype(p)
 				if n != "agile" && n != "use-case" {
 					others = append(others, map[string]any{
 						"id":  p.ID(),
@@ -368,13 +368,13 @@ func MermaidGoalTree(systemName string, vision *wiki.Page, objectives []*wiki.Pa
 
 func frNode(p *wiki.Page) map[string]any {
 	return map[string]any{
-		"id":       p.ID(),
-		"title":    p.Title(),
-		"stem":     p.Stem,
-		"priority": strings.TrimSpace(p.MetaString("priority")),
-		"level":    FRLevel(p),
-		"notation": FRNotation(p),
-		"status":   p.Status(),
+		"id":         p.ID(),
+		"title":      p.Title(),
+		"stem":       p.Stem,
+		"priority":   strings.TrimSpace(p.MetaString("priority")),
+		"level":      FRLevel(p),
+		"stereotype": FRStereotype(p),
+		"status":     p.Status(),
 	}
 }
 
@@ -391,7 +391,7 @@ func BuildFRHierarchy(frs []*wiki.Page, index map[string]*wiki.Page) map[string]
 	byStem := map[string]*wiki.Page{}
 	ucByStem := map[string]*wiki.Page{}
 	for _, p := range allPages {
-		not, lvl := FRNotation(p), FRLevel(p)
+		not, lvl := FRStereotype(p), FRLevel(p)
 		if not == "agile" && agileLevels[lvl] {
 			pages = append(pages, p)
 			byStem[p.Stem] = p
@@ -518,24 +518,24 @@ func BuildFRHierarchy(frs []*wiki.Page, index map[string]*wiki.Page) map[string]
 		}
 	}
 
-	otherNotations := make([]map[string]any, 0)
+	otherStereotypes := make([]map[string]any, 0)
 	for _, p := range allPages {
 		if !placed[p.Stem] {
-			otherNotations = append(otherNotations, frNode(p))
+			otherStereotypes = append(otherStereotypes, frNode(p))
 		}
 	}
-	sort.SliceStable(otherNotations, func(i, j int) bool {
-		return otherNotations[i]["id"].(string) < otherNotations[j]["id"].(string)
+	sort.SliceStable(otherStereotypes, func(i, j int) bool {
+		return otherStereotypes[i]["id"].(string) < otherStereotypes[j]["id"].(string)
 	})
 
 	return map[string]any{
-		"epics":           epicRows,
-		"use_cases":       ucRows,
-		"total_epics":     len(epics),
-		"total_features":  totalFeatures,
-		"total_stories":   totalStories,
-		"orphans":         orphans,
-		"other_notations": otherNotations,
+		"epics":             epicRows,
+		"use_cases":         ucRows,
+		"total_epics":       len(epics),
+		"total_features":    totalFeatures,
+		"total_stories":     totalStories,
+		"orphans":           orphans,
+		"other_stereotypes": otherStereotypes,
 	}
 }
 
@@ -636,7 +636,7 @@ func MermaidGoalEpicTree(goals *GoalsData, hierarchy map[string]any) (string, []
 	hasUC := false
 	for _, ps := range goals.Coverage {
 		for _, p := range ps {
-			if FRNotation(p) == "use-case" {
+			if FRStereotype(p) == "use-case" {
 				hasUC = true
 				break
 			}
@@ -705,7 +705,7 @@ func MermaidGoalEpicTree(goals *GoalsData, hierarchy map[string]any) (string, []
 			"url":   "/goals#" + o.ID(),
 		})
 		for _, fr := range goals.Coverage[o.ID()] {
-			if FRNotation(fr) == "use-case" {
+			if FRStereotype(fr) == "use-case" {
 				ucEdge(gid, fr)
 				continue
 			}

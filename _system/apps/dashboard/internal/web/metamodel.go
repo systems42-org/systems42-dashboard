@@ -52,6 +52,19 @@ func mmDRLink(ref, label string, decisionStems map[string]bool) string {
 	return text
 }
 
+var mmFileNameRE = regexp.MustCompile(`^(?:type|relation|framework|projection|rule|stereotype)\.(?:[^.]+\.)*([^.]+)$`)
+
+// mmLinkText is the text of a metamodel wikilink without an alias: the
+// construct's name for a file name such as relation.parent or
+// stereotype.goal.vision (meta DR-044 point 15), else the target as written.
+// Matches help.py's _mm_link_text.
+func mmLinkText(base string) string {
+	if m := mmFileNameRE.FindStringSubmatch(base); m != nil {
+		return m[1]
+	}
+	return base
+}
+
 func mmWikilinks(text string, mmAnchors map[string]string, methodAnchorIdx map[string]metamodel.Anchor, decisionStems map[string]bool) string {
 	return render.ReplaceWikilinks(text, func(target, alias string) string {
 		parts := strings.Split(target, "/")
@@ -59,7 +72,7 @@ func mmWikilinks(text string, mmAnchors map[string]string, methodAnchorIdx map[s
 		if anc, ok := mmAnchors[base]; ok && !strings.HasPrefix(anc, "fw-") {
 			lbl := alias
 			if lbl == "" {
-				lbl = base
+				lbl = mmLinkText(base)
 			}
 			return fmt.Sprintf(`<a class="wl" href="#%s">%s</a>`, anc, render.EscapeHTML(lbl))
 		}
@@ -74,7 +87,7 @@ func mmWikilinks(text string, mmAnchors map[string]string, methodAnchorIdx map[s
 		if anc, ok := mmAnchors[base]; ok {
 			lbl := alias
 			if lbl == "" {
-				lbl = base
+				lbl = mmLinkText(base)
 			}
 			return fmt.Sprintf(`<a class="wl" href="#%s">%s</a>`, anc, render.EscapeHTML(lbl))
 		}
@@ -175,7 +188,6 @@ func mmExample(sn *requestSnapshot, t map[string]any) map[string]any {
 		"url":        urlFn(best),
 		"status":     best.Status(),
 		"stereotype": best.MetaString("stereotype"),
-		"notation":   best.MetaString("notation"),
 		"level":      best.MetaString("level"),
 	}
 }
@@ -356,9 +368,47 @@ func buildMMAnchors(mm *metamodel.Data, methodAnchors []metamodel.Anchor, mmAnch
 	return out
 }
 
+// mmField is one declared field for /metamodel, matching help.py's _mm_field.
+// "stereotypes" names the stereotypes a shared field applies to; empty means
+// every page of the type (meta DR-044 point 7).
+func mmField(fm map[string]any, mmAnchors map[string]string, idx map[string]metamodel.Anchor, decisionStems map[string]bool) map[string]any {
+	req, _ := fm["required"].(bool)
+	only := []string{}
+	switch x := fm["stereotypes"].(type) {
+	case []any:
+		for _, v := range x {
+			only = append(only, metamodel.StrVal(v))
+		}
+	case nil:
+	default:
+		if s := metamodel.StrVal(x); s != "" {
+			only = append(only, s)
+		}
+	}
+	return map[string]any{
+		"name":        metamodel.StrVal(fm["name"]),
+		"kind":        metamodel.StrVal(fm["kind"]),
+		"values":      mmStringSlice(fm["values"]),
+		"required":    req,
+		"relation":    metamodel.StrVal(fm["relation"]),
+		"stereotypes": only,
+		"doc":         mmInline(metamodel.StrVal(fm["doc"]), mmAnchors, idx, decisionStems),
+	}
+}
+
+// mmDefaultStereotype is the stereotype new pages of a type get: wiki.yaml's
+// `default_stereotypes:` entry, else the type page's `default-stereotype`.
+func mmDefaultStereotype(cfg wiki.Config, t map[string]any) string {
+	name := strings.ToLower(metamodel.StrVal(t["name"]))
+	if d := cfg.DefaultStereotypes[name]; d != "" {
+		return d
+	}
+	return strings.ToLower(strings.TrimSpace(metamodel.StrVal(t["default-stereotype"])))
+}
+
 func mmQualifier(ap map[string]any) string {
 	var parts []string
-	for _, key := range []string{"stereotype", "notation", "level"} {
+	for _, key := range []string{"stereotype", "level"} { // meta DR-044 point 8
 		v := ap[key]
 		if v == nil {
 			continue
@@ -393,7 +443,8 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
 	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
 	sn := newSnapshot(s.Store)
-	mm := s.Metamodel.Load()
+	cfg := wiki.LoadConfig(s.Paths, s.warnOnce)
+	mm := s.Metamodel.Load(cfg.Language)
 	mmAnchors := metamodel.Anchors(mm)
 	methodAnchors := s.Metamodel.MethodAnchors()
 	methodAnchorIdx := metamodel.AnchorIndex(methodAnchors)
@@ -435,15 +486,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 				if !ok {
 					continue
 				}
-				req, _ := fm["required"].(bool)
-				fields = append(fields, map[string]any{
-					"name":     metamodel.StrVal(fm["name"]),
-					"kind":     metamodel.StrVal(fm["kind"]),
-					"values":   mmStringSlice(fm["values"]),
-					"required": req,
-					"relation": metamodel.StrVal(fm["relation"]),
-					"doc":      mmInline(metamodel.StrVal(fm["doc"]), mmAnchors, methodAnchorIdx, decisionStems),
-				})
+				fields = append(fields, mmField(fm, mmAnchors, methodAnchorIdx, decisionStems))
 			}
 		}
 		universal := true
@@ -465,25 +508,37 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		if cnt, _ := ex["count"].(int); cnt > 0 {
 			nExamples++
 		}
+		// the stereotype new pages get: wiki.yaml's choice, else the type's
+		// (meta DR-044 points 10, 11)
+		def := mmDefaultStereotype(cfg, t)
+		stereos := make([]map[string]any, 0)
+		for _, st := range mmStringSlice(t["stereotypes"]) {
+			stereos = append(stereos, map[string]any{
+				"name":    st,
+				"default": strings.ToLower(st) == def,
+				"anchor":  mmAnchors["stereotype."+name+"."+st],
+			})
+		}
+		open, _ := t["stereotypes-open"].(bool)
 		types = append(types, map[string]any{
-			"name":         name,
-			"anchor":       "type-" + name,
-			"prefix":       metamodel.StrVal(t["prefix"]),
-			"label":        lbl,
-			"label_de":     metamodel.StrVal(t["label_de"]),
-			"block":        metamodel.StrVal(t["block"]),
-			"block_title":  metamodel.StrVal(t["block_title"]),
-			"folder":       metamodel.StrVal(t["folder"]),
-			"template":     metamodel.StrVal(t["template"]),
-			"lifecycle":    metamodel.StrVal(t["lifecycle"]),
-			"stereotypes":  mmStringSlice(t["stereotypes"]),
-			"naming":       metamodel.StrVal(t["naming"]),
-			"universal":    universal,
-			"fields":       fields,
-			"anchors":      anchorRefs,
-			"projections":  mmStringSlice(t["projections"]),
-			"summary_html": mmInline(metamodel.StrVal(t["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
-			"example":      ex,
+			"name":             name,
+			"anchor":           "type-" + name,
+			"prefix":           metamodel.StrVal(t["prefix"]),
+			"label":            lbl,
+			"label_de":         metamodel.StrVal(t["label_de"]),
+			"block":            metamodel.StrVal(t["block"]),
+			"block_title":      metamodel.StrVal(t["block_title"]),
+			"folder":           metamodel.StrVal(t["folder"]),
+			"lifecycle":        metamodel.StrVal(t["lifecycle"]),
+			"stereotypes":      stereos,
+			"stereotypes_open": open,
+			"naming":           metamodel.StrVal(t["naming"]),
+			"universal":        universal,
+			"fields":           fields,
+			"anchors":          anchorRefs,
+			"projections":      mmStringSlice(t["projections"]),
+			"summary_html":     mmInline(metamodel.StrVal(t["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
+			"example":          ex,
 		})
 	}
 
@@ -579,44 +634,69 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	cfg := wiki.LoadConfig(s.Paths, s.warnOnce)
-	defaultNotation := cfg.DefaultNotation
-	sortedNotations := make([]map[string]any, len(mm.Notations))
-	copy(sortedNotations, mm.Notations)
-	sort.SliceStable(sortedNotations, func(i, j int) bool {
-		ni := strings.ToLower(metamodel.StrVal(sortedNotations[i]["name"]))
-		nj := strings.ToLower(metamodel.StrVal(sortedNotations[j]["name"]))
-		di := ni != defaultNotation
-		dj := nj != defaultNotation
-		if di != dj {
-			return !di
+	// stereotypes (meta DR-044), grouped by the type they extend in type
+	// order; within a type the default first, then by name, without case.
+	typePos := map[string]int{}
+	defaultOf := map[string]string{}
+	for i, t := range mm.Types {
+		typePos[metamodel.StrVal(t["name"])] = i
+		defaultOf[metamodel.StrVal(t["name"])] = mmDefaultStereotype(cfg, t)
+	}
+	pos := func(n map[string]any) int {
+		if i, ok := typePos[metamodel.StrVal(n["extends"])]; ok {
+			return i
 		}
-		return ni < nj
+		return len(typePos)
+	}
+	sortedStereos := make([]map[string]any, len(mm.Stereotypes))
+	copy(sortedStereos, mm.Stereotypes)
+	sort.SliceStable(sortedStereos, func(i, j int) bool {
+		a, b := sortedStereos[i], sortedStereos[j]
+		if pa, pb := pos(a), pos(b); pa != pb {
+			return pa < pb
+		}
+		na := strings.ToLower(metamodel.StrVal(a["name"]))
+		nb := strings.ToLower(metamodel.StrVal(b["name"]))
+		da := na != defaultOf[metamodel.StrVal(a["extends"])]
+		db := nb != defaultOf[metamodel.StrVal(b["extends"])]
+		if da != db {
+			return !da
+		}
+		return na < nb
 	})
-	notations := make([]map[string]any, 0, len(sortedNotations))
-	for _, n := range sortedNotations {
+	stereotypes := make([]map[string]any, 0, len(sortedStereos))
+	for _, n := range sortedStereos {
 		name := metamodel.StrVal(n["name"])
+		extends := metamodel.StrVal(n["extends"])
 		title := metamodel.StrVal(n["title"])
 		if title == "" {
 			title = name
 		}
-		var nFields []map[string]any
+		nFields := make([]map[string]any, 0)
 		if rawF, ok := n["fields"].([]any); ok {
 			for _, item := range rawF {
 				if fm, ok := item.(map[string]any); ok {
-					nFields = append(nFields, fm)
+					nFields = append(nFields, mmField(fm, mmAnchors, methodAnchorIdx, decisionStems))
 				}
 			}
 		}
-		notations = append(notations, map[string]any{
-			"name":         name,
-			"anchor":       "notation-" + name,
-			"title":        title,
-			"default":      strings.ToLower(name) == defaultNotation,
-			"levels":       mmStringSlice(n["levels"]),
-			"sections":     n["_sections"],
-			"fields":       nFields,
-			"summary_html": mmInline(metamodel.StrVal(n["summary"]), mmAnchors, methodAnchorIdx, decisionStems),
+		summary := metamodel.StrVal(n["summary"])
+		if summary == "" {
+			summary = metamodel.StrVal(n["_summary"])
+		}
+		own, _ := n["_own"].(bool)
+		stereotypes = append(stereotypes, map[string]any{
+			"name":           name,
+			"anchor":         metamodel.StereotypeAnchor(n),
+			"title":          title,
+			"own":            own,
+			"default":        strings.ToLower(name) == defaultOf[extends],
+			"extends":        mmTypeLabel(extends, byName),
+			"extends_anchor": mmAnchors[extends],
+			"levels":         mmStringSlice(n["levels"]),
+			"sections":       n["_sections"],
+			"fields":         nFields,
+			"summary_html":   mmInline(summary, mmAnchors, methodAnchorIdx, decisionStems),
 		})
 	}
 
@@ -660,7 +740,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		"types":            types,
 		"relations":        relations,
 		"projections":      projections,
-		"notations":        notations,
+		"stereotypes":      stereotypes,
 		"rules":            rules,
 		"graph":            graph,
 		"method_anchors":   buildMMAnchors(mm, methodAnchors, mmAnchors, methodAnchorIdx, decisionStems),

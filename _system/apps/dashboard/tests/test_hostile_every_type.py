@@ -3,10 +3,10 @@
 The dashboard sanitizes where HTML is built from wiki content (render_markdown,
 the snippet helpers, escaped labels and frontmatter strings). A new helper that
 forgets to would bring the XSS back without any other test noticing, so this
-one does not look at helpers at all: it builds a vault from `_templates/` in
+one does not look at helpers at all: it builds a vault from the templates in
 which every text field of every content type, every list entry, the body, the
 project identity, the About page, the method anchors and the metamodel's prose
-carry the same hostile payload, renders every route the app has, and checks
+carry the same hostile payload (`_system/templates/en/`), renders every route the app has, and checks
 that none of it arrived live.
 
 "Live" means what a browser would build: a script element running the text,
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[4]          # the repository root (…/_templates)
+ROOT = Path(__file__).resolve().parents[4]          # the repository root (…/_system/templates)
 HERE = Path(__file__).resolve().parent
 MARK = "XSSMARK"
 PAYLOAD = (f'<script>{MARK}()</script><img src=x onerror={MARK}()>'
@@ -67,9 +67,18 @@ _docs.mkdir()
 
 
 def _template_fields(name: str) -> dict:
-    text = (ROOT / "_templates" / f"{name}.md").read_text(encoding="utf-8")
-    front = text.split("---")[1]
-    return yaml.safe_load(re.sub(r"\{\{\w+\}\}", "x", front)) or {}
+    """The keys of a type's template and of all its stereotypes' templates
+    (meta DR-044 point 13), with the type's prefix in `id`."""
+    out: dict = {}
+    folder = ROOT / "_system" / "templates" / "en"
+    for path in [folder / f"template.{name}.md", *sorted(folder.glob(f"template.{name}.*.md"))]:
+        m = re.match(r"^---\s*\n(.*?)\n---", path.read_text(encoding="utf-8"), re.DOTALL)
+        if m:
+            out.update(yaml.safe_load(re.sub(r"\{\{\w+\}\}", "x", m.group(1))) or {})
+    page = (ROOT / "_system" / "metamodel" / "types" / f"type.{name}.md").read_text(encoding="utf-8")
+    prefix = re.search(r"^prefix:\s*(\S+)", page, re.M)
+    out["id"] = f"{prefix.group(1) if prefix else 'X'}-000"
+    return out
 
 
 def _hostile(value, keep: bool):
@@ -120,23 +129,23 @@ for n, kept in enumerate((True, False), start=1):
     meta = {k: _hostile(v, kept and k in STRUCTURAL) for k, v in _dt_fields.items()}
     meta.update(id=f"DT-00{n}", title=PAYLOAD)
     _write(_wiki / "domain-terms" / f"DT-00{n}-hostile.md", meta)
-# requirement notations (meta DR-038): one page per place the FR views put it —
+# requirement stereotypes (meta DR-038): one page per place the FR views put it —
 # Agile epic → feature, a sea-level use case refined by an Agile story (a root
-# with "Refined by"), another notation, and a notation and level that are
+# with "Refined by"), another stereotype, and a stereotype and level that are
 # the payload themselves (listed outside the Agile hierarchy)
 _fr = {k: _hostile(v, k in STRUCTURAL) for k, v in _template_fields("functional-requirement").items()}
 _fr.pop("stereotype", None)
 for _stem, _extra in (
-        ("FR-011-agile-epic", {"notation": "agile", "level": "epic", "parent": []}),
-        ("FR-012-agile-feature", {"notation": "agile", "level": "feature",
+        ("FR-011-agile-epic", {"stereotype": "agile", "level": "epic", "parent": []}),
+        ("FR-012-agile-feature", {"stereotype": "agile", "level": "feature",
                                   "parent": ["[[FR-011-agile-epic]]"]}),
-        ("UC-011-use-case", {"notation": "use-case", "level": "sea", "parent": [],
+        ("UC-011-use-case", {"stereotype": "use-case", "level": "sea", "parent": [],
                              "primary-actor": "[[STK-001-hostile]]",
                              "scope-building-block": "[[BB-001-hostile]]"}),
-        ("FR-013-story-under-use-case", {"notation": "agile", "level": "story",
+        ("FR-013-story-under-use-case", {"stereotype": "agile", "level": "story",
                                          "parent": "[[UC-011-use-case]]", "goal": []}),
-        ("FR-014-ears", {"notation": "ears", "level": "requirement", "parent": []}),
-        ("FR-015-payload-notation", {"notation": PAYLOAD, "level": PAYLOAD, "parent": [PAYLOAD]})):
+        ("FR-014-ears", {"stereotype": "ears", "level": "requirement", "parent": []}),
+        ("FR-015-payload-stereotype", {"stereotype": PAYLOAD, "level": PAYLOAD, "parent": [PAYLOAD]})):
     _write(_wiki / "functional-requirements" / f"{_stem}.md",
            {**_fr, "id": _stem[:6], "title": PAYLOAD, **_extra})
 
@@ -158,18 +167,26 @@ for stem, title in (("hostile", "HOSTILE"), ("payload", PAYLOAD)):
 # paragraph (the summaries) and in every doc / note / check string
 _mm = _tmp / "metamodel"
 shutil.copytree(ROOT / "_system" / "metamodel", _mm)
-# the shipped requirement notations, plus the fixture ones
-shutil.copytree(HERE / "fixtures" / "notations", _mm / "notations", dirs_exist_ok=True)
-# a project notation that is the payload through and through (meta DR-038)
-_own_notations = _tmp / "notations"
-_own_notations.mkdir()
-(_own_notations / "notation-hostile.md").write_text(
-    "---\n" + yaml.safe_dump({"type": "metamodel", "construct": "notation", "name": PAYLOAD,
-                              "title": PAYLOAD, "summary": PAYLOAD, "levels": [PAYLOAD, "x"],
-                              "fields": [{"name": PAYLOAD, "required": True, "doc": PAYLOAD}]},
-                             allow_unicode=True)
-    + f"---\n\n# {{{{title}}}}\n\n<!-- levels: {PAYLOAD} -->\n## {PAYLOAD}\n\n"
-      f"<!-- levels: x -->\n**{PAYLOAD}.** text\n", encoding="utf-8")
+# the templates next to it, as `_system/templates/` is next to the metamodel
+shutil.copytree(ROOT / "_system" / "templates", _tmp / "templates")
+# project stereotypes (meta DR-044 point 12): one that is the payload through
+# and through, and one with a plain name whose template carries the payload
+_own_stereotypes = _tmp / "custom" / "stereotypes"
+_own_stereotypes.mkdir(parents=True)
+for _stem, _name in (("payload", PAYLOAD), ("hostile", "hostile")):
+    (_own_stereotypes / f"stereotype.functional-requirement.{_stem}.md").write_text(
+        "---\n" + yaml.safe_dump({"type": "metamodel", "construct": "stereotype", "name": _name,
+                                  "extends": "functional-requirement",
+                                  "title": PAYLOAD, "summary": PAYLOAD, "levels": [PAYLOAD, "x"],
+                                  "fields": [{"name": PAYLOAD, "required": True, "doc": PAYLOAD,
+                                              "stereotypes": [PAYLOAD]}]},
+                                 allow_unicode=True)
+        + f"---\n\n# Stereotype: {PAYLOAD}\n\n{PAYLOAD}\n", encoding="utf-8")
+_own_templates = _tmp / "custom" / "templates" / "en"
+_own_templates.mkdir(parents=True)
+(_own_templates / "template.functional-requirement.hostile.md").write_text(
+    f"# {{{{title}}}}\n\n<!-- levels: {PAYLOAD} -->\n## {PAYLOAD}\n\n"
+    f"<!-- levels: x -->\n**{PAYLOAD}.** text\n", encoding="utf-8")
 
 
 def _poison(value):
@@ -194,7 +211,7 @@ for _p in _mm.rglob("*.md"):
 
 # a section the dashboard does not know, named by the payload (FR-044): it
 # gets the generic route and tile, and its title lands in every section list
-_fw = _mm / "frameworks" / "fw-commons.md"
+_fw = _mm / "frameworks" / "framework.commons.md"
 _m = re.match(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", _fw.read_text(encoding="utf-8"), re.DOTALL)
 _front = yaml.safe_load(_m.group(1))
 _front["blocks"].append({"id": "X9", "title": PAYLOAD, "types": [], "scope": "in", "note": PAYLOAD})
@@ -204,7 +221,9 @@ _fw.write_text("---\n" + yaml.safe_dump(_front, allow_unicode=True, sort_keys=Fa
 (_docs / "about.md").write_text(f"# {PAYLOAD}\n\n{PAYLOAD}\n\n![m](m.svg)\n", encoding="utf-8")
 (_docs / "m.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
 (_tmp / "wiki.yaml").write_text(yaml.safe_dump({"system_name": PAYLOAD, "tagline": PAYLOAD,
-                                                "default_notation": PAYLOAD,
+                                                "default_stereotypes": {"functional-requirement": PAYLOAD,
+                                                                        PAYLOAD: PAYLOAD},
+                                                "language": PAYLOAD,
                                                 "about_label": PAYLOAD, "about": "docs/about.md"}),
                                 encoding="utf-8")
 
@@ -214,7 +233,7 @@ os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
 os.environ["DOCS_DIR"] = str(_docs)
 os.environ["METAMODEL_DIR"] = str(_mm)
-os.environ["NOTATIONS_DIR"] = str(_own_notations)
+os.environ["STEREOTYPES_DIR"] = str(_own_stereotypes)
 os.environ["ANCHORS_DIR"] = str(_anchors)
 # without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
@@ -327,14 +346,14 @@ def test_the_payload_was_actually_rendered():
                 "/functional-requirements/UC-011-use-case"):
         body = client.get(url).get_data(as_text=True)
         assert MARK in body and "&lt;script&gt;" in body, url
-    # the notation pages reached the projections they were written for
+    # the stereotype pages reached the projections they were written for
     h = project.requirements.build_fr_hierarchy()
     assert [e["id"] for e in h["epics"]] == ["FR-011"], h["epics"]
     assert [u["id"] for u in h["use_cases"]] == ["UC-011"], h["use_cases"]
-    assert {"FR-014", "FR-015"} <= {o["id"] for o in h["other_notations"]}, h["other_notations"]
+    assert {"FR-014", "FR-015"} <= {o["id"] for o in h["other_stereotypes"]}, h["other_stereotypes"]
     assert "Refined by" in client.get("/functional-requirements/UC-011-use-case").get_data(as_text=True)
     body = client.get("/metamodel").get_data(as_text=True)
-    assert body.count('class="mm-row"') and 'id="notation-agile"' in body
+    assert body.count('class="mm-row"') and 'id="stereotype-functional-requirement-agile"' in body
 
 
 if __name__ == "__main__":

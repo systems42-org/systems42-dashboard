@@ -3,7 +3,7 @@
 **Semantic anchors** — reusable methodological standards the wiki applies across
 content types: goal frames (SMART, PAM), the user-story format, story quality
 (INVEST), prioritization (MoSCoW), quality scenarios (Q42), shaping the functional-requirements hierarchy (story mapping). They are *method*,
-not domain knowledge: authored and stable, never ingested from sources. They differ from `_templates/` (which
+not domain knowledge: authored and stable, never ingested from sources. They differ from `_system/templates/` (which
 define a page's *shape*) and from `wiki/domain-terms/` (project-specific *vocabulary*).
 
 **[[req42]]** is the **umbrella** among them: the requirements framework (Hruschka &

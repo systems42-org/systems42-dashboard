@@ -28,27 +28,35 @@ _repo = os.environ.get("REPO_DIR")
 METAMODEL_DIR = (Path(_env) if _env
                  else Path(_repo) / "_system" / "metamodel" if _repo
                  else Path(__file__).resolve().parents[2] / "metamodel")
-# The project's own requirement notations (meta FR-023, meta DR-038): its own variable,
-# else `custom/notations/` of the repository (meta#96), resolved on every read
-# by own_notations_dir() so that a sync while the dashboard runs is picked up.
-_env_n = os.environ.get("NOTATIONS_DIR")
-NOTATIONS_DIR: Path | None = Path(_env_n) if _env_n else None
+# A project's own stereotypes (meta DR-044 point 12): its own variable, else
+# `custom/stereotypes/` of the repository. Their templates sit next to it in
+# `custom/templates/<language>/`. Resolved on every read by
+# own_stereotypes_dir(), so that a sync while the dashboard runs is picked up.
+_env_s = os.environ.get("STEREOTYPES_DIR")
+STEREOTYPES_DIR: Path | None = Path(_env_s) if _env_s else None
 
 
-def own_notations_dir() -> Path:
-    """`custom/notations/` next to `_system/`; a project from before meta#96
-    still has them in `_system/notations/`, read while the new folder is absent."""
-    if NOTATIONS_DIR is not None:
-        return NOTATIONS_DIR
-    new = METAMODEL_DIR.parent.parent / "custom" / "notations"
-    old = METAMODEL_DIR.parent / "notations"
-    return old if old.is_dir() and not new.is_dir() else new
+def own_stereotypes_dir() -> Path:
+    """`custom/stereotypes/` next to `_system/`, or STEREOTYPES_DIR."""
+    if STEREOTYPES_DIR is not None:
+        return STEREOTYPES_DIR
+    return METAMODEL_DIR.parent.parent / "custom" / "stereotypes"
+
+
+def template_dirs(language: str = "en") -> list[Path]:
+    """Where the templates of `language` live, product first: `_system/templates/<language>/`
+    and the project's `custom/templates/<language>/` (meta DR-044 point 4, 12).
+    English follows as the fallback for a language without a folder."""
+    product = METAMODEL_DIR.parent / "templates"
+    own = own_stereotypes_dir().parent / "templates"
+    langs = [language] if language == "en" else [language, "en"]
+    return [base / lang for lang in langs for base in (product, own)]
 
 _FM = re.compile(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", re.DOTALL)
 _H1 = re.compile(r"^#\s+.*$", re.MULTILINE)
 _H2 = re.compile(r"^##\s+(.*)$", re.MULTILINE)
-# A notation body is a page template cut into blocks by `<!-- levels: a, b -->`
-# markers; a block is named by its first `## heading` or `**Label.**`.
+# A stereotype template is cut into blocks by `<!-- levels: a, b -->` markers
+# (meta DR-044 point 14); a block is named by its first `## heading` or `**Label.**`.
 _LEVELS = re.compile(r"^<!--\s*levels:\s*(.*?)\s*-->\s*$", re.MULTILINE)
 _BLOCK_NAME = re.compile(r"^(?:##\s+(.+?)|\*\*(.+?)\*\*.*)$", re.MULTILINE)
 
@@ -127,8 +135,10 @@ def _parse(path: Path) -> dict | None:
 # The metamodel versions this dashboard release supports, compared as text.
 # The version goes up one step whenever a dashboard has to react to an added,
 # removed or renamed type, field, relation, block or projection (ISS-004,
-# meta's `metamodel-version.md`). 0.2: renumbered sections, `diagram`.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.1", "0.2", "0.3", "0.4")
+# meta's `metamodel-version.md`). 0.5 is a hard cut (meta DR-044 point 29):
+# types and stereotypes, new file names and template folders, so no older
+# version is read; an older wiki runs `migrate-stereotypes` first.
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.5",)
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
@@ -162,6 +172,8 @@ def version_check() -> dict:
       file        the file it was read from, "" when neither file exists
       supported   the versions this release supports
       state       "supported", "unsupported" or "missing"
+      older       True when the version is below every supported one: the
+                  wiki predates this release and migrates (meta DR-044 point 29)
     """
     version, file = "", ""
     for name in VERSION_FILES:
@@ -173,7 +185,22 @@ def version_check() -> dict:
     state = ("missing" if not version
              else "supported" if version in SUPPORTED_VERSIONS else "unsupported")
     return {"version": version, "file": file,
-            "supported": list(SUPPORTED_VERSIONS), "state": state}
+            "supported": list(SUPPORTED_VERSIONS), "state": state,
+            "older": state == "unsupported" and _older(version)}
+
+
+def _version_key(v: str) -> tuple[int, ...] | None:
+    try:
+        return tuple(int(x) for x in v.split("."))
+    except ValueError:
+        return None
+
+
+def _older(version: str) -> bool:
+    """`version` is below every supported version, compared as numbers."""
+    k = _version_key(version)
+    keys = [x for x in (_version_key(s) for s in SUPPORTED_VERSIONS) if x is not None]
+    return k is not None and bool(keys) and k < min(keys)
 
 
 def summary_of(body: str) -> str:
@@ -187,9 +214,9 @@ def summary_of(body: str) -> str:
     return " ".join(line.strip() for line in head.splitlines())
 
 
-def notation_sections(body: str) -> list[dict]:
-    """The level-marked blocks of a notation body, in order: `{heading,
-    levels}`. Text before the first marker (the Capture comment, the title)
+def template_sections(body: str) -> list[dict]:
+    """The level-marked blocks of a stereotype template, in order: `{heading,
+    levels}`. Text before the first marker (the title, `<!-- super -->`)
     belongs to every level and is not a section."""
     marks = list(_LEVELS.finditer(body))
     out = []
@@ -202,25 +229,71 @@ def notation_sections(body: str) -> list[dict]:
     return out
 
 
-def notations() -> list[dict]:
-    """The requirement notations (meta DR-038), by name: the shipped ones in
-    `notations/` of the metamodel, then a project's own in `custom/notations/`.
-    Each carries `_sections` (its level-marked page-template blocks)."""
-    out = _load("notations", "notation")
-    own_dir = own_notations_dir()
+def template_path(type_name: str, stereotype: str = "", language: str = "en") -> Path | None:
+    """The template of a type, or of one of its stereotypes:
+    `template.<type>[.<stereotype>].md` in the first template folder that has
+    it (`template_dirs`), or None. The names come from the wiki, so one with a
+    path separator names no template, and a template that resolves outside its
+    folder (a symlink, of the file or of its language folder) is not read."""
+    if any(c in f"{type_name}{stereotype}" for c in "/\\\0"):
+        return None
+    name = f"template.{type_name}.{stereotype}.md" if stereotype else f"template.{type_name}.md"
+    for d in template_dirs(language):
+        path = d / name
+        if path.is_file() and _inside(d.parent, path):
+            return path
+    return None
+
+
+def _inside(folder: Path, path: Path) -> bool:
+    """`path` resolves to a file in `folder` (both with symlinks resolved)."""
+    try:
+        root = folder.resolve(strict=True)
+        return root in path.resolve(strict=True).parents
+    except (OSError, RuntimeError):
+        return False
+
+
+def _parse_template(path: Path) -> dict | None:
+    """A template's level-marked blocks, as `{"sections": [...]}`; cached by
+    `_read` like a metamodel page."""
+    try:
+        text = inputs.read_text(path)
+    except OSError:
+        return None
+    return {"sections": template_sections(text)} if text is not None else None
+
+
+def stereotypes(language: str = "en") -> list[dict]:
+    """Every stereotype (meta DR-044): the shipped ones in `stereotypes/` of
+    the metamodel, then a project's own in `custom/stereotypes/`, sorted by
+    the type they extend, then by name. Each has `name`, `extends` (a type
+    name), `levels` (a list, empty unless the stereotype has levels), `_own`
+    (a project's) and `_sections`: the level-marked blocks of its template."""
+    out = [dict(n, _own=False) for n in _load("stereotypes", "stereotype")]
+    own_dir = own_stereotypes_dir()
     own = sorted(own_dir.glob("*.md")) if own_dir.is_dir() else []
     _forget_missing(_CACHE, own_dir, own)
     for p in own:
         n = _read(p)
-        if n and n.get("construct") == "notation":
-            out.append(n)
-    out = [n for n in out if str(n.get("name") or "").strip()]   # a nameless file defines nothing
+        if n and n.get("construct") == "stereotype":
+            out.append(dict(n, _own=True))
+    # a nameless page, or one that extends no type, defines nothing
+    out = [n for n in out if str(n.get("name") or "").strip() and str(n.get("extends") or "").strip()]
     for n in out:
         n["name"] = str(n["name"]).strip()
-        n["_sections"] = notation_sections(str(n.get("_body") or ""))
+        n["extends"] = str(n["extends"]).strip()
         levels = n.get("levels")
         n["levels"] = [str(v) for v in levels] if isinstance(levels, list) else []
-    return sorted(out, key=lambda n: n["name"].lower())
+        path = template_path(n["extends"], n["name"], language)
+        n["_sections"] = ((_read(path, _parse_template) or {}).get("sections") or []) if path else []
+    return sorted(out, key=lambda n: (n["extends"], n["name"].lower()))
+
+
+def type_stereotypes(type_name: str, language: str = "en") -> list[dict]:
+    """The stereotypes that extend one type, e.g. the functional requirement's
+    agile, use-case, EARS and prose (meta DR-038, DR-044 point 8)."""
+    return [n for n in stereotypes(language) if n["extends"] == type_name]
 
 
 def _load(folder: str, construct: str) -> list[dict]:
@@ -252,7 +325,7 @@ def block_title(block: dict) -> str:
     return str(block.get("title") or block["id"])
 
 
-def load() -> dict:
+def load(language: str = "en") -> dict:
     """Everything the page needs, as plain dicts:
 
       meta         the meta-metamodel page (universal fields, lifecycles, constructs)
@@ -262,7 +335,8 @@ def load() -> dict:
                    out are left out here too
       types        in block order (then page order); `block_title` added
       relations    page order; `edges` as declared
-      notations    shipped and project-specific FR notation definitions (meta DR-038)
+      stereotypes  shipped and project-specific stereotypes (meta DR-044),
+                   each with `extends`
       projections  page order
       rules        page order
       present      False when the folder is missing or empty
@@ -279,6 +353,7 @@ def load() -> dict:
     block_pos = {b["id"]: i for i, b in enumerate(blocks)}
     block_by_id = {b["id"]: b for b in blocks}
 
+    stereos = stereotypes(language)
     types = _load("types", "type")
     for t in types:
         if t.get("block"):
@@ -286,9 +361,13 @@ def load() -> dict:
         b = block_by_id.get(t.get("block"))
         t["block_title"] = b["title"] if b else ""
         t["block_area"] = b["area"] if b else None
-        if not t.get("stereotypes"):       # since 0.3 the stereotype field's values are the only list (meta#106)
-            t["stereotypes"] = next((list(f.get("values") or []) for f in t.get("fields") or []
-                                     if isinstance(f, dict) and f.get("name") == "stereotype"), [])
+        # the stereotype field's values are the list (meta#106, DR-044 point 18);
+        # an open type adds the project's own stereotypes (point 12)
+        names = [str(v) for v in next((f.get("values") or [] for f in t.get("fields") or []
+                                       if isinstance(f, dict) and f.get("name") == "stereotype"), [])]
+        if t.get("stereotypes-open") is True:
+            names += [n["name"] for n in stereos if n["extends"] == t.get("name") and n["name"] not in names]
+        t["stereotypes"] = names
     types.sort(key=lambda t: (block_pos.get(t.get("block"), len(blocks)), t.get("name", "")))
 
     return {
@@ -296,7 +375,7 @@ def load() -> dict:
         "frameworks": frameworks,
         "blocks": blocks,
         "types": types,
-        "notations": notations(),
+        "stereotypes": stereos,
         "relations": _load("relations", "relation"),
         "projections": _load("projections", "projection"),
         "rules": _load("rules", "rule"),
@@ -485,18 +564,34 @@ def anchor_index(found: list[dict]) -> dict[str, dict]:
     return idx
 
 
+def stereotype_anchor(n: dict) -> str:
+    """The in-page anchor of a stereotype on /metamodel: by type and name,
+    because two types may have stereotypes of the same name."""
+    return f"stereotype-{n['extends']}-{n['name']}"
+
+
 def anchors(mm: dict) -> dict[str, str]:
-    """Every page name and alias → the in-page anchor id the `/metamodel` page
-    gives that construct (`type-goal`, `rel-goal`, `proj-…`, `rule-…`,
-    `fw-…`, `notation-agile`), for resolving the `[[wikilinks]]` metamodel pages use
-    among themselves. Prefixed, because a type and a relation may share a name."""
+    """Every page name, alias and file name → the in-page anchor id the
+    `/metamodel` page gives that construct (`type-goal`, `rel-goal`, `proj-…`,
+    `rule-…`, `fw-…`, `stereotype-goal-vision`), for resolving the
+    `[[wikilinks]]` metamodel pages use among themselves, such as
+    `[[relation.parent]]` or `[[stereotype.goal.vision|vision]]` (meta DR-044
+    point 15). Prefixed, because a type and a relation may share a name."""
     out: dict[str, str] = {}
     # types last, so a bare `[[goal]]` means the type, not the relation
     for key, prefix in (("relations", "rel-"), ("frameworks", "fw-"), ("projections", "proj-"),
-                        ("rules", "rule-"), ("notations", "notation-"), ("types", "type-")):
+                        ("rules", "rule-"), ("stereotypes", None), ("types", "type-")):
         for p in mm[key]:
-            anchor = prefix + str(p["name"])
+            anchor = stereotype_anchor(p) if prefix is None else prefix + str(p["name"])
             out[str(p["name"])] = anchor
             for a in p.get("aliases") or []:
                 out[str(a)] = anchor
+    # file names last: unique, so they win over a name or alias they repeat
+    for key in ("relations", "frameworks", "projections", "rules", "stereotypes", "types"):
+        for p in mm[key]:
+            stem = str(p.get("_file") or "").removesuffix(".md")
+            if stem:
+                out[stem] = (stereotype_anchor(p) if key == "stereotypes"
+                             else {"relations": "rel-", "frameworks": "fw-", "projections": "proj-",
+                                   "rules": "rule-", "types": "type-"}[key] + str(p["name"]))
     return out

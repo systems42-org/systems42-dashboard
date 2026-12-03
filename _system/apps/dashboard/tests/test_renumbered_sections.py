@@ -44,7 +44,7 @@ for _f in ("issues", "functional-requirements", "context", "external-interfaces"
 (_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
 _mm = _repo / "_system" / "metamodel"
 shutil.copytree(REPO / "_system" / "metamodel", _mm)
-for _name, _blocks in (("fw-req42.md", REQ42), ("fw-commons.md", COMMONS)):
+for _name, _blocks in (("framework.req42.md", REQ42), ("framework.commons.md", COMMONS)):
     _fw = _mm / "frameworks" / _name
     _text = _fw.read_text(encoding="utf-8")
     _fw.write_text(re.sub(r"^blocks:\n(?:  - .*\n)+", "blocks:\n" + _blocks, _text, count=1, flags=re.MULTILINE),
@@ -61,7 +61,7 @@ for _name, _blocks in (("fw-req42.md", REQ42), ("fw-commons.md", COMMONS)):
     'related: ["[[FR-001-order]]"]\n---\n\n# Who pays\n', encoding="utf-8")
 
 for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
-             "NOTATIONS_DIR", "ANCHORS_DIR"):
+             "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)
 os.environ["DASH_STARTUP_GRACE"] = "3600"

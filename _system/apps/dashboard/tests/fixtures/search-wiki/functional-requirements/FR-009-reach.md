@@ -3,7 +3,7 @@ id: FR-009
 type: functional-requirement
 title: Reach
 status: draft
-notation: agile
+stereotype: agile
 level: feature
 priority: Should
 tags: [functional-requirement]
