@@ -14,12 +14,12 @@ stereotype: agile
 level: story
 parent:
 - '[[FR-044-sections-come-from-the-repositorys-metamodel]]'
-building-blocks: []
+building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
 priority: Should
 release: unscheduled
 lane: backbone
-order: null
-goal: []
+order: 71
+goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
 delivery: null
 delivery-checked: null
 ---
@@ -28,7 +28,7 @@ delivery-checked: null
 
 ## Story
 
-As a [[STK-001-readers]] reader I want to **browse R5 (Roadmap) in delivery order**, so that **I can see when work is planned and open the relevant entries**.
+As a [[STK-001-readers|reader]] I want to **browse R5 (Roadmap) in delivery order**, so that **I can see when work is planned and open the relevant entries**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
@@ -41,3 +41,7 @@ As a [[STK-001-readers]] reader I want to **browse R5 (Roadmap) in delivery orde
 - **Parent:** [[FR-044-sections-come-from-the-repositorys-metamodel]]
 
 [Meta FR-048 – R5 (Roadmap)](https://github.com/systems42-org/meta/blob/main/wiki/functional-requirements/FR-048-record-roadmap-entries.md)
+
+## History
+
+> Priority and scope were confirmed in the [[SRC-062-resources-teams-and-roadmap-in-the-dashboard#Closing round|closing round]].

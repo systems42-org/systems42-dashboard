@@ -14,12 +14,12 @@ stereotype: agile
 level: story
 parent:
 - '[[FR-044-sections-come-from-the-repositorys-metamodel]]'
-building-blocks: []
+building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
 priority: Must
 release: unscheduled
 lane: backbone
-order: null
-goal: []
+order: 70
+goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
 delivery: null
 delivery-checked: null
 ---
@@ -28,7 +28,7 @@ delivery-checked: null
 
 ## Story
 
-As a [[STK-001-readers]] reader I want to **open R4 (Resources & Teams) and browse its resource pages**, so that **I can find the resources available to the project**.
+As a [[STK-001-readers|reader]] I want to **open R4 (Resources & Teams) and browse its resource pages**, so that **I can find the resources available to the project**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
@@ -38,3 +38,7 @@ As a [[STK-001-readers]] reader I want to **open R4 (Resources & Teams) and brow
 ## Hierarchy
 
 - **Parent:** [[FR-044-sections-come-from-the-repositorys-metamodel]]
+
+## History
+
+> Priority and scope were confirmed in the [[SRC-062-resources-teams-and-roadmap-in-the-dashboard#Closing round|closing round]].

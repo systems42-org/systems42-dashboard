@@ -274,4 +274,4 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[SRC-058-grilling-session-on-area-colours]] Grilling session on area colours (interview)
 - [[SRC-059-dropping-the-mac-native-app]] Dropping the Mac-native app (interview)
 - [[SRC-060-github-issue-242-colour-legibility-check]] GitHub issue #242: colour legibility check (ticket)
-- [[SRC-062-resources-teams-and-roadmap-in-the-dashboard]] Resources Teams and Roadmap in the dashboard (document)
+- [[SRC-062-resources-teams-and-roadmap-in-the-dashboard]] Resources & Teams and Roadmap in the dashboard (document)
