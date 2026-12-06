@@ -5,8 +5,10 @@ import re
 import shutil
 import sys
 import tempfile
-from datetime import date, datetime
+from datetime import date
 from types import SimpleNamespace
+
+import yaml
 
 HERE = Path(__file__).resolve().parents[1]
 FIXTURE = HERE / "tests/fixtures/roadmap-07"
@@ -76,8 +78,8 @@ def test_legacy_and_unknown_version_keep_frontmatter():
 
 
 def test_yaml_timestamp_preserves_its_calendar_day():
-    value = datetime.fromisoformat("2027-06-01T23:30:00-03:00")
-    page = SimpleNamespace(meta={"target-date": value}, id="RDM-009", stem="test")
+    meta = yaml.safe_load("target-date: 2027-06-01T23:30:00-03:00")
+    page = SimpleNamespace(meta=meta, id="RDM-009", stem="test")
     assert roadmap.target_date(page) == "2027-06-01"
     assert roadmap.order_key(page)[:3] == (False, date(2027, 6, 1), 3)
 
