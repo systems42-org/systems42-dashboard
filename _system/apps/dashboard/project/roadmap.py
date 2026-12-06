@@ -1,5 +1,5 @@
 """Read metamodel 0.7 roadmap order and per-requirement release assignments."""
-from datetime import date
+from datetime import date, datetime
 import re
 from typing import NamedTuple
 
@@ -16,6 +16,8 @@ def enabled() -> bool:
 
 def target_date(page: wiki.Page) -> str:
     value = page.meta.get("target-date")
+    if isinstance(value, datetime):
+        return value.date().isoformat()
     return str(value).strip() if isinstance(value, (str, date)) or type(value) is int else ""
 
 

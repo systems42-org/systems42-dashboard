@@ -5,6 +5,8 @@ import re
 import shutil
 import sys
 import tempfile
+from datetime import date, datetime
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parents[1]
 FIXTURE = HERE / "tests/fixtures/roadmap-07"
@@ -13,6 +15,7 @@ sys.path.insert(0, str(HERE))
 
 import app  # noqa: E402
 import metamodel  # noqa: E402
+from project import roadmap  # noqa: E402
 
 client = app.app.test_client()
 
@@ -72,8 +75,16 @@ def test_legacy_and_unknown_version_keep_frontmatter():
         metamodel.METAMODEL_DIR = original
 
 
+def test_yaml_timestamp_preserves_its_calendar_day():
+    value = datetime.fromisoformat("2027-06-01T23:30:00-03:00")
+    page = SimpleNamespace(meta={"target-date": value}, id="RDM-009", stem="test")
+    assert roadmap.target_date(page) == "2027-06-01"
+    assert roadmap.order_key(page)[:3] == (False, date(2027, 6, 1), 3)
+
+
 if __name__ == "__main__":
     test_navigation_and_roadmap_order()
     test_release_labels_and_numeric_order()
     test_legacy_and_unknown_version_keep_frontmatter()
+    test_yaml_timestamp_preserves_its_calendar_day()
     print("OK: roadmap sections and release lookup")
