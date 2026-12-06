@@ -34,6 +34,7 @@ ALLOWED = {
     "project.context": {"wiki", "links", "project.common"},
     "project.goals": {"wiki", "links", "render", "project.common", "project.requirements"},
     "project.requirements": {"wiki", "links", "render", "project.common"},
+    "project.roadmap": {"wiki", "links", "metamodel"},
     "project.terms": {"wiki", "links", "render", "catalog", "project.common"},
     "session": {"catalog"},
     "settings": {"wiki", "catalog", "metamodel", "inputs", "session"},
@@ -42,7 +43,7 @@ ALLOWED = {
 # Everything below the web layer, by its top-level name.
 _BELOW_WEB = {"inputs", "metamodel", "catalog", "wiki", "links", "render", "search", "session",
               "settings", "project.architecture", "project.common", "project.context",
-              "project.goals", "project.requirements", "project.terms",
+              "project.goals", "project.requirements", "project.roadmap", "project.terms",
               "plantuml", "yaml", "markdown", "markupsafe"}
 # The route groups: module in web/ -> what it may import besides the standard
 # library. Flask is allowed here, `app` never.
