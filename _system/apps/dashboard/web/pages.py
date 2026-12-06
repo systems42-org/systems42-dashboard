@@ -25,6 +25,7 @@ import wiki  # paths, pages, parse cache and loaders
 import project.architecture  # decisions, building blocks, runtime, deployment, traces
 import project.common  # what several projections share
 import project.context  # the context diagram and its flows
+import project.roadmap
 import project.goals  # vision, objectives and goal coverage
 import project.requirements  # requirement hierarchy, its Mermaid trees, quality scenarios
 import project.terms  # term network, relations and entity diagram
@@ -355,13 +356,18 @@ def _diagram_row(page: wiki.Page) -> dict:
 
 def _block_list(block: dict, slug: str | None):
     titles, links = links_module.title_index(), links_module.link_index()
+    pages = project.common._block_pages(block)
+    roadmap = project.roadmap.enabled() and block["role"] == "roadmap-entry"
+    if roadmap:
+        pages.sort(key=project.roadmap.order_key)
     rows = [
         {"id": p.id, "type": catalog.label(p.folder),
          "title": p.title, "url": links_module._page_url(p.folder, p.stem),
          "status": p.status, "relations": len(links_module.linked_stems(p)),
          **(project.requirements._qr_details(p, titles, links) if wiki._is(p.folder, "quality-requirement") else {}),
-         **(_diagram_row(p) if wiki._is(p.folder, "diagram") else {})}
-        for p in project.common._block_pages(block)
+         **(_diagram_row(p) if wiki._is(p.folder, "diagram") else {}),
+         **({"target_date": project.roadmap.target_date(p), "roadmap_rank": rank} if roadmap else {})}
+        for rank, p in enumerate(pages, 1)
     ]
     diagram_types = sorted({r["diagram_type"] for r in rows if r.get("diagram_type")})
     # the Scope block (03) shows the same live-projected system-context diagram
@@ -371,7 +377,7 @@ def _block_list(block: dict, slug: str | None):
     entity_diagram = (project.terms.build_data_model_full_diagram()
                       if "entity-diagram" in block["projections"] else None)
     return render_template(
-        "req42_block.html", block=block, rows=rows, total=len(rows),
+        "req42_block.html", block=block, rows=rows, total=len(rows), roadmap=roadmap,
         list_type=catalog.type_of(block["folders"][0]) if block["folders"] else "page",
         context_diagram=context_diagram, context_flows=context_flows, diagram_links=diagram_links,
         entity_diagram=entity_diagram, needs_mermaid=bool(context_diagram or entity_diagram),

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/systems42-org/systems42-dashboard/_system/apps/dashboard/internal/metamodel"
@@ -323,6 +324,26 @@ func (s *Server) handleGlossaryGraph(w http.ResponseWriter, r *http.Request) {
 	}, now)
 }
 
+// A nil map selects the legacy release source. Missing and unsupported
+// versions keep the existing presentation alongside their mismatch notice.
+func (s *Server) roadmapReleases(sn *requestSnapshot) map[string][]project.RoadmapAssignment {
+	if s.Metamodel.VersionCheck().Version != "0.7" {
+		return nil
+	}
+	return project.RoadmapAssignments(sn.typed("roadmap-entry"), sn.byStem())
+}
+
+func releaseDisplay(page *wiki.Page, ranked map[string][]project.RoadmapAssignment) (string, string) {
+	if ranked == nil {
+		return strings.TrimSpace(page.MetaString("release")), ""
+	}
+	items := ranked[page.Stem]
+	if len(items) == 0 {
+		return "", ""
+	}
+	return project.RoadmapReleaseLabel(items), strconv.Itoa(items[0].Rank)
+}
+
 func (s *Server) handleFunctionalRequirements(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
 	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
@@ -335,6 +356,16 @@ func (s *Server) handleFunctionalRequirements(w http.ResponseWriter, r *http.Req
 
 	frs := sn.typed("functional-requirement")
 	hierarchy := project.BuildFRHierarchy(frs, sn.byStem())
+	ranked := s.roadmapReleases(sn)
+	if ranked != nil {
+		for _, group := range []string{"epics", "use_cases", "other_stereotypes"} {
+			nodes, _ := hierarchy[group].([]map[string]any)
+			for _, row := range nodes {
+				stem, _ := row["stem"].(string)
+				row["release"] = project.RoadmapReleaseLabel(ranked[stem])
+			}
+		}
+	}
 	goals := project.LoadGoals(sn.typed("goal"), frs, sn.byStem())
 	diagram, diagramLinks := project.MermaidGoalEpicTree(goals, hierarchy)
 	if diagramLinks == nil {
@@ -348,32 +379,35 @@ func (s *Server) handleFunctionalRequirements(w http.ResponseWriter, r *http.Req
 	deliveries := []map[string]any{}
 	rows := make([]map[string]any, 0, len(allFRPages))
 	for _, p := range allFRPages {
+		release, releaseRank := releaseDisplay(p, ranked)
 		delivery := deliveryBadge(p, vocab)
 		if delivery["value"] != "" && len(deliveries) == 0 {
 			deliveries = deliveryOptions(vocab)
 		}
 		rows = append(rows, map[string]any{
-			"id":         p.ID(),
-			"title":      p.Title(),
-			"url":        "/functional-requirements/" + p.Stem,
-			"stereotype": project.FRStereotype(p),
-			"level":      project.FRLevel(p),
-			"priority":   strings.TrimSpace(p.MetaString("priority")),
-			"release":    strings.TrimSpace(p.MetaString("release")),
-			"order":      strings.TrimSpace(p.MetaString("order")),
-			"status":     p.Status(),
-			"delivery":   delivery,
+			"id":           p.ID(),
+			"title":        p.Title(),
+			"url":          "/functional-requirements/" + p.Stem,
+			"stereotype":   project.FRStereotype(p),
+			"level":        project.FRLevel(p),
+			"priority":     strings.TrimSpace(p.MetaString("priority")),
+			"release":      release,
+			"release_rank": releaseRank,
+			"order":        strings.TrimSpace(p.MetaString("order")),
+			"status":       p.Status(),
+			"delivery":     delivery,
 		})
 	}
 
 	s.renderHTML(w, r, http.StatusOK, "functional-requirements.html", cat, map[string]any{
-		"deliveries":    deliveries,
-		"hierarchy":     hierarchy,
-		"diagram":       nilIfEmpty(diagram),
-		"diagram_links": diagramLinks,
-		"block":         block.ToMap(),
-		"needs_mermaid": diagram != "",
-		"rows":          rows,
+		"deliveries":       deliveries,
+		"roadmap_releases": ranked != nil,
+		"hierarchy":        hierarchy,
+		"diagram":          nilIfEmpty(diagram),
+		"diagram_links":    diagramLinks,
+		"block":            block.ToMap(),
+		"needs_mermaid":    diagram != "",
+		"rows":             rows,
 	}, now)
 }
 
@@ -409,6 +443,7 @@ func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 	frs := sn.typed("functional-requirement")
 	hierarchy := project.BuildFRHierarchy(frs, sn.byStem())
 	node, kind := project.FRHierarchyNode(hierarchy, stem)
+	release, _ := releaseDisplay(page, s.roadmapReleases(sn))
 
 	level := kind
 	if level == "" {
@@ -442,7 +477,7 @@ func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 		"stereotype":     project.FRStereotype(page),
 		"level":          level,
 		"priority":       strings.TrimSpace(page.MetaString("priority")),
-		"release":        strings.TrimSpace(page.MetaString("release")),
+		"release":        release,
 		"status":         page.Status(),
 		"features":       feats,
 		"direct_stories": directStories,

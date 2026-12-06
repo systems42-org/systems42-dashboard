@@ -1,0 +1,79 @@
+"""Acceptance checks for the metamodel 0.7 roadmap fixture using Flask."""
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parents[1]
+FIXTURE = HERE / "tests/fixtures/roadmap-07"
+os.environ.update(REPO_DIR=str(FIXTURE), DASH_STARTUP_GRACE="3600", DASH_HEARTBEAT_GRACE="3600")
+sys.path.insert(0, str(HERE))
+
+import app  # noqa: E402
+import metamodel  # noqa: E402
+
+client = app.app.test_client()
+
+
+def get(path):
+    response = client.get(path)
+    assert response.status_code == 200, (path, response.status_code)
+    return response.get_data(as_text=True)
+
+
+def test_navigation_and_roadmap_order():
+    assert 'href="/section/R4"' in get("/req42")
+    resources = get("/section/R4")
+    assert '/page/resources/RES-001-team-alpha' in resources and "Team Alpha" in resources
+    assert "This team delivers the checkout." in get("/page/resources/RES-001-team-alpha")
+    listing = get("/section/R5")
+    assert "metamodel-mismatch" not in listing
+    assert re.findall(r'<td class="c-id"><code>(RDM-[0-9]+)</code>', listing) == [
+        "RDM-007", "RDM-006", "RDM-005", "RDM-004", "RDM-002", "RDM-001", "RDM-003", "RDM-008"]
+    for period in (">2027<", ">2027-Q1<", ">2027-01<", ">2027-01-01<", ">Open<"):
+        assert period in listing, period
+    detail = get("/page/roadmap/RDM-002-june")
+    for marker in ("First checkout and order receipts.", "/functional-requirements/FR-001-checkout",
+                   "/page/stakeholders/STK-001-product-owner", "/page/resources/RES-001-team-alpha"):
+        assert marker in detail, marker
+    assert "/page/building-blocks/BB-001-catalog" in get("/page/roadmap/RDM-004-day")
+
+
+def test_release_labels_and_numeric_order():
+    requirements = get("/req42/functional-requirements")
+    assert 'data-sort="numeric" data-key="release"' in requirements
+    assert '<span class="badge">June (main), July (1a)</span>' in requirements
+    assert 'data-sort-value="5">June (main), July (1a)<' in requirements
+    assert 'data-sort-value="5">June<' in requirements
+    unplanned = next(row for row in requirements.split("</tr>") if "<code>FR-003</code>" in row)
+    assert 'data-sort-value=""></td>' in unplanned
+    assert "obsolete" not in requirements
+    assert '<span class="badge">June (main), July (1a)</span>' in get("/functional-requirements/FR-001-checkout")
+    assert '<span class="badge">June</span>' in get("/functional-requirements/FR-004-receipt")
+    assert '<span class="badge">June</span>' not in get("/functional-requirements/FR-003-sales")
+
+
+def test_legacy_and_unknown_version_keep_frontmatter():
+    original = metamodel.METAMODEL_DIR
+    try:
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work) / "metamodel"
+            shutil.copytree(original, folder)
+            metamodel.METAMODEL_DIR = folder
+            for version in ("0.6", "0.8"):
+                (folder / "metamodel-version.md").write_text(f'---\nversion: "{version}"\n---\n')
+                body = get("/req42/functional-requirements")
+                assert 'data-sort="text" data-key="release"' in body
+                assert ">obsolete<" in body and "June (main)" not in body
+                assert ('class="metamodel-mismatch"' in body) == (version == "0.8")
+    finally:
+        metamodel.METAMODEL_DIR = original
+
+
+if __name__ == "__main__":
+    test_navigation_and_roadmap_order()
+    test_release_labels_and_numeric_order()
+    test_legacy_and_unknown_version_keep_frontmatter()
+    print("OK: roadmap sections and release lookup")

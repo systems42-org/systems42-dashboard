@@ -26,6 +26,7 @@ import project.architecture  # decisions, building blocks, runtime, deployment, 
 import project.common  # what several projections share
 import project.goals  # vision, objectives and goal coverage
 import project.requirements  # requirement hierarchy, its Mermaid trees, quality scenarios
+import project.roadmap
 import project.terms  # term network, relations and entity diagram
 import web.common  # what several route groups share
 
@@ -439,6 +440,9 @@ def functional_requirements_view():
     use the generic list). Flask matches this static rule ahead of the dynamic
     /req42/<slug>. Doubles as the home `functional-requirements` tile's click-target."""
     hierarchy = project.requirements.build_fr_hierarchy()
+    ranked = project.roadmap.assignments() if project.roadmap.enabled() else None
+    if ranked is not None:
+        project.roadmap.annotate_hierarchy(hierarchy, ranked)
     goals = project.goals.load_goals()
     diagram_links: list[dict] = []
     diagram = project.requirements._mermaid_goal_epic_tree(goals, hierarchy, diagram_links)
@@ -451,14 +455,14 @@ def functional_requirements_view():
                      "url": f"/functional-requirements/{p.stem}",
                      "stereotype": project.requirements._fr_stereotype(p), "level": project.requirements._fr_level(p),
                      "priority": str(p.meta.get("priority") or "").strip(),
-                     "release": str(p.meta.get("release") or "").strip(),
+                     **project.roadmap.release_fields(p, ranked),
                      "order": str(p.meta.get("order") if p.meta.get("order") is not None else "").strip(),
                      "status": p.status, "delivery": web.common.delivery_badge(p)})
     # the delivery column and its filter show only in a wiki that tracks delivery (FR-048)
     deliveries = web.common.delivery_options() if any(r["delivery"]["value"] for r in rows) else []
     return render_template(
         "functional-requirements.html", hierarchy=hierarchy, diagram=diagram, diagram_links=diagram_links,
-        block=block, needs_mermaid=bool(diagram), rows=rows, deliveries=deliveries,
+        block=block, needs_mermaid=bool(diagram), rows=rows, deliveries=deliveries, roadmap_releases=ranked is not None,
     )
 
 
@@ -483,12 +487,13 @@ def fr_view(stem):
 
     hierarchy = project.requirements.build_fr_hierarchy()
     node, kind = project.requirements._fr_hierarchy_node(hierarchy, stem)
+    ranked = project.roadmap.assignments() if project.roadmap.enabled() else None
     fr = {
         "id": page.id, "title": page.title, "stem": stem,
         "stereotype": project.requirements._fr_stereotype(page),
         "level": kind or project.requirements._fr_level(page),
         "priority": str(page.meta.get("priority") or "").strip(),
-        "release": str(page.meta.get("release") or "").strip(),
+        **project.roadmap.release_fields(page, ranked),
         "status": page.status,
         "features": (node or {}).get("features") or [],
         "direct_stories": (node or {}).get("direct_stories") or [],

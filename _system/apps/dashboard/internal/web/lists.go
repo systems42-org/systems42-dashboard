@@ -98,12 +98,17 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 	for _, folder := range block.Folders {
 		pages = append(pages, sn.folder(folder)...)
 	}
-	pages = sortedByID(pages)
+	roadmap := block.Role == "roadmap-entry" && s.Metamodel.VersionCheck().Version == "0.7"
+	if roadmap {
+		project.SortRoadmap(pages)
+	} else {
+		pages = sortedByID(pages)
+	}
 
 	rows := make([]map[string]any, 0, len(pages))
 	statuses := make([]string, 0, len(pages))
 	diagramTypes := []string{}
-	for _, p := range pages {
+	for i, p := range pages {
 		typeLabel := metamodel.Label(p.Folder)
 		row := map[string]any{
 			"id":        p.ID(),
@@ -112,6 +117,10 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 			"url":       wiki.PageURL(p.Folder, p.Stem),
 			"status":    p.Status(),
 			"relations": len(p.LinkedStems(sn.byStem())),
+		}
+		if roadmap {
+			row["target_date"] = project.RoadmapDate(p)
+			row["roadmap_rank"] = i + 1
 		}
 		if metamodel.IsType(p.Folder, "quality-requirement") {
 			for k, v := range qrDetails(p, linkCtx) {
@@ -164,6 +173,7 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 	s.renderHTML(w, r, http.StatusOK, "req42_block.html", cat, map[string]any{
 		"block":           block.ToMap(),
 		"rows":            rows,
+		"roadmap":         roadmap,
 		"total":           len(rows),
 		"list_type":       listType,
 		"context_diagram": contextDiagram,

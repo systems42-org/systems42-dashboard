@@ -23,8 +23,8 @@ release: unscheduled
 lane: backbone
 order: 72
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
-delivery: null
-delivery-checked: null
+delivery: implemented
+delivery-checked: 2026-12-06T21:53:16+01:00
 ---
 
 # Show and sort releases from the roadmap

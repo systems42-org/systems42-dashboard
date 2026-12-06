@@ -143,9 +143,8 @@ def _parse(path: Path) -> dict | None:
 # The version goes up one step whenever a dashboard has to react to an added,
 # removed or renamed type, field, relation, section or projection (ISS-004,
 # meta's `metamodel-version.md`). 0.6 is a hard cut, like 0.5 (meta#140):
-# renamed and removed keys, so no older version is read; an older wiki runs
-# `new-project.sh migrate-keys` first.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.6",)
+# renamed and removed keys. Keep 0.6 projects working while they migrate to 0.7.
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.6", "0.7")
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.

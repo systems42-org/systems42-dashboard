@@ -30,7 +30,7 @@ framework-agnostic — and the req42 instances, which is everything else on this
 Pages built from the metamodel may show wrong or missing content. The dashboard keeps showing the wiki.</p>
 <p class="mm-lead">To fix it, do one of these:</p>
 <ul>
-  {% if mc.older %}<li>Migrate the wiki to metamodel {{ mc.supported|last }}: from Systems42 meta, run <code>_system/scripts/new-project.sh migrate-keys &lt;this wiki&gt;</code> (a wiki older than 0.5 runs <code>migrate-stereotypes</code> first), review and commit, then <code>sync</code>. The migration also names the dashboard release in <code>dashboard_version:</code>.</li>{% endif %}
+  {% if mc.older %}<li>Migrate the wiki to metamodel {{ mc.supported|last }}: from Systems42 meta, run <code>_system/scripts/new-project.sh migrate-keys &lt;this wiki&gt;</code> (a wiki older than 0.5 runs <code>migrate-stereotypes</code> first) and <code>_system/scripts/new-project.sh migrate-roadmap &lt;this wiki&gt;</code> for 0.7, review and commit the migrations, then <code>sync</code>.</li>{% endif %}
   <li>{% if mc.state == "missing" %}Update the metamodel in <code>_system/metamodel/</code> to one that declares its version as <code>version:</code> in the frontmatter of <code>metamodel-version.md</code> or <code>meta-metamodel.md</code>.{% else %}Update the metamodel in <code>_system/metamodel/</code> to a version {{ dash_mid }} supports.{% endif %}</li>
   <li>{% if mc.state == "missing" %}Name a dashboard release that supports this wiki's metamodel{% else %}Name a dashboard release that supports version {{ mc.version }}{% endif %} in <code>dashboard_version:</code> of <code>_system/wiki.yaml</code>. <code>CHANGELOG.md</code> of the dashboard names the versions each release supports.</li>
 </ul>

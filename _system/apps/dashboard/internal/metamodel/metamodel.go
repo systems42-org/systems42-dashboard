@@ -17,9 +17,8 @@ import (
 
 // SupportedVersions lists the exact metamodel versions this release supports
 // (FR-043). Matches metamodel.py. 0.6 is a hard cut, like 0.5 (meta#140):
-// renamed and removed keys, so no older version is read; an older wiki runs
-// `new-project.sh migrate-keys` first.
-var SupportedVersions = []string{"0.6"}
+// renamed and removed keys. Keep 0.6 projects working while they migrate to 0.7.
+var SupportedVersions = []string{"0.6", "0.7"}
 
 // VersionFiles are checked in order under the metamodel directory. The first
 // file that exists supplies the declared version.
