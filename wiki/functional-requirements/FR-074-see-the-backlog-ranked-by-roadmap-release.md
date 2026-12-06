@@ -37,7 +37,7 @@ As a [[STK-001-readers|reader]] I want to **see a ranked backlog grouped by road
 
 **Success metric(s).** In a wiki with a whole FR in one release and a use case split across two releases, the backlog shows each assigned scope in its release, labels both slices, uses roadmap order for the groups, and follows priority and order within each release. An unassigned requirement appears in the final Unplanned group.
 
-**Scope.** In: the ranked backlog with release and slice labels. Out: editing release assignments and changing the story map.
+**Scope.** In: the ranked backlog with release and slice labels for metamodel 0.7. Out: the ranked backlog for metamodel 0.6, editing release assignments, and changing the story map.
 
 ## Hierarchy
 

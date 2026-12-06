@@ -33,6 +33,7 @@ As a [[STK-001-readers|reader]] I want to **see release groups in the story map*
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
+- Given a wiki on metamodel 0.6, when the reader opens the story map, then the release-grouped view is unavailable. The release-grouped view is available for metamodel 0.7.
 - Given a story map that includes a requirement assigned to a release, when the reader views release groups, then its placement comes from the release entry in R5 (Roadmap).
 - Given the view includes a requirement with slices assigned to different releases, then the requirement appears in each of those release groups with the identifier of the slice assigned there.
 - Given release groups and requirements with no release assignment in the view, when the groups are displayed, then the releases follow the roadmap order defined by [[FR-072-show-and-sort-releases-from-the-roadmap|the release sort]] and an Unplanned group comes last.

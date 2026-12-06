@@ -29,6 +29,8 @@ Approved raw input for resource browsing, chronological roadmap browsing, and re
 
 2. How do metamodel 0.6 wikis show and sort releases alongside 0.7 support? → Keep the existing frontmatter-based display and sorting for 0.6. Use R5 (Roadmap) for 0.7 and apply roadmap ordering even before the browse view is delivered. In both grouped follow-up views, place unassigned work in a final Unplanned group. Confirmed after the requirements tandem review.
 
+3. Which metamodel version is in scope for the two new grouped views? → The release-grouped Story Map and Backlog Ranking are for metamodel 0.7 only. Existing 0.6 views keep the behavior recorded above.
+
 ## Decisions while grilling
 
 - Use the ordinary section list for R4 (Resources & Teams) and list R5 (Roadmap) by delivery period. Equal starts sort by coarser precision then ID. Open timing sorts last by ID.
