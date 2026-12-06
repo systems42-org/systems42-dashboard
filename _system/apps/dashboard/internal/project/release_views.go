@@ -77,7 +77,12 @@ func releaseStoryTree(work map[string]*assignedWork, pages, index map[string]*wi
 	for _, item := range work {
 		path := []*wiki.Page{item.page}
 		for len(path) < 3 {
-			parent := pages[frFirstParent(path[len(path)-1], index)]
+			// A refinable use case is a root of the story map.
+			current := path[len(path)-1]
+			if isRefinableUseCase(current) {
+				break
+			}
+			parent := pages[frFirstParent(current, index)]
 			if parent == nil || slices.Contains(path, parent) || !isStoryBackbone(parent) {
 				break
 			}

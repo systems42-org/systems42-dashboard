@@ -139,6 +139,10 @@ func TestRoadmapGroupedViews(t *testing.T) {
 		t.Error("Story Map misses standalone work or inherits a release")
 	}
 
+	if count := strings.Count(story[0], `href="/functional-requirements/FR-001-checkout"`); count != 1 {
+		t.Errorf("Story Map displays the same use case %d times in one release", count)
+	}
+
 	backlog := sections("/req42/backlog-ranking")
 	order, receipt := strings.Index(backlog[0], "Order summary"), strings.Index(backlog[0], "Issue receipt")
 	if order < 0 || receipt <= order || !strings.Contains(backlog[0], "FR-001") || !strings.Contains(backlog[1], "FR-001") {

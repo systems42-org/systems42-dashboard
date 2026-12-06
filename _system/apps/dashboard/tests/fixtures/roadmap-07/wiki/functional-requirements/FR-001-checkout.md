@@ -5,6 +5,7 @@ title: Checkout
 status: draft
 stereotype: use-case
 level: fish
+parent: ["[[FR-009-manage-checkout]]"]
 order: 2
 priority: Must
 release: obsolete

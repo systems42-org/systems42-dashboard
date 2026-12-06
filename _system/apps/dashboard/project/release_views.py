@@ -25,6 +25,9 @@ def _story_tree(items, pages):
     for page, slices in items:
         path = [page]
         for _ in range(2):
+            # A refinable use case is a root, as it is in the existing story map.
+            if _use_case(path[-1]):
+                break
             parent = pages.get(requirements._fr_first_parent(path[-1]))
             if (not parent or parent.stem in {p.stem for p in path}
                     or not _backbone(parent)):
@@ -48,11 +51,14 @@ def _render_tree(nodes):
             for page, slices, children in sorted(nodes.values(), key=order)]
 
 
+def _use_case(page):
+    return (requirements._fr_stereotype(page) == "use-case"
+            and requirements._fr_level(page) in requirements.UC_REFINABLE_LEVELS)
+
+
 def _backbone(page):
-    stereotype = requirements._fr_stereotype(page)
-    level = requirements._fr_level(page)
-    return ((stereotype == "agile" and level in ("epic", "feature"))
-            or (stereotype == "use-case" and level in requirements.UC_REFINABLE_LEVELS))
+    return (_use_case(page) or (requirements._fr_stereotype(page) == "agile"
+                                and requirements._fr_level(page) in ("epic", "feature")))
 
 
 def groups(story_map: bool) -> list[dict]:
@@ -70,8 +76,7 @@ def groups(story_map: bool) -> list[dict]:
         placements = assigned.get(p.stem, [])
         if story_map:
             included = ((stereotype == "agile" and level == "story")
-                        or (stereotype == "use-case" and level in requirements.UC_REFINABLE_LEVELS
-                            and (placements or p.stem in refined)))
+                        or (_use_case(p) and (placements or p.stem in refined)))
         else:
             included = level in (vocab.get(stereotype, {}).get("levels") or [])
         if not included:

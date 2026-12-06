@@ -5,7 +5,7 @@ title: Order summary
 status: draft
 stereotype: agile
 level: story
-parent: ["[[FR-001-checkout]]"]
+parent: ["[[FR-010-checkout-output]]"]
 priority: Must
 order: 6
 ---

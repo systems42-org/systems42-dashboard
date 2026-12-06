@@ -99,6 +99,7 @@ def test_grouped_views_preserve_slice_scope_and_backlog_rank():
     assert "main</span>" in june and "1a</span>" in july
     assert "1a</span>" not in june and "main</span>" not in july
     assert "Cancel checkout" in june, "standalone use case belongs in its release"
+    assert june.count('href="/functional-requirements/FR-001-checkout"') == 1, june
     assert "Validate discount" not in june + july and "Validate discount" in unplanned
     assert ">Context</span>" in unplanned, "outline retains parent context without inheriting releases"
 
