@@ -12,6 +12,7 @@ targets:
   - {to: "[[FR-001-checkout]]", slice: main}
   - {to: "[[FR-004]]"}
   - {to: "[[FR-006-order-text]]"}
+  - {to: "[[FR-008-cancel]]"}
 ---
 
 # June

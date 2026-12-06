@@ -21,8 +21,8 @@ release: unscheduled
 lane: backbone
 order: 73
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
-delivery: null
-delivery-checked: null
+delivery: implemented
+delivery-checked: 2026-12-06T21:59:46+01:00
 ---
 
 # Group the story map by roadmap release

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ view_title }}{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/req42">Requirements</a> <span>›</span> <a href="/req42/functional-requirements">Functional Requirements</a> <span>›</span> {{ view_title }}</nav>{% endblock %}
+{% macro work_item(row) %}
+<code class="ml-id">{{ row.id }}</code> <a href="{{ row.href }}">{{ row.title }}</a>
+{% if row.context %}<span class="badge">Context</span>{% endif %}
+{% for slice in row.slices %}<span class="badge">{{ slice }}</span>{% endfor %}
+{% if row.priority and not row.context %}<span class="badge badge-prio">{{ row.priority }}</span>{% endif %}
+{% endmacro %}
+{% block content %}
+<h1 class="page-h1">{{ view_title }}</h1>
+{% for group in release_groups %}
+<section class="fr-card release-group">
+  <header class="fr-card-head">
+    <h2>{% if group.href %}<a href="{{ group.href }}">{{ group.title }}</a>{% else %}{{ group.title }}{% endif %}</h2>
+  </header>
+  <ul class="fr-stories">
+    {% for row in group.rows %}
+    <li>{{ work_item(row) }}
+      {% if row.children %}
+      <ul class="fr-stories">
+        {% for child in row.children %}
+        <li>{{ work_item(child) }}
+          {% if child.children %}
+          <ul class="fr-stories">
+            {% for leaf in child.children %}<li>{{ work_item(leaf) }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% if not release_groups %}<p class="empty-hint">No requirements to group by release.</p>{% endif %}
+{% endblock %}

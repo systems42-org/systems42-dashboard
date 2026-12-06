@@ -27,6 +27,7 @@ import project.common  # what several projections share
 import project.goals  # vision, objectives and goal coverage
 import project.requirements  # requirement hierarchy, its Mermaid trees, quality scenarios
 import project.roadmap
+import project.release_views
 import project.terms  # term network, relations and entity diagram
 import web.common  # what several route groups share
 
@@ -463,6 +464,18 @@ def functional_requirements_view():
     return render_template(
         "functional-requirements.html", hierarchy=hierarchy, diagram=diagram, diagram_links=diagram_links,
         block=block, needs_mermaid=bool(diagram), rows=rows, deliveries=deliveries, roadmap_releases=ranked is not None,
+    )
+
+
+@bp.route("/req42/story-map-by-release")
+@bp.route("/req42/backlog-ranking")
+def release_group_view():
+    if not project.roadmap.enabled() or not catalog.SECTION_BY_SLUG.get("functional-requirements"):
+        abort(404)
+    story_map = request.path == "/req42/story-map-by-release"
+    return render_template(
+        "release_groups.html", view_title="Story Map by Release" if story_map else "Backlog Ranking",
+        release_groups=project.release_views.groups(story_map),
     )
 
 

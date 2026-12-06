@@ -351,13 +351,20 @@ def metamodel_view():
         })
 
     projections = []
+    roadmap_views = {
+        "story-map": "/req42/story-map-by-release",
+        "backlog-ranking": "/req42/backlog-ranking",
+    } if metamodel.version_check()["version"] == "0.7" else {}
     for pr in mm["projections"]:
+        places = list(PROJECTION_PLACES.get(pr["name"], []))
+        if href := roadmap_views.get(pr["name"]):
+            places.append({"label": href, "href": href})
         projections.append({
             "name": pr["name"], "anchor": f"proj-{pr['name']}", "output": pr.get("output") or "",
             "reads": [{"type": _mm_type_label(rd.get("type"), by_name),
                        "type_anchor": anchors.get(str(rd.get("type")), ""),
                        "fields": rd.get("fields") or []} for rd in pr.get("reads") or []],
-            "places": PROJECTION_PLACES.get(pr["name"], []),
+            "places": places,
             "anchor_ref": _mm_anchor_ref(pr["anchor"]) if pr.get("anchor") else None,
             "summary_html": _mm_inline(pr.get("_summary") or "", anchors),
         })

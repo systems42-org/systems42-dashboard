@@ -97,6 +97,54 @@ func TestRoadmapKeepsLegacyReleaseOnOtherVersions(t *testing.T) {
 			if strings.Contains(body, "June (main)") || strings.Contains(body, `class="metamodel-mismatch"`) != (version == "0.8") {
 				t.Fatal("wrong release source or mismatch notice")
 			}
+			if strings.Contains(body, "/req42/story-map-by-release") {
+				t.Fatal("new views should not be advertised")
+			}
+			for _, path := range []string{"/req42/story-map-by-release", "/req42/backlog-ranking"} {
+				rec := httptest.NewRecorder()
+				server.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+				if rec.Code != http.StatusNotFound {
+					t.Fatalf("%s = %d, want 404", path, rec.Code)
+				}
+			}
 		})
+	}
+}
+
+func TestRoadmapGroupedViews(t *testing.T) {
+	server := newRoadmapServer(t, "0.7")
+	sections := func(path string) []string {
+		t.Helper()
+		body := requireRoadmapPage(t, server, path)
+		parts := strings.Split(body, `<section class="fr-card release-group">`)
+		if len(parts) != 5 {
+			t.Fatalf("%s shows %d release groups, want 4", path, len(parts)-1)
+		}
+		groups := parts[1:]
+		for i, title := range []string{"June</a>", "July</a>", "Open release</a>", "Unplanned</h2>"} {
+			if !strings.Contains(groups[i], title) {
+				t.Errorf("%s group %d lacks %q", path, i, title)
+			}
+		}
+		return groups
+	}
+
+	story := sections("/req42/story-map-by-release")
+	if !strings.Contains(story[0], "main</span>") || !strings.Contains(story[1], "1a</span>") ||
+		strings.Contains(story[0], "1a</span>") || strings.Contains(story[1], "main</span>") {
+		t.Error("Story Map slice is missing or in the wrong release")
+	}
+	if !strings.Contains(story[0], "Cancel checkout") || !strings.Contains(story[3], "Validate discount") ||
+		!strings.Contains(story[3], ">Context</span>") || strings.Contains(story[0]+story[1], "Validate discount") {
+		t.Error("Story Map misses standalone work or inherits a release")
+	}
+
+	backlog := sections("/req42/backlog-ranking")
+	order, receipt := strings.Index(backlog[0], "Order summary"), strings.Index(backlog[0], "Issue receipt")
+	if order < 0 || receipt <= order || !strings.Contains(backlog[0], "FR-001") || !strings.Contains(backlog[1], "FR-001") {
+		t.Error("Backlog does not rank by priority or misses a slice assignment")
+	}
+	if !strings.Contains(backlog[3], "Validate discount") || strings.Contains(backlog[0]+backlog[3], "FR-003-sales") {
+		t.Error("Backlog has incorrect unplanned or non-implementable work")
 	}
 }

@@ -73,6 +73,9 @@ def test_legacy_and_unknown_version_keep_frontmatter():
                 assert 'data-sort="text" data-key="release"' in body
                 assert ">obsolete<" in body and "June (main)" not in body
                 assert ('class="metamodel-mismatch"' in body) == (version == "0.8")
+                assert "/req42/story-map-by-release" not in body
+                for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
+                    assert client.get(path).status_code == 404
     finally:
         metamodel.METAMODEL_DIR = original
 
@@ -84,9 +87,32 @@ def test_yaml_timestamp_preserves_its_calendar_day():
     assert roadmap.order_key(page)[:3] == (False, date(2027, 6, 1), 3)
 
 
+def test_grouped_views_preserve_slice_scope_and_backlog_rank():
+    def sections(path):
+        result = re.findall(r'<section class="fr-card release-group">(.*?)</section>', get(path), re.S)
+        assert len(result) == 4, path
+        for section, heading in zip(result, ("June</a>", "July</a>", "Open release</a>", "Unplanned</h2>")):
+            assert heading in section, (path, heading)
+        return result
+
+    june, july, _, unplanned = sections("/req42/story-map-by-release")
+    assert "main</span>" in june and "1a</span>" in july
+    assert "1a</span>" not in june and "main</span>" not in july
+    assert "Cancel checkout" in june, "standalone use case belongs in its release"
+    assert "Validate discount" not in june + july and "Validate discount" in unplanned
+    assert ">Context</span>" in unplanned, "outline retains parent context without inheriting releases"
+
+    june, july, _, unplanned = sections("/req42/backlog-ranking")
+    assert "FR-001" in june and "FR-001" in july
+    assert june.index("Order summary") < june.index("Issue receipt")
+    assert "FR-002-product" not in june + unplanned and "FR-003-sales" not in june + unplanned
+    assert "Validate discount" in unplanned and "Validate discount" not in june + july
+
+
 if __name__ == "__main__":
     test_navigation_and_roadmap_order()
     test_release_labels_and_numeric_order()
     test_legacy_and_unknown_version_keep_frontmatter()
     test_yaml_timestamp_preserves_its_calendar_day()
+    test_grouped_views_preserve_slice_scope_and_backlog_rank()
     print("OK: roadmap sections and release lookup")
