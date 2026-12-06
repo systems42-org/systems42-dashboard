@@ -37,7 +37,7 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **the dashbo
 ## Hierarchy
 
 - **Parent:** [[FR-017-browse-by-area-and-section]]
-- **Children:** none.
+- **Children:** [[FR-070-browse-project-resources-and-teams]], [[FR-071-browse-roadmap-entries-in-delivery-order]]
 
 ## History
 

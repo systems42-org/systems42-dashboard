@@ -38,7 +38,7 @@ As a [[STK-001-readers|product owner]] I want **to sort a list by several column
 ## Hierarchy
 
 - **Parent:** [[FR-017-browse-by-area-and-section]]
-- **Children:** none.
+- **Children:** [[FR-072-show-and-sort-releases-from-the-roadmap]]
 
 > [!note] Open points
 > None.

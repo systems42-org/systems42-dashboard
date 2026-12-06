@@ -39,7 +39,7 @@ As a [[STK-001-readers|business analyst]] I want **to see the requirements hiera
 ## Hierarchy
 
 - **Parent:** [[FR-017-browse-by-area-and-section]]
-- **Children:** [[FR-048-show-the-delivery-status-of-a-requirement]]
+- **Children:** [[FR-048-show-the-delivery-status-of-a-requirement]], [[FR-073-group-the-story-map-by-roadmap-release]]
 
 > [!note] Open points
 > - Built: the goals diagram, one card per epic with its counts, and the detail diagram on each requirement's page, with its children and its building blocks.

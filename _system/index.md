@@ -138,6 +138,11 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[FR-067-read-the-project-about-page]] Read the project About page (feature, Should, draft)
 - [[FR-068-read-the-metamodel-as-a-reference]] Read the metamodel as a reference (feature, Should, draft)
 - [[FR-069-area-colours-show-where-a-section-belongs]] Area colours show where a section belongs (story, Should, draft)
+- [[FR-070-browse-project-resources-and-teams]] Browse project resources and teams (story, Must, draft)
+- [[FR-071-browse-roadmap-entries-in-delivery-order]] Browse roadmap entries in delivery order (story, Should, draft)
+- [[FR-072-show-and-sort-releases-from-the-roadmap]] Show and sort releases from the roadmap (story, Must, draft)
+- [[FR-073-group-the-story-map-by-roadmap-release]] Group the story map by roadmap release (story, Should, draft)
+- [[FR-074-see-the-backlog-ranked-by-roadmap-release]] See the backlog ranked by roadmap release (feature, Should, draft)
 
 ## Quality requirements
 
@@ -269,3 +274,4 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[SRC-058-grilling-session-on-area-colours]] Grilling session on area colours (interview)
 - [[SRC-059-dropping-the-mac-native-app]] Dropping the Mac-native app (interview)
 - [[SRC-060-github-issue-242-colour-legibility-check]] GitHub issue #242: colour legibility check (ticket)
+- [[SRC-062-resources-teams-and-roadmap-in-the-dashboard]] Resources Teams and Roadmap in the dashboard (document)
