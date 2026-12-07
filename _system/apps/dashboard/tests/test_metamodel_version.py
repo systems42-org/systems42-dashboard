@@ -68,16 +68,16 @@ def version_section(page: str) -> str:
     return page.split('id="version"', 1)[1].split("</section>", 1)[0]
 
 
-def test_release_supports_only_0_6():
-    # a hard cut: renamed and removed keys (meta#140)
-    assert metamodel.SUPPORTED_VERSIONS == ("0.6",)
+def test_release_supports_0_6_and_0_7():
+    # Support the old and new release assignment sources during the transition.
+    assert metamodel.SUPPORTED_VERSIONS == ("0.6", "0.7")
 
 
 def test_supported_version_shows_no_notice():
     use_metamodel("version: 0.6")
     check = metamodel.version_check()
     assert check == {"version": "0.6", "file": "meta-metamodel.md",
-                     "supported": ["0.6"], "state": "supported", "older": False}, check
+                     "supported": ["0.6", "0.7"], "state": "supported", "older": False}, check
     assert notice(get("/")) == ""
     section = version_section(get("/metamodel"))
     assert "<code>0.6</code>, from <code>_system/metamodel/meta-metamodel.md</code>" in section, section
@@ -163,7 +163,7 @@ def test_version_is_read_as_text():
 
 if __name__ == "__main__":
     try:
-        test_release_supports_only_0_6()
+        test_release_supports_0_6_and_0_7()
         test_supported_version_shows_no_notice()
         test_version_outside_the_set_shows_a_notice_on_every_page()
         test_metamodel_page_names_both_versions_and_the_next_step()

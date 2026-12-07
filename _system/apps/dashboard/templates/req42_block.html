@@ -38,10 +38,11 @@
 <table{{ list_attrs(spec) }}>
   <thead>
     <tr>
-      <th class="c-id" data-sort="text" data-key="id" aria-sort="ascending">ID</th>
+      <th class="c-id" data-sort="text" data-key="id"{% if not roadmap %} aria-sort="ascending"{% endif %}>ID</th>
       {# a block of one type has a constant Type column: left out #}
       {% if block.folders|length > 1 %}<th class="c-status" data-sort="text" data-key="type">Type</th>{% endif %}
       <th class="c-title" data-sort="text" data-key="title">Title</th>
+      {% if roadmap %}<th class="c-status" data-sort="numeric" data-key="target-date" aria-sort="ascending">Target date</th>{% endif %}
       {% if quality %}<th class="c-status" data-sort="numeric" data-key="priority">Priority</th>{% endif %}
       {% if diagrams %}<th class="c-status" data-sort="text" data-key="diagram-type">Diagram type</th>
       <th class="c-status" data-sort="text" data-key="syntax">Syntax</th>
@@ -65,6 +66,7 @@
           {% endfor %}
         </dl>{% endif %}
       </td>
+      {% if roadmap %}<td class="c-status" data-sort-value="{{ r.roadmap_rank }}">{{ r.target_date or 'Open' }}</td>{% endif %}
       {% if quality %}<td class="c-status" data-sort-value="{{ priority_rank(r.priority) }}">{% if r.priority %}<span class="badge badge-prio">{{ r.priority }}</span>{% endif %}</td>{% endif %}
       {% if diagrams %}<td class="c-status">{% if r.diagram_type %}<span class="badge kind-badge">{{ r.diagram_type }}</span>{% endif %}</td>
       <td class="c-status">{{ r.syntax }}</td>

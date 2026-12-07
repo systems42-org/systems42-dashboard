@@ -15,6 +15,20 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- The dashboard supports metamodel 0.6 and 0.7. On 0.7, browse Resources &
+  Teams and the Roadmap through the sections declared by the wiki. The
+  Roadmap keeps the recorded date precision and orders entries by period
+  start, with open periods last.
+
+### Changed
+
+- On metamodel 0.7, release badges, the release column and its sort read
+  Roadmap assignments, including slice labels. After migration, work without
+  a Roadmap assignment has no release label. Metamodel 0.6 keeps its
+  existing requirement-frontmatter display and sort.
+
 ## [0.23.0] - 2026-12-03
 
 ### Changed

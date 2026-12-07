@@ -30,9 +30,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 REPO = Path(__file__).resolve().parents[4]
 TEMPLATES = REPO / "_system" / "templates" / "en"
 NEW_PAGE = REPO / "_system" / "scripts" / "new-page.py"
+ROADMAP_TYPES = Path(__file__).resolve().parent / "fixtures/roadmap-07/_system/metamodel/types"
 
 WIKI_FOLDERS = [
     "domain-terms", "goals", "stakeholders", "context", "external-interfaces",
@@ -92,12 +95,17 @@ def _prefix(path: Path) -> str:
     return decl["prefix"]
 
 
-def test_every_key_app_reads_is_declared_by_some_template():
+def test_every_key_app_reads_is_declared_in_a_supported_version():
     """The `tile_claim` failure class: app.py reads a key no template mentions,
     AGENTS.md forbids the agent from inventing fields, so the read is dead."""
     declared: set[str] = set()
     for f in _templates():
         declared |= set(_KEY_RE.findall(_frontmatter(f)))
+    # This wiki still uses the 0.6 templates. The pinned fixture supplies
+    # type declarations for readers that run on a 0.7 wiki.
+    for f in sorted(ROADMAP_TYPES.glob("type.*.md")):
+        definition = yaml.safe_load(_frontmatter(f))
+        declared.update(field["name"] for field in definition["fields"])
     # app.py and the modules its code moved into (issue #185)
     here = Path(__file__).resolve().parent.parent
     source = "".join(f.read_text(encoding="utf-8")
@@ -108,7 +116,7 @@ def test_every_key_app_reads_is_declared_by_some_template():
     # optional universal fields: any page may carry them, a template need not (meta#143)
     undeclared = sorted(read - declared - {"translations"})
     assert not undeclared, \
-        f"app.py reads frontmatter keys no template declares: {undeclared}"
+        f"dashboard reads frontmatter keys no supported template or type declares: {undeclared}"
 
 
 def test_every_template_id_prefix_is_known_to_the_type_maps():
@@ -186,7 +194,7 @@ def test_goal_template_body_markers_are_extractable():
 
 
 if __name__ == "__main__":
-    test_every_key_app_reads_is_declared_by_some_template()
+    test_every_key_app_reads_is_declared_in_a_supported_version()
     test_every_template_id_prefix_is_known_to_the_type_maps()
     test_no_type_map_entry_is_dead()
     test_goal_template_body_markers_are_extractable()

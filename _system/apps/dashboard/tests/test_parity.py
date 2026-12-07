@@ -82,6 +82,8 @@ FIXED_ROUTES = (
     "/arc42/runtime",
     "/arc42/concepts",
     "/section/C6",
+    "/section/R4",
+    "/section/R5",
     "/metamodel",
     "/method",
     "/changes",

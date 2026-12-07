@@ -51,6 +51,7 @@
       <h2>{{ u.title }}</h2>
       <span class="stereo">Use case · {{ u.level }}</span>
       {% if u.priority %}<span class="badge badge-prio">{{ u.priority }}</span>{% endif %}
+      {% if roadmap_releases and u.release %}<span class="badge">{{ u.release }}</span>{% endif %}
       {% if u.status %}<span class="badge">{{ u.status }}</span>{% endif %}
       <span class="fr-counter">{{ plural(u.n_stories, 'story', 'stories') }} · {{ plural(u.n_features, 'feature') }}</span>
     </header>
@@ -68,6 +69,7 @@
     {% for o in hierarchy.other_stereotypes %}
     <li><code class="ml-id">{{ o.id }}</code> <a href="/functional-requirements/{{ o.stem }}">{{ o.title }}</a>
       <span class="badge">{{ o.stereotype or 'no stereotype' }} · {{ o.level or 'no level' }}</span>
+      {% if roadmap_releases and o.release %}<span class="badge">{{ o.release }}</span>{% endif %}
     </li>
     {% endfor %}
   </ul>
@@ -90,7 +92,7 @@
       <th class="c-status" data-sort="text" data-key="level">Level</th>
       <th class="c-title" data-sort="text" data-key="title">Title</th>
       <th class="c-status" data-sort="numeric" data-key="priority">Priority</th>
-      <th class="c-status" data-sort="text" data-key="release">Release</th>
+      <th class="c-status" data-sort="{{ 'numeric' if roadmap_releases else 'text' }}" data-key="release">Release</th>
       <th class="c-status" data-sort="numeric" data-key="order">Order</th>
       {% if deliveries %}<th class="c-status" data-sort="text" data-key="delivery">Delivery</th>{% endif %}
       <th class="c-status" data-sort="numeric" data-key="status">Status</th>
@@ -104,7 +106,7 @@
       <td class="c-status">{% if r.level %}<span class="stereo stereo-{{ r.level }}">{{ r.level }}</span>{% endif %}</td>
       <td class="c-title" data-sort-value="{{ r.title }}"><a class="term term-link" href="{{ r.url }}">{{ r.title }}</a></td>
       <td class="c-status" data-sort-value="{{ priority_rank(r.priority) }}">{% if r.priority %}<span class="badge badge-prio">{{ r.priority }}</span>{% endif %}</td>
-      <td class="c-status">{{ r.release }}</td>
+      <td class="c-status"{% if roadmap_releases %} data-sort-value="{{ r.release_rank }}"{% endif %}>{{ r.release }}</td>
       <td class="c-status">{{ r.order }}</td>
       {% if deliveries %}<td class="c-status" data-sort-value="{{ r.delivery.value }}">{{ delivery_badge(r.delivery) }}</td>{% endif %}
       <td class="c-status" data-sort-value="{{ status_rank(r.status) }}">{% if r.status %}<span class="status status-{{ r.status }}">{{ r.status }}</span>{% endif %}</td>
