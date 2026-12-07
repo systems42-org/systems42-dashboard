@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/systems42-org/systems42-dashboard/_system/apps/dashboard/internal/metamodel"
 	"github.com/systems42-org/systems42-dashboard/_system/apps/dashboard/internal/project"
@@ -694,6 +695,11 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		diagramVal = diagramFields(page)
 	}
 
+	var resourceVal any
+	if metamodel.IsType(folder, "resource") {
+		resourceVal = resourceFields(page)
+	}
+
 	needsMermaid := contextDiagram != nil || whitebox != nil || sequence != nil || deployment != nil ||
 		strings.Contains(bodyHTML, "language-mermaid") || shownMermaid
 
@@ -725,8 +731,28 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 		"formats":         render.FormatLabels(page.Body, linkCtx),
 		"term":            termVal,
 		"diagram":         diagramVal,
+		"resource":        resourceVal,
 		"translations":    page.Translations(),
 	}), now)
+}
+
+func resourceFields(page *wiki.Page) map[string]string {
+	scalar := func(value any) string {
+		switch v := value.(type) {
+		case time.Time:
+			return v.Format("2006-01-02")
+		case string, int, int64, uint64, float64:
+			return strings.TrimSpace(wiki.ScalarString(v))
+		default:
+			return ""
+		}
+	}
+	available, _ := page.Meta["available"].(map[string]any)
+	quantity := strings.TrimSpace(scalar(page.Meta["amount"]) + " " + scalar(page.Meta["unit"]))
+	return map[string]string{
+		"kind": scalar(page.Meta["kind"]), "quantity": quantity,
+		"from": scalar(available["from"]), "until": scalar(available["until"]),
+	}
 }
 
 // diagramOpenRE is the opening fence of a diagram block (meta#102): three or

@@ -4,7 +4,7 @@ type: functional-requirement
 title: See the backlog ranked by roadmap release
 status: draft
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 sources:
 - '[[SRC-062-resources-teams-and-roadmap-in-the-dashboard]]'
 related:
@@ -34,7 +34,7 @@ As a [[STK-001-readers|reader]] I want to **see a ranked backlog grouped by road
 - Release groups follow the roadmap order defined by [[FR-072-show-and-sort-releases-from-the-roadmap|the release sort]], with unassigned requirements in an Unplanned group at the end.
 - A requirement whose slices are assigned to different releases appears under each assigned release with the slice identifier for that release.
 
-**Success metric(s).** In a wiki with a whole FR in one release and a use case split across two releases, the backlog shows each assigned scope in its release, labels both slices, uses roadmap order for the groups, and follows priority and order within each release. An unassigned requirement appears in the final Unplanned group.
+**Success metric(s).** In a wiki with a whole FR in one release and a use case split across two releases, the backlog shows each assigned scope in its release, labels both slices, uses roadmap order for the groups, and follows priority and order within each release. An unassigned requirement appears in the final Unplanned group. In the group headings, the backlog shows target dates next to release titles at the precision recorded in R5 (Roadmap), shows Open for releases with an open target date, and omits the date for Unplanned.
 
 **Scope.** In: the ranked backlog with release and slice labels for metamodel 0.7. Out: the ranked backlog for metamodel 0.6, editing release assignments, and changing the story map.
 

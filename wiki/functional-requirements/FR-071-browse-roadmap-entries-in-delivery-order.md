@@ -4,7 +4,7 @@ type: functional-requirement
 title: Browse roadmap entries in delivery order
 status: draft
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 sources:
 - '[[SRC-062-resources-teams-and-roadmap-in-the-dashboard]]'
 related: []
@@ -20,7 +20,7 @@ lane: backbone
 order: 71
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
 delivery: implemented
-delivery-checked: 2026-12-06T21:53:16+01:00
+delivery-checked: 2026-12-07T17:21:24+01:00
 ---
 
 # Browse roadmap entries in delivery order
@@ -34,6 +34,7 @@ As a [[STK-001-readers|reader]] I want to **browse R5 (Roadmap) in delivery orde
 - Given a wiki whose metamodel declares R5 (Roadmap), when a reader opens that section from the requirements area, then the dashboard lists its roadmap entries.
 - Given target periods at day, month, quarter or year precision, when the list is displayed, then it shows the recorded precision and orders entries by period start. For the same start, coarser periods sort first, then entries sort by ID. Entries with open timing sort last by ID.
 - Given a listed entry, when a reader opens it, then the reader can see what it delivers and follow any links it provides to planned work, the responsible stakeholder or team, and resources it uses.
+- Given a wiki on metamodel 0.7 with R5 (Roadmap), when the reader browses the Requirements overview or opens the Roadmap page, then both the roadmap tile in the overview and the Roadmap page link directly to [[FR-073-group-the-story-map-by-roadmap-release|Story Map by Release]] and [[FR-074-see-the-backlog-ranked-by-roadmap-release|Backlog Ranking]].
 
 ## Hierarchy
 

@@ -201,10 +201,11 @@ func ReleaseGroups(frs []*wiki.Page, index map[string]*wiki.Page, assigned map[s
 	result := make([]map[string]any, 0, len(ranks))
 	for _, rank := range ranks {
 		group := groups[rank]
-		title, href := "Unplanned", ""
+		title, href, targetDate := "Unplanned", "", ""
 		if group.release != nil {
 			title = group.release.Title()
 			href = wiki.PageURL(group.release.Folder, group.release.Stem)
+			targetDate = RoadmapDate(group.release)
 		}
 		var rows []map[string]any
 		if storyMap {
@@ -212,7 +213,7 @@ func ReleaseGroups(frs []*wiki.Page, index map[string]*wiki.Page, assigned map[s
 		} else {
 			rows = rankedBacklog(group.work)
 		}
-		result = append(result, map[string]any{"title": title, "href": href, "rows": rows})
+		result = append(result, map[string]any{"title": title, "href": href, "target_date": targetDate, "rows": rows})
 	}
 	return result
 }

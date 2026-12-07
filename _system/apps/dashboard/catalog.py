@@ -332,6 +332,8 @@ _EXTRA_PATH_PREFIXES: dict[str, str] = {
 _EXTRA_SECTION_PREFIXES: dict[str, str] = {
     "/functional-requirements/": "functional-requirement",
     "/graph/domain-terms": "domain-term",
+    "/req42/story-map-by-release": "roadmap-entry",
+    "/req42/backlog-ranking": "roadmap-entry",
 }
 _EXTRA_PROJECTION_PREFIXES: dict[str, str] = {
     "/entity-diagram": "entity-diagram",

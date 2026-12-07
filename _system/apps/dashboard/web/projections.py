@@ -473,9 +473,10 @@ def release_group_view():
     if not project.roadmap.enabled() or not catalog.SECTION_BY_SLUG.get("functional-requirements"):
         abort(404)
     story_map = request.path == "/req42/story-map-by-release"
+    section = catalog.SECTION_BY_ROLE.get("roadmap-entry", {})
     return render_template(
         "release_groups.html", view_title="Story Map by Release" if story_map else "Backlog Ranking",
-        release_groups=project.release_views.groups(story_map),
+        release_groups=project.release_views.groups(story_map), roadmap_href=section.get("href"),
     )
 
 

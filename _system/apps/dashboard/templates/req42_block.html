@@ -14,6 +14,12 @@
 {{ maturity_bar(maturity) }}
 <p class="lead">{{ block.title }} — section {{ block.id }}.{% if block.note %} {{ block.note }}{% endif %}</p>
 
+{% if roadmap_view_links %}
+<nav class="roadmap-views" aria-label="Roadmap views">
+  {% for link in roadmap_view_links %}<a href="{{ link.href }}">{{ link.label }}</a>{% endfor %}
+</nav>
+{% endif %}
+
 {% if "entity-diagram" in block.projections %}
 <p><a href="/entity-diagram">Entity diagram with filters</a></p>
 {% if entity_diagram %}

@@ -42,9 +42,19 @@
   {% for t in translations %}<dt>{{ t.code | upper }}</dt> <dd lang="{{ t.code }}">{{ t.text }}</dd>{% endfor %}
 </dl>
 {% endif %}
+{% if resource and sources is not none %}{{ provenance_chips(sources) }}{% endif %}
 <h1 class="page-h1">{{ title }}</h1>
 {{ page_meta(created, updated, tags) }}
-{% if sources is not none %}{{ provenance_chips(sources) }}{% endif %}
+{% if resource and (resource.kind or resource.quantity or resource.from or resource.until) %}
+<dl class="issue-fields" id="resource-fields">
+  {% if resource.kind %}<dt>Kind</dt> <dd><span class="badge kind-badge">{{ resource.kind }}</span></dd>{% endif %}
+  {% if resource.quantity %}<dt>Amount</dt> <dd>{{ resource.quantity }}</dd>{% endif %}
+  {% if resource.from or resource.until %}
+  <dt>Available</dt> <dd>{% if resource.from %}From {{ resource.from }}{% endif %}{% if resource.until %}{% if resource.from %} until{% else %}Until{% endif %} {{ resource.until }}{% endif %}</dd>
+  {% endif %}
+</dl>
+{% endif %}
+{% if not resource and sources is not none %}{{ provenance_chips(sources) }}{% endif %}
 
 {% if context_diagram %}
 <figure class="ctx-diagram">

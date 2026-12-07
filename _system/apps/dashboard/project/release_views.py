@@ -95,5 +95,6 @@ def groups(story_map: bool) -> list[dict]:
                 items.values(), key=lambda item: (_priority(item[0]), *requirements._fr_sort_key(item[0]), item[0].stem))]
         result.append({"title": release.title if release else "Unplanned",
                        "href": links._page_url(release.folder, release.stem) if release else "",
+                       "target_date": roadmap.target_date(release) if release else "",
                        "rows": rows})
     return result

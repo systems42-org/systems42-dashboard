@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 import time
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Blueprint, abort, redirect, render_template
 from markupsafe import escape
@@ -266,6 +266,7 @@ def page_detail(folder, stem):
         formats=render.format_labels(page.body),
         term=project.terms.term_fields(page) if wiki._is(folder, "domain-term") else None,
         diagram=diagram_fields(page) if wiki._is(folder, "diagram") else None,
+        resource=resource_fields(page) if wiki._is(folder, "resource") else None,
         translations=page.translations,
     )
 
@@ -300,6 +301,12 @@ def source_detail(stem):
                            needs_mermaid=False, sources=None)
 
 
+_ROADMAP_VIEW_LINKS = [
+    {"label": "Story Map by Release", "href": "/req42/story-map-by-release"},
+    {"label": "Backlog Ranking", "href": "/req42/backlog-ranking"},
+]
+
+
 @bp.route("/req42", defaults={"area_key": "requirements"})
 @bp.route("/arc42", defaults={"area_key": "architecture"})
 @bp.route("/commons", defaults={"area_key": "commons"})
@@ -312,6 +319,11 @@ def area_view(area_key):
     # section hidden on its own is dropped.
     tiles = [build_section_tile(s) for s in catalog.sections_of(area_key)
              if s["id"] not in settings.dashboard_config()["hidden"]]
+    if (area_key == "requirements" and catalog.SECTION_BY_SLUG.get("functional-requirements")
+            and project.roadmap.enabled()):
+        for tile in tiles:
+            if tile["role"] == "roadmap-entry" and tile["href"]:
+                tile["links"] = _ROADMAP_VIEW_LINKS
     pages = [p for t in tiles for f in t["folders"] for p in wiki.load_folder(f)]
     return render_template("area.html", area=area, tiles=tiles, count=len(pages),
                            maturity=project.common.maturity(p.status for p in pages), needs_mermaid=False)
@@ -337,6 +349,19 @@ def section_view(sid):
     if block["href"] != f"/section/{block['id']}":
         return redirect(block["href"])
     return _block_list(block, None)
+
+
+def resource_fields(page: wiki.Page) -> dict[str, str]:
+    def scalar(value) -> str:
+        if isinstance(value, datetime):
+            return value.date().isoformat()
+        return str(value).strip() if type(value) in (str, int, float, date) else ""
+
+    available = page.meta.get("available")
+    available = available if isinstance(available, dict) else {}
+    quantity = " ".join(filter(None, (scalar(page.meta.get("amount")), scalar(page.meta.get("unit")))))
+    return {"kind": scalar(page.meta.get("kind")), "quantity": quantity,
+            "from": scalar(available.get("from")), "until": scalar(available.get("until"))}
 
 
 def diagram_fields(page: wiki.Page) -> dict:
@@ -376,8 +401,10 @@ def _block_list(block: dict, slug: str | None):
     context_flows = project.context.build_context_flows() if slug == "scope" else None
     entity_diagram = (project.terms.build_data_model_full_diagram()
                       if "entity-diagram" in block["projections"] else None)
+    roadmap_view_links = _ROADMAP_VIEW_LINKS if roadmap and "functional-requirements" in catalog.SECTION_BY_SLUG else []
     return render_template(
         "req42_block.html", block=block, rows=rows, total=len(rows), roadmap=roadmap,
+        roadmap_view_links=roadmap_view_links,
         list_type=catalog.type_of(block["folders"][0]) if block["folders"] else "page",
         context_diagram=context_diagram, context_flows=context_flows, diagram_links=diagram_links,
         entity_diagram=entity_diagram, needs_mermaid=bool(context_diagram or entity_diagram),

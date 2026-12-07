@@ -57,10 +57,14 @@ func requireRoadmapPage(t *testing.T, server *web.Server, path string, markers .
 
 func TestRoadmapSectionsAndReleaseLookup(t *testing.T) {
 	server := newRoadmapServer(t, "0.7")
-	requireRoadmapPage(t, server, "/req42", `href="/section/R4"`, `href="/section/R5"`)
+	requireRoadmapPage(t, server, "/req42", `href="/section/R4"`, `href="/section/R5"`,
+		`class="tile-cta" href="/req42/story-map-by-release"`, `class="tile-cta" href="/req42/backlog-ranking"`)
 	requireRoadmapPage(t, server, "/section/R4", "/page/resources/RES-001-team-alpha", "Team Alpha")
-	requireRoadmapPage(t, server, "/page/resources/RES-001-team-alpha", "This team delivers the checkout.")
-	roadmap := requireRoadmapPage(t, server, "/section/R5", ">2027<", ">2027-Q1<", ">2027-01<", ">2027-01-01<", ">Open<")
+	requireRoadmapPage(t, server, "/page/resources/RES-001-team-alpha", "This team delivers the checkout.",
+		`id="resource-fields"`, ">team</span>", ">0 FTE</dd>", ">Until 2027-06-30</dd>",
+		"/page/stakeholders/STK-001-product-owner")
+	roadmap := requireRoadmapPage(t, server, "/section/R5", `<nav class="roadmap-views"`,
+		`href="/req42/story-map-by-release"`, `href="/req42/backlog-ranking"`, ">2027<", ">2027-Q1<", ">2027-01<", ">2027-01-01<", ">Open<")
 	var got []string
 	for _, match := range regexp.MustCompile(`<td class="c-id"><code>(RDM-[0-9]+)</code>`).FindAllStringSubmatch(roadmap, -1) {
 		got = append(got, match[1])
@@ -97,10 +101,11 @@ func TestRoadmapKeepsLegacyReleaseOnOtherVersions(t *testing.T) {
 			if strings.Contains(body, "June (main)") || strings.Contains(body, `class="metamodel-mismatch"`) != (version == "0.8") {
 				t.Fatal("wrong release source or mismatch notice")
 			}
-			if strings.Contains(body, "/req42/story-map-by-release") {
-				t.Fatal("new views should not be advertised")
-			}
+			area := requireRoadmapPage(t, server, "/req42")
 			for _, path := range []string{"/req42/story-map-by-release", "/req42/backlog-ranking"} {
+				if strings.Contains(area, path) || strings.Contains(body, path) {
+					t.Fatalf("%s should not be advertised", path)
+				}
 				rec := httptest.NewRecorder()
 				server.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 				if rec.Code != http.StatusNotFound {
@@ -125,6 +130,14 @@ func TestRoadmapGroupedViews(t *testing.T) {
 			if !strings.Contains(groups[i], title) {
 				t.Errorf("%s group %d lacks %q", path, i, title)
 			}
+		}
+		for i, date := range []string{"2027-06-01", "2027-07", "Open"} {
+			if !strings.Contains(groups[i], "Target date: "+date+"</span>") {
+				t.Errorf("%s group %d lacks target date %s", path, i, date)
+			}
+		}
+		if strings.Contains(groups[3], "Target date:") {
+			t.Errorf("%s gives unplanned work a target date", path)
 		}
 		return groups
 	}
