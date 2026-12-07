@@ -49,10 +49,22 @@ var projectionPlaces = map[string][]projectionPlace{
 }
 
 // mmProjectionPlaces returns the places of one projection as template maps.
-func mmProjectionPlaces(name string) []map[string]any {
+func mmProjectionPlaces(name string, roadmapViews bool) []map[string]any {
 	out := make([]map[string]any, 0)
 	for _, p := range projectionPlaces[name] {
 		out = append(out, map[string]any{"label": p.Label, "href": p.Href})
+	}
+	if roadmapViews {
+		var href string
+		switch name {
+		case "story-map":
+			href = "/req42/story-map-by-release"
+		case "backlog-ranking":
+			href = "/req42/backlog-ranking"
+		}
+		if href != "" {
+			out = append(out, map[string]any{"label": href, "href": href})
+		}
 	}
 	return out
 }
@@ -641,6 +653,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	roadmapViews := s.Metamodel.VersionCheck().Version == "0.7"
 	projections := make([]map[string]any, 0, len(mm.Projections))
 	for _, pr := range mm.Projections {
 		name := metamodel.StrVal(pr["name"])
@@ -668,7 +681,7 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 			"anchor":       "proj-" + name,
 			"output":       metamodel.StrVal(pr["output"]),
 			"reads":        reads,
-			"places":       mmProjectionPlaces(name),
+			"places":       mmProjectionPlaces(name, roadmapViews),
 			"anchor_ref":   anchorRef,
 			"summary_html": mmInline(metamodel.StrVal(pr["_summary"]), mmAnchors, methodAnchorIdx, decisionStems),
 		})

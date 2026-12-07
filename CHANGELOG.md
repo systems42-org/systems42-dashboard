@@ -21,6 +21,8 @@ Unreleased changes sit at the top until the next dashboard release:
   Teams and the Roadmap through the sections declared by the wiki. The
   Roadmap keeps the recorded date precision and orders entries by period
   start, with open periods last.
+- Metamodel 0.7 adds a Story Map by Release and Backlog Ranking. Both show
+  assigned use-case slices in their release and put unplanned work last.
 
 ### Changed
 

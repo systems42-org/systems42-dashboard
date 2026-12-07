@@ -411,6 +411,23 @@ func (s *Server) handleFunctionalRequirements(w http.ResponseWriter, r *http.Req
 	}, now)
 }
 
+func (s *Server) handleReleaseGroups(w http.ResponseWriter, r *http.Request) {
+	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	if _, ok := cat.BySlug["functional-requirements"]; !ok || s.Metamodel.VersionCheck().Version != "0.7" {
+		s.handleNotFound(w, r)
+		return
+	}
+	sn := newSnapshot(s.Store)
+	storyMap := r.URL.Path == "/req42/story-map-by-release"
+	title := "Backlog Ranking"
+	if storyMap {
+		title = "Story Map by Release"
+	}
+	groups := project.ReleaseGroups(sn.typed("functional-requirement"), sn.byStem(), s.roadmapReleases(sn), s.loadDeliveryVocab(), storyMap)
+	s.renderHTML(w, r, http.StatusOK, "release_groups.html", cat,
+		map[string]any{"view_title": title, "release_groups": groups}, s.Now())
+}
+
 func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.RawPath; raw != "" {
 		low := strings.ToLower(raw)

@@ -84,6 +84,8 @@ FIXED_ROUTES = (
     "/section/C6",
     "/section/R4",
     "/section/R5",
+    "/req42/story-map-by-release",
+    "/req42/backlog-ranking",
     "/metamodel",
     "/method",
     "/changes",

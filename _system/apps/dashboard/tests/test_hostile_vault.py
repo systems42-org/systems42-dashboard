@@ -181,8 +181,10 @@ def test_no_route_breaks_on_a_bad_page():
     failed = []
     for path in _plain_get_routes() + pages + ["/source/SRC-001-hostile"]:
         status, _ = _get(path)
-        if status != 200:
-            failed.append(f"{path} -> {status}")
+        # This fixture uses metamodel 0.6. The grouped views are 0.7-only.
+        expected = 404 if path in ("/req42/backlog-ranking", "/req42/story-map-by-release") else 200
+        if status != expected:
+            failed.append(f"{path} -> {status}, expected {expected}")
     assert not failed, "\n".join(failed)
 
 

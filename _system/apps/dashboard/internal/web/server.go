@@ -282,6 +282,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleArea(w, r, "commons")
 	case p == "/req42/functional-requirements":
 		s.handleFunctionalRequirements(w, r)
+	case p == "/req42/story-map-by-release" || p == "/req42/backlog-ranking":
+		s.handleReleaseGroups(w, r)
 	case strings.HasPrefix(p, "/req42/"):
 		s.handleReq42Block(w, r)
 	case strings.HasPrefix(p, "/functional-requirements/"):

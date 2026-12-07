@@ -9,6 +9,12 @@
 {% block content %}
 
 <h1 class="page-h1">Functional Requirements</h1>
+{% if roadmap_releases %}
+<nav class="release-view-links" aria-label="Release views">
+  <a href="/req42/story-map-by-release">Story Map by Release</a>
+  <a href="/req42/backlog-ranking">Backlog Ranking</a>
+</nav>
+{% endif %}
 <p class="lead">Goals and the epics and use cases that contribute to them, projected from each requirement's <code>goal:</code> field (meta DR-018). Every requirement names its <code>stereotype:</code> and <code>level:</code> (meta DR-038); the story map below places the Agile epics, features and stories. Each epic opens its own feature&nbsp;→&nbsp;story breakdown.</p>
 
 {% if diagram %}
