@@ -16,7 +16,6 @@ parent:
 - '[[FR-044-sections-come-from-the-repositorys-metamodel]]'
 building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 71
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]

@@ -27,7 +27,7 @@ hierarchy (Hruschka cites Patton).
 **In this vault.** A story map is a **projection / report over the Epic → Feature →
 Story tree**, not a separate content type. The tree gives membership; the map adds two
 things, so the FR nodes must carry them: **sibling order** (backbone narrative
-order) and **priority / release** ([[MoSCoW]] + a release tag). With those, the map is
+order), **priority** ([[MoSCoW]]) and release assignments in [[type.roadmap-entry|R5 (Roadmap)]]. With those, the map is
 fully derivable — render it as a report; don't store it as data.
 
 ## Representation (markdown)

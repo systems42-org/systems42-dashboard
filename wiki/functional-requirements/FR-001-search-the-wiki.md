@@ -12,7 +12,6 @@ stereotype: agile
 level: epic
 parent: []
 priority: Must
-release: unscheduled
 lane: backbone
 order: 1
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]

@@ -106,7 +106,7 @@ func TestRenumberedSectionsKeepTheirViews(t *testing.T) {
 	}
 }
 
-func TestOldAndNewNumberingShareTheirRoles(t *testing.T) {
+func TestSectionsWithUnchangedTypesShareTheirRoles(t *testing.T) {
 	roles := func(dir string) map[string]string {
 		out := map[string]string{}
 		for _, s := range BuildCatalog(NewReader(dir, "", "").Blocks()).Sections {
@@ -114,12 +114,12 @@ func TestOldAndNewNumberingShareTheirRoles(t *testing.T) {
 		}
 		return out
 	}
-	old, renumbered := roles(repoMetamodelDir(t)), roles(renumberedMetamodel(t))
+	current, renumbered := roles(repoMetamodelDir(t)), roles(renumberedMetamodel(t))
 	for _, title := range []string{"Vision & Goals", "Functional Requirements", "Supporting Models",
-		"Roadmap", "Scope & Context", "Quality Requirements", "Constraints", "Stakeholders",
+		"Scope & Context", "Quality Requirements", "Constraints", "Stakeholders",
 		"Domain Terms", "Decisions", "Solution Strategy", "Building Block View"} {
-		if old[title] == "" || old[title] != renumbered[title] {
-			t.Errorf("%s: old role %q, renumbered role %q", title, old[title], renumbered[title])
+		if current[title] == "" || current[title] != renumbered[title] {
+			t.Errorf("%s: current role %q, renumbered role %q", title, current[title], renumbered[title])
 		}
 	}
 }

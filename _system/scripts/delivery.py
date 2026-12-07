@@ -29,6 +29,7 @@ except ImportError:  # pragma: no cover
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fr_hierarchy  # noqa: E402
 import metamodel  # noqa: E402
+import roadmap  # noqa: E402
 import stereotype_migration  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -180,6 +181,13 @@ def inspect_page(path: Path, dry_run: bool, root: Path) -> tuple[bool, str]:
     # would have rewritten it: its own changes are no drift (DR-044 point 28).
     if re.search(r"^notation:", metadata_text(baseline_text), re.M):
         baseline_text = stereotype_migration.migrate_page(baseline_text, metamodel.Metamodel(root))
+    if "release" not in data:
+        # A roadmap migration moves planning data off the page without
+        # changing what the delivered requirement says.
+        try:
+            _, baseline_text = roadmap.remove_legacy_release(baseline_text)
+        except (ValueError, yaml.YAMLError):
+            pass  # An unsupported historical value remains visible in the diff.
     old = strip_delivery_lines(baseline_text).splitlines(keepends=True)
     current = strip_delivery_lines(text).splitlines(keepends=True)
     if old == current:

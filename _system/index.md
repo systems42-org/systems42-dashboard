@@ -164,6 +164,10 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]] The Python dashboard is the reference for the other implementations (draft)
 - [[CON-008-builds-are-pinned-and-the-container-runs-unprivileged]] Builds are pinned and the container runs unprivileged (draft)
 
+## Resources
+
+## Roadmap
+
 ## Solution strategy
 
 - [[SOL-002-three-ways-to-run-the-dashboard]] Three ways to run the dashboard (current, draft)

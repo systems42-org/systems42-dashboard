@@ -12,7 +12,6 @@ stereotype: agile
 level: feature
 parent: ["[[FR-010-show-the-method]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 46
 goal: ["[[GOAL-002-show-what-systems42-can-do]]"]

@@ -12,7 +12,6 @@ stereotype: agile
 level: story
 parent: ["[[FR-047-see-the-requirements-as-a-story-map]]"]
 priority: Could
-release: unscheduled
 lane: backbone
 order: 48
 goal: ["[[GOAL-006-source-and-status-on-every-statement]]"]

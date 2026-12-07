@@ -12,7 +12,6 @@ stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 47
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]

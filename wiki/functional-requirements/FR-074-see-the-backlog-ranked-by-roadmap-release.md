@@ -17,7 +17,6 @@ parent:
 - '[[FR-017-browse-by-area-and-section]]'
 building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 74
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]

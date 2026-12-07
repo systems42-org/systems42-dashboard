@@ -12,7 +12,6 @@ stereotype: agile
 level: story
 parent: ["[[FR-046-shared-session-in-a-workshop]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 50
 goal: ["[[GOAL-008-one-way-into-every-systems42-wiki]]"]

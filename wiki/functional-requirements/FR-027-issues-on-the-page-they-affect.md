@@ -12,7 +12,6 @@ stereotype: agile
 level: feature
 parent: ["[[FR-024-see-what-is-still-open]]"]
 priority: Must
-release: unscheduled
 lane: backbone
 order: 27
 goal: ["[[GOAL-006-source-and-status-on-every-statement]]"]

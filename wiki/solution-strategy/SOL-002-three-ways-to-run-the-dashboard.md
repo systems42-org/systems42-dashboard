@@ -6,9 +6,9 @@ status: draft
 created: 2026-11-22
 updated: 2026-12-01
 sources: ["[[SRC-039-solution-strategy-of-the-dashboard]]", "[[SRC-040-grilling-session-on-the-solution-strategy]]", "[[SRC-046-grilling-session-on-modularizing-the-solution-strategy]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
-related: ["[[BB-001-python-dashboard]]", "[[BB-002-uv-cli-and-package-wrapper]]", "[[BB-003-go-dashboard]]", "[[BB-004-macos-menu-bar-app]]", "[[BB-005-wiki-launcher-and-make-facade]]", "[[FR-029-the-dashboard-as-a-product]]"]
+related: ["[[BB-001-python-dashboard]]", "[[BB-002-uv-cli-and-package-wrapper]]", "[[BB-003-go-dashboard]]", "[[BB-004-macos-menu-bar-app]]", "[[BB-005-wiki-launcher-and-make-facade]]", "[[FR-029-the-dashboard-as-a-product]]", "[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-054-a-start-without-a-container-engine]]", "[[FR-055-an-installable-dashboard-app]]"]
 tags: [solution-strategy]
-drivers: ["[[GOAL-008-one-way-into-every-systems42-wiki]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]", "[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-054-a-start-without-a-container-engine]]", "[[FR-055-an-installable-dashboard-app]]"]
+drivers: ["[[GOAL-008-one-way-into-every-systems42-wiki]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]"]
 decisions: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]"]
 state: current
 superseded-by:

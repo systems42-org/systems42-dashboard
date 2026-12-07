@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_loader_reads_every_construct():
     mm = metamodel.load()
     assert mm["present"]
-    assert len(mm["types"]) == 17, [t["name"] for t in mm["types"]]
+    assert len(mm["types"]) == 19, [t["name"] for t in mm["types"]]
     assert mm["relations"] and mm["projections"] and mm["rules"]
     assert isinstance(mm["stereotypes"], list)
     assert [f["name"] for f in mm["frameworks"]] == ["req42", "commons", "arc42"]
@@ -164,7 +164,8 @@ def test_what_metamodel_0_6_leaves_to_the_dashboard():
     assert (by_name["building-block"]["block"], by_name["building-block"]["block_area"]) == ("A2", "architecture")
     assert by_name["source"]["block"] == "" and by_name["source"]["block_area"] is None
     scope = {b["id"]: b["scope"] for b in metamodel.blocks()}
-    assert scope["R4"] == scope["R5"] == "out" and scope["R1"] == scope["C7"] == "in", scope
+    assert all(scope[sid] == "in" for sid in ("R1", "R4", "R5", "C7")), scope
+    assert by_name["resource"]["block"] == "R4" and by_name["roadmap-entry"]["block"] == "R5"
     body = app.app.test_client().get("/metamodel").get_data(as_text=True)
     assert '<th class="mm-c-block">Section</th>' in body
     # Read by: the projections whose `reads` name the type
@@ -179,7 +180,8 @@ def test_what_metamodel_0_6_leaves_to_the_dashboard():
     # projections: the dashboard's own table
     assert '<a class="wl" href="/req42/functional-requirements">' in _row(body, "proj-story-map")
     assert "Concepts applied" in _row(body, "proj-concepts-applied")
-    assert "not shown in this dashboard" in _row(body, "proj-backlog-ranking")
+    assert 'href="/req42/backlog-ranking"' in _row(body, "proj-backlog-ranking")
+    assert 'href="/req42/story-map-by-release"' in _row(body, "proj-story-map")
     assert "not rendered yet" not in body and "mm-naming" not in body
     for name in web.help.PROJECTION_PLACES:
         assert f'id="proj-{name}"' in body, name

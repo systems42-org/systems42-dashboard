@@ -12,7 +12,6 @@ stereotype: agile
 level: story
 parent: ["[[FR-055-an-installable-dashboard-app]]"]
 priority: Could
-release: unscheduled
 lane: backbone
 order: 64
 goal: ["[[GOAL-008-one-way-into-every-systems42-wiki]]"]

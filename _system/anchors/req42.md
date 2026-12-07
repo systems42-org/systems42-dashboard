@@ -13,7 +13,7 @@ communication, by **Dr. Peter Hruschka & Markus Meuten** (CC BY-SA 4.0). It is t
 **umbrella methodical reference for this vault**: our content types are essentially
 req42's sections, and the smaller anchors ([[SMART]], [[PAM]], [[INVEST]],
 [[MoSCoW]], [[user-story-format]]) are standards req42 uses *inside* those sections.
-Fuller reading copy: `docs/req42/`. Canonical source: <https://github.com/Hruschka/req42-framework>.
+Canonical source and full text: <https://github.com/Hruschka/req42-framework>.
 
 Guiding stance (Hruschka): a **"Schrank" (cabinet) of ordered knowledge, not a
 document** — drawers are always open; put what you learn in the right one. Key
@@ -29,26 +29,26 @@ The 12 drawers fall into three groups: **Clean Start** (01 Business Goals · 09 
 
 ## The 12 sections → where they live here
 
-req42's own section names are German in origin (Hruschka & Meuten); this vault names
-them in English throughout, per its ubiquitous-language decision.
+req42's own section names are German in origin (Hruschka & Meuten); this anchor uses
+the English ones. Their titles in other languages are the `translations:` on the
+framework pages in `_system/metamodel/frameworks/`.
 
 | # | req42 section | Home in this vault |
 |---|-------------|--------------------|
 | 01 | Business Goals | `wiki/goals/` — one type, `stereotype: vision\|objective`; the vision is the roof, objectives hang under it via `parent:`; framed via [[PAM]] (req42's primary notation), promoted to [[SMART]] once a horizon is set |
 | 02 | Stakeholders | `wiki/stakeholders/` |
 | 03 | Scope | `wiki/context/` (boundary, in/out-of-scope) + `wiki/external-interfaces/` (neighbours) |
-| 04 | Functional Requirements (DE: Funktionale Anforderungen; called "Product Backlog" until the 2026 edition) | `wiki/functional-requirements/` — one type with notation-specific `level:` vocabularies; Agile defaults to **Epic → Feature → Story**, Cockburn use cases are FRs too; hierarchy via `parent:` and projected as a [[story-mapping\|story map]]; [[user-story-format]], [[acceptance-criteria]], [[INVEST]], [[MoSCoW]] |
+| 04 | Functional Requirements (called "Product Backlog" until the 2026 edition) | `wiki/functional-requirements/` — one type with notation-specific `level:` vocabularies; Agile defaults to **Epic → Feature → Story**, Cockburn use cases are FRs too; hierarchy via `parent:` and projected as a [[story-mapping\|story map]]; [[user-story-format]], [[acceptance-criteria]], [[INVEST]], [[MoSCoW]] |
 | 05 | Supporting Models | `wiki/diagrams/` (text-syntax diagrams, PlantUML or Mermaid) and [[projection.entity-diagram|entity diagram]] |
 | 06 | Quality Requirements | `wiki/quality-requirements/` ([[Q42]] dimensions and quality scenario) |
 | 07 | Constraints | `wiki/constraints/` (arc42 categories) |
 | 08 | Domain Terminology | `wiki/domain-terms/` (ubiquitous language) |
-| 09 | Assets | *out of scope* — project resourcing |
-| 10 | Teams | *out of scope* — org/team setup |
-| 11 | Roadmaps | *out of scope* — release planning |
+| 09 | Assets | `wiki/resources/` — R4 (Resources & Teams) |
+| 10 | Teams | `wiki/resources/` — teams in R4 (Resources & Teams) |
+| 11 | Roadmaps | `wiki/roadmap/` — R5 (Roadmap) |
 | 12 | Risks & Assumptions | `wiki/issues/` (`kind: risk`) + `> [!assumption]` flags |
 
-Sections 01–08 and 12 are modelled here; 09–11 are project-management concerns we
-deliberately don't capture. Section 03 has two types, Context and External interface.
+Section 03 has two types, Context and External interface.
 
 ## Checklist (audit / grill — coverage lens)
 - [ ] Goals are explicit and framed ([[PAM]]/[[SMART]]) — no silent work without goals.
@@ -62,5 +62,5 @@ A systematically empty block (e.g. no quality requirements at all) → raise an 
 > Cite as `[[req42]]`. Adapted under CC BY-SA 4.0 from the req42 framework
 > (Hruschka & Meuten); the explanatory framing above is distilled from **Dr. Peter
 > Hruschka's req42 chapter** (© author; the original is not shipped with this
-> starter; see `_system/anchors/README.md` on the method layer). See `docs/req42/` for
-> the full attributed reference.
+> starter; see `_system/anchors/README.md` on the method layer). See the canonical
+> source above for the full text.

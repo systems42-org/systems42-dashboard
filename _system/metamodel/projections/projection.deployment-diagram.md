@@ -7,7 +7,7 @@ reads:
   - {type: deployment-node, fields: [parent, hosts, connects, state, superseded-by]}
   - {type: building-block, fields: []}
   - {type: external-interface, fields: []}
-output: mermaid
+output: diagram
 anchor: arc42
 ---
 

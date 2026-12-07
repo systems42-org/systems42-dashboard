@@ -5,7 +5,7 @@ name: entity-diagram
 aliases: [proj-entity-diagram]
 reads:
   - {type: domain-term, fields: [stereotype, parent, attributes, relationships, bounded-context]}
-output: mermaid
+output: diagram
 anchor: req42
 ---
 

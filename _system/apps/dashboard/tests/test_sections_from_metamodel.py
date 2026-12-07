@@ -129,8 +129,8 @@ def test_section_route_lists_the_pages():
     r = client.get("/section/C7")
     assert r.status_code == 302 and r.headers["Location"].endswith("/issues"), r.headers
     assert client.get("/section/Z1").status_code == 404
-    # an out section has no route
-    assert client.get("/section/R4").status_code == 404
+    # Resources are in scope in the current metamodel.
+    assert client.get("/section/R4").status_code == 200
 
 
 def test_a_page_of_the_added_section_names_it():

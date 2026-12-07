@@ -13,7 +13,6 @@ level:
 parent: []
 building-blocks: []
 priority: Should
-release: unscheduled
 lane: backbone
 order:
 goal: []

@@ -174,8 +174,8 @@ make new TARGET=../foo-shop NAME="Foo Shop" TAGLINE="Buy foo, fast."
 `harvest` targets below in the Systems42 meta repository: its `meta.mk` defines
 them, and project wikis do not ship that file. The new folder gets every method
 file — `AGENTS.md`, templates, anchors, workflows, skills, dashboard, this guide
-— and an empty `wiki/` and `raw/`, with its own name in `wiki.yaml` and an
-initial git commit. It inherits no decision records: decisions are content, so
+— and an empty `wiki/` and `raw/`, with its own name and language in
+`wiki.yaml` (`LANGUAGE=de` for German; default `en`) and an initial git commit. It inherits no decision records: decisions are content, so
 `wiki/decisions/` starts empty and the project's own decisions start at
 `DR-001`. The method files state their rules themselves; the reasons behind
 them stay with the vault you spawned from. Open it in Obsidian and in your

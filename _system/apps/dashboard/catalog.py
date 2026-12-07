@@ -167,6 +167,7 @@ _GROUP_LABELS: dict[str, str] = {
     "external-interface": "External interfaces", "goal": "Goals",
     "functional-requirement": "Functional requirements", "activity-model": "Activity models",
     "diagram": "Diagrams", "quality-requirement": "Quality requirements", "constraint": "Constraints",
+    "resource": "Resources", "roadmap-entry": "Roadmap entries",
     "decision-record": "Decisions", "solution-strategy": "Solution strategies",
     "building-block": "Building blocks", "crosscutting-concept": "Crosscutting concepts",
     "runtime-scenario": "Runtime scenarios", "deployment-node": "Deployment nodes",
@@ -174,7 +175,8 @@ _GROUP_LABELS: dict[str, str] = {
 }
 _GROUP_ORDER = ["domain-term", "stakeholder", "context", "external-interface", "goal",
                 "functional-requirement", "activity-model", "diagram", "quality-requirement",
-                "constraint", "decision-record", "solution-strategy", "building-block", "crosscutting-concept",
+                "constraint", "resource", "roadmap-entry", "decision-record", "solution-strategy",
+                "building-block", "crosscutting-concept",
                 "runtime-scenario", "deployment-node", "issue"]
 # Old prefixes a type keeps for pages migrated into it, with the heading of
 # their group. UC: a migrated use case keeps its ID as a functional
@@ -236,6 +238,8 @@ def _refresh_types() -> None:
                 by_prefix.setdefault(prefix, owner)
     order: list[str] = []
     for name in _GROUP_ORDER:
+        if name not in types:
+            continue
         own = [types[name]["prefix"]] + [p for p, (owner, _) in _LEGACY_PREFIXES.items() if owner == name]
         order.extend(p for p in own if by_prefix.get(p) == name and p not in order)
     TYPES, _TYPE_DECLS = types, decls

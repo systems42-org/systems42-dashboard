@@ -35,7 +35,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[4]
 TEMPLATES = REPO / "_system" / "templates" / "en"
 NEW_PAGE = REPO / "_system" / "scripts" / "new-page.py"
-ROADMAP_TYPES = Path(__file__).resolve().parent / "fixtures/roadmap-07/_system/metamodel/types"
+ROADMAP_FIXTURE = Path(__file__).resolve().parent / "fixtures/roadmap-07"
 
 WIKI_FOLDERS = [
     "domain-terms", "goals", "stakeholders", "context", "external-interfaces",
@@ -101,11 +101,11 @@ def test_every_key_app_reads_is_declared_in_a_supported_version():
     declared: set[str] = set()
     for f in _templates():
         declared |= set(_KEY_RE.findall(_frontmatter(f)))
-    # This wiki still uses the 0.6 templates. The pinned fixture supplies
-    # type declarations for readers that run on a 0.7 wiki.
-    for f in sorted(ROADMAP_TYPES.glob("type.*.md")):
-        definition = yaml.safe_load(_frontmatter(f))
-        declared.update(field["name"] for field in definition["fields"])
+    # The checked-in templates are 0.7. Preserve the declarations read
+    # for 0.6 wikis, particularly the legacy release key.
+    legacy = ROADMAP_FIXTURE / "legacy-0.6-functional-requirement.md"
+    definition = yaml.safe_load(_frontmatter(legacy))
+    declared.update(field["name"] for field in definition["fields"])
     # app.py and the modules its code moved into (issue #185)
     here = Path(__file__).resolve().parent.parent
     source = "".join(f.read_text(encoding="utf-8")

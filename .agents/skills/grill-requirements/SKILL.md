@@ -31,10 +31,10 @@ Ask the questions **one at a time**, waiting for feedback on each before continu
 If a question can be answered by exploring the wiki or the `raw/` sources, explore
 them instead of asking.
 
-**Language (the **Language** convention in `AGENTS.md`):** The ubiquitous
-language is English. You may grill and ask in **any language** — whatever flows
-best with the human — but anything you write into the wiki (terms, requirements,
-Issues, decision records) is captured **in English.**
+**Language (the **Language** convention in `AGENTS.md`):** You may grill and
+ask in **any language** — whatever flows best with the human — but anything you
+write into the wiki (terms, requirements, Issues, decision records) is captured
+**in the project language**, `language:` in `_system/wiki.yaml`.
 
 ## Orient first
 

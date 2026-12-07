@@ -29,9 +29,9 @@ stress-tests the *material* against the wiki before you write anything. The
 **closing round** (step 6) asks the *human* the questions that survive the
 writing. The first gates starting a capture; the second gates filing an Issue.
 
-**Language:** The ubiquitous language is English (see the **Language**
-convention in `AGENTS.md`). You may grill and ask in any
-language, but every page you write below is captured **in English.**
+**Language:** You may grill and ask in any language, but every page you
+write below is captured **in the project language**, `language:` in
+`_system/wiki.yaml` (see the **Language** convention in `AGENTS.md`).
 
 When a content type or stereotype becomes relevant, read its type page in
 `_system/metamodel/types/` and its stereotype page in
@@ -62,9 +62,10 @@ guidance at the step it concerns.
 4. **Extract by type.** For each piece of requirements knowledge, decide its type
    (domain-term / goal / stakeholder / context / external-interface /
    diagram / functional-requirement with `stereotype:` and `level:` /
-   quality-requirement / constraint / building-block / solution-strategy /
-   runtime-scenario / deployment-node / crosscutting-concept). Prefer extending an existing page
-   over creating a near-duplicate — check `_system/index.md` first.
+   quality-requirement / constraint / resource / roadmap-entry / building-block /
+   solution-strategy / runtime-scenario / deployment-node / crosscutting-concept).
+   Prefer extending an existing page over creating a near-duplicate — check
+   `_system/index.md` first.
 5. **Write / update pages.** Create every new page with
    `python3 _system/scripts/new-page.py <type> --title "…" [--stereotype <s>] [--level <l>]`;
    never assemble one by hand. It assembles the type's and stereotype's

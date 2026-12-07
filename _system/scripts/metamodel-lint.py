@@ -24,27 +24,38 @@ raises when they drift, so this script diffs them:
     type, or one of its stereotypes, declares a field for it;
   * every `framework`: section types exist, every wiki folder sits in exactly
     one section; `links` and section `docs` hold https:// URLs;
-  * every `projection`: the types and fields it reads exist;
+  * every `projection`: the types and fields it reads exist, and `output`
+    names a shape, not a format;
   * no metamodel page carries a key from before metamodel 0.6 (meta#140), and
     no shipped metamodel page cites a bare `DR-NNN` or `FR-NNN`;
   * goal, domain-term and functional-requirement pages: a known stereotype,
     only the fields of their type and stereotype; FR pages one of the
     stereotype's levels and their required fields;
-  * `translations` on any page: two-letter language codes, non-empty text;
+  * `translations` on any page: ISO 639-1 language codes, non-empty text;
+  * wiki.yaml names the project language as an ISO 639-1 code;
   * diagram pages: the type's prefix or an old one, only declared fields,
     `diagram-type` and `syntax` from their lists, exactly one diagram block
     in the language `syntax` names, every `shows:` target an existing page;
+  * resource pages: valid kind, paired amount and unit, optional availability
+    dates and existing member links limited to teams;
+  * roadmap entries: valid timing, typed targets and resources, and valid,
+    non-overlapping release assignments;
+  * every link in a relation field, on every page: its target is a page of
+    a type the relation's edges allow for the type of the linking page
+    (meta#154); `--no-targets` skips this check;
   * no link to a metamodel file under its name from before DR-044, and no
     template variable left on a wiki page.
 
-Run from the repo root:  python3 _system/scripts/metamodel-lint.py
+Run from the repo root:  python3 _system/scripts/metamodel-lint.py [--no-targets]
 Exit status 1 on any finding. Requires PyYAML.
 """
 from __future__ import annotations
 
+import argparse
+import math
 import re
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 try:
@@ -55,6 +66,7 @@ except ImportError:  # pragma: no cover
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fr_hierarchy  # noqa: E402
 import metamodel as mmodel  # noqa: E402
+import roadmap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MM = ROOT / "_system" / "metamodel"
@@ -81,7 +93,7 @@ def frontmatter(path: Path) -> dict:
         return {}
     try:
         return yaml.safe_load(m.group(1)) or {}
-    except yaml.YAMLError as e:  # noqa: PERF203
+    except (ValueError, yaml.YAMLError) as e:  # noqa: PERF203
         fail(f"{path.relative_to(ROOT)}: YAML error: {e}")
         return {}
 
@@ -366,32 +378,125 @@ def lint_quality_requirements(spec: dict) -> None:
                 fail(f"{where}: dimension {d} is not one of {', '.join(allowed)}")
 
 
-_LANGUAGE_CODE = re.compile(r"^[a-z]{2}$")
+def lint_resources(spec: dict) -> None:
+    folder = ROOT / spec["folder"]
+    kinds = next((field.get("values", []) for field in spec.get("fields", [])
+                  if field.get("name") == "kind"), [])
+    wiki_pages = {path.stem for path in (ROOT / "wiki").rglob("*.md")}
+    for path in sorted(folder.glob("*.md")):
+        where = path.relative_to(ROOT)
+        data = frontmatter(path)
+        if not isinstance(data, dict):
+            fail(f"{where}: frontmatter must be a mapping")
+            continue
+        kind = data.get("kind")
+        if kind not in kinds:
+            fail(f"{where}: kind is required and must be one of {', '.join(kinds)}")
+
+        amount = data.get("amount")
+        unit = data.get("unit")
+        if (amount is None) != (unit is None):
+            fail(f"{where}: amount and unit must be recorded together")
+        if amount is not None and (type(amount) not in (int, float)
+                                   or isinstance(amount, float) and not math.isfinite(amount)):
+            fail(f"{where}: amount must be a finite number")
+        if unit is not None and (not isinstance(unit, str) or not unit.strip()):
+            fail(f"{where}: unit must be non-empty text")
+
+        available = data.get("available")
+        if available is not None:
+            if not isinstance(available, dict) or set(available) - {"from", "until"}:
+                fail(f"{where}: available must be a map with only from and until keys")
+            else:
+                for key, value in available.items():
+                    if value is None:
+                        continue
+                    text = str(value)
+                    try:
+                        valid = date.fromisoformat(text).isoformat() == text
+                    except ValueError:
+                        valid = False
+                    if not valid:
+                        fail(f"{where}: available.{key} must be a date in YYYY-MM-DD format")
+
+        members = data.get("members")
+        if members is None or members == []:
+            continue
+        if kind != "team":
+            fail(f"{where}: only a team can have members")
+        if not isinstance(members, list):
+            fail(f"{where}: members must be a list of wikilinks")
+            continue
+        for member in members:
+            links = linked_pages(member) if isinstance(member, str) else []
+            if not links:
+                fail(f"{where}: member {member} is not a wikilink")
+            elif links[0] not in wiki_pages:
+                fail(f"{where}: member {links[0]} does not name an existing wiki page")
+
+
+def lint_roadmap(model: mmodel.Metamodel) -> None:
+    entries = {}
+    targets = {}
+    for type_name in (roadmap.TYPE, "functional-requirement", "building-block", "stakeholder", "resource"):
+        spec = model.types.get(type_name)
+        if not spec:
+            continue
+        for path in sorted((ROOT / spec["folder"]).glob("*.md")):
+            where = path.relative_to(ROOT)
+            try:
+                page = roadmap.load_page(path.read_text(encoding="utf-8"))
+            except (ValueError, yaml.YAMLError) as exc:
+                if type_name == roadmap.TYPE:
+                    fail(f"{where}: {exc}")
+                continue
+            if type_name == roadmap.TYPE:
+                for field in sorted(set(page.fields) - model.allowed_keys(type_name)):
+                    fail(f"{where}: field {field} is not declared by {type_name}")
+                entries[where] = page
+            else:
+                targets[path.stem] = page
+    for problem in roadmap.check_entries(entries, targets, model):
+        fail(problem)
+
+
+def check_translations(where, value) -> None:
+    """One `translations:` map: ISO 639-1 codes to non-empty text."""
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        fail(f"{where}: translations must map language codes to text, e.g. {{de: Schulungsanbieter}}")
+        return
+    for code, text in value.items():
+        problem = mmodel.language_code_problem(code)
+        if problem:
+            fail(f"{where}: translations key {problem}")
+        elif not isinstance(text, str) or not text.strip():
+            fail(f"{where}: translations.{code} must be non-empty text")
 
 
 def lint_translations() -> None:
     """`translations` maps ISO 639-1 codes to the page's title in that
-    language (meta#143). Any page may carry it."""
-    paths = sorted((ROOT / "wiki").rglob("*.md")) if (ROOT / "wiki").is_dir() else []
+    language (meta#143). Any page may carry it, metamodel pages and framework
+    sections included (meta#65)."""
+    paths = []
+    for folder in (ROOT / "wiki", ROOT / "_system" / "metamodel", ROOT / "custom" / "stereotypes"):
+        paths += sorted(folder.rglob("*.md")) if folder.is_dir() else []
     paths += sorted((ROOT / "raw" / "sources").glob("*.md")) if (ROOT / "raw" / "sources").is_dir() else []
     for path in paths:
         m = _FM.match(path.read_text(encoding="utf-8"))
         try:
             data = (yaml.safe_load(m.group(1)) or {}) if m else {}
-        except yaml.YAMLError:
+        except (ValueError, yaml.YAMLError):
             data = {}
-        if not isinstance(data, dict) or data.get("translations") is None:
+        if not isinstance(data, dict):
             continue
         where = path.relative_to(ROOT)
-        value = data["translations"]
-        if not isinstance(value, dict):
-            fail(f"{where}: translations must map language codes to text, e.g. {{de: Schulungsanbieter}}")
-            continue
-        for code, text in value.items():
-            if not isinstance(code, str) or not _LANGUAGE_CODE.match(code):
-                fail(f"{where}: translations key {code} is not a two-letter language code (ISO 639-1)")
-            elif not isinstance(text, str) or not text.strip():
-                fail(f"{where}: translations.{code} must be non-empty text")
+        check_translations(where, data.get("translations"))
+        sections = data.get("sections") if data.get("construct") == "framework" else None
+        for section in sections if isinstance(sections, list) else []:
+            if isinstance(section, dict):
+                check_translations(f"{where} section {section.get('id')}", section.get("translations"))
 
 
 def lint_unique_ids() -> None:
@@ -407,7 +512,7 @@ def lint_unique_ids() -> None:
         m = _FM.match(path.read_text(encoding="utf-8"))
         try:
             data = (yaml.safe_load(m.group(1)) or {}) if m else {}
-        except yaml.YAMLError:
+        except (ValueError, yaml.YAMLError):
             data = {}
         page_id = str(data.get("id") or "").strip() if isinstance(data, dict) else ""
         if not page_id:
@@ -416,6 +521,61 @@ def lint_unique_ids() -> None:
             fail(f"{path.relative_to(ROOT)}: duplicate ID {page_id}, also {seen[page_id].relative_to(ROOT)}")
         else:
             seen[page_id] = path
+
+
+# Fields whose targets lint_domain_terms checks, and more strictly.
+_TARGETS_CHECKED_ELSEWHERE = {("domain-term", "parent"), ("domain-term", "relationships")}
+
+
+def linked_pages(value: object) -> list[str]:
+    """The pages a relation field links: every entry that is one wikilink,
+    and the `from` and `to` of every entry of a structured list."""
+    stems: list[str] = []
+    for entry in value if isinstance(value, list) else [value]:
+        for end in [entry.get("from"), entry.get("to")] if isinstance(entry, dict) else [entry]:
+            match = _LINK.fullmatch(str(end or "").strip())
+            if match:
+                stems.append(match[1].rsplit("/", 1)[-1])
+    return stems
+
+
+def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", universal: list[dict]) -> None:
+    """A relation's edges are a rule for every page (meta#154): a link in a
+    relation field points at a page of a type the edges allow for the type of
+    the linking page. A link to no page is Inspect's finding (broken links),
+    and a value that is no wikilink (`raised-by: agent`) is none."""
+    paths = sorted((ROOT / "wiki").rglob("*.md")) if (ROOT / "wiki").is_dir() else []
+    paths += sorted((ROOT / "raw" / "sources").glob("*.md")) if (ROOT / "raw" / "sources").is_dir() else []
+    pages: dict[Path, dict] = {}
+    for path in paths:
+        # as in lint_unique_ids: a page this check cannot read is another check's concern
+        m = _FM.match(path.read_text(encoding="utf-8"))
+        try:
+            data = (yaml.safe_load(m.group(1)) or {}) if m else {}
+        except (ValueError, yaml.YAMLError):
+            data = {}
+        if isinstance(data, dict) and data.get("type"):
+            pages[path] = data
+    type_of = {path.stem: str(data["type"]) for path, data in pages.items()}
+    for path, data in pages.items():
+        tn = str(data["type"])
+        if tn not in types:
+            continue
+        fields = model.fields(tn, str(data.get("stereotype") or ""))
+        if types[tn].get("universal", True):
+            fields = fields + universal
+        for f in fields:
+            rel = relations.get(str(f.get("relation") or ""))
+            if not rel or (tn, f["name"]) in _TARGETS_CHECKED_ELSEWHERE:
+                continue
+            allowed = [str(e.get("to")) for e in rel.get("edges", []) if e.get("from") in (tn, "any")]
+            if not allowed or "any" in allowed:  # no edge from this type: the type check reports it
+                continue
+            for stem in linked_pages(data.get(f["name"])):
+                target = type_of.get(stem)
+                if target and target not in allowed:
+                    fail(f"{path.relative_to(ROOT)}: {f['name']} links {stem} ({target}); "
+                         f"relation {rel['name']} allows {', '.join(allowed)}")
 
 
 _OLD_LINK_SCOPE = ("wiki", "_system", ".agents", "docs", "custom")
@@ -511,10 +671,16 @@ REMOVED_KEYS: dict[str, dict[str, str]] = {
     "stereotype": {"implementable_levels": "is now implementable-levels",
                    "delivery_states": "is now delivery-states"},
 }
+# What a projection shows, independent of how a tool draws it (meta#97).
+SHAPES = ("list", "nested-list", "table", "matrix", "tree", "graph", "diagram")
 _CITATION = re.compile(r"(?<![A-Za-z])((?:DR|FR)-\d{3})\b")
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Lint _system/metamodel/ against the files that must agree with it.")
+    parser.add_argument("--no-targets", action="store_true",
+                        help="skip the check of link targets against the relations' edges")
+    args = parser.parse_args()
     meta = frontmatter(MM / "meta-metamodel.md")
     universal = [f["name"] for f in meta.get("universal-fields", [])]
     # An optional universal field may sit on any page but need not be in a template.
@@ -669,6 +835,9 @@ def main() -> int:
         for level in st.get("implementable-levels") or []:
             if level not in (level_list or []):
                 fail(f"{where}: implementable level {level} is not in levels")
+        if "slice-format" in st and (extends != "functional-requirement" or st["slice-format"] != "cockburn"
+                                     or "partial" not in (st.get("delivery-states") or [])):
+            fail(f"{where}: slice-format cockburn requires a functional-requirement stereotype with partial delivery")
         delivery_values = next((f.get("values") or [] for f in t.get("fields", [])
                                 if f.get("name") == "delivery"), [])
         for dstate in st.get("delivery-states") or []:
@@ -693,6 +862,14 @@ def main() -> int:
                     fail(f"{where}: template custom/templates/{lang}/template.{extends}.{name}.md missing")
 
     cfg = model.config
+    if not (ROOT / "_system" / "wiki.yaml").is_file():
+        pass  # no project here, only the schema (as in the lint's own tests)
+    elif "language" not in cfg:
+        fail("_system/wiki.yaml: names no project language; add language: <code> (ISO 639-1), e.g. language: en")
+    else:
+        problem = mmodel.language_code_problem(cfg["language"])
+        if problem:
+            fail(f"_system/wiki.yaml: language {problem}")
     if "default_notation" in cfg:
         fail("_system/wiki.yaml: default_notation is replaced by default_stereotypes (DR-044); "
              "run new-project.sh migrate-stereotypes")
@@ -759,6 +936,9 @@ def main() -> int:
     # --- projections -------------------------------------------------------
     for name, pr in projections.items():
         where = pr["_path"].relative_to(ROOT)
+        if pr.get("output") not in SHAPES:
+            fail(f"{where}: output {pr.get('output')} is no shape; name one of "
+                 f"{', '.join(SHAPES)} and leave the format to the tool (meta#97)")
         for rd in pr.get("reads", []):
             tn = rd.get("type")
             if tn not in types:
@@ -779,10 +959,17 @@ def main() -> int:
         lint_diagrams(types["diagram"], universal)
     if "quality-requirement" in types:
         lint_quality_requirements(types["quality-requirement"])
+    if "resource" in types:
+        lint_resources(types["resource"])
+    if roadmap.TYPE in types:
+        lint_roadmap(model)
 
     lint_unique_ids()
     lint_translations()
     lint_old_names()
+    if not args.no_targets:
+        lint_link_targets(types, relations, model,
+                          [f for f in meta.get("universal-fields", []) if f.get("relation")])
 
     # --- functional-requirement instances -------------------------------
     fr_type = types.get("functional-requirement") or {}

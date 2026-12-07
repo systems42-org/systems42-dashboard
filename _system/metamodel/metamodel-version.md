@@ -1,5 +1,5 @@
 ---
-version: "0.6"
+version: "0.7"
 ---
 
 # Metamodel version
@@ -14,6 +14,12 @@ change the version. Each step gets an entry in `CHANGELOG.md` that names what
 changed.
 
 **History.**
+- 0.7 (2026-12-06): R4 (Resources & Teams) adds the `resource` type (`RES-NNN`,
+  `wiki/resources/`) and the `members` relation. R5 (Roadmap) adds `roadmap-entry`
+  (`RDM-NNN`, `wiki/roadmap/`), `roadmap-targets`, `responsible`, a `uses` edge to
+  resources, and the optional `slice-format` on stereotypes. **Breaking:**
+  remove the FR `release` field and derive release grouping from roadmap
+  entries in both Story Map and backlog ranking. Migrate existing projects.
 - 0.6 (2026-12-03): keys whose names misled, or that followed from other
   keys (meta#140). Framework `blocks:` become `sections:`; types lose
   `block`, `naming` and `projections`; frameworks lose `area`; sections lose

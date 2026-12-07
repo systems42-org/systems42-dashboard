@@ -12,7 +12,6 @@ stereotype: agile
 level: story
 parent: ["[[FR-013-header-and-footer-on-every-page]]"]
 priority: Must
-release: unscheduled
 lane: backbone
 order: 14
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]

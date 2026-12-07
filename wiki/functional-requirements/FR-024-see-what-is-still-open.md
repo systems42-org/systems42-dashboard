@@ -12,7 +12,6 @@ stereotype: agile
 level: epic
 parent: []
 priority: Must
-release: unscheduled
 lane: backbone
 order: 24
 goal: ["[[GOAL-006-source-and-status-on-every-statement]]"]

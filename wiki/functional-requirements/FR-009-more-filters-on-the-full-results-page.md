@@ -12,7 +12,6 @@ stereotype: agile
 level: feature
 parent: ["[[FR-001-search-the-wiki]]"]
 priority: Could
-release: unscheduled
 lane: backbone
 order: 9
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]

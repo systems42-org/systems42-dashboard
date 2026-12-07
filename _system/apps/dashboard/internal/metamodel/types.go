@@ -49,6 +49,7 @@ var groupLabels = map[string]string{
 	"external-interface": "External interfaces", "goal": "Goals",
 	"functional-requirement": "Functional requirements", "activity-model": "Activity models",
 	"diagram": "Diagrams", "quality-requirement": "Quality requirements", "constraint": "Constraints",
+	"resource": "Resources", "roadmap-entry": "Roadmap entries",
 	"decision-record": "Decisions", "solution-strategy": "Solution strategies",
 	"building-block": "Building blocks", "crosscutting-concept": "Crosscutting concepts",
 	"runtime-scenario": "Runtime scenarios", "deployment-node": "Deployment nodes",
@@ -58,7 +59,8 @@ var groupLabels = map[string]string{
 var groupOrder = []string{
 	"domain-term", "stakeholder", "context", "external-interface", "goal",
 	"functional-requirement", "activity-model", "diagram", "quality-requirement",
-	"constraint", "decision-record", "solution-strategy", "building-block", "crosscutting-concept",
+	"constraint", "resource", "roadmap-entry", "decision-record", "solution-strategy",
+	"building-block", "crosscutting-concept",
 	"runtime-scenario", "deployment-node", "issue",
 }
 

@@ -5,7 +5,7 @@ name: bb-tree
 aliases: [proj-bb-tree]
 reads:
   - {type: building-block, fields: [parent, uses]}
-output: tree + diagram
+output: tree
 anchor: arc42
 ---
 

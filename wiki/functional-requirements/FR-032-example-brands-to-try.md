@@ -12,7 +12,6 @@ stereotype: agile
 level: feature
 parent: ["[[FR-029-the-dashboard-as-a-product]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 32
 goal: ["[[GOAL-002-show-what-systems42-can-do]]"]

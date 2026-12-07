@@ -14,6 +14,8 @@ Requires PyYAML, except for the old-name table and `split`.
 from __future__ import annotations
 
 import re
+import subprocess
+import unicodedata
 from pathlib import Path
 
 try:
@@ -26,6 +28,26 @@ KEY = re.compile(r"^([a-zA-Z][a-zA-Z0-9_-]*)\s*:", re.MULTILINE)
 LEVEL_MARK = re.compile(r"^<!--\s*levels:\s*(.*?)\s*-->\s*$", re.M)
 SUPER_MARK = "<!-- super -->"
 DEFAULT_LANGUAGE = "en"
+# The two-letter codes of ISO 639-1, for the project language and `translations`.
+ISO_639_1 = frozenset("""
+    aa ab ae af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr
+    cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn
+    gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki
+    kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml
+    mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt
+    qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te
+    tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh
+    zu
+""".split())
+
+
+def language_code_problem(code) -> str | None:
+    """Why `code` is not an ISO 639-1 language code, or None if it is one."""
+    if code is False:  # YAML reads an unquoted `no` (Norwegian) as false
+        return "is false: quote Norwegian as 'no', since YAML reads an unquoted no as false"
+    if not isinstance(code, str) or code not in ISO_639_1:
+        return f"{code} is not a two-letter language code (ISO 639-1)"
+    return None
 
 # Construct folder and file prefix under _system/metamodel/.
 CONSTRUCTS = {
@@ -100,12 +122,39 @@ def template_keys(path: Path) -> list[str]:
     return KEY.findall(fm)
 
 
+def slug(title: str) -> str:
+    text = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60].rstrip("-") or "page"
+
+
+def used_ids(model: Metamodel, type_name: str) -> dict[str, str]:
+    """Every ID of the type in use or once used, with a file that had it."""
+    spec = model.types[type_name]
+    prefix = str(spec["prefix"])
+    folder = model.root / str(spec["folder"])
+    names = [p.name for p in folder.glob("*.md")] if folder.is_dir() else []
+    # IDs are never reused: Git also knows pages that were deleted or renamed.
+    try:
+        names += subprocess.run(["git", "-C", str(model.root), "log", "--all", "--name-only",
+                                 "--format=", "--", str(spec["folder"])],
+                                capture_output=True, text=True, check=True).stdout.split()
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    out: dict[str, str] = {}
+    for name in names:
+        base = name.rsplit("/", 1)[-1]
+        if m := re.match(rf"({re.escape(prefix)}-\d+)(?:-|\.md$)", base):
+            out.setdefault(m.group(1), base)
+    return out
+
+
 class Metamodel:
     """The metamodel of one wiki, rooted at `root`."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, product_root: Path | None = None):
         self.root = Path(root)
-        self.mm = self.root / "_system" / "metamodel"
+        self.product_root = Path(product_root) if product_root is not None else self.root
+        self.mm = self.product_root / "_system" / "metamodel"
         self.meta = load_yaml((self.mm / "meta-metamodel.md").read_text(encoding="utf-8")) \
             if (self.mm / "meta-metamodel.md").is_file() else {}
         self.universal = [f["name"] for f in self.meta.get("universal-fields", [])]
@@ -227,8 +276,8 @@ class Metamodel:
     def template_dirs(self, language: str | None = None) -> list[Path]:
         lang = language or self.language
         # English is the fallback for a template the language lacks, as in the dashboard.
-        return [self.root / base / "templates" / code for code in dict.fromkeys([lang, "en"])
-                for base in ("_system", "custom")]
+        return [base / "templates" / code for code in dict.fromkeys([lang, "en"])
+                for base in (self.product_root / "_system", self.root / "custom")]
 
     def template(self, type_name: str, stereotype: str = "", language: str | None = None) -> Path | None:
         name = f"template.{type_name}.{stereotype}.md" if stereotype else f"template.{type_name}.md"
@@ -238,5 +287,5 @@ class Metamodel:
         return None
 
     def languages(self) -> list[str]:
-        base = self.root / "_system" / "templates"
+        base = self.product_root / "_system" / "templates"
         return sorted(p.name for p in base.iterdir() if p.is_dir()) if base.is_dir() else []
