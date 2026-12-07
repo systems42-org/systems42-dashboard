@@ -6,7 +6,7 @@ aliases: [proj-goal-tree]
 reads:
   - {type: goal, fields: [stereotype, parent, short-title]}
   - {type: functional-requirement, fields: [stereotype, level, goal]}
-output: mermaid
+output: tree
 anchor: PAM
 ---
 

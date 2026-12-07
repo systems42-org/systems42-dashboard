@@ -225,6 +225,23 @@ def test_the_stereotype_migration_is_no_drift():
     _vault(run)
 
 
+def test_retired_release_field_is_no_drift_but_requirement_edits_are():
+    def run(v):
+        page = v.wiki / "FR-001-ship-orders.md"
+        old = PAGE.replace("level: story\n", "level: story\nrelease: v1.0\n")
+        page.write_text(old, encoding="utf-8")
+        v.commit("record delivery before roadmap migration")
+        page.write_text(old.replace("release: v1.0", "release: v1.1"), encoding="utf-8")
+        assert v.check("--dry-run").startswith("DRIFT FR-001")
+        page.write_text(PAGE, encoding="utf-8")
+        v.commit("migrate release assignment")
+        assert v.check("--dry-run").startswith("OK FR-001")
+        page.write_text(PAGE.replace("shipped.", "shipped today."), encoding="utf-8")
+        out = v.check("--dry-run")
+        assert out.startswith("DRIFT FR-001") and "+As a customer" in out, out
+    _vault(run)
+
+
 if __name__ == "__main__":
     test_page_added_with_delivery_is_its_own_baseline()
     test_body_lines_that_look_like_delivery_fields_are_content()
@@ -236,4 +253,5 @@ if __name__ == "__main__":
     test_targeted_use_case_check_includes_its_stories()
     test_targeted_check_ignores_unrelated_use_cases()
     test_the_stereotype_migration_is_no_drift()
+    test_retired_release_field_is_no_drift_but_requirement_edits_are()
     print("ALL PASSED")

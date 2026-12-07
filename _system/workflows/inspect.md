@@ -25,6 +25,13 @@ realises loop step 2. Run after a capture, periodically, or on request.
 - **Missing pages** — concepts referenced but with no page (domain terms used
   but undefined, stakeholders mentioned but not profiled).
 - **Broken links** — wikilinks to nonexistent IDs.
+- **Link targets** — `metamodel-lint.py` reports every link in a relation
+  field that points at a page of a type the relation's `edges` do not allow
+  (a stakeholder in `goal:`). If the link points at the wrong page, propose
+  the right one. If the pairing is right but missing, that is a gap in the
+  method: raise it with the human. The fix belongs in the method's
+  repository, never in a project's copy of the relation page, which the next
+  sync overwrites.
 - **Anchor conformance** — check instances against `_system/anchors/` checklists:
   goals not following [[SMART]]/[[PAM]], stories failing [[INVEST]] or the
   [[user-story-format]], priorities misusing [[MoSCoW]] (e.g. a mostly-`Must`

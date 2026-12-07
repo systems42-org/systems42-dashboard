@@ -13,7 +13,6 @@ level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 building-blocks: ["[[BB-001-python-dashboard]]"]
 priority: Must
-release: unscheduled
 lane: backbone
 order: 66
 goal: ["[[GOAL-005-architecture-traced-to-requirements]]"]

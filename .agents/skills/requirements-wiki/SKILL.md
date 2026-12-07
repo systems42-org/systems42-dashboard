@@ -75,10 +75,9 @@ that only imports it (`@AGENTS.md`), and `_system/`.
 
 ## Domain conventions
 
-- **The ubiquitous language is English**.
-  Write every requirement page in English; converse/ask in any language that suits
-  the human, but capture content in English. `_system/anchors/` and machinery stay
-  English too.
+- **The ubiquitous language is the project language** (`language:` in
+  `_system/wiki.yaml`). Write every requirement page in it; converse/ask in any
+  language that suits the human. `_system/anchors/` and machinery stay English.
 - Domain terms record the DDD ubiquitous language; one canonical meaning per bounded context.
 - Quality requirements carry one or more [[Q42]] dimensions + a Q42 quality scenario
   (source/stimulus/environment/response/**measure**). No measure ⇒ `testable: false`

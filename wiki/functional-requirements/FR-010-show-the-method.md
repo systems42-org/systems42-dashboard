@@ -12,7 +12,6 @@ stereotype: agile
 level: epic
 parent: []
 priority: Should
-release: unscheduled
 lane: backbone
 order: 10
 goal: ["[[GOAL-002-show-what-systems42-can-do]]"]

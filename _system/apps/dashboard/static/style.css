@@ -66,6 +66,8 @@
   --layer-dia-ink: #b5d65a;   /* diagram (meta#102): lime, a hue no other type uses */
   --layer-qr-ink: #e39ad8;
   --layer-con-ink: #cfa37c;
+  --layer-res-ink: #80d5c6;
+  --layer-rdm-ink: #f0bf79;
   --layer-ctx-ink: #c5cde0;
   --layer-iss-ink: #ff8a9e;
   --layer-src-ink: #8291ad;
@@ -132,6 +134,8 @@
   --layer-dia-ink: #5a7a12;
   --layer-qr-ink: #8c2f7e;
   --layer-con-ink: #7a4e23;
+  --layer-res-ink: #12675e;
+  --layer-rdm-ink: #825314;
   --layer-ctx-ink: #4a5670;
   --layer-iss-ink: #c22c46;
   --layer-src-ink: #6a7792;
@@ -1455,6 +1459,7 @@ a.mm-stereo:hover { border-color: var(--accent); }
 .mm-dot-dia { border-color: var(--layer-dia-ink); }
 .mm-dot-qr { border-color: var(--layer-qr-ink); } .mm-dot-con { border-color: var(--layer-con-ink); }
 .mm-dot-ctx { border-color: var(--layer-ctx-ink); } .mm-dot-iss { border-color: var(--layer-iss-ink); }
+.mm-dot-res { border-color: var(--layer-res-ink); } .mm-dot-rdm { border-color: var(--layer-rdm-ink); }
 .mm-dot-src { border-color: var(--layer-src-ink); border-style: dashed; }
 .mm-dot-dr { border-color: var(--layer-dr-ink); }
 .mm-dot-bb { border-color: var(--layer-bb-ink); }

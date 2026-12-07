@@ -7,7 +7,7 @@ reads:
   - {type: external-interface, fields: [partner, short-title, tier, flows, status]}
   - {type: stakeholder, fields: [provides, receives, nature, context-role]}
   - {type: context, fields: [kind]}
-output: mermaid
+output: diagram
 anchor: req42
 ---
 

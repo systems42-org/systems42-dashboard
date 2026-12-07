@@ -106,7 +106,7 @@ def test_area_tiles_link_to_area_pages_and_list_sections():
 def test_section_lines_link_to_their_pages_and_tiles_are_not_one_big_link():
     """The upper block of a home tile (head, count, maturity) is one link to the
     area page. R1/C1/... open that section's page; a section without a page of
-    its own (R4, A1-A5) deep-links to its tile on the area page. The tile itself
+    its own deep-links to its tile on the area page. The tile itself
     is a section element so these inner links are valid HTML (no <a> in <a>)."""
     body = _home()
     assert not re.search(r'<a class="area-tile[ "]', body), "the tile must not be one big link"
@@ -116,7 +116,7 @@ def test_section_lines_link_to_their_pages_and_tiles_are_not_one_big_link():
         assert part in top, part
     assert '<a class="area-section-link" href="/goals"><code class="ml-id">R1</code>' in req, req
     assert 'href="/req42/functional-requirements"><code class="ml-id">R2</code>' in req
-    assert 'href="/req42#tile-r4"><code class="ml-id">R4</code>' in req
+    assert 'href="/section/R4"><code class="ml-id">R4</code>' in req
     arc = body[body.index("area-tile-architecture"):body.index("area-tile-commons")]
     assert 'href="/arc42/strategy"><code class="ml-id">A1</code>' in arc and 'href="/arc42/concepts"><code class="ml-id">A5</code>' in arc
     assert "tile-a6" not in arc, "A6 moved to Commons as C6 Decisions (FR-009)"
@@ -332,7 +332,7 @@ def test_hero_shows_the_vision_sentence_or_the_tagline():
 
 def test_area_tiles_show_the_count_of_each_section():
     """FR-018: each area tile lists its sections with the count their section
-    tile shows. A section that is not captured (R4, A1) shows none."""
+    tile shows. Captured sections with no pages show zero."""
     written = [_write("constraints", f"CON-00{n}-c", id=f"CON-00{n}", type="constraint", title=f"C {n}")
                for n in (1, 2)]
     try:
@@ -342,8 +342,8 @@ def test_area_tiles_show_the_count_of_each_section():
                 'title="2 constraints">2</span>') in com, com
         assert 'title="0 terms">0</span>' in com, com
         req = body[body.index("area-tile-requirements"):body.index("valley")]
-        r4 = req[req.index("tile-r4"):req.index("</li>", req.index("tile-r4"))]
-        assert "area-section-count" not in r4, r4
+        r4 = req.split('<code class="ml-id">R4</code>', 1)[1].split("</li>", 1)[0]
+        assert 'class="area-section-count" title="0 pages">0</span>' in r4, r4
         arc = body[body.index("area-tile-architecture"):body.index("area-tile-commons")]
         assert 'Building Block View<span class="area-section-count" title="0 pages">0</span>' in arc, arc
     finally:

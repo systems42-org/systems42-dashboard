@@ -6,7 +6,7 @@ aliases: [proj-sequence-diagram]
 reads:
   - {type: runtime-scenario, fields: [steps]}
   - {type: building-block, fields: [uses, parent]}
-output: mermaid
+output: diagram
 anchor: arc42
 ---
 

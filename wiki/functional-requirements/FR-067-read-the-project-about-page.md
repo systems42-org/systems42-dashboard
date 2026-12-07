@@ -13,7 +13,6 @@ level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
 building-blocks: ["[[BB-001-python-dashboard]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 67
 goal: ["[[GOAL-002-show-what-systems42-can-do]]"]

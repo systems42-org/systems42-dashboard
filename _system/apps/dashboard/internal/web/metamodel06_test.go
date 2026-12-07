@@ -61,7 +61,7 @@ func TestMetamodelPageDerivesWhat06LeftOut(t *testing.T) {
 	if r := mmRow(t, body, "proj-concepts-applied"); !strings.Contains(r, "Concepts applied") {
 		t.Errorf("concepts-applied: %s", r)
 	}
-	if r := mmRow(t, body, "proj-backlog-ranking"); !strings.Contains(r, "not shown in this dashboard") {
+	if r := mmRow(t, body, "proj-backlog-ranking"); !strings.Contains(r, `href="/req42/backlog-ranking"`) {
 		t.Errorf("backlog-ranking: %s", r)
 	}
 	if strings.Contains(body, "not rendered yet") || strings.Contains(body, "mm-naming") {

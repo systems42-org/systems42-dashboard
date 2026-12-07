@@ -32,9 +32,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
-import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -42,13 +40,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metamodel as mm  # noqa: E402
+from metamodel import slug, used_ids  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def slug(title: str) -> str:
-    text = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60].rstrip("-") or "page"
 
 
 def yaml_string(value: str) -> str:
@@ -60,27 +54,6 @@ def yaml_string(value: str) -> str:
     except yaml.YAMLError:
         pass
     return json.dumps(value, ensure_ascii=False)
-
-
-def used_ids(model: mm.Metamodel, type_name: str) -> dict[str, str]:
-    """Every ID of the type in use or once used, with a file that had it."""
-    spec = model.types[type_name]
-    prefix = str(spec["prefix"])
-    folder = model.root / str(spec["folder"])
-    names = [p.name for p in folder.glob("*.md")] if folder.is_dir() else []
-    # IDs are never reused: Git also knows pages that were deleted or renamed.
-    try:
-        names += subprocess.run(["git", "-C", str(model.root), "log", "--all", "--name-only",
-                                 "--format=", "--", str(spec["folder"])],
-                                capture_output=True, text=True, check=True).stdout.split()
-    except (OSError, subprocess.CalledProcessError):
-        pass
-    out: dict[str, str] = {}
-    for name in names:
-        base = name.rsplit("/", 1)[-1]
-        if m := re.match(rf"({re.escape(prefix)}-\d+)(?:-|\.md$)", base):
-            out.setdefault(m.group(1), base)
-    return out
 
 
 def next_id(model: mm.Metamodel, type_name: str) -> str:
@@ -146,9 +119,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--language", default=None)
     ap.add_argument("--stdout", action="store_true")
     ap.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
+    ap.add_argument("--schema-root", type=Path, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
 
-    model = mm.Metamodel(Path(args.root))
+    model = mm.Metamodel(Path(args.root), product_root=args.schema_root)
     if args.type not in model.types:
         print(f"new-page: unknown type {args.type}; one of {', '.join(sorted(model.types))}", file=sys.stderr)
         return 2

@@ -31,6 +31,10 @@ Unreleased changes sit at the top until the next dashboard release:
   a Roadmap assignment has no release label. Metamodel 0.6 keeps its
   existing requirement-frontmatter display and sort.
 
+- The dashboard's own specification wiki migrated to metamodel 0.7 and
+  synced from [Meta `e36d44c`](https://github.com/systems42-org/meta/commit/e36d44c42ac7ff1dbd3c48d6f65e6d27e94b887f).
+  Legacy unscheduled release fields were removed.
+
 ## [0.23.0] - 2026-12-03
 
 ### Changed

@@ -422,7 +422,7 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 		PublicURL:   "http://127.0.0.1:8080",
 	})
 
-	// /section/A6 and lowercase /section/a6 both render RSK-001; /section/R4 is 404 (out of scope)
+	// /section/A6 and lowercase /section/a6 both render RSK-001; Resources is in scope.
 	for _, u := range []string{"/section/A6", "/section/a6"} {
 		r2 := httptest.NewRecorder()
 		customSrv.ServeHTTP(r2, httptest.NewRequest(http.MethodGet, u, nil))
@@ -432,8 +432,8 @@ func TestPhase2AreasListsMetamodelAndCustomSection(t *testing.T) {
 	}
 	rOut := httptest.NewRecorder()
 	customSrv.ServeHTTP(rOut, httptest.NewRequest(http.MethodGet, "/section/R4", nil))
-	if rOut.Code != http.StatusNotFound {
-		t.Fatalf("GET /section/R4 = %d, want 404", rOut.Code)
+	if rOut.Code != http.StatusOK {
+		t.Fatalf("GET /section/R4 = %d, want 200", rOut.Code)
 	}
 	rArc := httptest.NewRecorder()
 	customSrv.ServeHTTP(rArc, httptest.NewRequest(http.MethodGet, "/arc42", nil))

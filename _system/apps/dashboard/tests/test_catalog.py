@@ -71,10 +71,10 @@ def test_architecture_a1_to_a5_live():
         assert s["href"] == href, s
 
 
-def test_out_of_scope_sections_have_no_folders_or_route():
-    for sid in ("R4", "R5"):
+def test_roadmap_and_resources_come_from_declared_types():
+    for sid, folder in (("R4", "resources"), ("R5", "roadmap")):
         s = catalog.SECTION_BY_ID[sid]
-        assert s["scope"] == "out" and s["folders"] == [] and s["href"] is None and s["note"]
+        assert (s["scope"], s["folders"], s["href"]) == ("in", [folder], f"/section/{sid}")
 
 
 def test_routes_are_unchanged():
@@ -118,7 +118,7 @@ if __name__ == "__main__":
     test_every_wiki_folder_belongs_to_exactly_one_section()
     test_sections_are_the_metamodel_blocks()
     test_architecture_a1_to_a5_live()
-    test_out_of_scope_sections_have_no_folders_or_route()
+    test_roadmap_and_resources_come_from_declared_types()
     test_routes_are_unchanged()
     test_lookups()
     print("OK: catalog")

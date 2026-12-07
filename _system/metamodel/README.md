@@ -37,7 +37,8 @@ section list — the meta-meta level does not change.
 - **`_system/scripts/metamodel-lint.py`**: checks every type and stereotype page against its
   templates (field sets must match exactly), every relation against the types it
   names, every framework section against the wiki folders, every projection against
-  the fields it reads. Run from the repo root: `python3 _system/scripts/metamodel-lint.py`.
+  the fields it reads, and the links on every page against the relations' `edges`.
+  Run from the repo root: `python3 _system/scripts/metamodel-lint.py`.
 - **Dashboard**: `/metamodel` (≡ menu → Metamodel) renders this folder — the
   types as a network grouped by section, the relations as arrows, and tables with
   each construct's definition, fields and a live example page. Follow-up:

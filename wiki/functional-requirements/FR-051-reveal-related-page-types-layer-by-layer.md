@@ -12,7 +12,6 @@ stereotype: agile
 level: story
 parent: ["[[FR-040-two-views-of-the-same-terms]]"]
 priority: Should
-release: unscheduled
 lane: backbone
 order: 51
 goal: ["[[GOAL-002-show-what-systems42-can-do]]"]

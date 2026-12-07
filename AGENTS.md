@@ -19,7 +19,7 @@ You own the `wiki/` layer entirely. The human owns `raw/`. You write; they curat
 2. **`wiki/`** — the structured, interlinked requirements knowledge you generate
    and maintain. Every page is a typed content unit (see below).
 3. **schema** — this file + `_system/templates/` + `_system/anchors/` + **`_system/metamodel/`**
-   (the explicit metamodel: one page per type, relation, framework block and
+   (the explicit metamodel: one page per type, relation, framework section and
    projection, with machine-readable frontmatter; `_system/scripts/metamodel-lint.py`
    checks templates and the dashboard catalog against it). Co-evolved with the
    human over time.
@@ -30,7 +30,7 @@ Each lives in its own `wiki/<folder>/`, one file per unit, frontmatter per the
 matching `_system/templates/<language>/` file, created with
 `_system/scripts/new-page.py` (never by hand). Never invent fields not in the template without a
 `CHANGELOG.md` entry, and a decision record if the field changes a type's meaning
-or a projection built on it (see *Decisions* below). The seventeen types:
+or a projection built on it (see *Decisions* below). The nineteen types:
 
 | Type | Folder | Purpose |
 |------|--------|---------|
@@ -43,6 +43,8 @@ or a projection built on it (see *Decisions* below). The seventeen types:
 | Functional requirement | `wiki/functional-requirements/` | req42 section 04; one type with `stereotype:` and stereotype-specific `level:`. Agile is the default; use cases are FRs with the Cockburn stereotype `use-case`. Hierarchy via `parent:` wikilinks (graph-capable); Agile features and stories may also refine a use case. The story map is a projection over Agile FRs. Directly implementable FRs may carry optional `delivery` and `delivery-checked` fields. |
 | Quality requirement | `wiki/quality-requirements/` | One or more [[Q42]] dimensions (`dimensions:`) + a Q42 quality scenario (source/stimulus/environment/response/measure). |
 | Constraint | `wiki/constraints/` | Technical/organizational/legal limit on the solution space. |
+| Resource | `wiki/resources/` | R4 (Resources & Teams): budget, time, teams, infrastructure and other resources available to the project. |
+| Roadmap entry | `wiki/roadmap/` | R5 (Roadmap): planned deliverables, timing, responsibility, resources and release assignments. |
 | Building block | `wiki/building-blocks/` | arc42 section 5 (A2): one page per block as a black box; levels via `parent:` (empty or [[CTX-...]] = level 1), `uses:` dependencies, `drivers:` (the requirements it answers), `decisions:`. The white box is projected from the children, never drawn. Every architecture page (BB, SOL, RS, DN, CC) carries `state: outdated \| current \| planned \| target` and `superseded-by:`, so current and target show in one diagram. |
 | Solution strategy | `wiki/solution-strategy/` | arc42 section 4 (A1): a short, motivated summary of the fundamental decisions; `decisions:` links the decision records, never restates them; `drivers:`. |
 | Runtime scenario | `wiki/runtime-scenarios/` | arc42 section 6 (A4): how the parts interact in one architecturally relevant scenario; structured `steps:` (`{from, to, message}`) from which the sequence diagram is projected, `realizes:` (the FR it carries out). |
@@ -58,8 +60,8 @@ or a projection built on it (see *Decisions* below). The seventeen types:
 ([[SMART]], [[PAM]]), the [[user-story-format]], story quality ([[INVEST]]),
 prioritization ([[MoSCoW]]), decision records ([[MADR]]). They are method, not domain knowledge: authored,
 stable, never captured. The umbrella anchor is **[[req42]]** — the requirements
-framework whose sections the content types above implement (fuller reference
-in `docs/req42/`); the other anchors are standards applied within its
+framework whose sections the content types above implement (full text
+upstream, linked from its framework page in `_system/metamodel/frameworks/`); the other anchors are standards applied within its
 sections. req42's chapters are called **req42 sections**, never "building blocks" —
 that term is reserved for arc42. Cite them by alias from templates and instances rather than
 restating their definitions. When you apply a standard, you may note it inline
@@ -77,15 +79,17 @@ never block or silently rewrite. The human decides.
   overwrites. They add to this file. Where one contradicts this file, it
   wins, and it names the decision record or constraint behind it.
 - **Writing style**: Follow `_system/writing-style.md` for new and changed text.
-- **Language**: The ubiquitous language of this wiki is **English**
-  — a per-project choice, recorded as a Constraint. A project that works in
-  another language says so in `custom/conventions.md`. Every requirement page —
-  domain terms, goals, stakeholders, diagrams, use cases, stories,
+- **Language**: The ubiquitous language of this wiki is the **project
+  language**, `language:` in `_system/wiki.yaml` (a two-letter ISO 639-1
+  code), a per-project choice recorded as a Constraint. Every requirement
+  page — domain terms, goals, stakeholders, diagrams, use cases, stories,
   features, quality requirements, constraints, decision records, issues — is
-  written in English. You may
-  converse and ask clarifying questions in **any language** the human prefers,
-  but all captured requirement content stays EN. `_system/` machinery and
-  `_system/anchors/` (method, not domain) are English too.
+  written in it, starting from the templates in
+  `_system/templates/<language>/` (the English one where that language has
+  none). If `language:` is missing, ask the human; never assume English. You
+  may converse and ask clarifying questions in **any language** the human
+  prefers. `_system/` machinery and `_system/anchors/` (method, not domain)
+  stay English.
 - **Grill before capture** (formerly "ingest"): Every capture is gated by a grilling pass. Before writing
   any page from a new source you **must** activate the `grill-requirements` skill
   to stress-test the material first. A second, different pass closes the capture:

@@ -19,7 +19,6 @@ parent:
 - '[[FR-021-sort-lists]]'
 building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
 priority: Must
-release: unscheduled
 lane: backbone
 order: 72
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]

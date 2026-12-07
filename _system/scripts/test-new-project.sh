@@ -26,6 +26,13 @@ check() {  # check <condition-exit-code> <message>
 # Portable "directory holds nothing but .gitkeep".
 only_gitkeep() { [ -z "$(find "$1" -mindepth 1 ! -name .gitkeep -print -quit)" ]; }
 
+# The launcher comes from the dashboard release a project pins (meta#132):
+# serve a stand-in for the pinned release from files, so no test needs GitHub.
+PIN="$(sed -n 's/^dashboard_version:[[:space:]]*"\{0,1\}\([^"#[:space:]]*\).*/\1/p' "$SRC_ROOT/_system/wiki.yaml" | head -n 1)"
+mkdir -p "$TMP/launchers/v$PIN"
+printf '#!/usr/bin/env bash\n# launcher of dashboard %s\n' "$PIN" > "$TMP/launchers/v$PIN/dashboard.sh"
+export DASH_LAUNCHER_URL="file://$TMP/launchers/v%s/dashboard.sh"
+
 echo "== new"
 cp "$SRC_ROOT/_system/wiki.yaml" "$TMP/src-wiki.yaml"
 "$SCRIPT" new "$TARGET" --name "Foo Shop" --tagline "Buy foo, fast." >"$TMP/new.out" 2>&1 \
@@ -37,7 +44,7 @@ for p in AGENTS.md CLAUDE.md README.md CHANGELOG.md Makefile dashboard.sh .gitig
          _system/workflows/capture.md \
          _system/scripts/new-project.sh .agents/skills/capture/SKILL.md \
          .agents/skills/grill-requirements/SKILL.md .agents/skills/new-project/SKILL.md \
-         .claude/skills/capture/SKILL.md .claude/skills/grill-requirements/SKILL.md docs/GETTING-STARTED.md docs/req42/README.md \
+         .claude/skills/capture/SKILL.md .claude/skills/grill-requirements/SKILL.md docs/GETTING-STARTED.md docs/patterns/README.md \
          .obsidian/app.json; do
   [ -e "$TARGET/$p" ]; check $? "ships $p"
 done
@@ -59,12 +66,17 @@ for s in "$SRC_ROOT"/.agents/skills/*/; do
   check $? ".claude/skills/$s is a link to .agents/skills/$s"
 done
 [ -x "$TARGET/dashboard.sh" ]; check $? "dashboard.sh stays executable"
+cmp -s "$TMP/launchers/v$PIN/dashboard.sh" "$TARGET/dashboard.sh"; check $? "new installs the launcher of the pinned dashboard release (meta#132)"
+cmp -s "$SRC_ROOT/Makefile" "$TARGET/Makefile" && cmp -s "$SRC_ROOT/.gitignore" "$TARGET/.gitignore"
+check $? "new starts the project's Makefile and .gitignore as copies"
 [ ! -e "$TARGET/meta.mk" ]; check $? "no meta.mk (project wikis get no new/sync/harvest targets)"
 make -C "$TARGET" help 2>/dev/null | grep -q "make clean" && ! make -C "$TARGET" help 2>/dev/null | grep -q "make sync"
 check $? "project 'make help' lists clean, not sync"
 [ ! -e "$TARGET/_system/adr" ]; check $? "no _system/adr/ (decisions are wiki content, DR-034)"
 [ -d "$TARGET/wiki/decisions" ] && only_gitkeep "$TARGET/wiki/decisions"; check $? "wiki/decisions exists and is empty"
 [ -e "$TARGET/_system/templates/en/template.decision-record.md" ]; check $? "ships the decision-record template"
+[ -e "$TARGET/_system/templates/en/template.resource.md" ] && grep -q '^## Resources$' "$TARGET/_system/index.md"
+check $? "new ships the resource template and an empty index section for resources"
 [ ! -e "$TARGET/_templates" ]; check $? "ships no _templates/ (DR-044)"
 [ -e "$TARGET/_system/anchors/madr.md" ]; check $? "ships the MADR anchor"
 # Shipped Markdown states its rules in place and links no decision of this
@@ -100,6 +112,17 @@ check $? "index carries no page links from the source project"
 grep -q '^system_name: "Foo Shop"' "$TARGET/_system/wiki.yaml"; check $? "wiki.yaml names the new system"
 grep -q '^tagline: "Buy foo, fast."' "$TARGET/_system/wiki.yaml"; check $? "wiki.yaml carries the tagline"
 ! grep -q 'Systems42' "$TARGET/_system/wiki.yaml"; check $? "wiki.yaml no longer says Systems42"
+grep -q '^language: "en" ' "$TARGET/_system/wiki.yaml"; check $? "wiki.yaml names the project language, en by default (meta#65)"
+"$SCRIPT" new "$TMP/de-shop" --name "De Shop" --language de --no-git >/dev/null 2>&1 \
+  && grep -q '^language: "de" ' "$TMP/de-shop/_system/wiki.yaml"
+check $? "new --language de writes language: de"
+"$SCRIPT" new "$TMP/no-shop" --name "No Shop" --language no --no-git >/dev/null 2>&1 \
+  && python3 "$TMP/no-shop/_system/scripts/metamodel-lint.py" >"$TMP/no-lint.out" 2>&1 && ! grep -q 'wiki.yaml' "$TMP/no-lint.out"
+check $? "new --language no writes Norwegian as a string the lint accepts"
+for bad in german zz; do
+  ! "$SCRIPT" new "$TMP/bad-lang" --name "Bad" --language "$bad" --no-git >/dev/null 2>&1 && [ ! -e "$TMP/bad-lang" ]
+  check $? "new refuses --language $bad, which is no ISO 639-1 code, before creating anything"
+done
 [ -f "$TARGET/_system/dashboard.yaml" ]; check $? "dashboard.yaml created on new"
 grep -q '^hidden: \[\]' "$TARGET/_system/dashboard.yaml"; check $? "dashboard.yaml starts with nothing hidden"
 for h in "Domain terms" Goals Stakeholders Context "External interfaces" Diagrams \
@@ -125,6 +148,9 @@ echo "project-specific edit" >> "$TARGET/AGENTS.md"
 echo "project-specific edit" >> "$TARGET/_system/writing-style.md"
 echo "project's own README" > "$TARGET/README.md"
 echo "project's own changelog" > "$TARGET/CHANGELOG.md"
+echo "own-target: ; @true" >> "$TARGET/Makefile"
+echo ".env" >> "$TARGET/.gitignore"
+echo "# edited by hand" >> "$TARGET/dashboard.sh"
 # a project from before DR-037: a real skill folder where a link now belongs
 rm "$TARGET/.claude/skills/capture" && mkdir -p "$TARGET/.claude/skills/capture" \
   && echo "old copy" > "$TARGET/.claude/skills/capture/SKILL.md"
@@ -145,6 +171,10 @@ echo "mine" > "$TARGET/custom/stereotypes/stereotype.functional-requirement.them
 mkdir -p "$TARGET/custom/templates/en" && echo "mine" > "$TARGET/custom/templates/en/template.functional-requirement.theme-story.md"
 # a project from before the arc42 types (DR-040): their folders do not exist yet
 rm -rf "$TARGET/wiki/deployment-nodes" "$TARGET/wiki/runtime-scenarios"
+# a project from before R4 (Resources & Teams)
+rm "$TARGET/wiki/resources/.gitkeep" "$TARGET/_system/metamodel/types/type.resource.md" \
+  "$TARGET/_system/metamodel/relations/relation.members.md" "$TARGET/_system/templates/en/template.resource.md"
+rmdir "$TARGET/wiki/resources"
 # a project from before meta#102: an empty activity-models folder, no diagrams folder
 rm -rf "$TARGET/wiki/diagrams"
 mkdir -p "$TARGET/wiki/activity-models" && touch "$TARGET/wiki/activity-models/.gitkeep"
@@ -152,6 +182,8 @@ mkdir -p "$TARGET/wiki/activity-models" && touch "$TARGET/wiki/activity-models/.
 ! "$SCRIPT" sync "$TARGET" >"$TMP/dirty-sync.out" 2>&1; check $? "sync refuses uncommitted changes to product files"
 grep -q 'CLAUDE.md' "$TMP/dirty-sync.out" && grep -q -- '--force' "$TMP/dirty-sync.out" && grep -q 'harvest' "$TMP/dirty-sync.out"
 check $? "the refusal names the dirty file, --force and harvest"
+grep -q '^  dashboard.sh$' "$TMP/dirty-sync.out" && ! grep -q '^  Makefile$' "$TMP/dirty-sync.out"
+check $? "an edited launcher blocks sync, an edited Makefile does not (meta#132)"
 grep -q 'project-specific edit' "$TARGET/CLAUDE.md"; check $? "the refused sync left the edit alone"
 git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test@example.invalid \
   commit -q -m "project edits"
@@ -160,6 +192,10 @@ git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test
 [ "$(cat "$TARGET/wiki/goals/GOAL-001-foo.md")" = "planted" ]; check $? "sync keeps wiki pages"
 [ -e "$TARGET/wiki/deployment-nodes/.gitkeep" ] && [ -e "$TARGET/wiki/runtime-scenarios/.gitkeep" ]
 check $? "sync creates the folders of content types added since"
+[ -e "$TARGET/wiki/resources/.gitkeep" ] && [ -e "$TARGET/_system/metamodel/types/type.resource.md" ] \
+  && [ -e "$TARGET/_system/metamodel/relations/relation.members.md" ] \
+  && [ -e "$TARGET/_system/templates/en/template.resource.md" ]
+check $? "sync adds the resource type, relation, template and empty folder"
 [ -e "$TARGET/wiki/diagrams/.gitkeep" ] && [ ! -e "$TARGET/wiki/activity-models" ]
 check $? "sync replaces the empty activity-models folder with diagrams (meta#102)"
 cmp -s "$SRC_ROOT/CLAUDE.md" "$TARGET/CLAUDE.md"; check $? "sync refreshes CLAUDE.md from the source"
@@ -170,6 +206,10 @@ cmp -s "$TMP/wiki.yaml.before" "$TARGET/_system/wiki.yaml"; check $? "sync leave
 [ "$(cat "$TARGET/custom/conventions.md")" = "own rule" ]; check $? "sync keeps custom/conventions.md (meta#142)"
 [ "$(cat "$TARGET/README.md")" = "project's own README" ]; check $? "sync keeps the project's README (meta#141)"
 [ "$(cat "$TARGET/CHANGELOG.md")" = "project's own changelog" ]; check $? "sync keeps the project's CHANGELOG.md (meta#141)"
+grep -q '^own-target:' "$TARGET/Makefile" && grep -qx '.env' "$TARGET/.gitignore"
+check $? "sync keeps the project's Makefile and .gitignore (meta#132)"
+cmp -s "$TMP/launchers/v$PIN/dashboard.sh" "$TARGET/dashboard.sh" && [ -x "$TARGET/dashboard.sh" ]
+check $? "sync replaces dashboard.sh with the launcher of the pinned release (meta#132)"
 cmp -s "$TMP/log.md.before" "$TARGET/_system/log.md"; check $? "sync leaves an older project's log.md alone"
 grep -q 'Own line of the project.' "$TARGET/ABOUT-SYSTEMS42.md"; check $? "sync never overwrites ABOUT-SYSTEMS42.md"
 grep -q '^hidden: \[C6\]' "$TARGET/_system/dashboard.yaml"; check $? "sync leaves dashboard.yaml alone"
@@ -221,10 +261,10 @@ rm "$TARGET/_system/templates/en/local-only.md"
 # only the edited path itself shows in `git status`.
 commit_t() { git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test@example.invalid commit -q -m "$1"; }
 # a file where the source has a folder: rsync replaces the file by the folder
-rm -rf "$TARGET/docs/req42" && echo "mine" > "$TARGET/docs/req42" && commit_t "req42 as a file"
-echo "edited" >> "$TARGET/docs/req42"
+rm -rf "$TARGET/docs/patterns" && echo "mine" > "$TARGET/docs/patterns" && commit_t "patterns as a file"
+echo "edited" >> "$TARGET/docs/patterns"
 ! "$SCRIPT" sync "$TARGET" >"$TMP/sync-type1.out" 2>&1; check $? "sync refuses to replace an edited file by a folder"
-grep -q '^  docs/req42$' "$TMP/sync-type1.out" && grep -q 'edited' "$TARGET/docs/req42"
+grep -q '^  docs/patterns$' "$TMP/sync-type1.out" && grep -q 'edited' "$TARGET/docs/patterns"
 check $? "the refusal names that file, which stays in place"
 git -C "$TARGET" reset -q --hard HEAD~1
 # a folder where the source has a file (merge folder, so no deletion pass covers it)
@@ -250,7 +290,7 @@ mkdir -p "$TARGET/docs/superpowers/plans" && echo "my version" > "$TARGET/docs/s
 rm -rf "$TARGET/docs/superpowers"
 # a file git ignores, in a mirrored folder: git status hides it and git could not
 # restore it, so sync must not delete it unasked (pattern in .git/info/exclude,
-# since .gitignore itself is a product file sync would overwrite)
+# so the project's .gitignore stays as committed)
 echo '*.local.md' >> "$TARGET/.git/info/exclude"
 echo "mine" > "$TARGET/_system/templates/en/notes.local.md"
 echo "mine" > "$TARGET/docs/notes.local.md"
@@ -270,6 +310,20 @@ mkdir -p "$TARGET/docs/superpowers" && echo "plan" > "$TARGET/docs/superpowers/p
 "$SCRIPT" sync "$TARGET" >"$TMP/sync-own.out" 2>&1; check $? "uncommitted files sync would keep do not block it"
 [ "$(cat "$TARGET/docs/project-notes.md")" = "notes" ] && [ "$(cat "$TARGET/docs/superpowers/private-plan.md")" = "plan" ]
 check $? "and sync keeps them"
+
+echo "== launcher without a reachable release (meta#132)"
+cp "$TARGET/dashboard.sh" "$TMP/launcher.before"
+git -C "$TARGET" rm -q Makefile && git -C "$TARGET" -c user.name=test -c user.email=test@example.invalid commit -q -m "no Makefile"
+DASH_LAUNCHER_URL="file://$TMP/nowhere/v%s/dashboard.sh" "$SCRIPT" sync "$TARGET" >"$TMP/sync-offline.out" 2>&1
+check $? "sync still runs when the launcher cannot be downloaded"
+cmp -s "$TMP/launcher.before" "$TARGET/dashboard.sh" && grep -q 'dashboard.sh unchanged' "$TMP/sync-offline.out"
+check $? "and keeps the project's launcher, saying so"
+cmp -s "$SRC_ROOT/Makefile" "$TARGET/Makefile"; check $? "sync adds a missing Makefile"
+git -C "$TARGET" add -A && git -C "$TARGET" -c user.name=test -c user.email=test@example.invalid commit -q -m "Makefile back"
+DASH_LAUNCHER_URL="file://$TMP/nowhere/v%s/dashboard.sh" "$SCRIPT" new "$TMP/offline-new" --name "Offline" --no-git >"$TMP/new-offline.out" 2>&1
+check $? "new still runs when the launcher cannot be downloaded"
+cmp -s "$SRC_ROOT/dashboard.sh" "$TMP/offline-new/dashboard.sh" && grep -q 'WARNING: could not download the launcher' "$TMP/new-offline.out"
+check $? "and copies this repository's launcher, with a warning"
 
 echo "== harvest"
 tmpl="$(ls "$TARGET/_system/templates/en"/*.md | head -1)"
@@ -400,44 +454,45 @@ check $? "after migrate-requirements, sync still asks for migrate-stereotypes"
 "$SCRIPT" migrate-stereotypes "$OLDFR" >"$TMP/migrate-st-fr.out" 2>&1 \
   && grep -q '^stereotype: agile$' "$fr" && grep -q '^stereotype: use-case$' "$uc" && ! grep -q '^notation:' "$fr" "$uc"
 check $? "migrate-stereotypes renames notation: to stereotype:"
-"$SCRIPT" sync "$OLDFR" --force >/dev/null 2>&1; check $? "sync --force succeeds after the migrations"
+"$SCRIPT" migrate-keys "$OLDFR" >/dev/null 2>&1 && "$SCRIPT" sync "$OLDFR" --force >/dev/null 2>&1
+check $? "sync --force succeeds after the migrations"
 
 echo "== sync: a product folder held in a git submodule"
 SUBP="$TMP/subproj"
 "$SCRIPT" new "$SUBP" --name "Sub" >/dev/null 2>&1 || { echo "new (subproj) failed"; exit 1; }
 gitq() { git -c user.name=test -c user.email=test@example.invalid -c protocol.file.allow=always "$@"; }
-mkdir -p "$TMP/req42-repo" && cp -R "$SRC_ROOT/docs/req42/." "$TMP/req42-repo/"
-git -C "$TMP/req42-repo" init -q && gitq -C "$TMP/req42-repo" add -A && gitq -C "$TMP/req42-repo" commit -q -m init
-git -C "$SUBP" rm -rq docs/req42 && gitq -C "$SUBP" submodule add -q "$TMP/req42-repo" docs/req42 \
-  && gitq -C "$SUBP" commit -q -m "req42 as a submodule"
+mkdir -p "$TMP/patterns-repo" && cp -R "$SRC_ROOT/docs/patterns/." "$TMP/patterns-repo/"
+git -C "$TMP/patterns-repo" init -q && gitq -C "$TMP/patterns-repo" add -A && gitq -C "$TMP/patterns-repo" commit -q -m init
+git -C "$SUBP" rm -rq docs/patterns && gitq -C "$SUBP" submodule add -q "$TMP/patterns-repo" docs/patterns \
+  && gitq -C "$SUBP" commit -q -m "patterns as a submodule"
 "$SCRIPT" sync "$SUBP" >"$TMP/sub-clean.out" 2>&1; check $? "sync runs over a clean submodule"
 ! grep -q 'fatal:' "$TMP/sub-clean.out"; check $? "and no git check fails on its paths"
-# git reports a dirty submodule as one path (docs/req42), not as the edited file
-echo "edited" >> "$SUBP/docs/req42/README.md"
+# git reports a dirty submodule as one path (docs/patterns), not as the edited file
+echo "edited" >> "$SUBP/docs/patterns/README.md"
 ! "$SCRIPT" sync "$SUBP" >"$TMP/sub-dirty.out" 2>&1; check $? "sync refuses to overwrite an edit inside a submodule"
-grep -q '^  docs/req42/README.md$' "$TMP/sub-dirty.out" && tail -1 "$SUBP/docs/req42/README.md" | grep -q edited
+grep -q '^  docs/patterns/README.md$' "$TMP/sub-dirty.out" && tail -1 "$SUBP/docs/patterns/README.md" | grep -q edited
 check $? "the refusal names the edited file, which stays as it was"
-git -C "$SUBP/docs/req42" checkout -q -- README.md
+git -C "$SUBP/docs/patterns" checkout -q -- README.md
 # git settings that hide a submodule's edits from `git status` must not
 # hide them from sync: an edited file and an untracked one, under each setting
-echo "edited" >> "$SUBP/docs/req42/README.md"
-for setting in "submodule.docs/req42.ignore=dirty" "submodule.docs/req42.ignore=untracked" \
-               "submodule.docs/req42.ignore=all" "diff.ignoreSubmodules=all"; do
+echo "edited" >> "$SUBP/docs/patterns/README.md"
+for setting in "submodule.docs/patterns.ignore=dirty" "submodule.docs/patterns.ignore=untracked" \
+               "submodule.docs/patterns.ignore=all" "diff.ignoreSubmodules=all"; do
   git -C "$SUBP" config "${setting%%=*}" "${setting#*=}"
-  ! "$SCRIPT" sync "$SUBP" >"$TMP/sub-hidden.out" 2>&1 && grep -q '^  docs/req42/README.md$' "$TMP/sub-hidden.out" \
-    && tail -1 "$SUBP/docs/req42/README.md" | grep -q edited
+  ! "$SCRIPT" sync "$SUBP" >"$TMP/sub-hidden.out" 2>&1 && grep -q '^  docs/patterns/README.md$' "$TMP/sub-hidden.out" \
+    && tail -1 "$SUBP/docs/patterns/README.md" | grep -q edited
   check $? "with $setting, sync still refuses to overwrite the edit"
   git -C "$SUBP" config --unset "${setting%%=*}"
 done
-git -C "$SUBP/docs/req42" checkout -q -- README.md
+git -C "$SUBP/docs/patterns" checkout -q -- README.md
 # a file the submodule's own repository ignores: only that repository can say so
-sm_file="$(cd "$SUBP/docs/req42" && ls | grep -v '^README.md$' | head -1)"
-gitq -C "$SUBP/docs/req42" rm -q --cached -- "$sm_file" && gitq -C "$SUBP/docs/req42" commit -q -m untrack \
+sm_file="$(cd "$SUBP/docs/patterns" && ls | grep -v '^README.md$' | head -1)"
+gitq -C "$SUBP/docs/patterns" rm -q --cached -- "$sm_file" && gitq -C "$SUBP/docs/patterns" commit -q -m untrack \
   && gitq -C "$SUBP" commit -q -am "submodule moved"
-printf '%s\n' "$sm_file" >> "$(git -C "$SUBP/docs/req42" rev-parse --absolute-git-dir)/info/exclude"
-echo "mine" >> "$SUBP/docs/req42/$sm_file"
+printf '%s\n' "$sm_file" >> "$(git -C "$SUBP/docs/patterns" rev-parse --absolute-git-dir)/info/exclude"
+echo "mine" >> "$SUBP/docs/patterns/$sm_file"
 ! "$SCRIPT" sync "$SUBP" >"$TMP/sub-ignored.out" 2>&1; check $? "sync refuses to overwrite a file the submodule ignores"
-grep -q "^  docs/req42/$sm_file\$" "$TMP/sub-ignored.out"; check $? "the refusal names it"
+grep -q "^  docs/patterns/$sm_file\$" "$TMP/sub-ignored.out"; check $? "the refusal names it"
 # when a safety check cannot be completed, sync stops instead of guessing
 mkdir -p "$TMP/badgit" && cat > "$TMP/badgit/git" <<EOF
 #!/bin/sh
@@ -446,7 +501,7 @@ exec "$(command -v git)" "\$@"
 EOF
 chmod +x "$TMP/badgit/git"
 ! PATH="$TMP/badgit:$PATH" "$SCRIPT" sync "$SUBP" >"$TMP/sub-fail.out" 2>&1; check $? "sync stops when the git-ignore check fails"
-grep -q 'could not check' "$TMP/sub-fail.out" && grep -q 'mine' "$SUBP/docs/req42/$sm_file"
+grep -q 'could not check' "$TMP/sub-fail.out" && grep -q 'mine' "$SUBP/docs/patterns/$sm_file"
 check $? "it says so and changes nothing"
 
 echo "== harvest: --out into a missing directory"
@@ -601,15 +656,104 @@ check $? "default_notation became default_stereotypes"
 check $? "the old files and folders are gone"
 [ -n "$(git -C "$OLDST" status --porcelain)" ]; check $? "the migration commits nothing"
 commit_st "migrated"
+# metamodel 0.6 (meta#140): page keys, and the dashboard that reads them
+printf 'short_title: The roof\ntile_claim: A claim\n' > "$TMP/keys.txt"
+sed -i.bak "/^stereotype: vision/r $TMP/keys.txt" "$goal" && rm -f "$goal.bak"
+commit_st "old page keys"
+! "$SCRIPT" sync "$OLDST" >"$TMP/oldst-sync-keys.out" 2>&1 && grep -q 'migrate-keys' "$TMP/oldst-sync-keys.out"
+check $? "after migrate-stereotypes, sync asks for migrate-keys"
+"$SCRIPT" migrate-keys "$OLDST" >"$TMP/migrate-keys.out" 2>&1 \
+  && grep -q '^short-title: The roof$' "$goal" && ! grep -q 'tile_claim' "$goal" \
+  && grep -q 'removed tile_claim: A claim' "$TMP/migrate-keys.out" \
+  && grep -q '^dashboard_version: "0.23.0"' "$OLDST/_system/wiki.yaml"
+check $? "migrate-keys renames short_title, removes tile_claim with a note, pins the dashboard"
+commit_st "keys migrated"
 "$SCRIPT" sync "$OLDST" >"$TMP/oldst-sync2.out" 2>&1; check $? "the migrated project syncs"
 python3 "$OLDST/_system/scripts/metamodel-lint.py" >"$TMP/oldst-lint.out" 2>&1
 grep -q '2 finding' "$TMP/oldst-lint.out" && grep -q 'GOAL-001-vision.md: field target is not declared by goal for stereotype vision' "$TMP/oldst-lint.out" \
   && grep -q 'docs/linked.md: links type-goal' "$TMP/oldst-lint.out"
 check $? "its metamodel lint reports only what the migration left for review: the filled key and the linked document"
 
+echo "== sync stops when wiki.yaml names no language (meta#65)"
+"$SCRIPT" new "$TMP/nolang" --name "No Lang" --no-git >/dev/null 2>&1
+sed -i.bak '/^language:/d' "$TMP/nolang/_system/wiki.yaml" && rm -f "$TMP/nolang/_system/wiki.yaml.bak"
+echo "edited" >> "$TMP/nolang/_system/workflows/capture.md"
+! "$SCRIPT" sync "$TMP/nolang" >"$TMP/nolang.out" 2>&1 && grep -q 'names no project language' "$TMP/nolang.out" \
+  && grep -q 'custom/conventions.md' "$TMP/nolang.out" && tail -1 "$TMP/nolang/_system/workflows/capture.md" | grep -q edited
+check $? "sync stops, names the setting and custom/conventions.md, and changes nothing"
+for value in "language: null" "language: zz" "language:"; do
+  echo "$value" >> "$TMP/nolang/_system/wiki.yaml"
+  ! "$SCRIPT" sync "$TMP/nolang" >"$TMP/nolang.out" 2>&1 && grep -q 'Set the language' "$TMP/nolang.out" \
+    && tail -1 "$TMP/nolang/_system/workflows/capture.md" | grep -q edited
+  check $? "sync stops at '$value' and changes nothing"
+  sed -i.bak '/^language:/d' "$TMP/nolang/_system/wiki.yaml" && rm -f "$TMP/nolang/_system/wiki.yaml.bak"
+done
+
+echo "== sync names a docs/req42/ the product no longer ships (meta#65)"
+mkdir -p "$TMP/nolang/docs/req42" && echo "old copy" > "$TMP/nolang/docs/req42/README.md"
+echo "language: en" >> "$TMP/nolang/_system/wiki.yaml"
+cp "$SRC_ROOT/_system/workflows/capture.md" "$TMP/nolang/_system/workflows/capture.md"
+# --force: the project has no git, so sync would refuse to overwrite anything
+"$SCRIPT" sync "$TMP/nolang" --force >"$TMP/req42-note.out" 2>&1 && grep -q 'docs/req42/ is no longer shipped' "$TMP/req42-note.out" \
+  && grep -q 'rm -r docs/req42' "$TMP/req42-note.out" && grep -q 'old copy' "$TMP/nolang/docs/req42/README.md"
+check $? "sync names the leftover docs/req42/ and keeps it"
+# the project was just synced, so its only difference from the product is the leftover copy
+"$SCRIPT" harvest "$TMP/nolang" --out "$TMP/req42-harvest.patch" >"$TMP/req42-harvest.out" 2>&1 \
+  && grep -q 'No differences on the product paths' "$TMP/req42-harvest.out" && [ ! -e "$TMP/req42-harvest.patch" ]
+check $? "harvest does not bring a leftover docs/req42/ back"
+! grep -q 'docs/req42' "$TMP/sync.out" 2>/dev/null; check $? "a project without docs/req42/ gets no such note"
+
 echo "== sync refuses a non-project directory"
 mkdir -p "$TMP/not-a-project"
 ! "$SCRIPT" sync "$TMP/not-a-project" >/dev/null 2>&1; check $? "refuses a directory without _system/wiki.yaml"
+
+echo "== roadmap release migration (metamodel 0.7)"
+roadmap_project="$TMP/roadmap"
+"$SCRIPT" new "$roadmap_project" --name "Roadmap migration" --no-git >"$TMP/roadmap-new.out" 2>&1 \
+  || { cat "$TMP/roadmap-new.out"; exit 1; }
+grep -q '^## Roadmap$' "$roadmap_project/_system/index.md" && [ -f "$roadmap_project/wiki/roadmap/.gitkeep" ]
+check $? "new supplies the roadmap folder and index section"
+# A project from before 0.7 has neither the folder nor the Roadmap heading.
+rm "$roadmap_project/wiki/roadmap/.gitkeep" && rmdir "$roadmap_project/wiki/roadmap"
+sed -i.bak '/^## Roadmap$/d' "$roadmap_project/_system/index.md" && rm "$roadmap_project/_system/index.md.bak"
+legacy_fr="$roadmap_project/wiki/functional-requirements/FR-001-legacy.md"
+cat > "$legacy_fr" <<'EOF'
+---
+id: FR-001
+type: functional-requirement
+title: Deliver an order
+stereotype: agile
+level: story
+release: v1.0
+---
+
+# Deliver an order
+EOF
+! "$SCRIPT" sync "$roadmap_project" --force >"$TMP/roadmap-sync.out" 2>&1 \
+  && grep -q 'migrate-roadmap' "$TMP/roadmap-sync.out" && grep -q '^release: v1.0$' "$legacy_fr"
+check $? "sync requires migration even with --force and keeps the original release field"
+"$SCRIPT" migrate-roadmap "$roadmap_project" --preview >"$TMP/roadmap-preview.out" 2>&1 \
+  && grep -q '^add wiki/roadmap/RDM-001-v1-0.md$' "$TMP/roadmap-preview.out" \
+  && [ ! -e "$roadmap_project/wiki/roadmap/RDM-001-v1-0.md" ]
+check $? "roadmap migration previews a new release without writing it"
+"$SCRIPT" migrate-roadmap "$roadmap_project" >"$TMP/roadmap-migration.out" 2>&1 \
+  && ! grep -q '^release:' "$legacy_fr" \
+  && grep -q 'FR-001-legacy' "$roadmap_project/wiki/roadmap/RDM-001-v1-0.md" \
+  && awk '/^## Roadmap$/ { roadmap = 1 }
+    /^- \[RDM-001\].*Release "v1[.]0"[.]$/ { release = roadmap }
+    /^## Building blocks$/ { before_blocks = release }
+    END { exit !before_blocks }' "$roadmap_project/_system/index.md"
+check $? "roadmap migration creates the release and indexes its key before Building blocks"
+"$SCRIPT" sync "$roadmap_project" --force >"$TMP/roadmap-sync.out" 2>&1 \
+  && python3 "$roadmap_project/_system/scripts/metamodel-lint.py" >/dev/null
+check $? "the migrated project syncs and passes metamodel lint"
+broken_fr="$roadmap_project/wiki/functional-requirements/FR-002-broken.md"
+printf '%s\n' '---' 'id: FR-002' 'type: functional-requirement' 'stereotype: agile' 'level: story' 'title: [broken' '---' > "$broken_fr"
+! "$SCRIPT" sync "$roadmap_project" --force >"$TMP/roadmap-sync.out" 2>&1 \
+  && grep -q 'could not check legacy roadmap release assignments' "$TMP/roadmap-sync.out" \
+  && grep -q 'FR-002-broken.md' "$TMP/roadmap-sync.out" \
+  && ! grep -q 'needs the roadmap release migration' "$TMP/roadmap-sync.out"
+check $? "sync distinguishes unreadable frontmatter from legacy release assignments"
 
 echo
 if [ "$failures" -eq 0 ]; then echo "all checks passed"; else echo "$failures check(s) failed"; exit 1; fi

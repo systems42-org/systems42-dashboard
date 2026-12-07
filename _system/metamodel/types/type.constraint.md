@@ -18,6 +18,10 @@ anchors: [req42]
 req42 section 07: a limit on the solution space imposed from outside. Shared with
 arc42 (commons section C3).
 
+A rule such as a prohibition on paid third-party services belongs here.
+Use [[type.resource|R4 (Resources & Teams)]] for resources available to the
+project, including its budget and fixed project deadlines.
+
 ## Writing a page
 
 - Title: the limit in a few words, e.g. "Runs offline on a laptop".

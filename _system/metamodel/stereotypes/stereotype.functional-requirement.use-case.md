@@ -8,6 +8,7 @@ summary: "Multi-step interactions with successful alternatives and failure paths
 extends: functional-requirement
 levels: [kite, sea, fish]
 implementable-levels: [sea, fish]
+slice-format: cockburn
 delivery-states: [partial, implemented, outdated, removed]
 fields:
   - {name: primary-actor, kind: link, relation: primary-actor, required: true, doc: "stakeholder whose goal the use case is"}
