@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-07
+
 ### Added
 
 - The dashboard supports metamodel 0.6 and 0.7. On 0.7, browse Resources &
