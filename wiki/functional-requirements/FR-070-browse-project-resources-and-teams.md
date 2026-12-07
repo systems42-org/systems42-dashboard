@@ -4,7 +4,7 @@ type: functional-requirement
 title: Browse project resources and teams
 status: draft
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 sources:
 - '[[SRC-062-resources-teams-and-roadmap-in-the-dashboard]]'
 related: []
@@ -20,7 +20,7 @@ lane: backbone
 order: 70
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
 delivery: implemented
-delivery-checked: 2026-12-06T21:53:16+01:00
+delivery-checked: 2026-12-07T17:21:24+01:00
 ---
 
 # Browse project resources and teams
@@ -32,7 +32,8 @@ As a [[STK-001-readers|reader]] I want to **open R4 (Resources & Teams) and brow
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
 - Given a wiki whose metamodel declares R4 (Resources & Teams) and whose resources include Team Alpha, when a reader opens that section, then the ordinary section list includes Team Alpha.
-- Given Team Alpha in the resource list, when the reader selects it, then the dashboard opens the resource page.
+- Given a resource in R4 (Resources & Teams), when the reader opens it, then the resource page shows its kind, any recorded amount with its unit, and any recorded availability dates. It shows a start or end date on its own when only one is recorded and omits optional fields with no value.
+- Given a team with stakeholder members, when the reader opens the team page, then the reader can follow each member link to the stakeholder page.
 
 ## Hierarchy
 

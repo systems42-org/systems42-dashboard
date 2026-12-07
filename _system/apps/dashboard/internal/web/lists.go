@@ -34,6 +34,11 @@ func (s *Server) isDirectlyHidden(id string) bool {
 	return false
 }
 
+var roadmapViewLinks = []map[string]any{
+	{"label": "Story Map by Release", "href": "/req42/story-map-by-release"},
+	{"label": "Backlog Ranking", "href": "/req42/backlog-ranking"},
+}
+
 func (s *Server) handleArea(w http.ResponseWriter, r *http.Request, areaKey string) {
 	area, ok := metamodel.AreaByKey[areaKey]
 	if !ok {
@@ -46,11 +51,16 @@ func (s *Server) handleArea(w http.ResponseWriter, r *http.Request, areaKey stri
 
 	var tiles []map[string]any
 	var pages []*wiki.Page
+	_, hasRequirements := cat.BySlug["functional-requirements"]
+	roadmapViews := areaKey == "requirements" && hasRequirements && s.Metamodel.VersionCheck().Version == "0.7"
 	for _, sec := range cat.SectionsOf(areaKey) {
 		if s.isDirectlyHidden(sec.ID) {
 			continue
 		}
 		tile := buildSectionTile(sn, sec)
+		if roadmapViews && sec.Role == "roadmap-entry" && sec.Href != "" {
+			tile["links"] = roadmapViewLinks
+		}
 		tiles = append(tiles, tile)
 		if folders, ok := tile["folders"].([]string); ok {
 			for _, f := range folders {
@@ -170,19 +180,24 @@ func (s *Server) renderBlockList(w http.ResponseWriter, r *http.Request, cat *me
 		entityDiagram = nilIfEmpty(project.BuildDataModelFullDiagram(nodes, edges, "", ""))
 	}
 
+	var viewLinks []map[string]any
+	if _, ok := cat.BySlug["functional-requirements"]; roadmap && ok {
+		viewLinks = roadmapViewLinks
+	}
 	s.renderHTML(w, r, http.StatusOK, "req42_block.html", cat, map[string]any{
-		"block":           block.ToMap(),
-		"rows":            rows,
-		"roadmap":         roadmap,
-		"total":           len(rows),
-		"list_type":       listType,
-		"context_diagram": contextDiagram,
-		"context_flows":   contextFlows,
-		"diagram_links":   diagramLinks,
-		"entity_diagram":  entityDiagram,
-		"needs_mermaid":   contextDiagram != nil || entityDiagram != nil,
-		"diagram_types":   diagramTypes,
-		"maturity":        wiki.ComputeMaturity(statuses).ToMap(),
+		"block":              block.ToMap(),
+		"rows":               rows,
+		"roadmap":            roadmap,
+		"roadmap_view_links": viewLinks,
+		"total":              len(rows),
+		"list_type":          listType,
+		"context_diagram":    contextDiagram,
+		"context_flows":      contextFlows,
+		"diagram_links":      diagramLinks,
+		"entity_diagram":     entityDiagram,
+		"needs_mermaid":      contextDiagram != nil || entityDiagram != nil,
+		"diagram_types":      diagramTypes,
+		"maturity":           wiki.ComputeMaturity(statuses).ToMap(),
 	}, now)
 }
 

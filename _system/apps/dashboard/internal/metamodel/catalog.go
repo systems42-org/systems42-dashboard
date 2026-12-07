@@ -120,8 +120,10 @@ var extraPathPrefixes = map[string]string{
 
 // extraSectionPrefixes maps a route to the role of the section it belongs to.
 var extraSectionPrefixes = map[string]string{
-	"/functional-requirements/": "functional-requirement",
-	"/graph/domain-terms":       "domain-term",
+	"/functional-requirements/":   "functional-requirement",
+	"/graph/domain-terms":         "domain-term",
+	"/req42/story-map-by-release": "roadmap-entry",
+	"/req42/backlog-ranking":      "roadmap-entry",
 }
 
 // extraProjectionPrefixes maps a route to a projection; it belongs to the

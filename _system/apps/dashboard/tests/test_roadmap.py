@@ -29,11 +29,29 @@ def get(path):
 
 
 def test_navigation_and_roadmap_order():
-    assert 'href="/section/R4"' in get("/req42")
+    area = get("/req42")
+    assert 'href="/section/R4"' in area
+    roadmap_tile = area.split('id="tile-r5"', 1)[1].split("</section>", 1)[0]
+    assert 'href="/section/R5"' in roadmap_tile
+    requirements = get("/req42/functional-requirements")
+    listing = get("/section/R5")
+    for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
+        assert f'class="tile-cta" href="{path}"' in roadmap_tile
+        assert path not in requirements
+        assert f'href="{path}"' in listing.split('<div class="table-card">', 1)[0]
+        assert '<a href="/section/R5">Roadmap</a>' in get(path)
     resources = get("/section/R4")
     assert '/page/resources/RES-001-team-alpha' in resources and "Team Alpha" in resources
-    assert "This team delivers the checkout." in get("/page/resources/RES-001-team-alpha")
-    listing = get("/section/R5")
+    team = get("/page/resources/RES-001-team-alpha")
+    for marker in ('id="resource-fields"', ">team</span>", ">0 FTE</dd>",
+                   ">Until 2027-06-30</dd>", "/page/stakeholders/STK-001-product-owner",
+                   "This team delivers the checkout."):
+        assert marker in team, marker
+    markers = ('class="detail-head"', 'class="provenance"', '<h1 class="page-h1">',
+               'class="detail-meta"', 'id="resource-fields"', '<article class="detail-pane">')
+    positions = [team.index(marker) for marker in markers]
+    assert positions == sorted(positions) and team.count('class="provenance"') == 1
+    assert 'id="resource-fields"' not in get("/page/stakeholders/STK-001-product-owner")
     assert "metamodel-mismatch" not in listing
     assert re.findall(r'<td class="c-id"><code>(RDM-[0-9]+)</code>', listing) == [
         "RDM-007", "RDM-006", "RDM-005", "RDM-004", "RDM-002", "RDM-001", "RDM-003", "RDM-008"]
@@ -73,8 +91,9 @@ def test_legacy_and_unknown_version_keep_frontmatter():
                 assert 'data-sort="text" data-key="release"' in body
                 assert ">obsolete<" in body and "June (main)" not in body
                 assert ('class="metamodel-mismatch"' in body) == (version == "0.8")
-                assert "/req42/story-map-by-release" not in body
+                area = get("/req42")
                 for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
+                    assert path not in area
                     assert client.get(path).status_code == 404
     finally:
         metamodel.METAMODEL_DIR = original
@@ -93,6 +112,9 @@ def test_grouped_views_preserve_slice_scope_and_backlog_rank():
         assert len(result) == 4, path
         for section, heading in zip(result, ("June</a>", "July</a>", "Open release</a>", "Unplanned</h2>")):
             assert heading in section, (path, heading)
+        for section, date in zip(result[:3], ("2027-06-01", "2027-07", "Open")):
+            assert f"Target date: {date}</span>" in section
+        assert "Target date:" not in result[3]
         return result
 
     june, july, _, unplanned = sections("/req42/story-map-by-release")

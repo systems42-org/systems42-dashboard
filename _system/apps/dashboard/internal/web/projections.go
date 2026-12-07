@@ -425,7 +425,7 @@ func (s *Server) handleReleaseGroups(w http.ResponseWriter, r *http.Request) {
 	}
 	groups := project.ReleaseGroups(sn.typed("functional-requirement"), sn.byStem(), s.roadmapReleases(sn), s.loadDeliveryVocab(), storyMap)
 	s.renderHTML(w, r, http.StatusOK, "release_groups.html", cat,
-		map[string]any{"view_title": title, "release_groups": groups}, s.Now())
+		map[string]any{"view_title": title, "release_groups": groups, "roadmap_href": cat.ByRole["roadmap-entry"].Href}, s.Now())
 }
 
 func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ view_title }}{% endblock %}
-{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/req42">Requirements</a> <span>›</span> <a href="/req42/functional-requirements">Functional Requirements</a> <span>›</span> {{ view_title }}</nav>{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/req42">Requirements</a> <span>›</span> {% if roadmap_href %}<a href="{{ roadmap_href }}">Roadmap</a> <span>›</span> {% endif %}{{ view_title }}</nav>{% endblock %}
 {% macro work_item(row) %}
 <code class="ml-id">{{ row.id }}</code> <a href="{{ row.href }}">{{ row.title }}</a>
 {% if row.context %}<span class="badge">Context</span>{% endif %}
@@ -13,6 +13,7 @@
 <section class="fr-card release-group">
   <header class="fr-card-head">
     <h2>{% if group.href %}<a href="{{ group.href }}">{{ group.title }}</a>{% else %}{{ group.title }}{% endif %}</h2>
+    {% if group.href %}<span class="badge">Target date: {{ group.target_date or "Open" }}</span>{% endif %}
   </header>
   <ul class="fr-stories">
     {% for row in group.rows %}

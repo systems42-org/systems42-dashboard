@@ -20,9 +20,13 @@ Unreleased changes sit at the top until the next dashboard release:
 - The dashboard supports metamodel 0.6 and 0.7. On 0.7, browse Resources &
   Teams and the Roadmap through the sections declared by the wiki. The
   Roadmap keeps the recorded date precision and orders entries by period
-  start, with open periods last.
+  start, with open periods last. Resource details show the resource kind,
+  amount with its unit, and availability when recorded.
 - Metamodel 0.7 adds a Story Map by Release and Backlog Ranking. Both show
   assigned use-case slices in their release and put unplanned work last.
+  Open them from the Roadmap tile or the Roadmap page. Each release shows
+  its target date at the recorded precision, or Open. Visited and unvisited
+  links use the same high-contrast color in dark mode.
 
 ### Changed
 
