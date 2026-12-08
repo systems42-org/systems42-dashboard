@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order: 75
 goal: ["[[GOAL-008-one-way-into-every-systems42-wiki]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-08T14:33:46+01:00
 ---
 
 # The dashboard follows the project language
