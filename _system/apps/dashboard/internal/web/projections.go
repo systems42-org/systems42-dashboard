@@ -47,7 +47,7 @@ func nilIfEmpty(s string) any {
 
 func (s *Server) handleGoals(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 	titles := sn.titleIndex()
@@ -170,7 +170,7 @@ func (s *Server) handleGoals(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleEntityDiagram(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 
@@ -232,7 +232,7 @@ func (s *Server) handleEntityDiagram(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleGlossaryGraph(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 
 	edgeFilter := r.URL.Query().Get("edges")
@@ -346,7 +346,7 @@ func releaseDisplay(page *wiki.Page, ranked map[string][]project.RoadmapAssignme
 
 func (s *Server) handleFunctionalRequirements(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.BySlug["functional-requirements"]
 	if !ok {
 		s.handleNotFound(w, r)
@@ -412,7 +412,7 @@ func (s *Server) handleFunctionalRequirements(w http.ResponseWriter, r *http.Req
 }
 
 func (s *Server) handleReleaseGroups(w http.ResponseWriter, r *http.Request) {
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	if _, ok := cat.BySlug["functional-requirements"]; !ok || s.Metamodel.VersionCheck().Version != "0.7" {
 		s.handleNotFound(w, r)
 		return
@@ -449,7 +449,7 @@ func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 	vocab := s.loadIssueVocab()
@@ -534,7 +534,7 @@ func (s *Server) handleFRDetail(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleBuildingBlocks(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.BySlug["building-blocks"]
 	if !ok {
 		s.handleNotFound(w, r)
@@ -562,7 +562,7 @@ func (s *Server) handleBuildingBlocks(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleStrategy(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.BySlug["strategy"]
 	if !ok {
 		s.handleNotFound(w, r)
@@ -591,7 +591,7 @@ func (s *Server) handleStrategy(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleConcepts(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.BySlug["concepts"]
 	if !ok {
 		s.handleNotFound(w, r)
@@ -661,7 +661,7 @@ func (s *Server) handleConcepts(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleRuntime(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.BySlug["runtime"]
 	if !ok {
 		s.handleNotFound(w, r)
@@ -689,7 +689,7 @@ func (s *Server) handleRuntime(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDeployment(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.BySlug["deployment"]
 	if !ok {
 		s.handleNotFound(w, r)

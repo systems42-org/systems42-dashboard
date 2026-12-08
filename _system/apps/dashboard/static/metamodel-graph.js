@@ -110,7 +110,6 @@ window.AQ_METAMODEL_GRAPH = (function () {
       cy.on('mouseover', 'node', function (e) {
         var d = e.target.data(), parts = [];
         if (d.is_block) return hide();
-        if (d.label_de) parts.push(d.label_de);
         if (d.stereotypes) parts.push('stereotypes: ' + d.stereotypes);
         parts.push('tap twice to open the row');
         showTip(e.target, parts.join('\n'));

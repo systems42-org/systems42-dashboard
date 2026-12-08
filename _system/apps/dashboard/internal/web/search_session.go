@@ -42,7 +42,7 @@ func (s *Server) handleSearchJSON(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	idx := s.buildSearchIndex(sn)
 	records := idx["records"].([]map[string]any)
@@ -59,7 +59,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleJoin(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	joinURL := s.publicURL(r)
 	joinQR, err := QRSVG(joinURL, 10)
 	if err != nil {
@@ -74,13 +74,13 @@ func (s *Server) handleJoin(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleWho(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	s.renderHTML(w, r, http.StatusOK, "who.html", cat, nil, now)
 }
 
 func (s *Server) handleHelp(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	text := s.HelpMD
 	if text == "" {
 		text = "# Help\n\nhelp.md is missing from the image."
@@ -162,7 +162,7 @@ func (s *Server) handleAbout(w http.ResponseWriter, r *http.Request) {
 		return prefix + aboutURL(s.Paths.DocsDir, cfg.AboutPath, val) + `"`
 	})
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	s.renderHTML(w, r, http.StatusOK, "about.html", cat, map[string]any{
 		"html":  rendered,
 		"title": cfg.AboutLabel,
@@ -257,7 +257,7 @@ func validateHidden(cat *metamodel.Catalog, raw any) (valid []string, unknown []
 }
 
 func (s *Server) handleSettingsGet(w http.ResponseWriter, r *http.Request) {
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	areas := make([]map[string]any, 0, len(metamodel.Areas))
 	for _, a := range metamodel.Areas {
 		secs := cat.SectionsOf(a.Key)
@@ -297,7 +297,7 @@ func (s *Server) handleSettingsPost(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Forbidden", http.StatusForbidden)
 		return
 	}
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	valid, unknown, isList := validateHidden(cat, payload["hidden"])
 	if len(unknown) > 0 || !isList {
 		writeJSON(w, r, http.StatusBadRequest, map[string]any{

@@ -608,7 +608,7 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 	vocab := s.loadIssueVocab()
@@ -847,7 +847,7 @@ func (s *Server) handleSourceDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	src := sn.sourceIndex()[stem]
 	if src == nil {

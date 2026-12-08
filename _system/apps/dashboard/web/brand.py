@@ -88,7 +88,8 @@ def brand_intro():
     if intro is None:
         abort(404)
     theme = ' data-theme="light"' if request.args.get("theme") == "light" else ""
-    html = (f'<!doctype html>\n<html lang="en"{theme}>\n<head>\n<meta charset="utf-8">\n'
+    # `language:` is a checked code (settings._language), safe in the attribute
+    html = (f'<!doctype html>\n<html lang="{cfg["language"]}"{theme}>\n<head>\n<meta charset="utf-8">\n'
             f'<style>\n{_theme_tokens()}\n'
             'html, body { margin: 0; background: transparent; }\n</style>\n'
             f'</head>\n<body>\n{intro}\n{_INTRO_DONE_SCRIPT}\n</body>\n</html>\n')

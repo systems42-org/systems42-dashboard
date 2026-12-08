@@ -146,8 +146,9 @@ def inject_area():
 
 def read_sections():
     """The sections come from the repository's metamodel (FR-044). Reading
-    them per request shows an edited framework file on the next page load."""
-    catalog.refresh()
+    them per request shows an edited framework file on the next page load,
+    and a changed `language:` in the titles (FR-075)."""
+    catalog.refresh(settings.wiki_config()["language"])
 
 
 # Nav entries tagged with the area or section each one opens, so a hidden one

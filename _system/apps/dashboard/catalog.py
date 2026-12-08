@@ -105,7 +105,7 @@ def _names(value) -> list[str]:
     return [str(v) for v in value if v] if isinstance(value, list) else []
 
 
-def build(blocks: list[dict]) -> list[dict]:
+def build(blocks: list[dict], language: str = "en") -> list[dict]:
     """The sections for `blocks` (as `metamodel.blocks()` returns them), in
     area order, then in the order the framework files declare them. A block
     of an unknown area, or with an id already taken, is left out."""
@@ -120,7 +120,7 @@ def build(blocks: list[dict]) -> list[dict]:
         known = _KNOWN.get(role, {})
         scope = "in" if b.get("scope") == "in" else "out"
         out.append({
-            "id": sid, "role": role, "area": area, "title": metamodel.block_title(b),
+            "id": sid, "role": role, "area": area, "title": metamodel.block_title(b, language),
             "folders": list(b.get("folders") or []),
             "href": _href(sid, role, scope), "slug": known.get("slug"),
             "scope": scope, "colors": list(AREA_BY_KEY[area]["colors"]),
@@ -212,9 +212,9 @@ def build_types(decls: list[dict]) -> dict[str, dict]:
     return out
 
 
-def _refresh_types() -> None:
+def _refresh_types(language: str = "en") -> None:
     global TYPES, _TYPE_DECLS, _TYPE_BY_FOLDER, _TYPE_BY_PREFIX, _PREFIX_ORDER
-    decls = metamodel.type_decls()
+    decls = metamodel.type_decls(language)
     if decls == _TYPE_DECLS:
         return
     types = build_types(decls)
@@ -296,12 +296,13 @@ SECTION_BY_SLUG: dict[str, dict] = {}
 _SECTION_BY_FOLDER: dict[str, dict] = {}
 
 
-def refresh() -> None:
-    """Read the types and the sections from the metamodel again. The lookups
-    change only when the declarations do."""
+def refresh(language: str = "en") -> None:
+    """Read the types and the sections from the metamodel again, with their
+    titles in `language` (FR-075). The lookups change only when the
+    declarations or the language do."""
     global SECTIONS, SECTION_BY_ID, SECTION_BY_ROLE, SECTION_BY_SLUG, _SECTION_BY_FOLDER
-    _refresh_types()
-    sections = build(metamodel.blocks())
+    _refresh_types(language)
+    sections = build(metamodel.blocks(), language)
     if sections == SECTIONS:
         return
     folder_owner: dict[str, dict] = {}

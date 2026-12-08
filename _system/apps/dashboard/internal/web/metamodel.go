@@ -87,13 +87,6 @@ func mmReadBy(projections []map[string]any) map[string][]string {
 	return out
 }
 
-// mmTranslation is a metamodel page's label in another language, from
-// `translations:`.
-func mmTranslation(page map[string]any, language string) string {
-	tr, _ := page["translations"].(map[string]any)
-	return metamodel.StrVal(tr[language])
-}
-
 func mmDRLink(ref, label string, decisionStems map[string]bool) string {
 	lbl := label
 	if lbl == "" {
@@ -282,7 +275,6 @@ func buildMetamodelGraph(mm *metamodel.Data) map[string]any {
 			"id":          name,
 			"label":       lbl,
 			"prefix":      metamodel.StrVal(t["prefix"]),
-			"label_de":    mmTranslation(t, "de"),
 			"url":         "#type-" + name,
 			"stereotypes": strings.Join(mmStringSlice(t["stereotypes"]), ", "),
 			"block_id":    block,
@@ -495,7 +487,7 @@ func mmQualifier(ap map[string]any) string {
 
 func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	cfg := wiki.LoadConfig(s.Paths, s.warnOnce)
 	mm := s.Metamodel.Load(cfg.Language)
@@ -580,7 +572,6 @@ func (s *Server) handleMetamodel(w http.ResponseWriter, r *http.Request) {
 			"anchor":           "type-" + name,
 			"prefix":           metamodel.StrVal(t["prefix"]),
 			"label":            lbl,
-			"label_de":         mmTranslation(t, "de"),
 			"block":            metamodel.StrVal(t["block"]),
 			"block_title":      metamodel.StrVal(t["block_title"]),
 			"folder":           metamodel.StrVal(t["folder"]),
