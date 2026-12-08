@@ -337,10 +337,21 @@ def _type_names(block: dict) -> list[str]:
     return [str(n) for n in names if n is not None and str(n) != ""]
 
 
-def block_title(block: dict) -> str:
-    """The name a block shows under: its `title:`, else its ID. The section
-    navigation and `/metamodel` both use it."""
-    return str(block.get("title") or block["id"])
+def translated(page: dict, base: str, language: str = "en") -> str:
+    """`base`, a metamodel title in English, in the project language: the
+    page's `translations:` entry for `language` when it has one, else `base`
+    (FR-075, meta DR-045)."""
+    if language == "en":
+        return base
+    tr = page.get("translations")
+    text = tr.get(language) if isinstance(tr, dict) else None
+    return text.strip() if isinstance(text, str) and text.strip() else base
+
+
+def block_title(block: dict, language: str = "en") -> str:
+    """The name a block shows under: its `title:` in the project language,
+    else its ID. The section navigation and `/metamodel` both use it."""
+    return translated(block, str(block.get("title") or block["id"]), language)
 
 
 def load(language: str = "en") -> dict:
@@ -368,7 +379,7 @@ def load(language: str = "en") -> dict:
     blocks: list[dict] = []
     for fw in frameworks:
         for bid, b in _declared_blocks(fw):
-            blocks.append({**b, "id": bid, "title": block_title({**b, "id": bid}),
+            blocks.append({**b, "id": bid, "title": block_title({**b, "id": bid}, language),
                            "framework": fw.get("name")})
     block_pos = {b["id"]: i for i, b in enumerate(blocks)}
     # a type's section is the first one whose `types` lists it (meta#140)
@@ -380,6 +391,7 @@ def load(language: str = "en") -> dict:
     stereos = stereotypes(language)
     types = _load("types", "type")
     for t in types:
+        t["label"] = translated(t, str(t.get("label") or "").strip(), language)
         b = block_of.get(str(t.get("name") or ""))
         t["block"] = b["id"] if b else ""
         t["block_title"] = b["title"] if b else ""
@@ -422,10 +434,10 @@ def blocks() -> list[dict]:
     return out
 
 
-def type_decls() -> list[dict]:
+def type_decls(language: str = "en") -> list[dict]:
     """What each type page declares about its place in the wiki: `name`,
     `folder` (the folder under `wiki/`, "" for a type kept elsewhere, such as
-    sources), `prefix` and `label`, in file order. The catalog builds its
+    sources), `prefix` and `label` (in the project language), in file order. The catalog builds its
     type lookups from this (CON-006)."""
     out: list[dict] = []
     for t in _load("types", "type"):
@@ -436,8 +448,14 @@ def type_decls() -> list[dict]:
         folder = path.name if path.parent.name in ("wiki", "") else ""
         out.append({"name": name, "folder": folder,
                     "prefix": str(t.get("prefix") or "").strip(),
-                    "label": str(t.get("label") or "").strip()})
+                    "label": translated(t, str(t.get("label") or "").strip(), language)})
     return out
+
+
+def type_title(type_name: str, base: str, language: str = "en") -> str:
+    """`base`, the dashboard's own short English name for a type (the term
+    network's "Term"), or the type's translation into `language` (FR-075)."""
+    return translated(_type_page(type_name), base, language)
 
 
 def _type_page(type_name: str) -> dict:

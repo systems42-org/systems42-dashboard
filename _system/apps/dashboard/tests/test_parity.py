@@ -580,6 +580,28 @@ def _discover_wikis(tmp: Path) -> list[tuple[str, dict[str, str], Path, Path]]:
         renumbered / "raw" / "sources",
     ))
 
+    # A German project (FR-075): type and section titles in German, Goal and
+    # R1 without a translation in English, `<html lang="de">`.
+    german = tmp / "german"
+    for name in ("arc42-views", "link-spellings", "arc42"):
+        shutil.copytree(FIXTURES_DIR / name / "wiki", german / "wiki", dirs_exist_ok=True)
+    (german / "raw" / "sources").mkdir(parents=True)
+    shutil.copytree(REPO / "_system" / "metamodel", german / "_system" / "metamodel")
+    shutil.copytree(REPO / "_system" / "anchors", german / "_system" / "anchors")
+    (german / "_system" / "wiki.yaml").write_text('system_name: "Deutsch"\nlanguage: de\n', encoding="utf-8")
+    for rel, old in (("types/type.goal.md", "translations: {de: Ziel}\n"),
+                     ("frameworks/framework.req42.md", 'translations: {de: "Visionen und Ziele"}, ')):
+        page = german / "_system" / "metamodel" / rel
+        text = page.read_text(encoding="utf-8")
+        assert old in text, f"{rel}: {old!r} not found"
+        page.write_text(text.replace(old, "", 1), encoding="utf-8")
+    wikis.append((
+        "synthetic:german",
+        {"REPO_DIR": str(german)},
+        german / "wiki",
+        german / "raw" / "sources",
+    ))
+
     # Diagrams instead of activity models (meta#102, #250): R3 holds the type
     # diagram and keeps the entity diagram, a migrated activity model keeps
     # its ACT ID. Python runs with PlantUML off here (_start_python), so both

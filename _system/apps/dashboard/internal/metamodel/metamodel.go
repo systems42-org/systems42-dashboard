@@ -477,10 +477,28 @@ func BlockTitle(title, id string) string {
 	return title
 }
 
-// Blocks returns every framework section in framework-filename then section
-// order, resolving each listed type name to its wiki subfolder via
-// types/*.md. Area and scope are derived as in declaredBlocks.
-func (r *Reader) Blocks() []Block {
+// Translated is base, a metamodel title in English, in the project
+// language: the page's `translations:` entry for language when it has one,
+// else base (FR-075, meta DR-045). Matches translated() in metamodel.py.
+func Translated(page map[string]any, base, language string) string {
+	if language == "en" {
+		return base
+	}
+	tr, _ := page["translations"].(map[string]any)
+	if text, ok := tr[language].(string); ok && strings.TrimSpace(text) != "" {
+		return strings.TrimSpace(text)
+	}
+	return base
+}
+
+// Blocks returns every framework section with its English title.
+func (r *Reader) Blocks() []Block { return r.BlocksIn("en") }
+
+// BlocksIn returns every framework section in framework-filename then section
+// order, with its title in language, resolving each listed type name to its
+// wiki subfolder via types/*.md. Area and scope are derived as in
+// declaredBlocks.
+func (r *Reader) BlocksIn(language string) []Block {
 	folderOf := map[string]string{}
 	for _, t := range r.load("types", "type") {
 		name := strVal(t["name"])
@@ -508,7 +526,7 @@ func (r *Reader) Blocks() []Block {
 			}
 			out = append(out, Block{
 				ID:          id,
-				Title:       BlockTitle(strVal(bm["title"]), id),
+				Title:       Translated(bm, BlockTitle(strVal(bm["title"]), id), language),
 				Framework:   fwName,
 				Area:        strVal(bm["area"]),
 				Scope:       strVal(bm["scope"]),
@@ -550,6 +568,13 @@ func (r *Reader) SortOrders(typeName string) []SortOrder {
 		return out
 	}
 	return nil
+}
+
+// TypeTitle is base, the dashboard's own short English name for a type (the
+// term network's "Term"), or the type's translation into language (FR-075);
+// matches type_title() in metamodel.py.
+func (r *Reader) TypeTitle(typeName, base, language string) string {
+	return Translated(r.typePage(typeName), base, language)
 }
 
 func (r *Reader) typePage(typeName string) map[string]any {
@@ -853,7 +878,7 @@ func (r *Reader) Load(language string) *Data {
 	for _, fw := range frameworks {
 		for _, cp := range declaredBlocks(fw) {
 			bid := strVal(cp["id"])
-			cp["title"] = BlockTitle(strVal(cp["title"]), bid)
+			cp["title"] = Translated(cp, BlockTitle(strVal(cp["title"]), bid), language)
 			cp["framework"] = fw["name"]
 			blockPos[bid] = len(blocks)
 			// a type's section is the first one whose `types` lists it (meta#140)
@@ -869,6 +894,7 @@ func (r *Reader) Load(language string) *Data {
 	stereos := r.Stereotypes(language)
 	types := r.load("types", "type")
 	for _, t := range types {
+		t["label"] = Translated(t, strings.TrimSpace(strVal(t["label"])), language)
 		if b, ok := blockOf[strVal(t["name"])]; ok {
 			t["block"] = strVal(b["id"])
 			t["block_title"] = strVal(b["title"])

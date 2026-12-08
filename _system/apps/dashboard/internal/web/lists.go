@@ -46,7 +46,7 @@ func (s *Server) handleArea(w http.ResponseWriter, r *http.Request, areaKey stri
 		return
 	}
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 
 	var tiles []map[string]any
@@ -207,7 +207,7 @@ func (s *Server) handleReq42Block(w http.ResponseWriter, r *http.Request) {
 		s.handleNotFound(w, r)
 		return
 	}
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.BySlug[slug]
 	if !ok || block.Href != "/req42/"+slug {
 		s.handleNotFound(w, r)
@@ -222,7 +222,7 @@ func (s *Server) handleSection(w http.ResponseWriter, r *http.Request) {
 		s.handleNotFound(w, r)
 		return
 	}
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	block, ok := cat.ByID[sid]
 	if !ok {
 		block, ok = cat.ByID[strings.ToUpper(sid)]
@@ -240,13 +240,13 @@ func (s *Server) handleSection(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleMethod(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	s.renderHTML(w, r, http.StatusOK, "method.html", cat, map[string]any{}, now)
 }
 
 func (s *Server) handleChanges(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 
 	s.renderHTML(w, r, http.StatusOK, "changes.html", cat, map[string]any{
@@ -256,7 +256,7 @@ func (s *Server) handleChanges(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDomainTerms(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 
@@ -293,7 +293,7 @@ func (s *Server) handleDomainTerms(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleStakeholders(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 	byStem := sn.byStem()
@@ -358,7 +358,7 @@ func (s *Server) handleStakeholders(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDecisions(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 	byStem := sn.byStem()
@@ -428,7 +428,7 @@ func (s *Server) handleDecisions(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleIssues(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	titles := sn.titleIndex()
 	links := sn.linkIndex()

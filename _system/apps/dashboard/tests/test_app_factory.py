@@ -62,7 +62,8 @@ def test_hooks_context_and_the_404_page_are_on_the_app():
     ours = {key: [f for f in funcs if not f.__module__.startswith("flask.")]
             for key, funcs in a.template_context_processors.items()}
     assert ours.pop(None) == [app.inject_refresh_time, app.inject_identity,
-                              app.inject_metamodel_version, app.inject_area, app.inject_nav], ours
+                              app.inject_metamodel_version, app.inject_area, app.inject_nav,
+                              app.inject_section_titles], ours
     assert not any(ours.values()), ours
     assert list(a.error_handler_spec[None][404].values()) == [app.not_found]
     assert not any(spec for key, spec in a.error_handler_spec.items() if key is not None)

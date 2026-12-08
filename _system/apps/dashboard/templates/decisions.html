@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Decisions{% endblock %}
-{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/commons">Commons</a> <span>›</span> Decisions</nav>{% endblock %}
+{% block title %}{{ section_titles['decision-record'] or 'Decisions' }}{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/commons">Commons</a> <span>›</span> {{ section_titles['decision-record'] or 'Decisions' }}</nav>{% endblock %}
 {% from "_empty.html" import empty_decisions %}
 {% from "_maturity.html" import maturity_bar %}
 {% from "_macros.html" import status_rank %}
 {% from "_list.html" import list_attrs, list_controls %}
 {% set spec = list_spec("decision-record") %}
 {% block content %}
-<h1 class="page-h1">Decisions <span class="count-pill">{{ total }}</span></h1>
+<h1 class="page-h1">{{ section_titles['decision-record'] or 'Decisions' }} <span class="count-pill">{{ total }}</span></h1>
 {{ maturity_bar(maturity) }}
 <p class="lead">Decision records of kind architecture, business or undefined (<code>wiki/{{ type_folder('decision-record') }}/</code>, MADR).</p>
 

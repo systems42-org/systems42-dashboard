@@ -74,9 +74,12 @@ var legacyPrefixes = []struct{ prefix, owner, label string }{
 	{"ACT", "diagram", "Activity diagrams"},
 }
 
-// TypeDecls returns what each type page declares, in file order. The type
-// lookups are built from this (CON-006).
-func (r *Reader) TypeDecls() []TypeDecl {
+// TypeDecls returns what each type page declares, with English labels.
+func (r *Reader) TypeDecls() []TypeDecl { return r.TypeDeclsIn("en") }
+
+// TypeDeclsIn returns what each type page declares, in file order, with the
+// label in language. The type lookups are built from this (CON-006).
+func (r *Reader) TypeDeclsIn(language string) []TypeDecl {
 	var out []TypeDecl
 	for _, t := range r.load("types", "type") {
 		name := strings.TrimSpace(strVal(t["name"]))
@@ -94,7 +97,7 @@ func (r *Reader) TypeDecls() []TypeDecl {
 			Name:   name,
 			Folder: folder,
 			Prefix: strings.TrimSpace(strVal(t["prefix"])),
-			Label:  strings.TrimSpace(strVal(t["label"])),
+			Label:  Translated(t, strings.TrimSpace(strVal(t["label"])), language),
 		})
 	}
 	return out
@@ -244,14 +247,26 @@ func (t *Types) GroupLabel(prefix string) string {
 	return t.byName[name].Label
 }
 
+// TypeLabel returns the label of a type by name, or def when it has none
+// (FR-075); matches catalog.type_label().
+func (t *Types) TypeLabel(typeName, def string) string {
+	if l := t.byName[typeName].Label; l != "" {
+		return l
+	}
+	return def
+}
+
 // PrefixOrder returns the ID prefixes in the order their groups show.
 func (t *Types) PrefixOrder() []string { return t.order }
 
 // Types returns the lookups for the repository's type pages. It reads the
 // pages through the reader's cache and builds new lookups only when a
 // declaration changed.
-func (r *Reader) Types() *Types {
-	decls := r.TypeDecls()
+func (r *Reader) Types() *Types { return r.TypesIn("en") }
+
+// TypesIn is Types with the labels in language (FR-075).
+func (r *Reader) TypesIn(language string) *Types {
+	decls := r.TypeDeclsIn(language)
 	r.mu.RLock()
 	last := r.types
 	r.mu.RUnlock()

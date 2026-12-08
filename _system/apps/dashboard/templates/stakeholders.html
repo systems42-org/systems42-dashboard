@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Stakeholders{% endblock %}
-{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}Stakeholders</nav>{% endblock %}
+{% block title %}{{ section_titles['stakeholder'] or 'Stakeholders' }}{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}{{ section_titles['stakeholder'] or 'Stakeholders' }}</nav>{% endblock %}
 {% set lvl = {'high': 'high', 'medium': 'medium', 'low': 'low'} %}
 {% from "_empty.html" import empty_state %}
 {% from "_maturity.html" import maturity_bar %}
@@ -8,7 +8,7 @@
 {% from "_list.html" import list_attrs, list_controls, list_empty %}
 {% set spec = list_spec("stakeholder") %}
 {% block content %}
-<h1 class="page-h1">Stakeholders <span class="count-pill">{{ total }} personas</span></h1>
+<h1 class="page-h1">{{ section_titles['stakeholder'] or 'Stakeholders' }} <span class="count-pill">{{ total }} personas</span></h1>
 {{ maturity_bar(maturity) }}
 <p class="lead">Simplified personas: goals, concerns, influence, and interest.</p>
 

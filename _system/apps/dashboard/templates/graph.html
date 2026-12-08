@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Term network{% endblock %}
-{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}<a href="/domain-terms">Domain Terms</a> <span>›</span> Term network</nav>{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}<a href="/domain-terms">{{ section_titles['domain-term'] or 'Domain Terms' }}</a> <span>›</span> Term network</nav>{% endblock %}
 {% from "_empty.html" import empty_state %}
 {% from "_diagram_links.html" import node_links %}
 {% block content %}
@@ -37,11 +37,11 @@
 
 <div class="graph-legend">
   <div class="lg-row"><span class="lg-label">Type</span>
-    <span class="lg-item"><span class="lg-dot lg-DT"></span>Term</span>
-    <span class="lg-item"><span class="lg-dot lg-STK"></span>Stakeholder</span>
-    <span class="lg-item"><span class="lg-dot lg-EIF"></span>Interface</span>
-    <span class="lg-item"><span class="lg-dot lg-GOAL"></span>Goal</span>
-    <span class="lg-item"><span class="lg-dot lg-BB"></span>Building block</span>
+    <span class="lg-item"><span class="lg-dot lg-DT"></span>{{ legend['DT'] or 'Term' }}</span>
+    <span class="lg-item"><span class="lg-dot lg-STK"></span>{{ legend['STK'] or 'Stakeholder' }}</span>
+    <span class="lg-item"><span class="lg-dot lg-EIF"></span>{{ legend['EIF'] or 'Interface' }}</span>
+    <span class="lg-item"><span class="lg-dot lg-GOAL"></span>{{ legend['GOAL_ONE'] or 'Goal' }}</span>
+    <span class="lg-item"><span class="lg-dot lg-BB"></span>{{ legend['BB'] or 'Building block' }}</span>
     <span class="lg-item"><span class="lg-dot lg-REST"></span>More</span>
   </div>
   <div class="lg-row"><span class="lg-label">State (terms)</span>

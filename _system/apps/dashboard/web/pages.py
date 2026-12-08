@@ -19,6 +19,7 @@ from markupsafe import escape
 
 import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
+import metamodel  # reader for _system/metamodel/ (meta DR-035)
 import render  # sanitizer, wikilinks and Markdown
 import settings  # wiki.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
@@ -241,8 +242,11 @@ def page_detail(folder, stem):
     ego_layers = None
     if ego_graph:
         c = ego_graph["layer_counts"]
-        ego_layers = [{"key": k, "label": l} for k, l in
-                      (("STK", "Stakeholder"), ("GOAL", "Goals"), ("BB", "Building block"))
+        # short English names, else the type's title in the project language (FR-075)
+        language = settings.wiki_config()["language"]
+        ego_layers = [{"key": k, "label": metamodel.type_title(name, base, language)} for k, name, base in
+                      (("STK", "stakeholder", "Stakeholder"), ("GOAL", "goal", "Goals"),
+                       ("BB", "building-block", "Building block"))
                       if c.get(k)]
         for L in ego_layers:
             L["count"] = c[L["key"]]
@@ -294,7 +298,7 @@ def source_detail(stem):
     # not it resolves to a real page.
     ingested = ", ".join(render.render_wikilinks_text(str(r), titles, links_module.link_index()) for r in src.as_list("ingested-pages")) or "—"
     body_html = f'<dl class="source-facts">{facts_html}<dt>Ingested pages</dt><dd>{ingested}</dd></dl>' + render.render_markdown(body, titles)
-    return render_template("detail.html", kind="Source", id=src.id, title=src.title, status=src.status,
+    return render_template("detail.html", kind=catalog.type_label("source", "Source"), id=src.id, title=src.title, status=src.status,
                            **web.common.page_head(src), body_html=body_html, crumb=None, crumb_href=None,
                            context_diagram=None, context_flows=None,
                            relations=None, ego_graph=None, ego_layers=None,

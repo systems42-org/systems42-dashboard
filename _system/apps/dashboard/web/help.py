@@ -207,7 +207,7 @@ def build_metamodel_graph(mm: dict) -> dict:
                                    "is_block": True, "area": b.get("area") or ""}})
     for t in mm["types"]:
         d = {"id": t["name"], "label": t.get("label") or t["name"], "prefix": t.get("prefix") or "",
-             "label_de": _mm_translation(t, "de"), "url": f"#type-{t['name']}",
+             "url": f"#type-{t['name']}",
              "stereotypes": ", ".join(t.get("stereotypes") or []), "block_id": t.get("block") or ""}
         if t.get("block"):
             d["parent"] = f"block:{t['block']}"
@@ -234,12 +234,6 @@ def build_metamodel_graph(mm: dict) -> dict:
                 d["loop_dir"] = ("-45deg", "45deg", "135deg", "-135deg")[k % 4]
             edges.append({"data": d})
     return {"nodes": nodes, "edges": edges, "universal": universal}
-
-
-def _mm_translation(page: dict, language: str) -> str:
-    """A metamodel page's label in another language, from `translations:`."""
-    tr = page.get("translations")
-    return str(tr.get(language) or "") if isinstance(tr, dict) else ""
 
 
 def _mm_anchor_ref(name: object) -> dict:
@@ -315,7 +309,7 @@ def metamodel_view():
                    or str(t.get("default-stereotype") or "").strip().lower())
         types.append({
             "name": t["name"], "anchor": f"type-{t['name']}", "prefix": t.get("prefix") or "",
-            "label": t.get("label") or t["name"], "label_de": _mm_translation(t, "de"),
+            "label": t.get("label") or t["name"],
             "block": t.get("block") or "", "block_title": t.get("block_title") or "",
             "folder": t.get("folder") or "",
             "lifecycle": t.get("lifecycle") or "",

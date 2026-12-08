@@ -170,6 +170,12 @@ def glossary_view():
                            maturity=project.common.maturity(p.status for p in pages))
 
 
+# The term network's legend: ID prefix, type, short English name.
+_GRAPH_LEGEND = (("DT", "domain-term", "Term"), ("STK", "stakeholder", "Stakeholder"),
+                 ("EIF", "external-interface", "Interface"), ("GOAL", "goal", "Goals"),
+                 ("BB", "building-block", "Building block"))
+
+
 @bp.route("/graph/domain-terms")
 def glossary_graph_view():
     """Force-directed domain term network. The graph data is a
@@ -179,8 +185,12 @@ def glossary_graph_view():
         edge_filter = "all"
     graph = project.terms.build_glossary_graph(edge_filter)
     counts = graph["layer_counts"]
-    NAMED = [("STK", "Stakeholder"), ("EIF", "Interface"), ("GOAL", "Goals"),
-             ("BB", "Building block")]
+    # the legend's and the layer buttons' names: short English ones, else
+    # the type's title in the project language (FR-075)
+    language = settings.wiki_config()["language"]
+    legend = {prefix: metamodel.type_title(name, base, language) for prefix, name, base in _GRAPH_LEGEND}
+    legend["GOAL_ONE"] = metamodel.type_title("goal", "Goal", language)  # the legend's singular
+    NAMED = [(k, legend[k]) for k in ("STK", "EIF", "GOAL", "BB")]
     named_keys = {k for k, _ in NAMED}
     named_layers = [{"key": k, "label": l, "count": counts[k]}
                     for k, l in NAMED if counts.get(k)]
@@ -195,7 +205,7 @@ def glossary_graph_view():
                 for d in sorted(found, key=lambda d: d["label"].lower())]
     return render_template("graph.html", graph=graph, n_glo=n_glo,
                            term_links=node_links(True), nearby_links=node_links(False),
-                           named_layers=named_layers, rest=rest, edge_filter=edge_filter)
+                           named_layers=named_layers, rest=rest, edge_filter=edge_filter, legend=legend)
 
 
 # ?status= on the issue list: a lifecycle value, or one of these groups
@@ -385,7 +395,7 @@ def goals_view():
             "id": o.id,
             "title": o.title,
             "url": links_module._page_url(o.folder, o.stem),
-            "stereotype": "Goal",
+            "stereotype": catalog.type_label("goal", "Goal"),  # the card's badge (FR-075)
             "purpose": render.extract_pam_bullet(o, "Purpose", titles, links),
             "advantage": render.extract_pam_bullet(o, "Advantage", titles, links),
             "metric": _inline(o.meta.get("metric")),

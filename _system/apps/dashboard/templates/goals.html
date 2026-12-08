@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Vision & goals{% endblock %}
-{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}Vision & Goals</nav>{% endblock %}
+{% block title %}{{ section_titles['goal'] or 'Vision & goals' }}{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}{{ section_titles['goal'] or 'Vision & Goals' }}</nav>{% endblock %}
 {% from "_empty.html" import empty_state %}
 {% from "_macros.html" import status_rank %}
 {% from "_list.html" import list_attrs, list_controls, list_empty %}
 {% set spec = list_spec("goal") %}
 {% block content %}
 
-<h1 class="page-h1">Vision & Goals</h1>
+<h1 class="page-h1">{{ section_titles['goal'] or 'Vision & Goals' }}</h1>
 
 {% if diagram %}
 <figure class="goals-diagram">
@@ -30,7 +30,7 @@
   <header class="goal-card-head">
     <code class="ml-id">{{ o.id }}</code>
     <h2><a href="{{ o.url }}">{{ o.title }}</a></h2>
-    <span class="stereo">Goal</span>
+    <span class="stereo">{{ o.stereotype or 'Goal' }}</span>
   </header>
 
   <dl class="pam-fields">

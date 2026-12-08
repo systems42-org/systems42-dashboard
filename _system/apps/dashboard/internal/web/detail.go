@@ -608,7 +608,7 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	linkCtx := s.linkContext(sn)
 	vocab := s.loadIssueVocab()
@@ -656,9 +656,12 @@ func (s *Server) handlePageDetail(w http.ResponseWriter, r *http.Request) {
 			egoGraph = eg
 			counts := eg["layer_counts"].(map[string]int)
 			layers := []map[string]any{}
-			for _, kv := range [][2]string{{"STK", "Stakeholder"}, {"GOAL", "Goals"}, {"BB", "Building block"}} {
+			// short English names, else the type's title in the project
+			// language (FR-075), as in pages.py
+			language := s.language()
+			for _, kv := range [][3]string{{"STK", "stakeholder", "Stakeholder"}, {"GOAL", "goal", "Goals"}, {"BB", "building-block", "Building block"}} {
 				if c := counts[kv[0]]; c > 0 {
-					layers = append(layers, map[string]any{"key": kv[0], "label": kv[1], "count": c})
+					layers = append(layers, map[string]any{"key": kv[0], "label": s.Metamodel.TypeTitle(kv[1], kv[2], language), "count": c})
 				}
 			}
 			egoLayers = layers
@@ -847,7 +850,7 @@ func (s *Server) handleSourceDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 	src := sn.sourceIndex()[stem]
 	if src == nil {
@@ -887,7 +890,7 @@ func (s *Server) handleSourceDetail(w http.ResponseWriter, r *http.Request) {
 		factsHTML.String(), ingested, render.RenderMarkdown(body, linkCtx))
 
 	s.renderHTML(w, r, http.StatusOK, "detail.html", cat, withPageHead(src, map[string]any{
-		"kind":            "Source",
+		"kind":            metamodel.CurrentTypes().TypeLabel("source", "Source"),
 		"id":              src.ID(),
 		"title":           src.Title(),
 		"status":          src.Status(),

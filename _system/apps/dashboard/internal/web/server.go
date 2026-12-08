@@ -244,10 +244,32 @@ func (s *Server) isHidden(cat *metamodel.Catalog, keyOrID string) bool {
 	return false
 }
 
+// sectionTitles is each section's title by role, in the project language
+// (FR-075), as inject_section_titles() in app.py.
+func sectionTitles(cat *metamodel.Catalog) map[string]any {
+	out := make(map[string]any, len(cat.ByRole))
+	for role, sec := range cat.ByRole {
+		out[role] = sec.Title
+	}
+	return out
+}
+
+// language is the project language, `language:` in wiki.yaml, read live.
+func (s *Server) language() string {
+	return wiki.LoadConfig(s.Paths, s.warnOnce).Language
+}
+
+// blocks returns the framework sections with their titles in the project
+// language (FR-075), as catalog.refresh() reads them in the Python dashboard.
+func (s *Server) blocks() []metamodel.Block {
+	return s.Metamodel.BlocksIn(s.language())
+}
+
 // ServeHTTP dispatches all dashboard routes.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	// the type lookups follow the type pages on every request (CON-006)
-	metamodel.UseTypes(s.Metamodel.Types())
+	// the type lookups follow the type pages and the project language on
+	// every request (CON-006, FR-075)
+	metamodel.UseTypes(s.Metamodel.TypesIn(s.language()))
 	metamodel.UseRelationTargets(s.Metamodel)
 	p := r.URL.Path
 	if r.Method == http.MethodPost {
@@ -471,6 +493,7 @@ func (s *Server) baseContext(r *http.Request, cat *metamodel.Catalog, nonce stri
 		"system_name":               cfg.SystemName,
 		"system_name_set":           cfg.SystemNameSet,
 		"tagline":                   cfg.Tagline,
+		"language":                  cfg.Language,
 		"about_href":                cfg.AboutHref,
 		"about_label":               cfg.AboutLabel,
 		"active_brand": map[string]any{
@@ -482,6 +505,7 @@ func (s *Server) baseContext(r *http.Request, cat *metamodel.Catalog, nonce stri
 		"metamodel_check": s.Metamodel.VersionCheck().ToMap(),
 		"current_area":    currentArea,
 		"nav_items":       navItems,
+		"section_titles":  sectionTitles(cat),
 		"stack_badge": map[string]any{
 			"prefix":     "Built with",
 			"label":      "",
@@ -855,7 +879,7 @@ func (s *Server) buildValley(sn *requestSnapshot, now time.Time) map[string]any 
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	sn := newSnapshot(s.Store)
 
 	areas := map[string]any{}
@@ -923,10 +947,10 @@ func (s *Server) handleBrandIntro(w http.ResponseWriter, r *http.Request) {
 		theme = ` data-theme="light"`
 	}
 	doc := fmt.Sprintf(
-		"<!doctype html>\n<html lang=\"en\"%s>\n<head>\n<meta charset=\"utf-8\">\n"+
+		"<!doctype html>\n<html lang=\"%s\"%s>\n<head>\n<meta charset=\"utf-8\">\n"+
 			"<style>\n%s\nhtml, body { margin: 0; background: transparent; }\n</style>\n"+
 			"</head>\n<body>\n%s\n%s\n</body>\n</html>\n",
-		theme, s.themeTokens, string(raw), introDoneScript,
+		cfg.Language, theme, s.themeTokens, string(raw), introDoneScript,
 	)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", introCSP)
@@ -975,7 +999,7 @@ func (s *Server) handleBrandMark(w http.ResponseWriter, r *http.Request, name st
 
 func (s *Server) handleNotFound(w http.ResponseWriter, r *http.Request) {
 	now := s.Now()
-	cat := metamodel.BuildCatalog(s.Metamodel.Blocks())
+	cat := metamodel.BuildCatalog(s.blocks())
 	s.renderHTML(w, r, http.StatusNotFound, "not_found.html", cat, nil, now)
 }
 
