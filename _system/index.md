@@ -143,6 +143,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[FR-072-show-and-sort-releases-from-the-roadmap]] Show and sort releases from the roadmap (story, Must, draft, implemented)
 - [[FR-073-group-the-story-map-by-roadmap-release]] Group the story map by roadmap release (story, Should, draft, implemented)
 - [[FR-074-see-the-backlog-ranked-by-roadmap-release]] See the backlog ranked by roadmap release (feature, Should, draft)
+- [[FR-075-the-dashboard-follows-the-project-language]] The dashboard follows the project language (feature, Should, draft)
 
 ## Quality requirements
 
@@ -152,6 +153,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[QR-004-the-wikis-content-stays-on-the-machine]] The wiki's content stays on the machine (secure, reliable, must, draft)
 - [[QR-005-the-dashboard-supports-learning]] The dashboard supports learning (usable, should, draft)
 - [[QR-006-hostile-wiki-content-is-inert]] Hostile wiki content is inert (secure, must, draft)
+- [[QR-007-the-interface-can-be-translated]] The interface can be translated (flexible, could, draft)
 
 ## Constraints
 
@@ -279,3 +281,4 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[SRC-059-dropping-the-mac-native-app]] Dropping the Mac-native app (interview)
 - [[SRC-060-github-issue-242-colour-legibility-check]] GitHub issue #242: colour legibility check (ticket)
 - [[SRC-062-resources-teams-and-roadmap-in-the-dashboard]] Resources & Teams and Roadmap in the dashboard (document)
+- [[SRC-063-the-dashboard-follows-the-project-language]] The dashboard follows the project language (document)

@@ -4,9 +4,9 @@ type: functional-requirement
 title: Read the metamodel as a reference
 status: draft
 created: 2026-11-24
-updated: 2026-11-24
-sources: ["[[SRC-055-recovery-report-systems42-dashboard]]"]
-related: ["[[STK-013-people-learning-or-presenting-systems42]]", "[[STK-001-readers]]", "[[FR-010-show-the-method]]", "[[FR-035-method-terms-lead-to-their-definition]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[BB-001-python-dashboard]]"]
+updated: 2026-12-08
+sources: ["[[SRC-055-recovery-report-systems42-dashboard]]", "[[SRC-063-the-dashboard-follows-the-project-language]]"]
+related: ["[[STK-013-people-learning-or-presenting-systems42]]", "[[STK-001-readers]]", "[[FR-010-show-the-method]]", "[[FR-035-method-terms-lead-to-their-definition]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[BB-001-python-dashboard]]", "[[FR-075-the-dashboard-follows-the-project-language]]"]
 tags: [functional-requirement, method]
 stereotype: agile
 level: feature
