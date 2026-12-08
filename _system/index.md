@@ -143,7 +143,7 @@ every capture (`_system/workflows/capture.md`, step 7).
 - [[FR-072-show-and-sort-releases-from-the-roadmap]] Show and sort releases from the roadmap (story, Must, draft, implemented)
 - [[FR-073-group-the-story-map-by-roadmap-release]] Group the story map by roadmap release (story, Should, draft, implemented)
 - [[FR-074-see-the-backlog-ranked-by-roadmap-release]] See the backlog ranked by roadmap release (feature, Should, draft)
-- [[FR-075-the-dashboard-follows-the-project-language]] The dashboard follows the project language (feature, Should, draft)
+- [[FR-075-the-dashboard-follows-the-project-language]] The dashboard follows the project language (story, Should, draft)
 
 ## Quality requirements
 
