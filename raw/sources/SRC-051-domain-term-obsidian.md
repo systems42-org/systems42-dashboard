@@ -1,7 +1,7 @@
 ---
 id: SRC-051
 type: source
-title: Domain term: Obsidian
+title: "Domain term: Obsidian"
 status: ingested
 created: 2026-11-22
 updated: 2026-11-22
