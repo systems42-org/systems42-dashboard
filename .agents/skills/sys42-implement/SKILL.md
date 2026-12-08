@@ -1,4 +1,16 @@
-# Workflow: Implement
+---
+name: sys42-implement
+description: >
+  Run the Implement loop: implement a human-selected functional requirement, or
+  one use-case slice, through a readiness check, an approved plan,
+  criterion-by-criterion evidence, Git delivery tracking and a human-reviewed
+  pull request. Use when the user runs `/sys42-implement`, asks to implement or
+  build an FR or a slice of a use case, or to verify the delivery of one or more
+  stories that are already built (verify run).
+argument-hint: "<FR-NNN or requirement title, or several story IDs to verify>"
+---
+
+# Implement
 
 Turn one directly implementable functional requirement, or one bounded use-case
 slice, into a reviewed product change. The functional requirement remains the
@@ -6,7 +18,8 @@ source of intent; the implementation PR records the plan and evidence.
 
 ## The loop
 
-1. **Select.** The human names one FR, or one use-case slice. Read that page,
+1. **Select.** The human names one FR, or one use-case slice, by ID or title.
+   Ask which page they mean only if the name matches more than one. Read that page,
    its parent/related pages, applicable constraints and quality requirements,
    and every open Issue linked to the selected scope.
 2. **Check readiness.** List selected criteria, open Issues, and applicable
@@ -24,13 +37,13 @@ source of intent; the implementation PR records the plan and evidence.
    dependencies, or removed behaviour. A different file list alone does not
    change the outcome; list the actual files in the PR. When the build changes
    a wiki page, update the diagrams that show it (`shows:`) in the same commit,
-   as in `capture.md` step 5.
+   as in step 5 of the `sys42-capture` skill.
 5. **Check.** Walk each selected criterion and record `pass`, `fail`, or
    `not verified`, with specific evidence (test, command, or code review).
    A code review names the place in the code that meets this criterion. An
    impression of the whole feature is not evidence. Passing a test suite
    alone does not prove each criterion. Check prose,
-   templates, workflows and other deliverables as deliberately as code.
+   templates, skills and other deliverables as deliberately as code.
 6. **Record delivery.** Directly implementable pages may carry `delivery` and
    `delivery-checked`: those whose `level:` is in their stereotype's
    `implementable-levels` (Agile `story`, use-case `sea`/`fish`, EARS and prose

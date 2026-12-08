@@ -7,7 +7,7 @@ applies-to: {type: any}
 check: "if A lists B in `related`, B lists A in `related`"
 confidence: high
 action: auto-fix
-derived-from: "_system/workflows/relations.md tier 2; concept-cluster-audit.py"
+derived-from: ".agents/skills/sys42-inspect/relations.md tier 2; concept-cluster-audit.py"
 ---
 
 # Rule: related is reciprocal

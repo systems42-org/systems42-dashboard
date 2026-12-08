@@ -1,7 +1,7 @@
 # Index
 
 Content catalog, one line per page, grouped by type. The agent updates this on
-every capture (`_system/workflows/capture.md`, step 7).
+every capture (the `sys42-capture` skill, step 7).
 
 ## Domain terms
 

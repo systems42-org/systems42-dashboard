@@ -24,7 +24,7 @@ workshop is faster for that.
    the place where the decision is.
 5. **Summarise into `raw/`.** The agent writes a note that summarises the issue and
    its decisions, with links. The human reads and corrects it.
-6. **Grill and capture** the note, as for any source.
+6. **Capture** the note, opening round included, as for any source.
 7. **Deliver** by the commit policy. Link the issue from the commit or pull request.
 
 ## What lands in `raw/`

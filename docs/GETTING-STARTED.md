@@ -71,14 +71,15 @@ since it's generated fresh each time. This is your "what do we still need to nai
 down?" view. **The AI never silently resolves an ambiguity — it asks you.** (You can
 also just browse the `wiki/issues/` folder directly.)
 
-### 5. When you're unsure, get grilled
-Before committing to a feature or when a requirement feels fuzzy, say
-**"Grill me on this."** The AI runs a focused interview — one question at a time,
-each with its recommended answer — challenging your wording against the agreed
-vocabulary, poking at edge cases, and pushing every goal toward a measurable form
-and every "must-have" toward an honest priority. As answers firm up, it writes them
-straight into the wiki and flags leftover questions as Issues. It's the fastest way
-to turn a half-formed idea into clean, captured requirements.
+### 5. When you're unsure, write it down and capture it
+A half-formed idea goes into `raw/` like any other source: a few lines are enough.
+Capture starts with an **opening round**: a focused interview, one question at a
+time, each with its recommended answer, that challenges your wording against the
+agreed vocabulary, pokes at edge cases, and pushes every goal toward a measurable
+form and every "must-have" toward an honest priority. Only then does the AI write
+the pages, and it asks what is still open in a closing round before anything
+becomes an Issue. For an open question already in the wiki, say
+**"Resolve ISS-012"** instead.
 
 ### 6. Periodically, tidy up
 Say **"Inspect the wiki."** It checks for contradictions, stale claims, orphaned
@@ -126,13 +127,13 @@ Ask for what you need, e.g.:
 ├── raw/                ← you drop sources here (AI never edits these)
 │   └── examples/       ← optional worked examples to seed a workshop
 ├── _system/templates/  ← page structures new-page.py assembles new pages from
-├── _system/            ← workflows, anchors, index.md (bookkeeping)
+├── _system/            ← metamodel, anchors, index.md (bookkeeping)
 │   ├── wiki.yaml       ← project identity (system name, tagline, dashboard release) read by the dashboard
 │   ├── dashboard.yaml  ← dashboard settings (hide list)
 │   └── scripts/        ← new-project.sh (spawn / refresh another wiki) and friends
 ├── docs/               ← this guide and other human documentation
-├── .agents/skills/     ← the AI skills: capture, grill-requirements, requirements-wiki,
-│                         new-project (hidden in Obsidian)
+├── .agents/skills/     ← the AI skills, one per loop: sys42-capture, sys42-inspect,
+│                         sys42-resolve, … (hidden in Obsidian)
 ├── .claude/skills/     ← links to the same skills, for Claude Code
 ├── AGENTS.md           ← the AI's schema/rules (read first if curious)
 ├── CLAUDE.md           ← one line: imports AGENTS.md for Claude Code

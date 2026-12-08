@@ -1,6 +1,20 @@
-# Workflow: Inspect  (the "lint" / health-check pass)
+---
+name: sys42-inspect
+description: >
+  Run the Inspect loop: check the wiki against its rules (contradictions, stale
+  claims, requirement delivery drift, orphans, broken links, stale diagrams,
+  untestable quality requirements, unsourced claims, source drift, coverage
+  gaps) and the relations between pages, fix only mechanical findings, and queue
+  the rest for the human. Use when the user runs `/sys42-inspect`, asks to
+  inspect, audit, lint or health-check the wiki, or to check its relations or
+  links. With the argument `relations`, or when asked only to check the
+  relations, run only the relationship inspection.
+argument-hint: "[relations]"
+---
 
-Keep the wiki consistent, current, and complete. This workflow was called **audit**
+# Inspect  (the "lint" / health-check pass)
+
+Keep the wiki consistent, current, and complete. This loop was called **audit**
 until 2026-10; "inspect" is the Systems42 name for the same loop (see
 [[DT-004-inspect]] and [[ACT-002-inspect]]).
 
@@ -13,6 +27,10 @@ until 2026-10; "inspect" is the Systems42 name for the same loop (see
 
 The **Checks** below are this wiki's rules ([[DT-028-rule|DT-028]], loop step 1); the **Output** section
 realises loop step 2. Run after a capture, periodically, or on request.
+
+**Relations only.** When the argument is `relations`, or the human asks only to
+check the relations or links between pages, run [relations.md](relations.md)
+and skip the checks below.
 
 ## Checks
 
@@ -85,7 +103,7 @@ realises loop step 2. Run after a capture, periodically, or on request.
   for syntax errors. A stale diagram is a finding, never a silent redraw.
 - **Relationship / graph edges** — reciprocal `related:`, concept-identity links across
   types (e.g. domain term ⇄ building block of the same slug), entity ⇄ import-format. This
-  is a structural check over the edge graph; run the dedicated **`relations.md`** (the
+  is a structural check over the edge graph; run the dedicated [relations.md](relations.md) (the
   graph linter) for it rather than inlining it here.
 
 ## Output

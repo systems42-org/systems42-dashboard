@@ -20,5 +20,5 @@ ingested-pages: []
 ## Closing round
 1. {question} → {answer} (or: open, see {[[ISS-NNN]]})
 
-## Decisions while grilling
+## Decisions in the opening round
 - {decision by the human}

@@ -1,8 +1,8 @@
-# Workflow: Relationship inspection  (the graph / link linter)
+# Relationship inspection  (the graph / link linter)
 
 Keep the **edge graph** complete and reciprocal, so the wiki navigates both ways and
 every projection (context diagram, coverage matrices, story map) rests on
-real edges. This is the structural counterpart to `inspect.md`, which checks page
+real edges. This is the structural counterpart to the checks in [SKILL.md](SKILL.md), which check page
 *content*; this one checks whether the right *edges between* pages exist. Run it
 periodically, after a batch capture, or on request.
 
@@ -10,7 +10,7 @@ periodically, after a batch capture, or on request.
 
 Findings are ranked by how mechanical/certain they are. Confidence decides whether a
 finding is **auto-fixed** or **queued for the human** — never silently rewrite a
-judgment call (same stance as `inspect.md`).
+judgment call (same stance as the other Inspect checks).
 
 1. **Concept identity across types (≈100 % — auto-fix).** Pages of different types that
    share the same kebab slug-suffix (or an identical `title:`) denote the *same domain
@@ -31,7 +31,7 @@ judgment call (same stance as `inspect.md`).
    used where a wikilink to a boundary owner belongs.
 4. **Unlinked mentions (low–medium — candidate).** Prose names a *defined* domain term
    (its `title:` or an `aliases:` entry) without wrapping it in a wikilink. Inverse of
-   `inspect.md`'s "missing pages" check. Higher false-positive rate ⇒ suggest only, with a
+   Inspect's "missing pages" check. Higher false-positive rate ⇒ suggest only, with a
    high threshold (skip incidental/self mentions).
 
 ## How to run it — deterministic first, LLM only for the fuzzy tier
@@ -45,7 +45,7 @@ judgment call (same stance as `inspect.md`).
    gaps are implemented deterministically in **`_system/scripts/concept-cluster-audit.py`**
    (`python3 _system/scripts/concept-cluster-audit.py` from the repo root, using the dashboard’s PyYAML dependency) — act on its
    `GAPS` list. The same script prints each cluster's definition-leads side by side, which
-   feeds the *content*-drift review owned by `inspect.md` (conflicting canonical meanings →
+   feeds the *content*-drift review owned by the other Inspect checks (conflicting canonical meanings →
    `ISS-NNN`, never auto-merge).
 3. **Tier 4 is the only LLM pass.** Scan prose for domain term titles/aliases that appear
    without a wikilink and decide whether each mention is referential or incidental.
@@ -64,6 +64,6 @@ judgment call (same stance as `inspect.md`).
    naming the Issues raised.
 
 ## Prevention (so this stays cleanup, not a treadmill)
-Tier 1 is cheap to prevent at write time: `capture.md` (step 5) adds the reciprocal
+Tier 1 is cheap to prevent at write time: Capture (step 5 of the `sys42-capture` skill) adds the reciprocal
 concept-identity link the moment a same-slug pair is created. The relationship inspection then
 only mops up history and the fuzzier tiers.

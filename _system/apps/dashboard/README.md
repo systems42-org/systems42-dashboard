@@ -561,8 +561,8 @@ terms, context and focus filters),
 contract, the `/reload` control (server-side caches cleared, `static_url`
 versioning), the copy contract (client wording with correct plurals, no glyph
 abbreviations), and two contracts that would otherwise
-drift in silence — `_system/templates/` against `wiki.py`'s parser, and the skills the
-workflows name against the ones vendored under `.agents/skills/`. The
+drift in silence — `_system/templates/` against `wiki.py`'s parser, and the skills
+`AGENTS.md` and the loop skills name against the ones vendored under `.agents/skills/`. The
 three-area restructure is pinned by `test_catalog.py` (every wiki folder
 belongs to exactly one section), `test_sections_from_metamodel.py` (a renamed
 and an added section show without a code change, FR-044), `test_moved_type_folder.py`

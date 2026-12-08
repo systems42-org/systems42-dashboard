@@ -58,7 +58,7 @@ Paste this message into either app and press Enter.
 
 The reply should tell you to save your note in `raw/` and explain what to say to
 start Capture. If your wiki is empty, it should guide you through the one-time
-setup first. [Capture workflow](../_system/workflows/capture.md) · [Bootstrap workflow](../_system/workflows/bootstrap.md)
+setup first. [Capture skill](../.agents/skills/sys42-capture/SKILL.md) · [Bootstrap skill](../.agents/skills/sys42-bootstrap/SKILL.md)
 
 ## Capture your requirement
 
@@ -98,7 +98,7 @@ you’re working from `meta`, you can create one with the Starter Guide.
 5. Open the requirement page the app links to when it finishes. Check that it
    reflects your answer and that it links back to the source note. You can find
    the original note in `raw/ingested/` after capture.
-   [Capture workflow](../_system/workflows/capture.md)
+   [Capture skill](../.agents/skills/sys42-capture/SKILL.md)
 
 ### Now capture your own requirement
 

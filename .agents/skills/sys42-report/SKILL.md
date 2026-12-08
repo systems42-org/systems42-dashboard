@@ -1,4 +1,15 @@
-# Workflow: Report
+---
+name: sys42-report
+description: >
+  Run the Report loop: derive a view over the wiki for a question or an
+  audience, such as open issues, requirements coverage, a stakeholder matrix,
+  quality scenarios, the glossary or traceability, and file it as a page when it
+  has lasting value. Use when the user runs `/sys42-report`, asks "what open
+  issues do we have", or asks for coverage, a matrix, a glossary, traceability
+  or another report over the requirements.
+---
+
+# Report
 
 Produce a view over the wiki for a specific audience or question. Reports are
 *derived* — but a good one can be filed back as a wiki page so it compounds.

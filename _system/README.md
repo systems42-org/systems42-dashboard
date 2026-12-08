@@ -3,8 +3,9 @@
 Internal machinery for the wiki. Not requirements content — this is *about* the wiki.
 
 - `writing-style.md` — writing guidance for new and changed text.
-- `workflows/` — the operating procedures the agent follows: **capture** (formerly ingest), **inspect**
-  (formerly audit; content lint), **resolve** (formerly clarify), **implement**, **recover** (alias archeology), **relations** (graph/link lint), **report**. `AGENTS.md` points here.
+- The operating procedures the agent follows are not here: each loop is a skill in
+  `.agents/skills/sys42-<loop>/` (bootstrap, capture, implement, inspect with its
+  relations check, recover, report, resolve). `AGENTS.md` lists them.
 - `metamodel/` — the explicit metamodel: `meta-metamodel.md` is the
   framework-agnostic language (type, relation, framework, projection, anchor,
   stereotype, rule); `types/`, `stereotypes/`, `relations/`, `frameworks/`,
@@ -22,7 +23,7 @@ Internal machinery for the wiki. Not requirements content — this is *about* th
   wiki from this one, refresh its method files, or harvest method changes made
   there back here as a patch; `make new` / `make sync` / `make harvest`
   wrap it in the meta repository only, via `meta.mk`, `test-new-project.sh` tests it) and `concept-cluster-audit.py`
-  (deterministic support for `workflows/relations.md`).
+  (deterministic support for the relations check, `.agents/skills/sys42-inspect/relations.md`).
 - The dashboard is not in this repository. `dashboard.sh` starts the published
   release that `dashboard_version:` in `wiki.yaml` names (read-only over the
   wiki; writes only `dashboard.yaml`). Its code lives in

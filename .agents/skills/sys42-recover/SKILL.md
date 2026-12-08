@@ -1,4 +1,19 @@
-# Workflow: Recover
+---
+name: sys42-recover
+description: >
+  Run the Recover loop (alias: archeology, archaeology): recover the
+  abstractions of existing code into a report for Capture, top-down to a limited
+  depth, every finding an abstraction with an evidence label, at least one check
+  per constraint touched, cited requirement IDs resolved, and a closing round
+  that asks one gap at a time, with the answers recorded in the report. Writes
+  no wiki pages. Use when the user runs `/sys42-recover`, asks to recover, dig
+  into or run archeology on existing code, to derive requirements or
+  architecture from code, or to see what a codebase implies for the
+  specification.
+argument-hint: "<repository or path> [deeper: <feature or building block>]"
+---
+
+# Recover
 
 Recover the abstractions of existing code into a report that Capture can
 take in. The code already says what the system does, and its comments say
