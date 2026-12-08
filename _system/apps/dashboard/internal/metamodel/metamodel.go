@@ -570,6 +570,13 @@ func (r *Reader) SortOrders(typeName string) []SortOrder {
 	return nil
 }
 
+// TypeTitle is base, the dashboard's own short English name for a type (the
+// term network's "Term"), or the type's translation into language (FR-075);
+// matches type_title() in metamodel.py.
+func (r *Reader) TypeTitle(typeName, base, language string) string {
+	return Translated(r.typePage(typeName), base, language)
+}
+
 func (r *Reader) typePage(typeName string) map[string]any {
 	for _, t := range r.load("types", "type") {
 		if strVal(t["name"]) == typeName {

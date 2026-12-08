@@ -452,6 +452,12 @@ def type_decls(language: str = "en") -> list[dict]:
     return out
 
 
+def type_title(type_name: str, base: str, language: str = "en") -> str:
+    """`base`, the dashboard's own short English name for a type (the term
+    network's "Term"), or the type's translation into `language` (FR-075)."""
+    return translated(_type_page(type_name), base, language)
+
+
 def _type_page(type_name: str) -> dict:
     return next((t for t in _load("types", "type") if t.get("name") == type_name), {})
 

@@ -25,6 +25,25 @@ shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
 (_repo / "wiki" / "constraints" / "CON-001-budget.md").write_text(
     "---\nid: CON-001\ntype: constraint\ntitle: Budget\nstatus: draft\nrelated: []\n---\n\n# Budget\n",
     encoding="utf-8")
+(_repo / "wiki" / "domain-terms").mkdir()
+(_repo / "wiki" / "domain-terms" / "DT-001-budget.md").write_text(
+    "---\nid: DT-001\ntype: domain-term\ntitle: Budget\nstatus: draft\n"
+    "related: [\"[[BB-001-ledger]]\", \"[[STK-001-buyer]]\"]\n---\n\n# Budget\n",
+    encoding="utf-8")
+# a block and a stakeholder the term links: its network offers them as layers
+for folder, stem, kind in (("building-blocks", "BB-001-ledger", "building-block"),
+                           ("stakeholders", "STK-001-buyer", "stakeholder")):
+    (_repo / "wiki" / folder).mkdir()
+    (_repo / "wiki" / folder / f"{stem}.md").write_text(
+        f"---\nid: {'-'.join(stem.split('-')[:2])}\ntype: {kind}\ntitle: {stem}\nstatus: draft\n"
+        "related: []\n---\n\n# X\n", encoding="utf-8")
+# an objective: its card carries the type's badge
+(_repo / "wiki" / "goals").mkdir()
+(_repo / "wiki" / "goals" / "GOAL-002-save.md").write_text(
+    "---\nid: GOAL-002\ntype: goal\ntitle: Save\nstatus: draft\nstereotype: objective\nparent: []\n---\n\n# Save\n",
+    encoding="utf-8")
+(_repo / "raw" / "sources" / "SRC-001-notes.md").write_text(
+    "---\nid: SRC-001\ntype: source\ntitle: Notes\nstatus: ingested\n---\n\n# Notes\n", encoding="utf-8")
 
 
 def _edit(path: Path, old: str, new: str) -> None:
@@ -33,8 +52,8 @@ def _edit(path: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new), encoding="utf-8")
 
 
-# Without a German translation: the type Goal and the section R1.
-_edit(_mm / "types" / "type.goal.md", "translations: {de: Ziel}\n", "")
+# Without a German translation: the type Resource and the section R1.
+_edit(_mm / "types" / "type.resource.md", "translations: {de: Ressource}\n", "")
 _edit(_mm / "frameworks" / "framework.req42.md", 'translations: {de: "Visionen und Ziele"}, ', "")
 # A translation is text, not markup.
 _edit(_mm / "types" / "type.context.md", "translations: {de: Kontext}", 'translations: {de: "Kontext <b>x</b>"}')
@@ -53,8 +72,18 @@ import app  # noqa: E402
 
 client = app.app.test_client()
 
-# home, the three areas, a section, a page, the help and the metamodel
-ROUTES = ("/", "/req42", "/arc42", "/commons", "/metamodel", "/help", "/page/constraints/CON-001-budget")
+# home, the three areas, the section pages, a page, a source, the help and the metamodel
+ROUTES = ("/", "/req42", "/arc42", "/commons", "/metamodel", "/help", "/page/constraints/CON-001-budget",
+          "/goals", "/req42/functional-requirements", "/stakeholders", "/domain-terms", "/decisions",
+          "/graph/domain-terms", "/source/SRC-001-notes", "/page/domain-terms/DT-001-budget")
+
+
+def _head(html: str) -> tuple[str, str, str]:
+    """The page's <title>, breadcrumb and first heading."""
+    title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+    crumbs = re.search(r'<nav class="crumbs">(.*?)</nav>', html, re.S).group(1)
+    h1 = re.search(r'<h1 class="page-h1">(.*?)</h1>', html, re.S)
+    return title, crumbs, h1.group(1) if h1 else ""
 
 
 def _language(line: str) -> None:
@@ -111,7 +140,7 @@ def test_german_titles_with_english_fallback():
     assert {"Randbedingung", "Funktionale Anforderung", "Baustein"} <= terms, terms
     assert not {"Constraint", "Functional requirement", "Building block"} & terms, terms
     # no German translation: English
-    assert "Goal" in terms, terms
+    assert "Resource" in terms, terms
     assert '<span class="mm-block-title">Vision &amp; Goals</span>' in mm
     # section titles in the navigation, on the tiles and on /metamodel
     assert "Randbedingungen" in pages["/commons"] and "Domänenterminologie" in pages["/commons"]
@@ -121,6 +150,30 @@ def test_german_titles_with_english_fallback():
     assert "C3 · Randbedingungen" in _graph_labels(mm)
     # the type of a page, on the page itself
     assert "Randbedingung" in pages["/page/constraints/CON-001-budget"]
+    # the section pages name their section in title, breadcrumb and heading
+    for route, german, english in (
+            ("/req42/functional-requirements", "Funktionale Anforderungen", "Functional Requirements"),
+            ("/stakeholders", "Stakeholder", "Stakeholders"),
+            ("/domain-terms", "Domänenterminologie", "Domain Terms"),
+            ("/decisions", "Entscheidungen", "Decisions")):
+        for part in _head(pages[route]):
+            assert german in part and english not in part, (route, part)
+    assert "Domänenterminologie" in _head(pages["/graph/domain-terms"])[1]
+    legend = re.search(r'<div class="graph-legend">.*?</div>', pages["/graph/domain-terms"], re.S).group(0)
+    for german in ("Domänenbegriff", "Stakeholder", "Externe Schnittstelle", "Baustein"):
+        assert german in legend, (german, legend)
+    assert "Building block" not in legend and ">Term<" not in legend, legend
+    # R1 has no German translation: English
+    assert all("Vision &amp; Goals" in part or "Vision & Goals" in part for part in _head(pages["/goals"])[1:])
+    # the term's own network: its layer buttons
+    term = pages["/page/domain-terms/DT-001-budget"]
+    layers = re.search(r'<div class="graph-toolbar" id="ego-layers">.*?</div>', term, re.S).group(0)
+    assert ">Baustein <" in layers and "Building block" not in layers, layers
+    # an objective's card badge
+    assert '<span class="stereo">Ziel</span>' in pages["/goals"], "goal badge"
+    # the type of a source
+    assert '"Quelle"' in pages["/source/SRC-001-notes"] or ">Quelle<" in pages["/source/SRC-001-notes"]
+    assert ">Source<" not in pages["/source/SRC-001-notes"]
     # a translation is escaped
     assert "Kontext &lt;b&gt;x&lt;/b&gt;" in mm and "Kontext <b>" not in mm
     _no_stray_separator(pages)

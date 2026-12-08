@@ -247,6 +247,15 @@ func (t *Types) GroupLabel(prefix string) string {
 	return t.byName[name].Label
 }
 
+// TypeLabel returns the label of a type by name, or def when it has none
+// (FR-075); matches catalog.type_label().
+func (t *Types) TypeLabel(typeName, def string) string {
+	if l := t.byName[typeName].Label; l != "" {
+		return l
+	}
+	return def
+}
+
 // PrefixOrder returns the ID prefixes in the order their groups show.
 func (t *Types) PrefixOrder() []string { return t.order }
 

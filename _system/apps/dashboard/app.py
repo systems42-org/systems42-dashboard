@@ -132,6 +132,12 @@ def inject_metamodel_version():
     return {"metamodel_check": metamodel.version_check()}
 
 
+def inject_section_titles():
+    """Each section's title by role, in the project language (FR-075), for
+    the pages whose heading and breadcrumb name their section."""
+    return {"section_titles": {role: s["title"] for role, s in catalog.SECTION_BY_ROLE.items()}}
+
+
 def inject_area():
     """The area the current page belongs to (None on home, help…), for
     the breadcrumb's area level and the colour bar. A hidden area yields None
@@ -204,7 +210,7 @@ def create_app() -> Flask:
     app.before_request(read_sections)
     app.after_request(_page_policy)
     for processor in (inject_refresh_time, inject_identity, inject_metamodel_version,
-                      inject_area, inject_nav):
+                      inject_area, inject_nav, inject_section_titles):
         app.context_processor(processor)
     app.register_error_handler(404, not_found)
 

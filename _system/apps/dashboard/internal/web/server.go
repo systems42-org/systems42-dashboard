@@ -244,6 +244,16 @@ func (s *Server) isHidden(cat *metamodel.Catalog, keyOrID string) bool {
 	return false
 }
 
+// sectionTitles is each section's title by role, in the project language
+// (FR-075), as inject_section_titles() in app.py.
+func sectionTitles(cat *metamodel.Catalog) map[string]any {
+	out := make(map[string]any, len(cat.ByRole))
+	for role, sec := range cat.ByRole {
+		out[role] = sec.Title
+	}
+	return out
+}
+
 // language is the project language, `language:` in wiki.yaml, read live.
 func (s *Server) language() string {
 	return wiki.LoadConfig(s.Paths, s.warnOnce).Language
@@ -495,6 +505,7 @@ func (s *Server) baseContext(r *http.Request, cat *metamodel.Catalog, nonce stri
 		"metamodel_check": s.Metamodel.VersionCheck().ToMap(),
 		"current_area":    currentArea,
 		"nav_items":       navItems,
+		"section_titles":  sectionTitles(cat),
 		"stack_badge": map[string]any{
 			"prefix":     "Built with",
 			"label":      "",

@@ -264,6 +264,12 @@ def label(folder_name: str) -> str:
     return t["label"] if t else folder_name
 
 
+def type_label(type_name: str, default: str = "") -> str:
+    """The label of a type by name, in the project language (FR-075), else
+    `default`."""
+    return (TYPES.get(type_name) or {}).get("label") or default
+
+
 def type_for_prefix(prefix: str) -> str | None:
     """The type whose IDs start with `prefix` (`DT`, `FR`), or None."""
     return _TYPE_BY_PREFIX.get(prefix)

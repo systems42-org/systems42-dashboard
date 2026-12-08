@@ -145,7 +145,7 @@ func (s *Server) handleGoals(w http.ResponseWriter, r *http.Request) {
 			"id":          o.ID(),
 			"title":       o.Title(),
 			"url":         wiki.PageURL(o.Folder, o.Stem),
-			"stereotype":  "Goal",
+			"stereotype":  metamodel.CurrentTypes().TypeLabel("goal", "Goal"), // the card's badge (FR-075)
 			"purpose":     render.ExtractPAMBullet(o.Body, "Purpose", linkCtx),
 			"advantage":   render.ExtractPAMBullet(o.Body, "Advantage", linkCtx),
 			"metric":      inline(o.MetaString("metric")),
@@ -247,11 +247,18 @@ func (s *Server) handleGlossaryGraph(w http.ResponseWriter, r *http.Request) {
 	)
 	counts := graph["layer_counts"].(map[string]int)
 
-	namedSpec := [][2]string{
-		{"STK", "Stakeholder"},
-		{"EIF", "Interface"},
-		{"GOAL", "Goals"},
-		{"BB", "Building block"},
+	// the legend's and the layer buttons' names: short English ones, else
+	// the type's title in the project language (FR-075), as graphLegend in
+	// projections.py
+	language := s.language()
+	legend := map[string]any{}
+	for _, l := range graphLegend {
+		legend[l[0]] = s.Metamodel.TypeTitle(l[1], l[2], language)
+	}
+	legend["GOAL_ONE"] = s.Metamodel.TypeTitle("goal", "Goal", language)
+	namedSpec := [][2]string{}
+	for _, k := range []string{"STK", "EIF", "GOAL", "BB"} {
+		namedSpec = append(namedSpec, [2]string{k, legend[k].(string)})
 	}
 	namedKeys := map[string]bool{}
 	namedLayers := make([]map[string]any, 0, len(namedSpec))
@@ -321,7 +328,16 @@ func (s *Server) handleGlossaryGraph(w http.ResponseWriter, r *http.Request) {
 		"named_layers": namedLayers,
 		"rest":         rest,
 		"edge_filter":  edgeFilter,
+		"legend":       legend,
 	}, now)
+}
+
+// graphLegend is the term network's legend: ID prefix, type, short English
+// name, as _GRAPH_LEGEND in projections.py.
+var graphLegend = [][3]string{
+	{"DT", "domain-term", "Term"}, {"STK", "stakeholder", "Stakeholder"},
+	{"EIF", "external-interface", "Interface"}, {"GOAL", "goal", "Goals"},
+	{"BB", "building-block", "Building block"},
 }
 
 // A nil map selects the legacy release source. Missing and unsupported

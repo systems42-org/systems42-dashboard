@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ view_title }}{% endblock %}
-{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/req42">Requirements</a> <span>›</span> {% if roadmap_href %}<a href="{{ roadmap_href }}">Roadmap</a> <span>›</span> {% endif %}{{ view_title }}</nav>{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/req42">Requirements</a> <span>›</span> {% if roadmap_href %}<a href="{{ roadmap_href }}">{{ section_titles['roadmap-entry'] or 'Roadmap' }}</a> <span>›</span> {% endif %}{{ view_title }}</nav>{% endblock %}
 {% macro work_item(row) %}
 <code class="ml-id">{{ row.id }}</code> <a href="{{ row.href }}">{{ row.title }}</a>
 {% if row.context %}<span class="badge">Context</span>{% endif %}
