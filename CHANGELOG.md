@@ -25,6 +25,11 @@ Unreleased changes sit at the top until the next dashboard release:
   The skills `requirements-wiki`, `grill-requirements` and `grilling` are gone;
   Capture's opening round replaces grilling. Slash commands need the full name
   (`/sys42-capture`).
+- Dashboard: the sections graphic on the help page shows R2 Functional
+  Requirements as the tall drawer on the left of req42, with R3, R4 and R5 on
+  the right. req42 and arc42 now have the same arrangement instead of mirroring
+  each other. `docs/sections/generate.py` is synced from meta and can also write
+  a wide variant for slides (`--wide`).
 
 ## [0.24.0] - 2026-12-07
 
