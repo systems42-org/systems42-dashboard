@@ -1,19 +1,19 @@
 ---
-name: new-project
+name: sys42-new-project
 description: >
-  Use when the user runs `/new-project`, says "start a new project", "create a
-  fresh wiki", "set up a validation project", "spawn a new vault from this one",
-  wants to "sync the method" / "pull the latest templates" into a project that
-  was created from this one, or wants to "bring method changes back" /
-  "harvest the project" from one. Creates a fresh Systems42 requirements wiki
-  that carries the product (schema, templates, anchors, workflows, skills,
-  dashboard, docs) but none of this project's own requirements, or refreshes
-  those product files in an existing one. Not for bootstrapping (naming,
-  vision, first terms) — that happens inside the new project afterwards.
+  Use when the user runs `/sys42-new-project`, says "start a new project",
+  "create a fresh wiki", "set up a validation project", "spawn a new vault from
+  this one", wants to "sync the method" / "pull the latest templates" into a
+  project that was created from this one, or wants to "bring method changes
+  back" / "harvest the project" from one. Creates a fresh Systems42 requirements
+  wiki that carries the product (schema, templates, anchors, skills, dashboard,
+  docs) but none of this project's own requirements, or refreshes those product
+  files in an existing one. Not for bootstrapping (naming, vision, first terms)
+  — that happens inside the new project afterwards.
 argument-hint: "[new <target-dir> --name \"<System>\" | sync <target-dir>]"
 ---
 
-# /new-project — spawn or refresh a Systems42 wiki
+# /sys42-new-project — spawn or refresh a Systems42 wiki
 
 The product and the project content live in one repository. This
 skill is the boundary between them: it drives
@@ -50,10 +50,10 @@ If it is unclear, ask. Don't guess from the presence of a directory.
 3. **Read the script's output back** to the user: where the project is, that
    no decision records were taken over — decisions are content, the project
    numbers its own from DR-001 — and that `wiki/` and `raw/` are empty.
-4. **Hand off.** Do **not** run the bootstrap workflow from here: the new
-   folder's own `AGENTS.md` must drive it. Tell the user to open the new
+4. **Hand off.** Do **not** run Bootstrap from here: the new
+   folder's own `AGENTS.md` and `sys42-bootstrap` skill must drive it. Tell the user to open the new
    directory in Obsidian and in their agentic harness (Claude Code, OpenCode,
-   Codex, …) and say "Run the bootstrap workflow".
+   Codex, …) and say "Bootstrap this wiki" (or run `/sys42-bootstrap`).
 5. **Nothing to record here.** The new project's first commit names the
    commit it was created from. No index change — nothing in `wiki/` changed.
 
@@ -93,7 +93,7 @@ If it is unclear, ask. Don't guess from the presence of a directory.
    each remaining change.
 2. **Warn once** that `sync` overwrites `AGENTS.md`, `CLAUDE.md`,
    the product's skills (turning old real `.claude/skills/` folders into links),
-   `_system/anchors/`, `_system/workflows/`, `_system/scripts/`,
+   `_system/anchors/`, `_system/scripts/`,
    `_system/templates/`, `_system/metamodel/`, `_system/README.md` and
    `_system/writing-style.md` in the target. It replaces `dashboard.sh` with the
    launcher of the dashboard release the target pins (meta#132). Of `custom/stereotypes/` and `custom/templates/`
@@ -119,7 +119,7 @@ Method work often has to happen *in* a project, where real content shows what
 a new template or content type should look like. `harvest` is the way back.
 
 1. **In the project, keep method work in its own commits**, message prefixed
-   `method:` (a template, an anchor, a workflow, a skill, a
+   `method:` (a template, an anchor, a skill, a
    new `wiki/<type>/` folder). Project pages never travel; only the product
    paths of the allow-list do.
 2. **Run here** `_system/scripts/new-project.sh harvest <target-dir>` (or
@@ -146,7 +146,7 @@ a new template or content type should look like. `harvest` is the way back.
 ## Rules
 
 - **Method files are read-only in a spawned project — except as method work.**
-  A quick fix to a template or workflow goes into the source project and
+  A quick fix to a template or skill goes into the source project and
   `sync`s forward. Deliberate method development in a project (new content
   types, dashboard changes) is kept in `method:` commits and comes back with
   `harvest`; anything else drifts, and the Starter Kit never learns.

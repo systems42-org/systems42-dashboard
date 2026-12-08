@@ -18,8 +18,8 @@ the decisions down. Afterwards one person captures the minutes alone, with the a
    priority in the group's own words.
 3. **Write the minutes into `raw/`,** as they were taken. Do not tidy them into
    requirements yet; that is the agent's job.
-4. **Capture alone.** One person runs the capture. The agent grills the minutes
-   against the wiki and asks its closing round.
+4. **Capture alone.** One person runs the capture. The agent questions the minutes
+   against the wiki in its opening round and asks its closing round.
 5. **Bring back what the minutes do not answer.** The agent puts every open question
    to you in its closing round first. If you defer one to the group, it becomes an
    Issue and goes on the next agenda, or into an issue thread.

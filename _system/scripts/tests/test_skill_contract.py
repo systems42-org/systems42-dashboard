@@ -1,7 +1,7 @@
-"""The workflows and the installed skills are two halves of one contract.
+"""The loop skills and the docs that name them are two halves of one contract.
 
-`_system/workflows/`, `AGENTS.md` and the skills themselves tell the agent to
-activate skills by name.
+`AGENTS.md` and the skills themselves, with their reference files, tell the
+agent to activate skills by name and to follow reference files.
 Nothing checks that those skills are actually here, and the failure is silent in
 the worst way: the agent reaches a gate of a capture, finds no skill by the name
 it was told, and quietly does without — the vendored `grilling` skill did
@@ -30,14 +30,19 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 SKILLS = REPO / ".agents" / "skills"
 CLAUDE_LINKS = REPO / ".claude" / "skills"
-DOCS = (sorted((REPO / "_system" / "workflows").glob("*.md")) + [REPO / "AGENTS.md"]
-        + sorted(SKILLS.glob("*/SKILL.md")))
+# every file in a skill folder counts: a reference file is as much an
+# instruction as the SKILL.md that links it (meta#191)
+DOCS = [REPO / "AGENTS.md"] + sorted(SKILLS.glob("*/*.md"))
 
-# "the **capture** skill", "activate the `grill-requirements` skill" — a name
+# "the **capture** skill", "the `sys42-capture` skill" — a name
 # in bold or backticks, immediately followed by the word "skill".
 _REFERENCE_RE = re.compile(r"(?:\*\*|`)([a-z][a-z0-9-]*)(?:\*\*|`)\s+skill\b")
-# a literal path to a skill file, e.g. `.claude/skills/grill-requirements/SKILL.md`
-_PATH_RE = re.compile(r"`((?:\.claude|\.agents)/skills/[A-Za-z0-9._/-]*SKILL\.md)`")
+# a literal path to a skill file, e.g. `.claude/skills/sys42-capture/SKILL.md`
+_PATH_RE = re.compile(r"`((?:\.claude|\.agents)/skills/[A-Za-z0-9._/-]*\.md)`")
+# a relative markdown link, e.g. [opening-round.md](opening-round.md)
+_LINK_RE = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)]*)?\)")
+# the gates that live in a reference file: skill -> file its SKILL.md must link
+GATES = {"sys42-capture": "opening-round.md", "sys42-inspect": "relations.md"}
 _NAME_RE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
 _DESCRIPTION_RE = re.compile(r"^description:\s*\S", re.MULTILINE)
 # the Agent Skills name rule OpenCode enforces: lowercase, single hyphens
@@ -63,12 +68,12 @@ def _installed() -> dict:
 
 def _docs() -> list:
     present = [d for d in DOCS if d.is_file()]
-    assert present, f"no workflow docs found under {REPO}"
+    assert present, f"no skill docs found under {REPO}"
     return present
 
 
 def test_every_skill_the_docs_name_is_installed():
-    """The failure this exists for: a workflow orders the agent to activate a
+    """The failure this exists for: a doc orders the agent to activate a
     skill that was never vendored, and the agent silently does without."""
     installed = _installed()
     assert installed, f"no skills found under {SKILLS}"
@@ -81,15 +86,45 @@ def test_every_skill_the_docs_name_is_installed():
         "docs name skills that are not installed in this repo: " + str(sorted(set(missing)))
 
 
-def test_the_docs_reference_at_least_the_capture_gate():
+def test_the_docs_reference_at_least_the_capture_skill():
     """A guard on the regex, not on the repo. If the wording drifts so far that
     nothing matches, the test above starts passing vacuously and stops being
     worth having."""
     referenced = set()
     for doc in _docs():
         referenced |= set(_REFERENCE_RE.findall(doc.read_text(encoding="utf-8")))
-    assert "grill-requirements" in referenced, \
-        f"no doc names the 'grill-requirements' skill any more — did the wording change? {sorted(referenced)}"
+    assert "sys42-capture" in referenced, \
+        f"no doc names the 'sys42-capture' skill any more — did the wording change? {sorted(referenced)}"
+
+
+def test_every_gate_in_a_reference_file_is_linked_and_present():
+    """Capture's opening round and Inspect's relations check live in reference
+    files. A skill that names itself passes the tests above even when the file
+    with its gate is gone or no longer linked (meta#191)."""
+    problems = []
+    for skill, ref in GATES.items():
+        folder = SKILLS / skill
+        if not (folder / "SKILL.md").is_file():
+            problems.append(f"{skill}: no SKILL.md")
+            continue
+        if not (folder / ref).is_file():
+            problems.append(f"{skill}: {ref} is missing")
+        if ref not in _LINK_RE.findall((folder / "SKILL.md").read_text(encoding="utf-8")):
+            problems.append(f"{skill}: SKILL.md does not link {ref}")
+    assert not problems, "gates in reference files: " + str(problems)
+
+
+def test_every_relative_link_in_a_skill_resolves():
+    """A reference file is reached only through a link; a link that points
+    nowhere drops that part of the procedure without a word."""
+    broken = []
+    for doc in sorted(SKILLS.glob("*/*.md")):
+        for rel in _LINK_RE.findall(doc.read_text(encoding="utf-8")):
+            if "://" in rel:
+                continue
+            if not (doc.parent / rel).resolve().is_file():
+                broken.append(f"{doc.relative_to(REPO)} -> {rel}")
+    assert not broken, "skill links that point nowhere: " + str(sorted(set(broken)))
 
 
 def test_every_skill_path_the_docs_quote_exists():
@@ -105,7 +140,7 @@ def test_every_skill_path_the_docs_quote_exists():
 
 def test_every_installed_skill_declares_a_valid_name_and_a_description():
     """Frontmatter `name:` is how a skill is addressed; one without it cannot be
-    activated by the workflows no matter where it sits. OpenCode also refuses a
+    activated by name no matter where it sits. OpenCode also refuses a
     name that breaks the Agent Skills rule or differs from its directory, and
     drops a skill without a description."""
     for skill in _skills():

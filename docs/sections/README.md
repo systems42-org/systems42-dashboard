@@ -15,6 +15,15 @@ python3 docs/sections/generate.py
 rsvg-convert -w 1640 docs/sections/systems42-sections.svg -o docs/sections/systems42-sections.png
 ```
 
+For a 16:9 slide with a title band, use the wide variant (1140 x 468, about 2.4:1).
+It has the same grid and colours, lower and wider drawers with id and title on one
+line, larger type and no legend:
+
+```
+python3 docs/sections/generate.py --wide
+rsvg-convert -w 2280 docs/sections/systems42-sections-wide.svg -o docs/sections/systems42-sections-wide.png
+```
+
 The script refuses to write the SVG if a drawer's id or title differs from the
 framework pages in `_system/metamodel/frameworks/` (`fw-req42`, `fw-arc42`,
 `fw-commons`). Those pages are the source of truth; change them first.
@@ -22,8 +31,8 @@ framework pages in `_system/metamodel/frameworks/` (`fw-req42`, `fw-arc42`,
 ## Layout and colour
 
 - Everything sits on one four-column grid. The legend uses the same columns.
-- req42 and arc42 mirror each other: a wide drawer on top, the tall drawer (R2, A2)
-  on the inner column, three drawers on the outer column.
+- req42 and arc42 have the same arrangement: a wide drawer on top, the tall drawer
+  (R2, A2) on the left column, three drawers on the right column.
 - C6 Decisions spans the two middle columns, so it sits centred under both cabinets.
 - Colours are the systems42.org tokens (`_sass/_tokens.scss` in the website
   repository): green for req42, blue for arc42, teal (`fuse`) for commons.

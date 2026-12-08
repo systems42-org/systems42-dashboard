@@ -1,8 +1,42 @@
-# Workflow: Capture
+---
+name: sys42-capture
+description: >
+  Run the Capture loop on one source from the `raw/` inbox: an opening round of
+  questions, then typed, interlinked wiki pages, a closing round, the index and
+  one commit. Use when the user runs `/sys42-capture`, says "capture <file>",
+  "capture the new file in raw/", or otherwise asks to turn a source in the
+  `raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
+  definition, recovery report) into wiki pages. Also use when a source has been
+  dropped into `raw/` and nobody has captured it yet. Not for inspecting the
+  wiki, reporting, or bootstrapping an empty vault.
+argument-hint: "[source file in the raw/ inbox, or empty to pick one]"
+---
 
-Turn one raw source into typed, interlinked wiki knowledge. This workflow was
+# Capture
+
+Turn one raw source into typed, interlinked wiki knowledge. This loop was
 called **ingest** until 2026-10; "capture" is the Systems42 name for the same
 loop (see [[DT-003-capture]] and [[ACT-001-capture]]).
+
+## Resolve the source
+
+The argument the user gave (`$ARGUMENTS` in Claude Code) names the source.
+Accept a path, a bare filename, or a distinctive fragment of the filename; match
+it against the top level of `raw/` (the inbox — not `raw/ingested/`,
+`raw/sources/`, `raw/assets/`, `raw/examples/`).
+
+| Argument | Do |
+|---|---|
+| matches exactly one inbox file | capture it |
+| matches several | list the matches, ask which one |
+| matches none / empty | list the inbox, ask which one — or, if there is exactly one file, propose it |
+| names a file in `raw/ingested/` | stop: already captured; point at its `SRC-NNN` record |
+
+Capture one source per run. If the human names several, run the loop once per
+source, in the order given, with one commit each.
+
+Read the vault's `AGENTS.md` (schema, conventions, ID scheme) and skim
+`_system/index.md`, so you extend existing pages instead of duplicating.
 
 ## The loop in one breath
 
@@ -14,22 +48,22 @@ loop (see [[DT-003-capture]] and [[ACT-001-capture]]).
 Steps 1–2 below realise loop step 1, steps 3–5 realise 2a, step 6 realises 2b.
 Steps 7–9 are the bookkeeping that keeps the wiki navigable.
 
-## Before you capture — mandatory: grill first
+## Before you capture — mandatory: the opening round
 
-Every capture is **gated by a grilling pass.** Before writing any page from a new
-source, activate the **grill-requirements** skill (load and follow
-`.agents/skills/grill-requirements/SKILL.md`) and stress-test the material against
-the existing wiki — sharpen the ubiquitous language, expose contradictions and
-gaps, and let decisions crystallise. Only once the grilling has settled the shared
-understanding do you proceed to the steps below. Do not skip this gate, even for
-sources that look obvious.
+Every capture is **gated by an opening round.** Before writing any page from a
+new source, follow [opening-round.md](opening-round.md): question the human
+about the material, one question at a time, against the existing wiki —
+sharpen the ubiquitous language, expose contradictions and gaps, and let
+decisions crystallise. The opening round writes no page and files no Issue;
+the steps below do both. Only once it has settled the shared understanding do
+you proceed. Do not skip this gate, even for sources that look obvious.
 
-**Two passes, and they are not the same one.** `grill-requirements` (this gate)
-stress-tests the *material* against the wiki before you write anything. The
-**closing round** (step 6) asks the *human* the questions that survive the
-writing. The first gates starting a capture; the second gates filing an Issue.
+**Two passes, and they are not the same one.** The **opening round** (this
+gate) asks one question at a time before you write anything. The **closing
+round** (step 6) asks the questions that survive the writing, as one numbered
+batch. The first gates starting a capture; the second gates filing an Issue.
 
-**Language:** You may grill and ask in any language, but every page you
+**Language:** You may ask in any language, but every page you
 write below is captured **in the project language**, `language:` in
 `_system/wiki.yaml` (see the **Language** convention in `AGENTS.md`).
 
@@ -45,7 +79,7 @@ guidance at the step it concerns.
    `python3 _system/scripts/new-page.py source --title "…"` — only frontmatter plus a one-line summary — in **`raw/sources/`**. Compute
    a body sha256 for drift detection (`shasum -a 256 <file>`); record it in frontmatter.
    The record holds no narrative. Step 6 adds the closing round and the
-   grilling decisions to it.
+   opening-round decisions to it.
 2. **Normalise to clean markdown.** If the input is not already clean, uniform
    markdown — slides, audio, PDF, images, chat exports, mixed-language notes —
    transcribe it into plain markdown first so the extraction below works on text.
@@ -76,7 +110,7 @@ guidance at the step it concerns.
    existing domain term when needed. Keep one term page per meaning and context. If the page is the *same domain concept*
    as an existing page of another type (same slug/title — e.g. a building block that implements an
    existing domain term), add the reciprocal `related:` link on **both** pages now
-   (Tier 1 of `relations.md`, so the relationship inspection stays cleanup). Link the source
+   (Tier 1 of the relations check in the `sys42-inspect` skill, so the relationship inspection stays cleanup). Link the source
    in `sources:` and add the page to the source's `ingested-pages:`. Apply the relevant
    `_system/anchors/` standard (goal frame, story format/quality, priority) and
    cite it; flag conformance gaps as Issues per step 6.
@@ -96,10 +130,8 @@ guidance at the step it concerns.
    `new-page.py --stereotype`; it lands in `stereotype:`, and you never change it
    later without asking. Set
    `building-blocks:` to the blocks the requirement concerns (FR-005).
-   Before changing an FR with `delivery: implemented` or `partial`, tell the
-   human that this edit makes its implementation claim subject to a drift check.
-   After the edit, Inspect marks it `outdated`; do not restore its former value
-   without the human's explicit confirmation that the meaning did not change.
+   Before changing an FR with `delivery: implemented` or `partial`, follow the
+   **Delivery drift** convention in `AGENTS.md`.
 6. **Ask first, then flag.** Every contradiction with existing content, gap,
    ambiguity, untestable quality goal or missing stakeholder is a **question
    before it is an Issue.** Collect them all and put them to the human in a
@@ -131,7 +163,7 @@ guidance at the step it concerns.
    When a human answer adds or changes a requirement, link from the affected
    passage to the recorded answer in the source record. Record every question
    with its answer there, under **Closing round**, and every decision the human
-   took while grilling under **Decisions while grilling**: one line each, in
+   took in the opening round under **Decisions in the opening round**: one line each, in
    words a colleague understands.
    Keep the existing wording wherever the answer does not change it; add to a
    page rather than rephrase it, above all on a page someone else wrote. Before
@@ -180,3 +212,23 @@ guidance at the step it concerns.
 A single capture commonly touches 8–15 pages. If it touched only the source record,
 you under-extracted. If you created duplicates, you skipped step 4. If every open
 question became an Issue without the human ever being asked, you skipped step 6.
+
+## Done means
+
+The source has a `SRC-NNN` in `raw/sources/` with a sha256, the original is moved to
+`raw/ingested/` with `origin:` updated, every page created or touched is in
+`_system/index.md`, the source record holds the closing round and the opening-round
+decisions, and one commit `Capture: <title> (…)` holds the run.
+
+Then report to the human, keeping these apart — never lump them under "still open":
+
+- **Created** and **updated** pages.
+- **Open decisions** — Issues with `status: open` this capture raised or touched.
+  They are recorded; what is missing is the decision. Name who decides.
+- **Parked follow-ups** — work deliberately deferred (e.g. schema changes waiting
+  for an Issue), and the page where it is noted.
+- **Not yet captured** — other sources still in the `raw/` inbox. Nothing about
+  them is recorded yet; each needs its own capture run.
+
+Say explicitly when the human answered every closing-round question, so no
+Issues were needed.

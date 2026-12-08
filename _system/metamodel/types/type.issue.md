@@ -22,7 +22,7 @@ anchors: [req42]
 
 The one **meta** type: it cross-cuts every other type through
 [[relation.related]]. `kind: risk` is how req42 section 12 is captured. An Issue is where
-a question goes **after** the human was asked and did not answer (grilling first).
+a question goes **after** the human was asked and did not answer (asked first, in an opening or closing round).
 
 `category` says which part of the work an issue touches, `kind` says what sort of
 problem it is. The two are independent: a risk is a kind, not a category. The

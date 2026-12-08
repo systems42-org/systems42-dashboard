@@ -2,8 +2,9 @@
 
 You maintain a **software systems requirements wiki**. This file defines what the
 wiki is, how it is structured, and the conventions you must follow. The detailed
-*procedures* for operating it live in `_system/workflows/`. Read those before
-running a workflow.
+*procedures* for operating it live in the loop skills, one per loop, in
+`.agents/skills/sys42-<loop>/` (see *Harnesses and skills*). Load the loop's
+skill before running it.
 
 You own the `wiki/` layer entirely. The human owns `raw/`. You write; they curate.
 
@@ -90,12 +91,13 @@ never block or silently rewrite. The human decides.
   may converse and ask clarifying questions in **any language** the human
   prefers. `_system/` machinery and `_system/anchors/` (method, not domain)
   stay English.
-- **Grill before capture** (formerly "ingest"): Every capture is gated by a grilling pass. Before writing
-  any page from a new source you **must** activate the `grill-requirements` skill
-  to stress-test the material first. A second, different pass closes the capture:
+- **Opening round before capture** (Capture was formerly "ingest"): Every capture
+  is gated by an opening round. Before writing any page from a new source you
+  **must** question the human about the material, one question at a time
+  (the `sys42-capture` skill). A second, different pass closes the capture:
   a **closing round** of numbered questions to the **human**, each with your
   recommended answer, so the questions the writing threw up are answered before
-  any of them become Issues. See `_system/workflows/capture.md`, step 6.
+  any of them become Issues. See the `sys42-capture` skill, step 6.
 - **IDs**: `TYPE-NNN`, e.g. `DT-001`, `STK-003`, `FR-024`, `QR-004`, `ISS-009`.
   IDs are stable and never reused. Filenames: `TYPE-NNN-kebab-title.md`.
 - **Links**: use Obsidian wikilinks `[[FEAT-002-checkout]]`. Every cross-reference
@@ -130,12 +132,18 @@ never block or silently rewrite. The human decides.
   type-specific fields per template.
 - **Status lifecycle**: `draft → review → accepted → deprecated`. Issues use
   `open → in-progress → resolved → wontfix`.
+- **Delivery drift**: before you change a functional requirement with
+  `delivery: implemented` or `partial`, tell the human that the edit puts its
+  implementation claim under a drift check; Inspect then marks it `outdated`.
+  Never restore the former value without the human's explicit confirmation
+  that the meaning did not change, not even after a typo fix.
 - **Provenance**: every claim derived from a source links that source in
   `sources:`. If you state something with no source, raise an Issue or flag it
   inline as `> [!assumption]`.
 - **Contradictions are not silently resolved.** When a new source conflicts with
-  an existing page, raise an Issue (`ISS-NNN`), link both sides, and present the
-  options to the human. Never pick a side on your own.
+  an existing page, put both sides and the options to the human as a question.
+  Never pick a side on your own. What the human leaves unanswered becomes an
+  Issue (`ISS-NNN`) that links both sides (see the next rules).
 - **Decisions.** Record a choice as a decision record (`wiki/decisions/`,
   `DR-NNN`, follows [[MADR]]) only when it passes **all three** tests:
   (1) **cross-cutting** — it shapes more than one requirement, content type or
@@ -150,10 +158,11 @@ never block or silently rewrite. The human decides.
   decision records before changing a convention.
 - **Issues are first-class, but ask before you file.** Any time you encounter an
   open question, ambiguity, missing stakeholder, untestable quality requirement,
-  or orphaned reference, put it to the human first (a closing round, as in
-  `capture.md` step 6); an Issue is
+  or orphaned reference, put it to the human first (as in Capture's closing round, step 6 of the
+  `sys42-capture` skill); an Issue is
   where a question goes when the human has *not* answered it, not the first
-  place you take it. Issues are content units in `wiki/issues/` like any
+  place you take it. Inspect is the exception: its findings become Issues
+  for Resolve. Issues are content units in `wiki/issues/` like any
   other type; there is no standing dashboard — ask for an open-issues report when
   you want the current view.
 
@@ -168,7 +177,7 @@ commit message is the review trail. There is no operations log.
   `Capture: the systems42 logo (SRC-040, CON-006)`. `git log --grep '^Capture:'`
   lists every capture.
 - **Body:** optional and short. It never holds the only copy of a decision.
-  Grilling and closing-round answers go into the source record, an Issue's
+  Opening-round and closing-round answers go into the source record, an Issue's
   decision into its **Resolution**, Implement results into the FR's delivery
   fields and the PR.
 
@@ -179,10 +188,10 @@ commit message is the review trail. There is no operations log.
 | Resolving an Issue (`resolved`, `wontfix`) | Commit to `main`; PR only if it also promotes content to `accepted` or changes the schema |
 | Promoting a page to `accepted`, or demoting to `deprecated` | **PR** — only the human promotes; you never merge your own promotion |
 | Substantive edit to an `accepted` page | Set it back to `review` and commit to `main`, or open a PR |
-| `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `_system/` (templates, metamodel, workflows, anchors, scripts, apps) | **PR** |
+| `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `_system/` (templates, metamodel, anchors, scripts, apps) | **PR** |
 | `raw/` | Outside this policy — human-owned |
 
-Review of `draft` content happens in the grilling passes and by status promotion,
+Review of `draft` content happens in Capture's opening and closing rounds and by status promotion,
 not in a PR. Anything that reads `main` (reports, exports) must filter on `status`.
 
 ## Harnesses and skills
@@ -191,16 +200,20 @@ This wiki runs in any agentic harness that reads the open conventions. This
 file, `AGENTS.md`, is the schema; `CLAUDE.md` only imports it, for Claude Code.
 Skills live once, in `.agents/skills/<name>/SKILL.md`; `.claude/skills/<name>`
 is a symlink to each, because Claude Code reads only that folder. A new skill
-gets both. When a workflow says to activate a skill, use your harness's way of
-loading a skill by name; if it has none, read that `SKILL.md` and follow it.
+gets both. Each loop has its own skill: `sys42-bootstrap`, `sys42-capture`,
+`sys42-implement`, `sys42-inspect`, `sys42-recover`, `sys42-report`,
+`sys42-resolve`, plus `sys42-new-project`. A long procedure keeps parts in
+reference files in its skill folder, which the `SKILL.md` links. When a task
+or a skill names a skill, use your harness's way of loading a skill by name;
+if it has none, read that `SKILL.md` and follow it.
 
 ## Cold start
 
 If `_system/wiki.yaml` is still blank and the wiki is otherwise empty, run
-`_system/workflows/bootstrap.md` first — the first-30-minutes procedure that
+the Bootstrap loop first (the `sys42-bootstrap` skill) — the first-30-minutes procedure that
 names the system, seeds a vision, and captures the first terms and
-stakeholder. It is deliberately **not** grill-gated (see that file). Once
-bootstrap hands off, proceed with `capture.md` as normal.
+stakeholder. It deliberately has **no** opening round (see that skill). Once
+bootstrap hands off, proceed with Capture as normal.
 
 ## Files you maintain
 

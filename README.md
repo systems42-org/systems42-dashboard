@@ -35,7 +35,7 @@ define the content types and conventions.
 3. Point your agent at this folder. `AGENTS.md` holds the rules; Claude Code reads
    it through `CLAUDE.md` and finds the skills in `.claude/skills/`.
 4. To turn a file in `raw/` into wiki pages, ask for a capture
-   (`_system/workflows/capture.md`).
+   (the `sys42-capture` skill).
 
 Every step to install, start and update each of the three: [`docs/INSTALL.md`](docs/INSTALL.md).
 For the full walkthrough, see [`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md).

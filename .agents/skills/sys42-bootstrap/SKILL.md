@@ -1,15 +1,28 @@
-# Workflow: Bootstrap
+---
+name: sys42-bootstrap
+description: >
+  Run the Bootstrap loop on a new, empty Systems42 wiki in the first 30 minutes
+  of a workshop: name the system, confirm the project language, seed the vision
+  as GOAL-001, and capture the first domain terms and stakeholder. Use when the
+  user runs `/sys42-bootstrap`, when `_system/wiki.yaml` is still blank and the
+  wiki is otherwise empty, or when the user asks to bootstrap or set up the
+  first pages of a new wiki. Not for creating the project folder
+  (sys42-new-project) or for capturing a source (sys42-capture).
+---
+
+# Bootstrap
 
 Turn a naked vault into a working one in the first 30 minutes of a workshop.
 Run this once, at the very start, before there is any real source to capture.
 
-## Not grill-gated
+## No opening round
 
-`capture.md`'s grill gate applies to **capturing sources** — it stress-tests new
-material against a wiki that already has some shared vocabulary to push against.
-A cold-start vault has none yet. Gating the very first page behind a grilling
-pass would stall the workshop before it began, so bootstrap **skips the gate**.
-Grilling resumes as normal from the first real `capture.md` run onward.
+Capture's opening round (the `sys42-capture` skill) applies to **capturing
+sources** — it questions new material against a wiki that already has some
+shared vocabulary to push against. A cold-start vault has none yet. Gating the
+very first page behind an opening round would stall the workshop before it
+began, so bootstrap **skips the gate**. The opening round applies as normal
+from the first real capture onward.
 
 ## Steps
 
@@ -42,11 +55,10 @@ Grilling resumes as normal from the first real `capture.md` run onward.
 6. **Update the bookkeeping.** Add every page created above to
    `_system/index.md` under its type heading, and commit them as
    `Bootstrap: <system name> (GOAL-001, …)`.
-7. **Hand off to `capture.md`.** Once the vault has a name, a vision, a handful
+7. **Hand off to Capture.** Once the vault has a name, a vision, a handful
    of terms, and a stakeholder, bootstrap is done. Point the group at their
-   first real source — a live interview, a dropped-in document, or, if nothing
-   is ready yet, `raw/examples/interview-notes-example.md` — and proceed with
-   the normal, grill-gated capture workflow.
+   first real source — a live interview or a dropped-in document — and proceed with
+   a normal capture with the `sys42-capture` skill, opening round included.
 
 ## Quality bar
 Bootstrap is complete when `_system/wiki.yaml` names the group's own system

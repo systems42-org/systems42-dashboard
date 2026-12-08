@@ -97,7 +97,7 @@ PROJECT_STARTER_FILES=(Makefile .gitignore)
 # the version (the tests use file://).
 LAUNCHER_URL="${DASH_LAUNCHER_URL:-https://raw.githubusercontent.com/systems42-org/systems42-dashboard/v%s/dashboard.sh}"
 # Directories owned entirely by the product: mirrored, stale files removed on sync.
-PRODUCT_DIRS_MIRROR=(_system/templates _system/anchors _system/metamodel _system/workflows _system/scripts raw/examples)
+PRODUCT_DIRS_MIRROR=(_system/templates _system/anchors _system/metamodel _system/scripts raw/examples)
 # Directories the product ships but a project may add to: merged, nothing removed.
 # .obsidian carries the vault settings the guide relies on (excluded files, themes);
 # workspace.json is gitignored and never travels. Skills live in .agents/skills;
@@ -375,7 +375,7 @@ write_index() {  # write_index <target>
 # Index
 
 Content catalog, one line per page, grouped by type. The agent updates this on
-every capture (`_system/workflows/capture.md`, step 7).
+every capture (the `sys42-capture` skill, step 7).
 
 ## Domain terms
 

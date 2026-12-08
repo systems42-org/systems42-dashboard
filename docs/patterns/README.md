@@ -1,13 +1,13 @@
 # Working patterns
 
-Systems42 has one way into the wiki: a source, grilled, then captured. Most sources
+Systems42 has one way into the wiki: a source, questioned, then captured. Most sources
 are a file in `raw/`; a conversation with the agent is recorded without one.
 How that source comes about differs from team to team and from case to case.
 This folder describes the ways we have seen work.
 
 **These are descriptions, not rules.** Pick the one that fits, mix them, or find
-your own. The agent's procedures are in `_system/workflows/`; nothing here changes
-them.
+your own. The agent's procedures are in the loop skills in `.agents/skills/`; nothing
+here changes them.
 
 ## The patterns
 
@@ -25,8 +25,8 @@ them.
 - **The source is written before the pages.** Whatever the route, a decision becomes
   a file in `raw/` (or, for a conversation, a source record that names the chat)
   before it becomes a wiki page. Provenance is what makes the wiki trustworthy.
-- **Grilling comes before writing, and a closing round after it.** Before it writes
-  any page, the agent stress-tests the source against the wiki. Once the pages are
+- **An opening round comes before writing, and a closing round after it.** Before it
+  writes any page, the agent questions the source against the wiki, one question at a time. Once the pages are
   drafted, it puts the questions the writing threw up to the human in a numbered
   closing round, each with its recommended answer: every question that can be asked
   now in one message, and questions that depend on an answer in the next round. Only

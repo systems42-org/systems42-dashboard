@@ -1,4 +1,14 @@
-# Workflow: Resolve
+---
+name: sys42-resolve
+description: >
+  Run the Resolve loop: decide an open Issue with the human and update the
+  affected pages, warning before a change to a requirement with an active
+  delivery record. Use when the user runs `/sys42-resolve`, names an ISS-NNN to
+  resolve or decide, or asks to work through the open Issues.
+argument-hint: "<ISS-NNN or Issue title>"
+---
+
+# Resolve
 
 Resolve an open Issue with the human and update the affected requirements.
 
@@ -7,14 +17,12 @@ Resolve an open Issue with the human and update the affected requirements.
 2. Ask the human for the decision. Do not choose a side or edit pages before
    the human answers.
 3. Identify which requirement pages the answer changes. Before changing any FR
-   with `delivery: implemented` or `partial`, warn that the implementation
-   claim will be checked for drift and may become `outdated`.
+   with `delivery: implemented` or `partial`, follow the **Delivery drift**
+   convention in `AGENTS.md`.
 4. Update the affected page(s), set `updated:` to today and link the decision
    rationale where appropriate. Update the diagrams that show a changed page
-   (`shows:`) in the same commit, as in `capture.md` step 5, or ask the human
-   when the change to a diagram is unclear. Do not automatically restore a prior delivery
-   value after a typo or editorial correction. The human must review the diff
-   and explicitly confirm that the meaning did not change.
+   (`shows:`) in the same commit, as in step 5 of the `sys42-capture` skill, or ask the human
+   when the change to a diagram is unclear.
 5. Resolve the Issue (`resolved` or `wontfix`) only when the answer is applied.
    If the decision changes functional-requirement content, Inspect's
    `delivery.py` check marks any checked implementation `outdated`.

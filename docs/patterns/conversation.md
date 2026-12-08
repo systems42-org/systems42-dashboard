@@ -1,11 +1,11 @@
 # Conversation
 
-The decisions come up while you talk to the agent, mostly during a grilling. There is
+The decisions come up while you talk to the agent, mostly during Capture's opening round. There is
 no file to put into `raw/`; the chat itself is the source.
 
 ## When it fits
 
-- You are already grilling a source, and the answers add or change requirements.
+- You are already in the opening round of a capture, and the answers add or change requirements.
 - You want to refine existing pages, not add new material.
 - When the chat answers refine another source that is being captured, the session is
   recorded as additional provenance next to that source, not instead of it.
@@ -13,7 +13,7 @@ no file to put into `raw/`; the chat itself is the source.
 
 ## Steps
 
-1. **Grill.** While it stress-tests, the agent asks one question at a time, each with
+1. **Opening round.** Before it writes, the agent asks one question at a time, each with
    its recommended answer. The closing round after the pages are drafted puts every
    question that can be asked now into one numbered message; questions that depend on
    an answer follow in the next round.
@@ -22,7 +22,7 @@ no file to put into `raw/`; the chat itself is the source.
    file. Its origin names the person and the date of the chat, and it lists the pages
    the answers touched.
 4. **Record the decisions.** Each answer goes into the source record, under
-   **Closing round** or **Decisions while grilling**, one line per question.
+   **Closing round** or **Decisions in the opening round**, one line per question.
 
 ## What lands in `raw/`
 

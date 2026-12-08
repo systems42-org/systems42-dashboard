@@ -3,7 +3,7 @@
 Something exists and works, but no requirement says what it should do. The agent
 reads the code, describes what it does today, and that description is captured.
 
-The [Recover loop](../../_system/workflows/recover.md) (`recover` skill) does
+The [Recover loop](../../.agents/skills/sys42-recover/SKILL.md) (`sys42-recover` skill) does
 this for a whole scope, top-down to a limited depth, and writes the report.
 
 ## When it fits
@@ -18,7 +18,7 @@ this for a whole scope, top-down to a limited depth, and writes the report.
 2. **Let the agent describe it from the code,** in the words of a user: what it
    shows, what it does, what it refuses. Name the release or commit it read.
 3. **Put the description into `raw/`.**
-4. **Grill it.** For each point, the human decides: is this wanted, or did it just
+4. **Capture it.** In the opening round, for each point the human decides: is this wanted, or did it just
    happen? What is wanted becomes a requirement. What is not wanted is settled by
    that answer: it stays out of the wiki, or becomes a requirement to change the
    behaviour. Only a point the human cannot or does not want to decide yet becomes an

@@ -15,6 +15,22 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- Method synced from meta: every loop is a skill, prefixed `sys42-`
+  ([meta#191](https://github.com/systems42-org/meta/issues/191), FR-049).
+  The procedures moved from `_system/workflows/` into `sys42-bootstrap`,
+  `sys42-capture`, `sys42-implement`, `sys42-inspect`, `sys42-recover`,
+  `sys42-report` and `sys42-resolve`; `new-project` is now `sys42-new-project`.
+  The skills `requirements-wiki`, `grill-requirements` and `grilling` are gone;
+  Capture's opening round replaces grilling. Slash commands need the full name
+  (`/sys42-capture`).
+- Dashboard: the sections graphic on the help page shows R2 Functional
+  Requirements as the tall drawer on the left of req42, with R3, R4 and R5 on
+  the right. req42 and arc42 now have the same arrangement instead of mirroring
+  each other. `docs/sections/generate.py` is synced from meta and can also write
+  a wide variant for slides (`--wide`).
+
 ## [0.24.0] - 2026-12-07
 
 ### Added

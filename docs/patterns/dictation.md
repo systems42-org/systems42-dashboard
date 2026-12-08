@@ -7,7 +7,7 @@ The text goes into `raw/` as it was said.
 
 - The idea is in one head and needs to get out quickly.
 - The person who dictates is also the one who decides.
-- Rough wording is fine; precision comes from grilling.
+- Rough wording is fine; precision comes from the opening round.
 
 ## Steps
 
@@ -15,7 +15,7 @@ The text goes into `raw/` as it was said.
    requirements.
 2. **Save it into `raw/` as it was said,** including half sentences. A voice note
    goes in as it is; the agent derives a text copy to work from.
-3. **Grill.** Before it writes any page, the agent asks about what the dictation left
+3. **Opening round.** Before it writes any page, the agent asks about what the dictation left
    vague, one question at a time. Most of the precision comes from this step.
 4. **Capture.** The agent writes the pages, then puts the questions the writing threw
    up to you in a numbered closing round, and in a further round if an answer opens a
@@ -28,7 +28,7 @@ original; the transcript is a derived copy.
 
 ## Who decides, and where it is recorded
 
-The person who dictated. The dictation records the intent, the grilling records the
+The person who dictated. The dictation records the intent, the opening round records the
 precise decisions.
 
 ## Pitfalls

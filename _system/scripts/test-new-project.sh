@@ -40,14 +40,15 @@ cp "$SRC_ROOT/_system/wiki.yaml" "$TMP/src-wiki.yaml"
 
 # product shipped
 for p in AGENTS.md CLAUDE.md README.md CHANGELOG.md Makefile dashboard.sh .gitignore _system/README.md _system/writing-style.md \
-         _system/templates/en/template.goal.md _system/metamodel/types/type.goal.md _system/anchors/req42.md _system/workflows/bootstrap.md \
-         _system/workflows/capture.md \
-         _system/scripts/new-project.sh .agents/skills/capture/SKILL.md \
-         .agents/skills/grill-requirements/SKILL.md .agents/skills/new-project/SKILL.md \
-         .claude/skills/capture/SKILL.md .claude/skills/grill-requirements/SKILL.md docs/GETTING-STARTED.md docs/patterns/README.md \
+         _system/templates/en/template.goal.md _system/metamodel/types/type.goal.md _system/anchors/req42.md \
+         _system/scripts/new-project.sh .agents/skills/sys42-capture/SKILL.md \
+         .agents/skills/sys42-capture/opening-round.md .agents/skills/sys42-inspect/relations.md \
+         .agents/skills/sys42-bootstrap/SKILL.md .agents/skills/sys42-new-project/SKILL.md \
+         .claude/skills/sys42-capture/SKILL.md .claude/skills/sys42-capture/opening-round.md docs/GETTING-STARTED.md docs/patterns/README.md \
          .obsidian/app.json; do
   [ -e "$TARGET/$p" ]; check $? "ships $p"
 done
+[ ! -e "$TARGET/_system/workflows" ]; check $? "new ships no _system/workflows/ (meta#191)"
 cmp -s "$SRC_ROOT/AGENTS.md" "$TARGET/AGENTS.md"; check $? "AGENTS.md is byte-identical to the source"
 cmp -s "$SRC_ROOT/CLAUDE.md" "$TARGET/CLAUDE.md"; check $? "CLAUDE.md is byte-identical to the source"
 cmp -s "$SRC_ROOT/_system/writing-style.md" "$TARGET/_system/writing-style.md"; check $? "writing style is byte-identical to the source"
@@ -152,8 +153,8 @@ echo "own-target: ; @true" >> "$TARGET/Makefile"
 echo ".env" >> "$TARGET/.gitignore"
 echo "# edited by hand" >> "$TARGET/dashboard.sh"
 # a project from before DR-037: a real skill folder where a link now belongs
-rm "$TARGET/.claude/skills/capture" && mkdir -p "$TARGET/.claude/skills/capture" \
-  && echo "old copy" > "$TARGET/.claude/skills/capture/SKILL.md"
+rm "$TARGET/.claude/skills/sys42-capture" && mkdir -p "$TARGET/.claude/skills/sys42-capture" \
+  && echo "old copy" > "$TARGET/.claude/skills/sys42-capture/SKILL.md"
 mkdir -p "$TARGET/wiki/decisions"
 printf -- '---\nid: DR-001\ntitle: "Own decision"\n---\n' > "$TARGET/wiki/decisions/DR-001-own-decision.md"
 mkdir -p "$TARGET/.claude/skills/own-skill" && echo "mine" > "$TARGET/.claude/skills/own-skill/SKILL.md"
@@ -201,7 +202,7 @@ check $? "sync replaces the empty activity-models folder with diagrams (meta#102
 cmp -s "$SRC_ROOT/CLAUDE.md" "$TARGET/CLAUDE.md"; check $? "sync refreshes CLAUDE.md from the source"
 cmp -s "$SRC_ROOT/AGENTS.md" "$TARGET/AGENTS.md"; check $? "sync refreshes AGENTS.md from the source"
 cmp -s "$SRC_ROOT/_system/writing-style.md" "$TARGET/_system/writing-style.md"; check $? "sync refreshes the writing style from the source"
-[ -L "$TARGET/.claude/skills/capture" ]; check $? "sync turns an old real skill folder into the link"
+[ -L "$TARGET/.claude/skills/sys42-capture" ]; check $? "sync turns an old real skill folder into the link"
 cmp -s "$TMP/wiki.yaml.before" "$TARGET/_system/wiki.yaml"; check $? "sync leaves wiki.yaml alone"
 [ "$(cat "$TARGET/custom/conventions.md")" = "own rule" ]; check $? "sync keeps custom/conventions.md (meta#142)"
 [ "$(cat "$TARGET/README.md")" = "project's own README" ]; check $? "sync keeps the project's README (meta#141)"
@@ -333,7 +334,7 @@ printf -- '---\nid: DR-002\ntitle: "Risk registers as a content type"\n---\n' > 
 echo "identity: changed" >> "$TARGET/_system/wiki.yaml"
 echo "content" > "$TARGET/wiki/goals/GOAL-002-bar.md"
 # skills (DR-037): an edit to a shipped skill, and a new skill with its Claude link
-echo "# harvested skill tweak" >> "$TARGET/.agents/skills/capture/SKILL.md"
+echo "# harvested skill tweak" >> "$TARGET/.agents/skills/sys42-capture/SKILL.md"
 mkdir -p "$TARGET/.agents/skills/new-skill"
 printf -- '---\nname: new-skill\ndescription: A skill the project wrote.\n---\n' > "$TARGET/.agents/skills/new-skill/SKILL.md"
 ln -s ../../.agents/skills/new-skill "$TARGET/.claude/skills/new-skill"
@@ -350,8 +351,8 @@ grep -q '^--- /dev/null' "$TMP/h.patch"; check $? "added files use /dev/null so 
 ! grep -q '^+++ b/README.md\|^+++ b/CHANGELOG.md' "$TMP/h.patch"; check $? "patch leaves the project's README and changelog out (meta#141)"
 ! grep -q '1970-01-01' "$TMP/h.patch"; check $? "no epoch timestamps left in the patch"
 [ "$(grep -c '^+# harvested skill tweak' "$TMP/h.patch")" -eq 1 ]; check $? "a skill edit appears once in the patch"
-grep -q '^+++ b/.agents/skills/capture/SKILL.md' "$TMP/h.patch"; check $? "the skill edit comes through its canonical .agents path"
-! grep -q '\.claude/skills/capture' "$TMP/h.patch"; check $? "nothing comes through the skill's .claude link"
+grep -q '^+++ b/.agents/skills/sys42-capture/SKILL.md' "$TMP/h.patch"; check $? "the skill edit comes through its canonical .agents path"
+! grep -q '\.claude/skills/sys42-capture' "$TMP/h.patch"; check $? "nothing comes through the skill's .claude link"
 grep -q '^+++ b/.agents/skills/new-skill/SKILL.md' "$TMP/h.patch"; check $? "patch adds a new skill under .agents"
 grep -A1 '^diff --git .*/\.claude/skills/new-skill$' "$TMP/h.patch" | grep -q '^new file mode 120000'
 check $? "patch adds the new skill's .claude link as a symlink"
@@ -363,7 +364,7 @@ rsync -a --exclude .git --exclude .venv --exclude __pycache__ "$SRC_ROOT/" "$APP
 (cd "$APPLIED" && git apply "$TMP/h.patch"); check $? "patch applies to a copy of this repository"
 [ -L "$APPLIED/.claude/skills/new-skill" ] && [ -f "$APPLIED/.claude/skills/new-skill/SKILL.md" ]
 check $? "applied, .claude/skills/new-skill is a link that reaches the new skill"
-grep -q '^# harvested skill tweak' "$APPLIED/.agents/skills/capture/SKILL.md" && [ -L "$APPLIED/.claude/skills/capture" ]
+grep -q '^# harvested skill tweak' "$APPLIED/.agents/skills/sys42-capture/SKILL.md" && [ -L "$APPLIED/.claude/skills/sys42-capture" ]
 check $? "applied, the skill edit lands in .agents and the .claude link stays a link"
 grep -q 'wiki/risk-registers/' "$TMP/harvest.out"; check $? "reports the project's new wiki folder"
 grep -q 'DR-002-risk-registers — Risk registers as a content type' "$TMP/harvest.out"; check $? "lists the project's decision records with their titles"
@@ -677,14 +678,14 @@ check $? "its metamodel lint reports only what the migration left for review: th
 echo "== sync stops when wiki.yaml names no language (meta#65)"
 "$SCRIPT" new "$TMP/nolang" --name "No Lang" --no-git >/dev/null 2>&1
 sed -i.bak '/^language:/d' "$TMP/nolang/_system/wiki.yaml" && rm -f "$TMP/nolang/_system/wiki.yaml.bak"
-echo "edited" >> "$TMP/nolang/_system/workflows/capture.md"
+echo "edited" >> "$TMP/nolang/_system/anchors/req42.md"
 ! "$SCRIPT" sync "$TMP/nolang" >"$TMP/nolang.out" 2>&1 && grep -q 'names no project language' "$TMP/nolang.out" \
-  && grep -q 'custom/conventions.md' "$TMP/nolang.out" && tail -1 "$TMP/nolang/_system/workflows/capture.md" | grep -q edited
+  && grep -q 'custom/conventions.md' "$TMP/nolang.out" && tail -1 "$TMP/nolang/_system/anchors/req42.md" | grep -q edited
 check $? "sync stops, names the setting and custom/conventions.md, and changes nothing"
 for value in "language: null" "language: zz" "language:"; do
   echo "$value" >> "$TMP/nolang/_system/wiki.yaml"
   ! "$SCRIPT" sync "$TMP/nolang" >"$TMP/nolang.out" 2>&1 && grep -q 'Set the language' "$TMP/nolang.out" \
-    && tail -1 "$TMP/nolang/_system/workflows/capture.md" | grep -q edited
+    && tail -1 "$TMP/nolang/_system/anchors/req42.md" | grep -q edited
   check $? "sync stops at '$value' and changes nothing"
   sed -i.bak '/^language:/d' "$TMP/nolang/_system/wiki.yaml" && rm -f "$TMP/nolang/_system/wiki.yaml.bak"
 done
@@ -692,7 +693,7 @@ done
 echo "== sync names a docs/req42/ the product no longer ships (meta#65)"
 mkdir -p "$TMP/nolang/docs/req42" && echo "old copy" > "$TMP/nolang/docs/req42/README.md"
 echo "language: en" >> "$TMP/nolang/_system/wiki.yaml"
-cp "$SRC_ROOT/_system/workflows/capture.md" "$TMP/nolang/_system/workflows/capture.md"
+cp "$SRC_ROOT/_system/anchors/req42.md" "$TMP/nolang/_system/anchors/req42.md"
 # --force: the project has no git, so sync would refuse to overwrite anything
 "$SCRIPT" sync "$TMP/nolang" --force >"$TMP/req42-note.out" 2>&1 && grep -q 'docs/req42/ is no longer shipped' "$TMP/req42-note.out" \
   && grep -q 'rm -r docs/req42' "$TMP/req42-note.out" && grep -q 'old copy' "$TMP/nolang/docs/req42/README.md"
