@@ -15,8 +15,14 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-10
+
 ### Changed
 
+- The dashboard follows the project language (FR-075): the titles of metamodel
+  types and framework sections show in the language set as `language:` in
+  `_system/wiki.yaml`, else in English, and the page carries that `<html lang>`.
+  Before, every title showed its German translation as well.
 - Method synced from meta: every loop is a skill, prefixed `sys42-`
   ([meta#191](https://github.com/systems42-org/meta/issues/191), FR-049).
   The procedures moved from `_system/workflows/` into `sys42-bootstrap`,
