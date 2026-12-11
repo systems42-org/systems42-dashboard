@@ -18,7 +18,6 @@ every capture (the `sys42-capture` skill, step 7).
 - [[DT-011-keyholder]] Keyholder (Systems42 dashboard, draft)
 - [[DT-012-view]] View (Systems42 dashboard, draft)
 - [[DT-013-reference-implementation]] Reference implementation (Systems42 dashboard, draft)
-- [[DT-014-parity]] Parity (Systems42 dashboard, draft)
 - [[DT-015-markdown]] Markdown (Format and method, draft)
 - [[DT-016-frontmatter]] Frontmatter (Format and method, draft)
 - [[DT-017-wikilink]] Wikilink (Format and method, draft)
@@ -123,7 +122,6 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-052-see-a-terms-neighbourhood-on-its-page]] See a term's neighbourhood on its page (story, Should, draft)
 - [[FR-053-reach-the-session-controls-and-the-theme-from-one-menu]] Reach the session controls and the theme from one menu (story, Could, draft)
 - [[FR-054-a-start-without-a-container-engine]] A start without a container engine (feature, Should, draft)
-- [[FR-055-an-installable-dashboard-app]] An installable dashboard app (feature, Should, draft)
 - [[FR-056-a-public-website-for-the-dashboard]] A public website for the dashboard (epic, Should, draft)
 - [[FR-057-overview-of-the-dashboard-on-the-website]] Overview of the dashboard on the website (feature, Should, draft)
 - [[FR-058-a-demo-to-try-without-installing]] A demo to try without installing (feature, Must, draft)
@@ -132,8 +130,6 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-061-legal-and-project-information-on-the-website]] Legal and project information on the website (feature, Must, draft)
 - [[FR-062-the-website-is-built-and-published-from-the-repository]] The website is built and published from the repository (feature, Should, draft)
 - [[FR-063-manage-development-with-make]] Manage development with make (feature, Should, draft)
-- [[FR-064-install-the-app-with-homebrew]] Install the app with Homebrew (story, Could, draft)
-- [[FR-065-a-mac-native-dashboard-app]] A Mac-native dashboard app (feature, Should, deprecated)
 - [[FR-066-see-the-architecture-views]] See the architecture views (feature, Must, draft)
 - [[FR-067-read-the-project-about-page]] Read the project About page (feature, Should, draft)
 - [[FR-068-read-the-metamodel-as-a-reference]] Read the metamodel as a reference (feature, Should, draft)
@@ -159,11 +155,11 @@ every capture (the `sys42-capture` skill, step 7).
 
 - [[CON-001-proof-of-concept-not-production-ready]] The dashboard is a proof of concept, not production-ready for every environment (draft)
 - [[CON-002-dashboard-never-writes-to-the-wiki]] The dashboard never writes to the wiki (draft)
-- [[CON-003-docker-is-the-supported-way-to-run-it]] The dashboard runs in Docker, with uv, or as an app (draft)
+- [[CON-003-docker-is-the-supported-way-to-run-it]] The dashboard runs in Docker or with uv (draft)
 - [[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]] The dashboard shows the metamodel, it does not define it (draft)
 - [[CON-005-the-dashboard-works-on-systems42-derivatives-only]] The dashboard works on Systems42 derivatives only (draft)
 - [[CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse]] The dashboard depends on the metamodel, never the reverse (draft)
-- [[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]] The Python dashboard is the reference for the other implementations (draft)
+- [[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]] The Python dashboard is the reference implementation (draft)
 - [[CON-008-builds-are-pinned-and-the-container-runs-unprivileged]] Builds are pinned and the container runs unprivileged (draft)
 
 ## Resources
@@ -172,7 +168,7 @@ every capture (the `sys42-capture` skill, step 7).
 
 ## Solution strategy
 
-- [[SOL-002-three-ways-to-run-the-dashboard]] Three ways to run the dashboard (current, draft)
+- [[SOL-002-three-ways-to-run-the-dashboard]] Two ways to run the dashboard (current, draft)
 - [[SOL-003-read-only-projections-over-markdown-files]] Read-only projections over Markdown files (current, draft)
 - [[SOL-004-the-metamodel-drives-the-dashboard]] The metamodel drives the dashboard (current, draft)
 - [[SOL-005-local-and-offline-execution]] Local and offline execution (current, draft)
@@ -181,11 +177,8 @@ every capture (the `sys42-capture` skill, step 7).
 
 - [[BB-001-python-dashboard]] Python dashboard (level 1, current, draft)
 - [[BB-002-uv-cli-and-package-wrapper]] uv CLI and package wrapper (level 1, current, draft)
-- [[BB-003-go-dashboard]] Go dashboard (level 1, current, draft)
-- [[BB-004-macos-menu-bar-app]] macOS menu-bar app (level 1, current, draft)
 - [[BB-005-wiki-launcher-and-make-facade]] Wiki launcher and Make facade (level 1, current, draft)
 - [[BB-006-public-website-builder]] Public website builder (level 1, current, draft)
-- [[BB-007-mac-native-dashboard-app]] Mac-native dashboard app (level 1, planned, deprecated)
 
 ## Crosscutting concepts
 
@@ -282,3 +275,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-060-github-issue-242-colour-legibility-check]] GitHub issue #242: colour legibility check (ticket)
 - [[SRC-062-resources-teams-and-roadmap-in-the-dashboard]] Resources & Teams and Roadmap in the dashboard (document)
 - [[SRC-063-the-dashboard-follows-the-project-language]] The dashboard follows the project language (document)
+- [[SRC-064-dropping-the-go-and-macos-apps]] Dropping the Go and macOS apps (interview)

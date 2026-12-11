@@ -4,14 +4,14 @@ type: functional-requirement
 title: The dashboard follows the project language
 status: draft
 created: 2026-12-08
-updated: 2026-12-08
-sources: ["[[SRC-063-the-dashboard-follows-the-project-language]]"]
+updated: 2026-12-10
+sources: ["[[SRC-063-the-dashboard-follows-the-project-language]]", "[[SRC-064-dropping-the-go-and-macos-apps]]"]
 related: ["[[FR-068-read-the-metamodel-as-a-reference]]", "[[FR-031-branding-is-configuration]]", "[[QR-007-the-interface-can-be-translated]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[DR-001-english-brief-plain-writing]]"]
 tags: [functional-requirement, product]
 stereotype: agile
 level: story
 parent: ["[[FR-029-the-dashboard-as-a-product]]"]
-building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
+building-blocks: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 75
@@ -37,7 +37,6 @@ The dashboard used to show each metamodel type's title with its German translati
 - **Given** `language: de` and a title without a German translation **when** a page shows it **then** the English title shows.
 - **Given** `language: de` **when** any page is shown **then** it has `<html lang="de">`.
 - **Given** any language **when** a title is shown **then** no separator is left without text on both sides.
-- **Given** one wiki **when** the Python and the Go dashboard show the same page **then** both show the same titles.
 
 **Scope.** in: titles the metamodel translates, `<html lang>` · out: the dashboard's own interface text, which stays English until [[QR-007-the-interface-can-be-translated]] is implemented; `translations:` on a wiki's own pages, which stay shown and searchable as they are.
 
