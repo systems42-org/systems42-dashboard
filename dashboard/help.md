@@ -35,7 +35,7 @@ view lasts until the dashboard stops: after a restart everything shows again.
 The dashboard writes no file, and the wiki is read-only here.
 
 **Brand.** The mark, the favicon and the intro animation on the home page come
-from `brand:` in `_system/wiki.yaml`: `systems42` or a folder of the
+from `brand:` in `sys42/sys42.yaml`: `systems42` or a folder of the
 wiki repository. `intro: off` turns the intro off. Edit the file and reload.
 
 ## The LLM wiki {: #llm-wiki }
@@ -52,7 +52,7 @@ humans. It has three layers:
 
 The dashboard only reads `wiki/`. To change a page, change the source or ask
 the agent, then reload. You can start the dashboard in two ways: with Docker
-(`./dashboard.sh`), or with uv (`./dashboard.sh uv`) where Docker cannot run.
+(`./sys42/dashboard.sh`), or with uv (`./sys42/dashboard.sh uv`) where Docker cannot run.
 
 ## The Systems42 model in brief
 
@@ -74,7 +74,7 @@ business decisions share one list there, filterable by kind.
 
 Which kinds of pages the wiki holds, which frontmatter fields link them, and
 which views are only ever projected from them is declared in
-`_system/metamodel/`, one page per type, relation, framework section,
+`sys42/method/metamodel/`, one page per type, relation, framework section,
 projection and rule. **[Metamodel](/metamodel)** shows it: the types as a
 network grouped by section, with the relations as arrows, and tables with
 each construct's definition, its fields and a live example page from this wiki.

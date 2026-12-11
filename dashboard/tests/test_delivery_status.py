@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 _DASH = Path(__file__).resolve().parents[1]
-_system = Path(__file__).resolve().parents[3]
+_system = Path(__file__).resolve().parents[2] / "sys42" / "method"
 _repo = Path(tempfile.mkdtemp()) / "repo"
 _wiki = _repo / "wiki"
 _fr = _wiki / "functional-requirements"
@@ -28,12 +28,12 @@ _fr.mkdir(parents=True)
 _sources = _repo / "raw" / "sources"
 _sources.mkdir(parents=True)
 (_repo / "docs").mkdir()
-_config = _repo / "_system" / "wiki.yaml"
+_config = _repo / "sys42" / "sys42.yaml"
 _config.parent.mkdir(parents=True, exist_ok=True)
 _config.write_text("system_name: Tracking\n", encoding="utf-8")
-_mm = _repo / "_system" / "metamodel"
+_mm = _repo / "sys42" / "method" / "metamodel"
 shutil.copytree(_system / "metamodel", _mm)
-shutil.copytree(_system / "anchors", _repo / "_system" / "anchors")
+shutil.copytree(_system / "anchors", _repo / "sys42" / "method" / "anchors")
 
 HOSTILE = '"><script>alert(1)</script>'
 STORY = "status: draft\nstereotype: agile\nlevel: story\n"
@@ -77,7 +77,7 @@ os.environ["REPO_DIR"] = str(_repo)
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_config)
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
-os.environ["DOCS_DIR"] = str(_repo / "docs")
+os.environ["CUSTOM_DIR"] = str(_repo / "docs")
 os.environ["METAMODEL_DIR"] = str(_mm)
 for _name in ("STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_name, None)

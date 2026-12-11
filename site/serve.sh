@@ -34,7 +34,7 @@ case "$CMD" in
     fi
 
     # Ensure the lightweight base image exists (cached after `make site`).
-    docker build -q --target base -t "$IMAGE" "$ROOT/_system/apps/dashboard" >/dev/null
+    docker build -q --target base -t "$IMAGE" "$ROOT/dashboard" >/dev/null
 
     # Replace any previous preview container cleanly.
     docker rm -f "$CONTAINER" >/dev/null 2>&1 || true

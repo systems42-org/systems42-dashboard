@@ -63,7 +63,7 @@ _page("issues", "ISS-001-about-qr", "ISS-001", "issue", "About the QR", "open", 
 _page("issues", "ISS-002-about-con", "ISS-002", "issue", "About the constraint", "open", '"[[CON-001-small]]"')
 _page("issues", "ISS-003-closed-qr", "ISS-003", "issue", "Closed one", "resolved", '"[[QR-001-fast]]"')
 (_tmp / "sources" / "SRC-001-notes.md").write_text(
-    "---\nid: SRC-001\ntype: source\ntitle: Notes\nstatus: ingested\n---\n\n# Notes\n", encoding="utf-8")
+    "---\nid: SRC-001\ntype: source\ntitle: Notes\nstatus: captured\n---\n\n# Notes\n", encoding="utf-8")
 
 import app  # noqa: E402
 import wiki  # noqa: E402

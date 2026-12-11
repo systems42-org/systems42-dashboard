@@ -26,13 +26,13 @@ WIKI_FOLDERS = [
 
 _tmp = Path(tempfile.mkdtemp())
 _repo = _tmp / "repo"
-_wiki = _repo / "wiki"
+_wiki = _repo / "sys42" / "spec" / "wiki"
 for _f in WIKI_FOLDERS:
     (_wiki / _f).mkdir(parents=True)
 (_wiki / ".obsidian").mkdir()
-_sources = _repo / "raw" / "sources"
+_sources = _repo / "sys42" / "spec" / "raw" / "sources"
 _sources.mkdir(parents=True)
-_docs = _repo / "docs"
+_docs = _repo / "sys42" / "custom"
 _docs.mkdir()
 
 
@@ -99,30 +99,30 @@ _page("goals", "GOAL-002-hostile-metric",
       'metric: "<b>bold</b> [[DT-104-linker]]"\nbeneficiary: "[[STK-001-list-influence|The Beneficiary]]"')
 _page("goals", "GOAL-003-numeric-beneficiary",
       'id: GOAL-003\ntitle: Numeric beneficiary\nstereotype: objective\nbeneficiary: 7')
-# a source record whose ingested pages are one string, with markup
+# a source record whose captured pages are one string, with markup
 (_sources / "SRC-001-hostile.md").write_text(
-    '---\nid: SRC-001\ntitle: Source\ntype: source\ningested-pages: "<b>x</b> [[DT-104-linker]]"\n'
+    '---\nid: SRC-001\ntitle: Source\ntype: source\ncaptured-pages: "<b>x</b> [[DT-104-linker]]"\n'
     "tags: one\n---\n# Source\n\n<script>alert(6)</script>\n", encoding="utf-8")
 # markdown files beside and above wiki/, which /page/../ used to serve
 (_repo / "outside.md").write_text("---\nid: OUT\ntitle: Outside\n---\nTOP SECRET\n", encoding="utf-8")
 (_wiki / ".obsidian" / "outside.md").write_text("---\nid: OUT\ntitle: Outside\n---\nTOP SECRET\n",
                                                 encoding="utf-8")
 (_wiki / "outside.md").write_text("---\nid: OUT\ntitle: Outside\n---\nTOP SECRET\n", encoding="utf-8")
-# the about page, an HTML file beside it, a file outside docs/
+# the about page, an HTML file beside it, a file outside sys42/custom/
 (_docs / "about.md").write_text("# About\n\n<script>alert(7)</script> ![m](mark.svg)\n", encoding="utf-8")
 (_docs / "mark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(8)</script></svg>',
                                 encoding="utf-8")
 (_docs / "page.html").write_text("<script>alert(9)</script>", encoding="utf-8")
-(_repo / "secret.txt").write_text("TOP SECRET", encoding="utf-8")
+(_repo / "sys42" / "secret.txt").write_text("TOP SECRET", encoding="utf-8")
 # a brand folder whose intro is a symlink out of the folder
-_brand = _repo / "brand"
+_brand = _docs / "brand"
 _brand.mkdir()
 for _m in ("mark-dark.svg", "mark-light.svg", "favicon.svg"):
     (_brand / _m).write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
 (_repo / "elsewhere.html").write_text("<p>OUTSIDE INTRO</p>", encoding="utf-8")
 (_brand / "intro.html").symlink_to(_repo / "elsewhere.html")
 (_brand / "secret.svg").write_text("<svg>TOP SECRET</svg>", encoding="utf-8")
-(_tmp / "wiki.yaml").write_text("system_name: Hostile\nabout: docs/about.md\nbrand: brand\n",
+(_tmp / "wiki.yaml").write_text("system_name: Hostile\nabout: custom/about.md\nbrand: custom/brand\n",
                                 encoding="utf-8")
 # symlinks: a page and a folder that lead out of the wiki (and a source out of
 # raw/sources/), and a page and a folder that point elsewhere inside it
@@ -146,8 +146,8 @@ os.environ["REPO_DIR"] = str(_repo)
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
-os.environ["DOCS_DIR"] = str(_docs)
-os.environ["METAMODEL_DIR"] = str(Path(__file__).resolve().parents[3] / "metamodel")
+os.environ["CUSTOM_DIR"] = str(_docs)
+os.environ["METAMODEL_DIR"] = str(Path(__file__).resolve().parents[2] / "sys42" / "method" / "metamodel")
 # without a browser heartbeat the watchdog SIGTERMs this process
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
@@ -228,7 +228,7 @@ def test_frontmatter_strings_are_escaped():
     assert 'href="/page/domain-terms/DT-104-linker"' in body, "its wikilink no longer resolves"
     assert "<script>alert(5)" not in body, "the vision paragraph ran as markup"
     _, body = _get("/source/SRC-001-hostile")
-    assert "<b>x</b>" not in body and "&lt;b&gt;x&lt;/b&gt;" in body, "ingested-pages ran as markup"
+    assert "<b>x</b>" not in body and "&lt;b&gt;x&lt;/b&gt;" in body, "captured-pages ran as markup"
     assert 'href="/page/domain-terms/DT-104-linker"' in body
     assert "<script>alert(6)" not in body
 

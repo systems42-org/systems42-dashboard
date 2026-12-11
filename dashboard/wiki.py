@@ -2,7 +2,7 @@
 
 Owns the repository paths (REPO_DIR, WIKI_DIR, SOURCES_DIR, CONFIG_PATH), the
 Page class, parsing and containment, the parse cache, the folder loaders, the
-reading of `_system/wiki.yaml` and the per-request memo decorator. Other
+reading of `sys42/sys42.yaml` and the per-request memo decorator. Other
 modules read these as `wiki.NAME` at call time, because tests reassign them.
 
 May import `inputs`, `metamodel` and `catalog`. No Flask import and no import
@@ -24,11 +24,13 @@ import inputs  # readers for files the dashboard does not write
 
 # Root of the wiki repository (FR-042, CON-005). The launcher mounts it
 # read-only at /repo and the image sets REPO_DIR; a local run takes the
-# repository this file sits in. Every folder below is found from here by
-# convention. A folder's own variable (WIKI_DIR, DOCS_DIR, ...) still wins,
+# repository this file sits in. The dashboard reads only what Systems42 adds,
+# in SYS42_DIR (meta DR-049); every folder below is found from there by
+# convention. A folder's own variable (WIKI_DIR, CUSTOM_DIR, ...) still wins,
 # which is how the tests point the app at their fixtures.
 _env_repo = os.environ.get("REPO_DIR")
-REPO_DIR = Path(_env_repo) if _env_repo else Path(__file__).resolve().parents[3]
+REPO_DIR = Path(_env_repo) if _env_repo else Path(__file__).resolve().parents[1]
+SYS42_DIR = REPO_DIR / "sys42"
 
 
 # The cache of the current request, or None outside one. The web application
@@ -61,22 +63,22 @@ def _request_cached(func):
 
 # Root of the wiki layer, read-only.
 _env_wiki = os.environ.get("WIKI_DIR")
-WIKI_DIR = Path(_env_wiki) if _env_wiki else REPO_DIR / "wiki"
+WIKI_DIR = Path(_env_wiki) if _env_wiki else SYS42_DIR / "spec" / "wiki"
 
-# Provenance records (raw/sources/, Source type, DR-006). Only ever read.
+# Provenance records (sys42/spec/raw/sources/, Source type, DR-006). Only ever read.
 _env_src = os.environ.get("RAW_SOURCES_DIR")
-SOURCES_DIR = Path(_env_src) if _env_src else REPO_DIR / "raw" / "sources"
+SOURCES_DIR = Path(_env_src) if _env_src else SYS42_DIR / "spec" / "raw" / "sources"
 
 # Project identity. Everything the original demo vault hardcoded (page title,
 # footer, hero, goal-tree root, context-diagram centre) reads from here so a
 # fresh vault can be renamed in one place. Read per call, never cached: during
 # a workshop the group fills this in live and just refreshes the page.
 _env_cfg = os.environ.get("WIKI_CONFIG")
-CONFIG_PATH = Path(_env_cfg) if _env_cfg else REPO_DIR / "_system" / "wiki.yaml"
+CONFIG_PATH = Path(_env_cfg) if _env_cfg else SYS42_DIR / "sys42.yaml"
 
 
 def _config_data() -> dict:
-    """wiki.yaml as a mapping. {} when the file is missing, is not UTF-8 or
+    """sys42.yaml as a mapping. {} when the file is missing, is not UTF-8 or
     is not a YAML mapping: `inputs` logs the last two."""
     try:
         text = inputs.read_text(CONFIG_PATH)

@@ -5,7 +5,7 @@
                                    check that its PlantUML diagrams render (#250)
     systems42-dashboard --version
 
-`./dashboard.sh uv` runs this through uv. WIKI defaults to REPO_DIR, then to
+`./sys42/dashboard.sh uv` runs this through uv. WIKI defaults to REPO_DIR, then to
 the current folder. DASH_PORT sets the port (8080). DASH_NO_SHUTDOWN=1 keeps
 the dashboard running after the last browser tab has closed (FR-050).
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 # Path settings that settings.py, wiki.py and metamodel.py read from the environment.
-PATH_SETTINGS = ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR",
+PATH_SETTINGS = ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "CUSTOM_DIR",
                  "METAMODEL_DIR", "STEREOTYPES_DIR", "ANCHORS_DIR")
 
 

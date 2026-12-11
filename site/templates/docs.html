@@ -39,8 +39,8 @@
 
 <section class="section section-alt" id="configuration">
   <div class="container prose">
-    <h2>Repository configuration (<code>_system/wiki.yaml</code>)</h2>
-    <p>The dashboard expects a Systems42 derivative repository containing <code>wiki/</code>, <code>raw/</code>, <code>_system/metamodel/</code>, <code>_system/anchors/</code> and <code>_system/wiki.yaml</code>. All dashboard settings live in <code>_system/wiki.yaml</code>:</p>
+    <h2>Repository configuration (<code>sys42/sys42.yaml</code>)</h2>
+    <p>The dashboard expects a Systems42 derivative repository containing <code>sys42/spec/wiki/</code>, <code>sys42/spec/raw/</code>, <code>sys42/method/metamodel/</code>, <code>sys42/method/anchors/</code> and <code>sys42/sys42.yaml</code>. All dashboard settings live in <code>sys42/sys42.yaml</code>:</p>
     <table class="info-table">
       <thead>
         <tr>
@@ -67,8 +67,8 @@
         </tr>
         <tr>
           <td><code>brand</code></td>
-          <td>Shipped default (<code>systems42</code>) or a folder inside your repository.</td>
-          <td><code>brand/</code></td>
+          <td>Shipped default (<code>systems42</code>) or a folder in <code>sys42/custom/</code>, relative to <code>sys42/</code>.</td>
+          <td><code>custom/brand/</code></td>
         </tr>
         <tr>
           <td><code>intro</code></td>
@@ -77,14 +77,14 @@
         </tr>
         <tr>
           <td><code>about</code></td>
-          <td>Optional Markdown page under <code>docs/</code> shown at <code>/about</code>.</td>
-          <td><code>docs/brand/README.md</code></td>
+          <td>Optional Markdown page in <code>sys42/custom/</code>, relative to <code>sys42/</code>, shown at <code>/about</code>.</td>
+          <td><code>custom/about/README.md</code></td>
         </tr>
       </tbody>
     </table>
 
     <h2 id="branding">Branding by configuration</h2>
-    <p>Every Systems42 wiki uses the same released dashboard image and applies its own identity through a folder in its repository (for example <code>brand/</code>):</p>
+    <p>Every Systems42 wiki uses the same released dashboard image and applies its own identity through a folder in <code>sys42/custom/</code> (for example <code>sys42/custom/brand/</code>, set as <code>brand: custom/brand/</code>). The dashboard reads nothing outside <code>sys42/</code>:</p>
     <ul>
       <li><code>mark-dark.svg</code> (or <code>.png</code>) and <code>mark-light.svg</code> for dark and light themes.</li>
       <li><code>favicon.svg</code> (or <code>.png</code>) for browser tabs.</li>
@@ -105,13 +105,13 @@
       </thead>
       <tbody>
         <tr>
-          <td><strong>uv</strong> (<code>./dashboard.sh uv</code>)</td>
+          <td><strong>uv</strong> (<code>./sys42/dashboard.sh uv</code>)</td>
           <td><code>uv</code></td>
           <td>Runs the exact Python wheel named in <code>dashboard_version:</code></td>
           <td>Linux/macOS machines and VMs without Docker</td>
         </tr>
         <tr>
-          <td><strong>Docker</strong> (<code>./dashboard.sh up</code>)</td>
+          <td><strong>Docker</strong> (<code>./sys42/dashboard.sh up</code>)</td>
           <td>Docker</td>
           <td>Pulls the exact GHCR image named in <code>dashboard_version:</code></td>
           <td>Standard developer and CI workflow</td>
@@ -121,7 +121,7 @@
 
     <h2 id="workshops">Workshops &amp; shared sessions</h2>
     <ul>
-      <li>Start the dashboard on the facilitator's laptop with <code>./dashboard.sh up</code> (Docker) or <code>./dashboard.sh uv</code> (uv).</li>
+      <li>Start the dashboard on the facilitator's laptop with <code>./sys42/dashboard.sh up</code> (Docker) or <code>./sys42/dashboard.sh uv</code> (uv).</li>
       <li>Participants scan the QR code on the home page (or project <code>/join</code>) to open the same wiki on their phones or laptops with zero installation.</li>
       <li>The first browser tab to connect becomes the <strong>Keyholder</strong> ("Yoda") and controls the temporary <strong>View</strong> dialog and <strong>Disconnect all</strong>.</li>
       <li>Closing the last open tab stops the server or container automatically.</li>

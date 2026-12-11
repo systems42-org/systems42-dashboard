@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 
 # What a Systems42 derivative holds, relative to the repository root.
-REQUIRED = ("wiki/", "raw/", "_system/wiki.yaml", "_system/metamodel/", "_system/anchors/")
+REQUIRED = ("sys42/spec/wiki/", "sys42/spec/raw/", "sys42/sys42.yaml",
+            "sys42/method/metamodel/", "sys42/method/anchors/")
 
 
 def missing(repo: Path) -> list[str]:
@@ -27,6 +28,11 @@ def missing(repo: Path) -> list[str]:
 
 
 def message(repo: Path, parts: list[str]) -> str:
+    if (repo / "_system" / "wiki.yaml").is_file():
+        return ("This wiki still has the layout from before Systems42 0.8 (_system/, wiki/, raw/).\n"
+                "This dashboard reads only the sys42/ layout. Move the wiki with\n"
+                "sys42/method/scripts/migrate-layout.py from a current Systems42 checkout,\n"
+                "or pin an older dashboard_version in _system/wiki.yaml.")
     return ("This is not a Systems42 wiki, so the dashboard cannot show it.\n"
             f"Missing in {repo}: " + ", ".join(parts) + ".\n"
             "Start the dashboard from the root of a repository created from Systems42.")

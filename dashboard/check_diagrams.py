@@ -1,11 +1,11 @@
 """Check that every PlantUML diagram of a wiki renders (#250, meta#102).
 
     python check_diagrams.py [REPO]
-    ./dashboard.sh check-diagrams                 in a wiki, with Docker
+    ./sys42/dashboard.sh check-diagrams                 in a wiki, with Docker
     systems42-dashboard check-diagrams [WIKI]     with uv, where Java runs
 
 An agent runs this before it commits a changed diagram. It renders each
-fenced ```plantuml block of every page under REPO/wiki/ with the dashboard's
+fenced ```plantuml block of every page under REPO/sys42/spec/wiki/ with the dashboard's
 own PlantUML (plantuml.py), so the check passes exactly when the dashboard
 can draw the diagram. Each error prints as `path:line: message`, with the
 line in the page file.
@@ -70,10 +70,11 @@ def is_diagram(text: str) -> bool:
 
 
 def wiki_pages(repo: Path) -> list[Path]:
-    """Every page under REPO/wiki/ that lies inside it: a symlink that leads
-    out of the wiki is left out."""
-    wiki = (repo / "wiki").resolve()
-    return sorted(p for p in (repo / "wiki").rglob("*.md")
+    """Every page under REPO/sys42/spec/wiki/ that lies inside it: a symlink
+    that leads out of the wiki is left out."""
+    folder = repo / "sys42" / "spec" / "wiki"
+    wiki = folder.resolve()
+    return sorted(p for p in folder.rglob("*.md")
                   if p.is_file() and p.resolve().is_relative_to(wiki))
 
 
@@ -105,12 +106,12 @@ def check(repo: Path) -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     repo = Path(args[0] if args else os.environ.get("REPO_DIR") or ".").resolve()
-    if not (repo / "wiki").is_dir():
-        print(f"✗ {repo} has no wiki/ folder.", file=sys.stderr)
+    if not (repo / "sys42" / "spec" / "wiki").is_dir():
+        print(f"✗ {repo} has no sys42/spec/wiki/ folder.", file=sys.stderr)
         return 2
     if not plantuml.enabled():
         print("✗ PlantUML does not run here: it needs Java and the PlantUML jar "
-              f"({plantuml.jar()}). Run ./dashboard.sh check-diagrams, which uses the container.",
+              f"({plantuml.jar()}). Run ./sys42/dashboard.sh check-diagrams, which uses the container.",
               file=sys.stderr)
         return 2
     errors, n, mermaid = check(repo)

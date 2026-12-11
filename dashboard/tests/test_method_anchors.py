@@ -261,7 +261,7 @@ def test_search_drops_exactly_the_lines_the_page_drops():
 # -- against the real anchors ------------------------------------------------
 
 def test_every_real_anchor_has_a_definition():
-    real = Path(__file__).resolve().parents[3] / "anchors"
+    real = Path(__file__).resolve().parents[2] / "sys42" / "method" / "anchors"
     saved = metamodel.ANCHORS_DIR
     metamodel.ANCHORS_DIR = real
     try:

@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-PROJECT_WIKI = Path(__file__).resolve().parents[4] / "wiki"
+PROJECT_WIKI = Path(__file__).resolve().parents[2] / "sys42" / "spec" / "wiki"
 _FIXTURE = Path(__file__).resolve().parent / "fixtures" / "wiki"
 
 _tmp = Path(tempfile.mkdtemp())

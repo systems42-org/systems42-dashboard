@@ -33,7 +33,7 @@ os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 _DASH = Path(__file__).resolve().parent.parent
-_REPO = _DASH.parents[2]
+_REPO = _DASH.parent
 sys.path.insert(0, str(_DASH))
 
 
@@ -148,7 +148,7 @@ def test_issue_section_filter_ignores_case():
 def _launcher_run(root, bin_dir, *args):
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}/usr/bin:/bin", "DASH_NO_BROWSER": "1"}
     env.pop("DASH_PORT", None)
-    return subprocess.run(["bash", str(root / "dashboard.sh"), *args], env=env,
+    return subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), *args], env=env,
                           capture_output=True, text=True)
 
 
@@ -159,9 +159,9 @@ def _launcher_setup(tmp, legacy_owner=None):
     roots = []
     for parent in ("a", "b"):
         root = Path(tmp) / parent / "wiki"
-        (root / "_system").mkdir(parents=True)
-        (root / "_system" / "wiki.yaml").write_text('dashboard_version: "0.9.0"\n', encoding="utf-8")
-        shutil.copy(_REPO / "dashboard.sh", root / "dashboard.sh")
+        (root / "sys42").mkdir(parents=True)
+        (root / "sys42" / "sys42.yaml").write_text('dashboard_version: "0.9.0"\n', encoding="utf-8")
+        shutil.copy(_REPO / "sys42" / "dashboard.sh", root / "sys42" / "dashboard.sh")
         roots.append(root)
     legacy_source = "/elsewhere/wiki" if legacy_owner is None else roots[legacy_owner]
     bin_dir = Path(tmp) / "bin"

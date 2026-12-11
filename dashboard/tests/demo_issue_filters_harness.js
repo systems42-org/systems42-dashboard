@@ -10,7 +10,7 @@ var fs = require("fs");
 var path = require("path");
 
 var window = {};
-var src = fs.readFileSync(path.join(__dirname, "..", "..", "..", "..", "site", "demo", "issue-filters.js"), "utf8");
+var src = fs.readFileSync(path.join(__dirname, "..", "..", "site", "demo", "issue-filters.js"), "utf8");
 new Function("window", src)(window);
 
 var input = JSON.parse(fs.readFileSync(0, "utf8"));

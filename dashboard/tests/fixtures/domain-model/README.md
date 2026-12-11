@@ -3,16 +3,12 @@
 Open this fixture to inspect the domain-term views. Its four pages are
 illustrative test data.
 
-From `_system/apps/dashboard/`, start with `uv` installed:
+From `dashboard/`, start with `uv` installed:
 
 ```sh
 fixture_dir="$PWD/tests/fixtures/domain-model"
-WIKI_DIR="$fixture_dir/wiki" \
-WIKI_CONFIG="$fixture_dir/wiki.yaml" \
-RAW_SOURCES_DIR="$fixture_dir/raw/sources" \
-DOCS_DIR="$fixture_dir/docs" \
 REPO_DIR="$fixture_dir" \
-METAMODEL_DIR="$PWD/../../metamodel" \
+METAMODEL_DIR="$PWD/../sys42/method/metamodel" \
 uv run --with-requirements requirements.txt python app.py
 ```
 

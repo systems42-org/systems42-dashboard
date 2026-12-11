@@ -1,4 +1,4 @@
-"""Acceptance checks for the metamodel 0.7 roadmap fixture using Flask."""
+"""Acceptance checks for the roadmap fixture (metamodel 0.7 brought the roadmap) using Flask."""
 import os
 from pathlib import Path
 import re
@@ -85,12 +85,12 @@ def test_legacy_and_unknown_version_keep_frontmatter():
             folder = Path(work) / "metamodel"
             shutil.copytree(original, folder)
             metamodel.METAMODEL_DIR = folder
-            for version in ("0.6", "0.8"):
+            for version in ("0.6", "0.9"):           # older than the roadmap, and unknown
                 (folder / "metamodel-version.md").write_text(f'---\nversion: "{version}"\n---\n')
                 body = get("/req42/functional-requirements")
                 assert 'data-sort="text" data-key="release"' in body
                 assert ">obsolete<" in body and "June (main)" not in body
-                assert ('class="metamodel-mismatch"' in body) == (version == "0.8")
+                assert 'class="metamodel-mismatch"' in body
                 area = get("/req42")
                 for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
                     assert path not in area

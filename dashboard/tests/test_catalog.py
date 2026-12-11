@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import catalog  # noqa: E402
 import metamodel  # noqa: E402
 
-REPO = Path(__file__).resolve().parents[4]
-WIKI_FOLDERS = sorted(d.name for d in (REPO / "wiki").iterdir() if d.is_dir())
+REPO = Path(__file__).resolve().parents[2]
+WIKI_FOLDERS = sorted(d.name for d in (REPO / "sys42" / "spec" / "wiki").iterdir() if d.is_dir())
 
 
 def test_three_areas_in_diagram_order():

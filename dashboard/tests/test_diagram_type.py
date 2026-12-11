@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[2]
 
 # meta#102: R3 holds diagrams and keeps the entity-diagram projection
 R3 = ('  - {id: R3, number: "05", title: "Supporting Models", types: [diagram], '
@@ -61,12 +61,12 @@ edges:
 
 _repo = Path(tempfile.mkdtemp())
 for _f in ("functional-requirements", "diagrams", "domain-terms", "runtime-scenarios", "constraints"):
-    (_repo / "wiki" / _f).mkdir(parents=True)
-(_repo / "raw" / "sources").mkdir(parents=True)
-(_repo / "_system").mkdir()
-(_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
-_mm = _repo / "_system" / "metamodel"
-shutil.copytree(REPO / "_system" / "metamodel", _mm)
+    (_repo / "sys42" / "spec" / "wiki" / _f).mkdir(parents=True)
+(_repo / "sys42" / "spec" / "raw" / "sources").mkdir(parents=True)
+(_repo / "sys42" / "method").mkdir(parents=True)
+(_repo / "sys42" / "sys42.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
+_mm = _repo / "sys42" / "method" / "metamodel"
+shutil.copytree(REPO / "sys42" / "method" / "metamodel", _mm)
 (_mm / "types" / "type.activity-model.md").unlink(missing_ok=True)
 (_mm / "relations" / "relation.actors.md").unlink(missing_ok=True)
 (_mm / "types" / "type.diagram.md").write_text(TYPE_DIAGRAM, encoding="utf-8")
@@ -80,7 +80,7 @@ _fw.write_text(_new, encoding="utf-8")
 
 
 def _page(folder, stem, front, body=""):
-    (_repo / "wiki" / folder / f"{stem}.md").write_text(f"---\n{front}---\n\n{body}", encoding="utf-8")
+    (_repo / "sys42" / "spec" / "wiki" / folder / f"{stem}.md").write_text(f"---\n{front}---\n\n{body}", encoding="utf-8")
 
 
 _page("functional-requirements", "FR-001-order",
@@ -100,7 +100,7 @@ _page("runtime-scenarios", "RS-001-place-order",
       'id: RS-001\ntype: runtime-scenario\ntitle: Place an order\nstatus: draft\n'
       'realizes: ["[[FR-001-order]]", "[[ACT-001-capture]]"]\n', "# Place an order\n")
 
-for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
+for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "CUSTOM_DIR", "METAMODEL_DIR",
              "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)
@@ -209,8 +209,8 @@ def test_only_a_diagram_page_draws_plantuml():
     assert '<pre><code class="language-plantuml">' in text, text
     assert "plantuml-diagram" not in text and "PlantUML diagrams render" not in text, text
     import check_diagrams  # noqa: E402
-    fr = (_repo / "wiki" / "functional-requirements" / "FR-001-order.md").read_text(encoding="utf-8")
-    act = (_repo / "wiki" / "diagrams" / "ACT-001-capture.md").read_text(encoding="utf-8")
+    fr = (_repo / "sys42" / "spec" / "wiki" / "functional-requirements" / "FR-001-order.md").read_text(encoding="utf-8")
+    act = (_repo / "sys42" / "spec" / "wiki" / "diagrams" / "ACT-001-capture.md").read_text(encoding="utf-8")
     assert not check_diagrams.is_diagram(fr) and check_diagrams.is_diagram(act)
 
 

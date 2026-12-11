@@ -1,4 +1,4 @@
-"""`_system/templates/` and `app.py` are two halves of one contract — no pytest.
+"""`sys42/method/templates/` and `app.py` are two halves of one contract — no pytest.
 
 Frontmatter keys, `TYPE-NNN` ID prefixes and body-structure markers are shared
 between the template the agent writes from and the parser the dashboard reads
@@ -17,7 +17,7 @@ Three instances of exactly that were found in this repo:
 
 This suite diffs the two halves instead of trusting a reader to notice. Since
 metamodel 0.5 (meta DR-044) a template holds only the page: `id: {{id}}` is
-filled by `_system/scripts/new-page.py`, so a type template's prefix is its
+filled by `sys42/method/scripts/new-page.py`, so a type template's prefix is its
 type page's `prefix:`.
 
 Run from the dashboard dir:
@@ -32,9 +32,9 @@ from pathlib import Path
 
 import yaml
 
-REPO = Path(__file__).resolve().parents[4]
-TEMPLATES = REPO / "_system" / "templates" / "en"
-NEW_PAGE = REPO / "_system" / "scripts" / "new-page.py"
+REPO = Path(__file__).resolve().parents[2]
+TEMPLATES = REPO / "sys42" / "method" / "templates" / "en"
+NEW_PAGE = REPO / "sys42" / "method" / "scripts" / "new-page.py"
 ROADMAP_FIXTURE = Path(__file__).resolve().parent / "fixtures/roadmap-07"
 
 WIKI_FOLDERS = [

@@ -30,7 +30,7 @@ client = app.app.test_client()
 BRANDS = _HERE / "brands"
 SHIPPED = ("systems42",)
 MARKS = ("mark-dark.svg", "mark-light.svg", "favicon.svg")
-ARCHIVE = _HERE.parents[2] / "docs" / "brand" / "archive" / "chart"
+ARCHIVE = _HERE.parent / "sys42" / "custom" / "about" / "archive" / "chart"
 
 
 def intro(brand: str) -> str:
@@ -159,8 +159,8 @@ def test_the_chart_mark_is_archived_as_a_brand_folder():
 
 
 def test_the_brand_page_shows_only_files_that_exist():
-    """docs/brand/README.md is this wiki's /about page."""
-    docs = _HERE.parents[2] / "docs" / "brand"
+    """sys42/custom/about/README.md is this wiki's /about page."""
+    docs = _HERE.parent / "sys42" / "custom" / "about"
     for folder in (docs, ARCHIVE):
         text = (folder / "README.md").read_text(encoding="utf-8")
         for src in re.findall(r'src="([^"]+)"', text):
@@ -173,7 +173,7 @@ def test_the_contract_states_the_time_the_shipped_intro_takes():
     contract and the website's docs state a limit the example keeps."""
     ms = int(re.search(r"setTimeout\(done, (\d+)\)", intro("systems42")).group(1))
     assert ms <= 2500
-    site_docs = _HERE.parents[2] / "site" / "templates" / "docs.html"
+    site_docs = _HERE.parent / "site" / "templates" / "docs.html"
     for path in (BRANDS / "README.md", site_docs):
         text = path.read_text(encoding="utf-8")
         assert "two seconds" not in text and "2.5 seconds" in text, path.name
@@ -185,8 +185,8 @@ def test_the_archived_chart_page_points_to_its_own_folder():
 
 
 def test_the_brand_texts_use_no_semicolons():
-    """_system/writing-style.md: no semicolons as sentence punctuation."""
-    page = (_HERE.parents[2] / "docs" / "brand" / "README.md").read_text(encoding="utf-8")
+    """sys42/method/writing-style.md: no semicolons as sentence punctuation."""
+    page = (_HERE.parent / "sys42" / "custom" / "about" / "README.md").read_text(encoding="utf-8")
     prose = "\n".join(l for l in page.splitlines() if not l.startswith("<"))
     assert ";" not in prose
     head = intro("systems42").split("-->", 1)[0]

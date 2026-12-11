@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 _DASH = Path(__file__).resolve().parents[1]
-_REPO = _DASH.parents[2]
+_REPO = _DASH.parent
 BUILD = _REPO / "site" / "build.py"
 if not BUILD.is_file():
     print("skip: no site/build.py beside this dashboard")
@@ -30,11 +30,11 @@ spec.loader.exec_module(build)
 
 with tempfile.TemporaryDirectory() as temp:
     wiki_root = Path(temp) / "repo"
-    fr = wiki_root / "wiki" / "functional-requirements"
+    fr = wiki_root / "sys42" / "spec" / "wiki" / "functional-requirements"
     fr.mkdir(parents=True)
-    shutil.copytree(_REPO / "_system" / "metamodel", wiki_root / "_system" / "metamodel")
-    shutil.copytree(_REPO / "_system" / "anchors", wiki_root / "_system" / "anchors")
-    (wiki_root / "_system" / "wiki.yaml").write_text("system_name: Tracking\n", encoding="utf-8")
+    shutil.copytree(_REPO / "sys42" / "method" / "metamodel", wiki_root / "sys42" / "method" / "metamodel")
+    shutil.copytree(_REPO / "sys42" / "method" / "anchors", wiki_root / "sys42" / "method" / "anchors")
+    (wiki_root / "sys42" / "sys42.yaml").write_text("system_name: Tracking\n", encoding="utf-8")
     story = "status: draft\nstereotype: agile\nlevel: story\n"
     for stem, frontmatter in {
         "FR-001-built": "id: FR-001\ntitle: Built\n" + story + "delivery: implemented\ndelivery-checked: 2026-11-20",

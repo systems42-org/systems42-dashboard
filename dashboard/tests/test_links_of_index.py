@@ -27,7 +27,7 @@ WIKI_FOLDERS = [
     "solution-strategy", "crosscutting-concepts", "runtime-scenarios", "deployment-nodes",
 ]
 
-_system = Path(__file__).resolve().parents[3]
+_system = Path(__file__).resolve().parents[2] / "sys42" / "method"
 _repo = Path(tempfile.mkdtemp()) / "repo"
 _wiki = _repo / "wiki"
 for _f in WIKI_FOLDERS:
@@ -35,9 +35,9 @@ for _f in WIKI_FOLDERS:
 _sources = _repo / "raw" / "sources"
 _sources.mkdir(parents=True)
 (_repo / "docs").mkdir()
-_config = _repo / "_system" / "wiki.yaml"
-shutil.copytree(_system / "metamodel", _repo / "_system" / "metamodel")
-shutil.copytree(_system / "anchors", _repo / "_system" / "anchors")
+_config = _repo / "sys42" / "sys42.yaml"
+shutil.copytree(_system / "metamodel", _repo / "sys42" / "method" / "metamodel")
+shutil.copytree(_system / "anchors", _repo / "sys42" / "method" / "anchors")
 _config.write_text("system_name: Links of\n", encoding="utf-8")
 
 
@@ -83,8 +83,8 @@ os.environ["REPO_DIR"] = str(_repo)
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_config)
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
-os.environ["DOCS_DIR"] = str(_repo / "docs")
-os.environ["METAMODEL_DIR"] = str(_repo / "_system" / "metamodel")
+os.environ["CUSTOM_DIR"] = str(_repo / "docs")
+os.environ["METAMODEL_DIR"] = str(_repo / "sys42" / "method" / "metamodel")
 for _name in ("STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_name, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"

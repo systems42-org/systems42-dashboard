@@ -14,31 +14,32 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-_REPO = Path(__file__).resolve().parents[4]
+_REPO = Path(__file__).resolve().parents[2]
 
 REBUILDABLE = [
-    "_system/apps/dashboard/.venv/bin/python",
-    "_system/apps/dashboard/__pycache__/app.cpython-39.pyc",
-    "_system/scripts/__pycache__/x.pyc",
+    "dashboard/.venv/bin/python",
+    "dashboard/__pycache__/app.cpython-39.pyc",
+    "sys42/method/scripts/__pycache__/x.pyc",
     ".DS_Store",
-    "_system/.DS_Store",
+    "sys42/method/.DS_Store",
 ]
 KEPT = [
-    "wiki/domain-terms/DT-001-term.md",
-    "wiki/.DS_Store",
-    "wiki/__pycache__/looks-like-junk.pyc",
-    "raw/interview.md",
-    "raw/.DS_Store",
-    "raw/sources/SRC-001.md",
+    "sys42/spec/wiki/domain-terms/DT-001-term.md",
+    "sys42/spec/wiki/.DS_Store",
+    "sys42/spec/wiki/__pycache__/looks-like-junk.pyc",
+    "sys42/spec/raw/interview.md",
+    "sys42/spec/raw/.DS_Store",
+    "sys42/spec/raw/sources/SRC-001.md",
+    "sys42/custom/about/README.md",
+    "sys42/custom/.DS_Store",
     "docs/about.md",
     "sandbox/note.md",
-    "_system/wiki.yaml",
-    "_system/dashboard.yaml",
+    "sys42/sys42.yaml",
     "harvest-foo.patch",
     ".git/.DS_Store",
-    ".obsidian/workspace.json",
-    "_system/apps/dashboard/Dockerfile",
-    "_system/apps/dashboard/app.py",
+    "sys42/.obsidian/workspace.json",
+    "dashboard/Dockerfile",
+    "dashboard/app.py",
 ]
 
 
@@ -48,7 +49,7 @@ def _vault(tmp):
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("x", encoding="utf-8")
-    shutil.copy(_REPO / "dashboard.sh", root / "dashboard.sh")
+    shutil.copy(_REPO / "sys42" / "dashboard.sh", root / "sys42" / "dashboard.sh")
     shutil.copy(_REPO / "Makefile", root / "Makefile")
     return root
 
@@ -67,7 +68,7 @@ def _stub_docker(tmp, exit_code):
 def _assert_only_rebuildable_gone(root):
     for rel in REBUILDABLE:
         assert not (root / rel).exists(), f"not removed: {rel}"
-    assert not (root / "_system/apps/dashboard/.venv").exists()
+    assert not (root / "dashboard/.venv").exists()
     for rel in KEPT:
         assert (root / rel).exists(), f"removed, but must stay: {rel}"
 
@@ -92,7 +93,7 @@ def test_docker_daemon_down_still_cleans_files_and_says_so():
         root = _vault(tmp)
         bin_dir, _ = _stub_docker(tmp, 1)
         env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
-        run = subprocess.run(["bash", str(root / "dashboard.sh"), "clean"], env=env,
+        run = subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), "clean"], env=env,
                              capture_output=True, text=True)
         assert run.returncode == 0, run.stderr
         _assert_only_rebuildable_gone(root)
@@ -106,7 +107,7 @@ def test_docker_not_installed_still_cleans_files_and_says_so():
         return
     with tempfile.TemporaryDirectory() as tmp:
         root = _vault(tmp)
-        run = subprocess.run(["bash", str(root / "dashboard.sh"), "clean"],
+        run = subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), "clean"],
                              env={**os.environ, "PATH": path}, capture_output=True, text=True)
         assert run.returncode == 0, run.stderr
         _assert_only_rebuildable_gone(root)
@@ -120,7 +121,7 @@ def test_other_commands_still_need_docker():
         return
     with tempfile.TemporaryDirectory() as tmp:
         root = _vault(tmp)
-        run = subprocess.run(["bash", str(root / "dashboard.sh"), "down"],
+        run = subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), "down"],
                              env={**os.environ, "PATH": path}, capture_output=True, text=True)
         assert run.returncode == 1, run.returncode
         assert "not installed" in run.stderr, run.stderr

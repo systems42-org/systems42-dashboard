@@ -3,22 +3,22 @@
 # Launcher for the Systems42 dashboard (FR-042). The only dashboard code a
 # wiki holds: the dashboard itself comes as a container image.
 #
-#   ./dashboard.sh          start the release this wiki names, open the browser
-#   ./dashboard.sh down     stop and remove the container
-#   ./dashboard.sh logs     follow the container's log
-#   ./dashboard.sh update   name the newest release in _system/wiki.yaml
-#   ./dashboard.sh clean    remove what can be rebuilt: container, caches
-#   ./dashboard.sh uv       start the same release with uv instead of Docker,
-#                           in the foreground. Ctrl+C stops it.
-#   ./dashboard.sh check-diagrams
-#                           check that every PlantUML diagram in wiki/ renders,
+#   ./sys42/dashboard.sh          start the release this wiki names, open the browser
+#   ./sys42/dashboard.sh down     stop and remove the container
+#   ./sys42/dashboard.sh logs     follow the container's log
+#   ./sys42/dashboard.sh update   name the newest release in sys42/sys42.yaml
+#   ./sys42/dashboard.sh clean    remove what can be rebuilt: container, caches
+#   ./sys42/dashboard.sh uv       start the same release with uv instead of Docker,
+#                                 in the foreground. Ctrl+C stops it.
+#   ./sys42/dashboard.sh check-diagrams
+#                           check that every PlantUML diagram in sys42/spec/wiki/ renders,
 #                           with the release's own PlantUML. Exit 1 if one
 #                           does not. Agents run it before a commit.
 #
-# The release is `dashboard_version:` in _system/wiki.yaml, e.g. "0.9.0".
-# `local` builds the image from _system/apps/dashboard/, which only the
-# dashboard's own repository has. That repository adds more commands
-# (rebuild, local, test), see _system/apps/dashboard/dev.sh.
+# The release is `dashboard_version:` in sys42/sys42.yaml, e.g. "0.9.0".
+# `local` builds the image from dashboard/, which only the dashboard's own
+# repository has. That repository adds more commands (rebuild, local, test),
+# see dashboard/dev.sh. The dashboard reads only sys42/ (meta DR-049).
 #
 # DASH_PORT sets the port (8080). DASH_PUBLIC_URL sets the address of the QR
 # code. DASH_NO_BROWSER=1 starts without opening a browser. DASH_NO_SHUTDOWN=1
@@ -30,12 +30,12 @@
 #
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG="$ROOT/_system/wiki.yaml"
+# This file sits in sys42/; ROOT is the repository around it.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG="$ROOT/sys42/sys42.yaml"
 # The container engine: Docker, or one that takes the same commands (DASH_ENGINE).
 ENGINE="${DASH_ENGINE:-docker}"
-SETTINGS="$ROOT/_system/dashboard.yaml"
-DEV_DIR="$ROOT/_system/apps/dashboard"
+DEV_DIR="$ROOT/dashboard"
 IMAGE_REPO="ghcr.io/systems42-org/dashboard"
 RELEASE_FILES="https://github.com/systems42-org/systems42-dashboard/releases/download"
 LATEST_RELEASE="https://api.github.com/repos/systems42-org/systems42-dashboard/releases/latest"
@@ -100,9 +100,9 @@ wait_for_dashboard() {
 release_image() {
   local version
   version="$(wiki_version)"
-  [ -n "$version" ] || die "_system/wiki.yaml names no dashboard release. Run ./dashboard.sh update, or set dashboard_version: yourself."
+  [ -n "$version" ] || die "sys42/sys42.yaml names no dashboard release. Run ./sys42/dashboard.sh update, or set dashboard_version: yourself."
   if [ "$version" = "local" ]; then
-    [ -f "$DEV_DIR/Dockerfile" ] || die "dashboard_version: local needs the dashboard code in _system/apps/dashboard/."
+    [ -f "$DEV_DIR/Dockerfile" ] || die "dashboard_version: local needs the dashboard code in dashboard/."
     "$ENGINE" build -q -t "$LOCAL_IMAGE" "$DEV_DIR" >/dev/null
     echo "$LOCAL_IMAGE"
   else
@@ -112,15 +112,19 @@ release_image() {
 }
 
 cmd="${1:-up}"
-[ -f "$CONFIG" ] || die "This is not a Systems42 wiki: _system/wiki.yaml is missing in $ROOT."
+if [ ! -f "$CONFIG" ] && [ -f "$ROOT/_system/wiki.yaml" ]; then
+  die "This wiki still has the layout from before Systems42 0.8 (_system/, wiki/, raw/), and this launcher reads sys42/.
+  Move it with sys42/method/scripts/migrate-layout.py from a current Systems42 checkout."
+fi
+[ -f "$CONFIG" ] || die "This is not a Systems42 wiki: sys42/sys42.yaml is missing in $ROOT."
 
 case "$cmd" in
   up)
     need_docker
     version="$(wiki_version)"
-    [ -n "$version" ] || die "_system/wiki.yaml names no dashboard release. Run ./dashboard.sh update, or set dashboard_version: yourself."
+    [ -n "$version" ] || die "sys42/sys42.yaml names no dashboard release. Run ./sys42/dashboard.sh update, or set dashboard_version: yourself."
     if [ "$version" = "local" ]; then
-      [ -f "$DEV_DIR/Dockerfile" ] || die "dashboard_version: local needs the dashboard code in _system/apps/dashboard/."
+      [ -f "$DEV_DIR/Dockerfile" ] || die "dashboard_version: local needs the dashboard code in dashboard/."
       image="$LOCAL_IMAGE"
       "$ENGINE" build -q -t "$image" "$DEV_DIR" >/dev/null
     else
@@ -134,18 +138,14 @@ case "$cmd" in
     ip="$(lan_ip 2>/dev/null || true)"
     public="${DASH_PUBLIC_URL:-http://${ip:-localhost}:$PORT}"
     remove_container || true
-    # One mount: the repository, read-only. The dashboard writes nothing there
-    # (FR-046). Releases up to 0.11.4 saved the view in the settings file, so a
-    # wiki that still has one gets it mounted writable for them.
+    # One mount: sys42/, read-only, at the place it has in the repository.
+    # The dashboard reads nothing else and writes nothing (FR-046, meta DR-049).
     # The container runs as the calling user, not as root.
-    settings=""
-    if [ -f "$SETTINGS" ]; then settings="$SETTINGS:/repo/_system/dashboard.yaml"; fi
     "$ENGINE" run -d --name "$NAME" -p "$PORT:8000" \
       --user "$(id -u):$(id -g)" \
       -e TZ="${TZ:-UTC}" -e DASH_PUBLIC_URL="$public" \
       ${DASH_NO_SHUTDOWN:+-e DASH_NO_SHUTDOWN="$DASH_NO_SHUTDOWN"} \
-      -v "$ROOT:/repo:ro" \
-      ${settings:+-v "$settings"} \
+      -v "$ROOT/sys42:/repo/sys42:ro" \
       "$image" >/dev/null
     if ! wait_for_dashboard; then
       echo "✗ The dashboard did not start. Last log lines:" >&2
@@ -166,7 +166,7 @@ case "$cmd" in
     # The repository read-only, as for the dashboard. PlantUML runs in its
     # sandbox, without network (#250).
     exec "$ENGINE" run --rm --network none --user "$(id -u):$(id -g)" \
-      -v "$ROOT:/repo:ro" "$image" python check_diagrams.py /repo
+      -v "$ROOT/sys42:/repo/sys42:ro" "$image" python check_diagrams.py /repo
     ;;
   down)
     need_docker
@@ -200,7 +200,7 @@ case "$cmd" in
     fi
     cat "$tmp" > "$CONFIG"
     rm -f "$tmp"
-    echo "✓ _system/wiki.yaml now names dashboard $newest (was: ${current:-none}). Start it with ./dashboard.sh."
+    echo "✓ sys42/sys42.yaml now names dashboard $newest (was: ${current:-none}). Start it with ./sys42/dashboard.sh."
     ;;
   clean)
     # Only what a start rebuilds. A pulled release image stays: other wikis
@@ -213,10 +213,10 @@ case "$cmd" in
     fi
     rm -rf "$DEV_DIR/.venv"
     # Human-owned content and git's own files are not searched at all.
-    (cd "$ROOT" && find . \( -path ./.git -o -path ./raw -o -path ./wiki \
+    (cd "$ROOT" && find . \( -path ./.git -o -path ./sys42/spec -o -path ./sys42/custom \
         -o -path ./docs -o -path ./sandbox \) -prune \
         -o \( -type d -name __pycache__ -o -type f -name .DS_Store \) -exec rm -rf {} +)
-    echo "✓ Removed caches and .DS_Store. wiki/, raw/ and settings untouched."
+    echo "✓ Removed caches and .DS_Store. sys42/spec/ and sys42/custom/ untouched."
     ;;
   uv)
     # The same dashboard without a container (FR-054). uv fetches Python and
@@ -224,9 +224,9 @@ case "$cmd" in
     # Ctrl+C stops it, and so does closing the last browser tab (FR-050).
     command -v uv >/dev/null 2>&1 || die "uv is not installed or not on PATH. Install it: https://docs.astral.sh/uv/getting-started/installation/"
     version="$(wiki_version)"
-    [ -n "$version" ] || die "_system/wiki.yaml names no dashboard release. Run ./dashboard.sh update, or set dashboard_version: yourself."
+    [ -n "$version" ] || die "sys42/sys42.yaml names no dashboard release. Run ./sys42/dashboard.sh update, or set dashboard_version: yourself."
     if [ "$version" = "local" ]; then
-      [ -f "$DEV_DIR/cli.py" ] || die "dashboard_version: local needs the dashboard code in _system/apps/dashboard/."
+      [ -f "$DEV_DIR/cli.py" ] || die "dashboard_version: local needs the dashboard code in dashboard/."
       run=(uv run --quiet --no-project --python 3.12 --with-requirements "$DEV_DIR/requirements.txt" python "$DEV_DIR/cli.py")
     else
       wheel="${DASH_WHEEL:-$RELEASE_FILES/v$version/systems42_dashboard-$version-py3-none-any.whl}"
@@ -235,14 +235,14 @@ case "$cmd" in
         echo "→ First start of dashboard $version with uv: fetching it…"
         uv tool run --python 3.12 --from "$wheel" systems42-dashboard --version >/dev/null \
           || die "uv could not fetch dashboard $version from $wheel.
-  The first start needs network. Releases up to 0.12.0 have no package for uv: ./dashboard.sh update names the newest release."
+  The first start needs network. Releases up to 0.12.0 have no package for uv: ./sys42/dashboard.sh update names the newest release."
       fi
       run=(uv tool run --quiet --offline --python 3.12 --from "$wheel" systems42-dashboard)
     fi
     # Without this check the wait below would get its answer from a dashboard
     # that runs already, and report a start that failed.
     if command -v curl >/dev/null 2>&1 && curl -s --max-time 1 -o /dev/null "$URL/"; then
-      die "Port $PORT is already in use. Is a dashboard still running? Stop it: Ctrl+C in the terminal of a uv start, ./dashboard.sh down for a Docker start, or close its browser tabs. Or set DASH_PORT."
+      die "Port $PORT is already in use. Is a dashboard still running? Stop it: Ctrl+C in the terminal of a uv start, ./sys42/dashboard.sh down for a Docker start, or close its browser tabs. Or set DASH_PORT."
     fi
     ip="$(lan_ip 2>/dev/null || true)"
     public="${DASH_PUBLIC_URL:-http://${ip:-localhost}:$PORT}"
@@ -277,7 +277,7 @@ case "$cmd" in
       exec "$DEV_DIR/dev.sh" "$@"
     fi
     echo "Unknown command: $cmd" >&2
-    echo "Usage: ./dashboard.sh [up|down|logs|update|clean|uv|check-diagrams]" >&2
+    echo "Usage: ./sys42/dashboard.sh [up|down|logs|update|clean|uv|check-diagrams]" >&2
     exit 2
     ;;
 esac

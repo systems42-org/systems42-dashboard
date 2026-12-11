@@ -2,7 +2,7 @@
 
 A brand is what makes the dashboard look like one particular product: two
 marks, a favicon and, if wanted, an intro animation on the home page. A wiki
-picks its brand in `_system/wiki.yaml`. Nothing in the dashboard's code or
+picks its brand in `sys42/sys42.yaml`. Nothing in the dashboard's code or
 templates changes.
 
 ```yaml
@@ -14,12 +14,12 @@ intro: on          # off: the home page shows no intro, whatever the brand has
 
 - `brand: systems42` is the helix of the systems42 logo and its intro (the
   default, also when `brand:` is missing). The mark is described in
-  `docs/brand/README.md`.
-- `brand: brand/` is a folder of your own, relative to the wiki repository
-  root. The dashboard only reads it and serves its marks at `/brand/<file>`.
+  `sys42/custom/about/README.md` of the dashboard's repository.
+- `brand: custom/brand/` is a folder of your own in `sys42/custom/`, relative
+  to `sys42/`. The dashboard only reads it and serves its marks at `/brand/<file>`.
 
-Switching is one changed key and a browser reload. A folder outside the wiki
-repository (`..`, an absolute path, a symlink pointing out), a missing folder
+Switching is one changed key and a browser reload. A folder outside
+`sys42/` (`..`, an absolute path, a symlink pointing out), a missing folder
 or one without all three marks shows the default brand instead, and the
 dashboard logs a warning.
 

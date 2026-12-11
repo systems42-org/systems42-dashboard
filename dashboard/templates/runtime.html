@@ -10,6 +10,6 @@
 {% if rows %}
 {{ arch_table(list_spec("runtime-scenario"), rows, [("Steps", "steps", "numeric"), ("Realizes", "realizes", "links")]) }}
 {% else %}
-<p class="muted">No runtime scenarios yet. Add pages under <code>wiki/{{ type_folder('runtime-scenario') }}/</code> with <code>_system/scripts/new-page.py runtime-scenario</code>.</p>
+<p class="muted">No runtime scenarios yet. Add pages under <code>sys42/spec/wiki/{{ type_folder('runtime-scenario') }}/</code> with <code>sys42/method/scripts/new-page.py runtime-scenario</code>.</p>
 {% endif %}
 {% endblock %}

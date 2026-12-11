@@ -15,19 +15,19 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[2]
 
 RENAMED = "Open Points"
 ADDED = "Risks and Technical Debt"
 
 _repo = Path(tempfile.mkdtemp())
 for _f in ("issues", "risks", "goals", "functional-requirements"):
-    (_repo / "wiki" / _f).mkdir(parents=True)
-(_repo / "raw" / "sources").mkdir(parents=True)
-(_repo / "_system").mkdir()
-(_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
-_mm = _repo / "_system" / "metamodel"
-shutil.copytree(REPO / "_system" / "metamodel", _mm)
+    (_repo / "sys42" / "spec" / "wiki" / _f).mkdir(parents=True)
+(_repo / "sys42" / "spec" / "raw" / "sources").mkdir(parents=True)
+(_repo / "sys42" / "method").mkdir(parents=True)
+(_repo / "sys42" / "sys42.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
+_mm = _repo / "sys42" / "method" / "metamodel"
+shutil.copytree(REPO / "sys42" / "method" / "metamodel", _mm)
 
 # the rename: C7 gets the title req42 uses in German ("Offene Punkte")
 _commons = _mm / "frameworks" / "framework.commons.md"
@@ -47,15 +47,15 @@ _arc.write_text(_text[:_a5.end()] + f'  - {{id: A6, title: "{ADDED}", types: [ri
     "A risk or a piece of technical debt.\n", encoding="utf-8")
 
 for _n, _title in ((1, "Vendor lock-in"), (2, "No load tests")):
-    (_repo / "wiki" / "risks" / f"RSK-00{_n}-r{_n}.md").write_text(
+    (_repo / "sys42" / "spec" / "wiki" / "risks" / f"RSK-00{_n}-r{_n}.md").write_text(
         f"---\nid: RSK-00{_n}\ntype: risk\ntitle: {_title}\nstatus: draft\n---\n\n# {_title}\n",
         encoding="utf-8")
-(_repo / "wiki" / "issues" / "ISS-001-load.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "issues" / "ISS-001-load.md").write_text(
     "---\nid: ISS-001\ntype: issue\ntitle: Who runs the load test\nstatus: open\n"
     'severity: major\nrelated: ["[[RSK-002-r2]]"]\n---\n\n# Who runs the load test\n',
     encoding="utf-8")
 
-for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
+for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "CUSTOM_DIR", "METAMODEL_DIR",
              "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)

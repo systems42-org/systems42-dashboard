@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = HERE.parents[2]
+REPO = HERE.parent
 
 STATUSES = ["", "all", "open", "closed", "in-progress", "resolved", "wontfix"]
 CATEGORIES = ["", "requirements", "method", "content"]
@@ -34,11 +34,11 @@ def _page(wiki, folder, stem, typ, title, status, extra="", related=""):
 def build():
     """-> (site output folder, Flask test client)."""
     tmp = Path(tempfile.mkdtemp())
-    wiki = tmp / "wiki"
-    (tmp / "_system").mkdir()
-    (tmp / "_system" / "wiki.yaml").write_text("system_name: Filter fixture\n", encoding="utf-8")
+    wiki = tmp / "sys42" / "spec" / "wiki"
+    (tmp / "sys42" / "method").mkdir(parents=True)
+    (tmp / "sys42" / "sys42.yaml").write_text("system_name: Filter fixture\n", encoding="utf-8")
     # the method comes from this repository, the pages are the fixture's own
-    os.environ["METAMODEL_DIR"] = str(REPO / "_system" / "metamodel")
+    os.environ["METAMODEL_DIR"] = str(REPO / "sys42" / "method" / "metamodel")
     os.environ["DASH_STARTUP_GRACE"] = "3600"
     os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 

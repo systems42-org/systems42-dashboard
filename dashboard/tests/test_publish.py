@@ -35,7 +35,7 @@ def repo(tmp: Path, version="1.2.0", changelog="## [Unreleased]\n\n## [1.2.0] - 
     git(tmp, "init", "-q", "--bare", "-b", "main", str(origin))
     git(tmp, "clone", "-q", str(origin), str(work))
     git(work, "checkout", "-q", "-b", "main")
-    dash = work / "_system" / "apps" / "dashboard"
+    dash = work / "dashboard"
     dash.mkdir(parents=True)
     shutil.copy(HERE / "dev.sh", dash / "dev.sh")
     (dash / "VERSION").write_text(version + "\n", encoding="utf-8")
@@ -58,7 +58,7 @@ def dev(tmp: Path, work: Path, *args, tests_pass=True):
         stub.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
         stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
     env = dict(ENV, PATH=f"{bin_dir}{os.pathsep}{ENV['PATH']}")
-    return subprocess.run(["bash", str(work / "_system/apps/dashboard/dev.sh"), *args],
+    return subprocess.run(["bash", str(work / "dashboard/dev.sh"), *args],
                           cwd=work, env=env, capture_output=True, text=True)
 
 
@@ -129,7 +129,7 @@ def test_a_main_that_is_only_behind_is_brought_up_to_date():
         origin, work = repo(Path(d), version="1.1.0", changelog="## [1.1.0] - 2026-01-01\n", tags=("v1.1.0",))
         other = Path(d) / "other"
         git(Path(d), "clone", "-q", str(origin), str(other))
-        (other / "_system/apps/dashboard/VERSION").write_text("1.2.0\n", encoding="utf-8")
+        (other / "dashboard/VERSION").write_text("1.2.0\n", encoding="utf-8")
         (other / "CHANGELOG.md").write_text("## [1.2.0] - 2026-01-02\n## [1.1.0] - 2026-01-01\n", encoding="utf-8")
         git(other, "commit", "-q", "-am", "Dashboard release 1.2.0")
         git(other, "push", "-q", "origin", "main")
@@ -147,8 +147,8 @@ def test_version_raises_it_on_a_branch_with_a_pull_request():
         run = dev(Path(d), work, "version", "1.3.0")
         assert run.returncode == 0, (run.stdout, run.stderr)
         assert git(work, "rev-parse", "--abbrev-ref", "HEAD") == "main", "it returns to main"
-        assert git(work, "show", "main:_system/apps/dashboard/VERSION") == "1.2.0", "main is untouched"
-        assert git(origin, "show", "release-1.3.0:_system/apps/dashboard/VERSION") == "1.3.0"
+        assert git(work, "show", "main:dashboard/VERSION") == "1.2.0", "main is untouched"
+        assert git(origin, "show", "release-1.3.0:dashboard/VERSION") == "1.3.0"
         changed = git(origin, "show", "release-1.3.0:CHANGELOG.md")
         # [Unreleased] becomes the release's section, under a new, empty [Unreleased]
         head = re.search(r"^## \[1\.3\.0\] - (\d{4}-\d{2}-\d{2})$", changed, re.M)
@@ -158,7 +158,7 @@ def test_version_raises_it_on_a_branch_with_a_pull_request():
         assert want in changed, changed
         assert "Dashboard release" not in changed, changed
         assert git(origin, "diff", "--name-only", "main", "release-1.3.0").split() == \
-            ["CHANGELOG.md", "_system/apps/dashboard/VERSION"]
+            ["CHANGELOG.md", "dashboard/VERSION"]
         # the pull request is opened, and the next two steps are named
         assert "--head release-1.3.0" in (Path(d) / "gh.args").read_text(encoding="utf-8")
         assert "https://example.org/pull/7" in run.stdout and "make publish" in run.stdout, run.stdout

@@ -125,24 +125,24 @@ def test_too_large_and_too_slow_are_errors():
 
 def test_check_diagrams_names_the_line_in_the_page():
     repo = Path(tempfile.mkdtemp())
-    (repo / "wiki" / "diagrams").mkdir(parents=True)
-    (repo / "wiki" / "diagrams" / "DIA-001-ok.md").write_text(
+    (repo / "sys42" / "spec" / "wiki" / "diagrams").mkdir(parents=True)
+    (repo / "sys42" / "spec" / "wiki" / "diagrams" / "DIA-001-ok.md").write_text(
         "---\nid: DIA-001\ntype: diagram\n---\n\n# Ok\n\n```plantuml\n" + STATE + "```\n\n```mermaid\ngraph TD\n A-->B\n```\n",
         encoding="utf-8")
-    (repo / "wiki" / "diagrams" / "DIA-002-broken.md").write_text(
+    (repo / "sys42" / "spec" / "wiki" / "diagrams" / "DIA-002-broken.md").write_text(
         "---\nid: DIA-002\ntype: diagram\n---\n\n# Broken\n\nText.\n\n```plantuml\n@startuml\nA -> B\nfoo bar ((\n@enduml\n```\n",
         encoding="utf-8")
     # a page of another type is no diagram: its PlantUML block is not checked
-    (repo / "wiki" / "decisions").mkdir()
-    (repo / "wiki" / "decisions" / "DR-001-sketch.md").write_text(
+    (repo / "sys42" / "spec" / "wiki" / "decisions").mkdir()
+    (repo / "sys42" / "spec" / "wiki" / "decisions" / "DR-001-sketch.md").write_text(
         "---\nid: DR-001\ntype: decision-record\n---\n\n```plantuml\n@startuml\nfoo bar ((\n@enduml\n```\n",
         encoding="utf-8")
     errors, n, mermaid = check_diagrams.check(repo)
     assert (n, mermaid) == (2, 1), (n, mermaid)
     # the fence is line 10 of DIA-002, the broken line the third of the block
-    assert errors == ["wiki/diagrams/DIA-002-broken.md:13: PlantUML: Syntax Error? (Assumed diagram type: sequence)"], errors
+    assert errors == ["sys42/spec/wiki/diagrams/DIA-002-broken.md:13: PlantUML: Syntax Error? (Assumed diagram type: sequence)"], errors
     assert check_diagrams.main([str(repo)]) == 1
-    (repo / "wiki" / "diagrams" / "DIA-002-broken.md").unlink()
+    (repo / "sys42" / "spec" / "wiki" / "diagrams" / "DIA-002-broken.md").unlink()
     assert check_diagrams.main([str(repo)]) == 0
 
 

@@ -15,7 +15,7 @@
     <div class="card-grid">
       <article class="card">
         <h2>Launcher script (<code>dashboard.sh</code>)</h2>
-        <p>The only dashboard file a wiki repository needs. Reads <code>dashboard_version:</code> from <code>_system/wiki.yaml</code> and starts the pinned release with Docker (<code>./dashboard.sh up</code>) or uv (<code>./dashboard.sh uv</code>).</p>
+        <p>The only dashboard file a wiki repository needs, in its <code>sys42/</code> folder. Reads <code>dashboard_version:</code> from <code>sys42/sys42.yaml</code> and starts the pinned release with Docker (<code>./sys42/dashboard.sh up</code>) or uv (<code>./sys42/dashboard.sh uv</code>).</p>
         <p class="checksum">SHA-256: {{ launcher_sha256 }}</p>
         <div class="cta-row" style="margin-top: auto;">
           <a class="btn btn-primary" href="/downloads/dashboard.sh" download="dashboard.sh">Download dashboard.sh</a>
@@ -31,8 +31,8 @@
 
       <article class="card">
         <h2>GitHub releases &amp; Python wheel</h2>
-        <p>Every numbered release publishes the container image and the Python wheel for <code>./dashboard.sh uv</code> from one tag.</p>
-        <pre><code>./dashboard.sh update</code></pre>
+        <p>Every numbered release publishes the container image and the Python wheel for <code>./sys42/dashboard.sh uv</code> from one tag.</p>
+        <pre><code>./sys42/dashboard.sh update</code></pre>
         <a class="card-link" href="https://github.com/systems42-org/systems42-dashboard/releases/tag/v{{ version }}" rel="noopener">Release v{{ version }} on GitHub →</a>
       </article>
     </div>
@@ -48,13 +48,13 @@
     <div class="card-grid-2">
       <div class="card">
         <h3>Install launcher via curl (Docker or uv)</h3>
-        <pre><code>curl -fsSLO https://dashboard.systems42.org/downloads/dashboard.sh
-chmod +x dashboard.sh
-./dashboard.sh up   # Docker, or ./dashboard.sh uv without Docker</code></pre>
-        <p>Update to the newest published release later with <code>./dashboard.sh update</code>.</p>
+        <pre><code>curl -fsSL -o sys42/dashboard.sh https://dashboard.systems42.org/downloads/dashboard.sh
+chmod +x sys42/dashboard.sh
+./sys42/dashboard.sh up   # Docker, or ./sys42/dashboard.sh uv without Docker</code></pre>
+        <p>Update to the newest published release later with <code>./sys42/dashboard.sh update</code>.</p>
       </div>
       <div class="card">
-        <h3>Minimal <code>_system/wiki.yaml</code></h3>
+        <h3>Minimal <code>sys42/sys42.yaml</code></h3>
         <pre><code>system_name: "My System"
 tagline: "Requirements and architecture wiki"
 brand: systems42

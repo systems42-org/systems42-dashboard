@@ -1,7 +1,7 @@
-"""The settings of one dashboard: `_system/wiki.yaml`, the brand and the view.
+"""The settings of one dashboard: `sys42/sys42.yaml`, the brand and the view.
 
 Owns `wiki_config()` and its warnings, the about page and the files under
-`docs/` (DOCS_DIR), the brand folders and their files, the path of `help.md`,
+`sys42/custom/` (CUSTOM_DIR), the brand folders and their files, the path of `help.md`,
 and what the view hides (`dashboard_config()`, `is_hidden()`, the visible
 areas and sections).
 A problem in wiki.yaml is logged once per process on the logger
@@ -65,7 +65,7 @@ def _intro_on(value) -> bool:
     return str(value).strip().lower() not in ("off", "false", "no", "0")
 
 def wiki_config() -> dict:
-    """Project identity from `_system/wiki.yaml`.
+    """Project identity from `sys42/sys42.yaml`.
 
     Returns `system_name` (never empty — falls back to DEFAULT_SYSTEM_NAME),
     `system_name_set` (False while the vault is still unnamed) and `tagline`.
@@ -94,7 +94,7 @@ def wiki_config() -> dict:
         "system_name": name or DEFAULT_SYSTEM_NAME,
         "system_name_set": bool(name),
         "tagline": str(data.get("tagline") or "").strip(),
-        # /about exists only while `about:` names a readable file under docs/
+        # /about exists only while `about:` names a readable file under sys42/custom/
         "about_href": "/about" if about else "",
         "about_label": str(data.get("about_label") or "").strip()
                        or f"About {name or DEFAULT_SYSTEM_NAME}",
@@ -111,7 +111,7 @@ _LANGUAGE_RE = re.compile(r"^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$")
 
 def _language(value) -> str:
     """`language:` as a code such as `de` or `pt-br`: it names a folder under
-    `_system/templates/`, so anything else falls back to `en`, with a warning."""
+    `sys42/method/templates/`, so anything else falls back to `en`, with a warning."""
     text = str(value or "").strip().lower()
     if not text:
         return "en"
@@ -136,29 +136,33 @@ def _default_stereotypes(value) -> dict[str, str]:
     return out
 
 
-# Project documentation (`docs/`), mounted read-only. Only `/about` reads it:
-# the page `about:` in wiki.yaml names, plus the files that page links to.
-_env_docs = os.environ.get("DOCS_DIR")
-DOCS_DIR = Path(_env_docs) if _env_docs else wiki.REPO_DIR / "docs"
+# The project's own additions (`sys42/custom/`), mounted read-only. Only
+# `/about` reads files here: the page `about:` in sys42.yaml names, plus the
+# files that page links to (meta DR-049: nothing outside sys42/).
+_env_custom = os.environ.get("CUSTOM_DIR")
+CUSTOM_DIR = Path(_env_custom) if _env_custom else wiki.SYS42_DIR / "custom"
 
 
 def about_doc(value) -> Path | None:
-    """The markdown file `about:` names (`docs/...`, vault-relative), or None.
+    """The markdown file `about:` names (`custom/...`, relative to sys42/), or None.
 
-    Anything outside docs/, missing, or not markdown yields None, so a wrong
-    entry hides the About link instead of breaking the home page."""
+    Anything outside sys42/custom/, missing, or not markdown yields None, so a
+    wrong entry hides the About link instead of breaking the home page."""
     rel = str(value or "").strip().lstrip("/")
-    if not rel.startswith("docs/") or not rel.endswith(".md"):
+    if not rel.startswith("custom/") or not rel.endswith(".md"):
+        if rel:
+            _config_warning(f"about: {value!r} must name a .md file in sys42/custom/, "
+                            "e.g. custom/about/README.md; hiding the About link")
         return None
-    return docs_file(rel[len("docs/"):])
+    return custom_file(rel[len("custom/"):])
 
 
-def docs_file(rel: str) -> Path | None:
-    """`rel` (relative to docs/) as a file inside docs/, or None.
+def custom_file(rel: str) -> Path | None:
+    """`rel` (relative to sys42/custom/) as a file inside it, or None.
 
     Resolved before the check, so neither `..` nor a symlink pointing out of
-    docs/ gets past it."""
-    root = DOCS_DIR.resolve()
+    sys42/custom/ gets past it."""
+    root = CUSTOM_DIR.resolve()
     path = (root / rel).resolve()
     return path if root in path.parents and path.is_file() else None
 
@@ -176,21 +180,21 @@ def _config_warning(message: str) -> None:
 def brand_dir(value: str) -> Path:
     """The folder of the brand `brand:` names, resolved and checked.
 
-    The shipped brand name wins, anything else is a folder relative to the
-    wiki repository root. A folder that leaves the root (`..`, an absolute
+    The shipped brand name wins, anything else is a folder relative to
+    sys42/ (meta DR-049), such as custom/brand/. A folder that leaves the root (`..`, an absolute
     path, a symlink) or lacks one of the three marks yields the default
     brand and a log warning. The folder is only ever read (CON-002)."""
     default = BRANDS_DIR / DEFAULT_BRAND
     name = str(value or "").strip() or DEFAULT_BRAND
     if name in EXAMPLE_BRANDS:
         return BRANDS_DIR / name
-    root = wiki.REPO_DIR.resolve()
+    root = wiki.SYS42_DIR.resolve()
     path = (root / name).resolve()
     if not wiki._inside(root, path):
-        _config_warning(f"brand: {name!r} is outside the wiki repository, showing {DEFAULT_BRAND}")
+        _config_warning(f"brand: {name!r} is outside sys42/, showing {DEFAULT_BRAND}")
         return default
     if not path.is_dir():
-        _config_warning(f"brand: {name!r} is no folder in the wiki repository, showing {DEFAULT_BRAND}")
+        _config_warning(f"brand: {name!r} is no folder in sys42/, showing {DEFAULT_BRAND}")
         return default
     missing = [f for f in BRAND_MARKS if _brand_file(path, f) is None]
     if missing:

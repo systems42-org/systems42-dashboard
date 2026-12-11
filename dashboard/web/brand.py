@@ -120,7 +120,7 @@ def _about_path() -> Path | None:
     return settings.about_doc(wiki._config_data().get("about"))
 
 
-# Relative src/href in the rendered page → /about/files/<path under docs/>, so
+# Relative src/href in the rendered page → /about/files/<path under sys42/custom/>, so
 # the images the about page links to load; absolute URLs, anchors and mailto
 # stay as they are.
 _REL_URL = re.compile(r'(\s(?:src|href)=")(?![a-z][a-z0-9+.-]*:|/|#)([^"]+)"')
@@ -130,11 +130,11 @@ def _about_url(page: Path, url: str) -> str:
     """`url`, relative to `page`, as an /about/files/ route. It is resolved
     against the page's folder here, not left to the browser: `../shared.svg`
     would otherwise become `/about/files/../shared.svg`, which the browser
-    turns into `/about/shared.svg`. A URL leading out of docs/ is left as is."""
+    turns into `/about/shared.svg`. A URL leading out of sys42/custom/ is left as is."""
     target = re.split(r"[?#]", url, maxsplit=1)[0]
     if not target:
         return url
-    root = settings.DOCS_DIR.resolve()
+    root = settings.CUSTOM_DIR.resolve()
     path = (page.parent / unquote(target)).resolve()
     if root not in path.parents:
         return url
@@ -157,10 +157,10 @@ def about_view():
 
 @bp.route("/about/files/<path:name>")
 def about_file(name):
-    """Files the about page links to (images, SVGs) — inside docs/ only."""
+    """Files the about page links to (images, SVGs) — inside sys42/custom/ only."""
     if _about_path() is None:
         abort(404)
-    path = settings.docs_file(name)
+    path = settings.custom_file(name)
     if path is None:
         abort(404)
     return _inert_file(send_file(path))

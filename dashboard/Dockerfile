@@ -34,7 +34,7 @@ ADD --chmod=644 \
 RUN chmod 755 /opt/plantuml
 ENV PLANTUML_JAR=/opt/plantuml/plantuml.jar
 
-# `make test` (dashboard.sh test) runs the test scripts in this stage, with
+# `make test` (sys42/dashboard.sh test) runs the test scripts in this stage, with
 # the repository mounted. It holds no dashboard code and does not set
 # REPO_DIR, so the tests see the code as it is in the repository, on the
 # Python and the libraries of the shipped image.
@@ -55,9 +55,9 @@ RUN pip install --no-cache-dir -r requirements-dev.txt \
 
 FROM base
 
-# One mount (FR-042): the launcher mounts the wiki repository read-only at
-# /repo. The dashboard writes nothing there. It finds
-# every folder below /repo by convention (CON-005).
+# One mount (FR-042): the launcher mounts the wiki's sys42/ read-only at
+# /repo/sys42 (meta DR-049). The dashboard writes nothing there. It finds
+# every folder below /repo/sys42 by convention (CON-005).
 ENV REPO_DIR=/repo
 
 COPY app.py .

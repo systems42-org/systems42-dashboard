@@ -49,7 +49,7 @@ _page("issues", "ISS-004-ohne-status", "issue", "Ohne Status", "", "severity: mi
 
 (_tmp / "sources").mkdir()
 (_tmp / "sources" / "SRC-001-gespraech.md").write_text(
-    "---\nid: SRC-001\ntype: source\ntitle: Ein Gespräch\nstatus: ingested\n"
+    "---\nid: SRC-001\ntype: source\ntitle: Ein Gespräch\nstatus: captured\n"
     "created: 2026-11-13\nupdated: 2026-11-13\ntags: [source]\n---\n\nKurz.\n", encoding="utf-8")
 _page("stakeholders", "STK-002-quelle", "stakeholder", "Quelle", "draft",
       body="Aus [[SRC-001-gespraech]], nicht aus [[SRC-009-fehlt]] oder [[DR-009-fehlt]].")

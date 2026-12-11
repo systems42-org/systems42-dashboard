@@ -6,7 +6,7 @@ forgets to would bring the XSS back without any other test noticing, so this
 one does not look at helpers at all: it builds a vault from the templates in
 which every text field of every content type, every list entry, the body, the
 project identity, the About page, the method anchors and the metamodel's prose
-carry the same hostile payload (`_system/templates/en/`), renders every route the app has, and checks
+carry the same hostile payload (`sys42/method/templates/en/`), renders every route the app has, and checks
 that none of it arrived live.
 
 "Live" means what a browser would build: a script element running the text,
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[4]          # the repository root (…/_system/templates)
+ROOT = Path(__file__).resolve().parents[2]          # the repository root (…/sys42/method/templates)
 HERE = Path(__file__).resolve().parent
 MARK = "XSSMARK"
 PAYLOAD = (f'<script>{MARK}()</script><img src=x onerror={MARK}()>'
@@ -62,7 +62,7 @@ _tmp = Path(tempfile.mkdtemp())
 _wiki = _tmp / "wiki"
 _sources = _tmp / "sources"
 _sources.mkdir(parents=True)
-_docs = _tmp / "docs"
+_docs = _tmp / "custom"
 _docs.mkdir()
 
 
@@ -70,12 +70,12 @@ def _template_fields(name: str) -> dict:
     """The keys of a type's template and of all its stereotypes' templates
     (meta DR-044 point 13), with the type's prefix in `id`."""
     out: dict = {}
-    folder = ROOT / "_system" / "templates" / "en"
+    folder = ROOT / "sys42" / "method" / "templates" / "en"
     for path in [folder / f"template.{name}.md", *sorted(folder.glob(f"template.{name}.*.md"))]:
         m = re.match(r"^---\s*\n(.*?)\n---", path.read_text(encoding="utf-8"), re.DOTALL)
         if m:
             out.update(yaml.safe_load(re.sub(r"\{\{\w+\}\}", "x", m.group(1))) or {})
-    page = (ROOT / "_system" / "metamodel" / "types" / f"type.{name}.md").read_text(encoding="utf-8")
+    page = (ROOT / "sys42" / "method" / "metamodel" / "types" / f"type.{name}.md").read_text(encoding="utf-8")
     prefix = re.search(r"^prefix:\s*(\S+)", page, re.M)
     out["id"] = f"{prefix.group(1) if prefix else 'X'}-000"
     return out
@@ -122,7 +122,7 @@ _write(_wiki / "goals" / "GOAL-009-vision.md",
        {"id": "GOAL-009", "title": PAYLOAD, "stereotype": "vision", "beneficiary": [PAYLOAD],
         "short-title": PAYLOAD})
 # domain terms: add the fields of the fixture's structured term to the template's pages
-_dt = (HERE / "fixtures/domain-model/wiki/domain-terms/DT-001-customer.md").read_text(encoding="utf-8")
+_dt = (HERE / "fixtures/domain-model/sys42/spec/wiki/domain-terms/DT-001-customer.md").read_text(encoding="utf-8")
 _dt_fields = yaml.safe_load(_dt.split("---")[1])
 (_wiki / "domain-terms").mkdir(exist_ok=True)
 for n, kept in enumerate((True, False), start=1):
@@ -151,7 +151,7 @@ for _stem, _extra in (
 
 _src = {k: _hostile(v, k in {"id", "type"}) for k, v in _template_fields("source").items()}
 _src.update(id="SRC-001", title=PAYLOAD,
-            **{"ingested-pages": [PAYLOAD, "[[DT-001-hostile]]"]})
+            **{"captured-pages": [PAYLOAD, "[[DT-001-hostile]]"]})
 _write(_sources / "SRC-001-hostile.md", _src)
 
 # method anchors: one with a plain name the pages link to, one named by the payload
@@ -166,9 +166,9 @@ for stem, title in (("hostile", "HOSTILE"), ("payload", PAYLOAD)):
 # the metamodel: the repository's own, with the payload as every page's lead
 # paragraph (the summaries) and in every doc / note / check string
 _mm = _tmp / "metamodel"
-shutil.copytree(ROOT / "_system" / "metamodel", _mm)
-# the templates next to it, as `_system/templates/` is next to the metamodel
-shutil.copytree(ROOT / "_system" / "templates", _tmp / "templates")
+shutil.copytree(ROOT / "sys42" / "method" / "metamodel", _mm)
+# the templates next to it, as `sys42/method/templates/` is next to the metamodel
+shutil.copytree(ROOT / "sys42" / "method" / "templates", _tmp / "templates")
 # project stereotypes (meta DR-044 point 12): one that is the payload through
 # and through, and one with a plain name whose template carries the payload
 _own_stereotypes = _tmp / "custom" / "stereotypes"
@@ -224,14 +224,14 @@ _fw.write_text("---\n" + yaml.safe_dump(_front, allow_unicode=True, sort_keys=Fa
                                                 "default_stereotypes": {"functional-requirement": PAYLOAD,
                                                                         PAYLOAD: PAYLOAD},
                                                 "language": PAYLOAD,
-                                                "about_label": PAYLOAD, "about": "docs/about.md"}),
+                                                "about_label": PAYLOAD, "about": "custom/about.md"}),
                                 encoding="utf-8")
 
 os.environ["REPO_DIR"] = str(_tmp)
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_tmp / "wiki.yaml")
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
-os.environ["DOCS_DIR"] = str(_docs)
+os.environ["CUSTOM_DIR"] = str(_docs)
 os.environ["METAMODEL_DIR"] = str(_mm)
 os.environ["STEREOTYPES_DIR"] = str(_own_stereotypes)
 os.environ["ANCHORS_DIR"] = str(_anchors)

@@ -4,7 +4,7 @@ graphic `static/systems42-sections.svg` (R = req42, A = arc42, C = common). Its
 source and generator live in meta, `docs/sections/`.
 
 Each section's id, title, folders and note come from the framework sections
-in `_system/metamodel/frameworks/` (via `metamodel.blocks()`), its area from
+in `sys42/method/metamodel/frameworks/` (via `metamodel.blocks()`), its area from
 the framework that declares it (`metamodel.FRAMEWORK_AREAS`). This module adds only
 presentation: the areas, and for the sections the dashboard knows, their route
 and colours. A section it does not know gets the generic route
@@ -20,7 +20,7 @@ colour (#232).
 "in" section has a route.
 
 The folder, ID prefix and label of each type come from its type page in
-`_system/metamodel/types/` (via `metamodel.type_decls()`). `folder()`,
+`sys42/method/metamodel/types/` (via `metamodel.type_decls()`). `folder()`,
 `type_of()`, `label()` and the prefix lookups below are the one place the
 dashboard asks where a type's pages live and what they are called.
 

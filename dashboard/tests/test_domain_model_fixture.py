@@ -14,13 +14,9 @@ with tempfile.TemporaryDirectory() as temp:
     shutil.copytree(FIXTURE, root / "example")
     example = root / "example"
     os.environ.update(
-        WIKI_DIR=str(example / "wiki"),
-        WIKI_CONFIG=str(example / "wiki.yaml"),
         REPO_DIR=str(example),
-        RAW_SOURCES_DIR=str(example / "raw/sources"),
-        DOCS_DIR=str(example / "docs"),
         # the fixture holds no metamodel; the sections come from this repository's
-        METAMODEL_DIR=str(HERE.parents[2] / "metamodel"),
+        METAMODEL_DIR=str(HERE.parents[1] / "sys42" / "method" / "metamodel"),
         DASH_STARTUP_GRACE="3600",
         DASH_HEARTBEAT_GRACE="3600",
     )
@@ -44,7 +40,7 @@ with tempfile.TemporaryDirectory() as temp:
             response = client.get(route)
             assert response.status_code == 200, route
             assert "Order" in response.get_data(as_text=True), route
-        for file in (example / "wiki/domain-terms").glob("*.md"):
+        for file in (example / "sys42/spec/wiki/domain-terms").glob("*.md"):
             assert client.get(f"/page/domain-terms/{file.stem}").status_code == 200
 
 print("domain model fixture: passed")

@@ -27,7 +27,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-_REPO = HERE.parents[2]
+_REPO = HERE.parent
 VERSION = (HERE / "VERSION").read_text(encoding="utf-8").strip()
 
 if not shutil.which("uv"):
@@ -78,7 +78,7 @@ def test_relative_path_settings_keep_the_folder_they_were_given_in(tmp):
     cli = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cli)
     start = Path(tmp).resolve()
-    names = ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR",
+    names = ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "CUSTOM_DIR",
              "METAMODEL_DIR", "STEREOTYPES_DIR", "ANCHORS_DIR")
     saved = {k: os.environ.get(k) for k in (*names, "REPO_DIR", "PYTHONPATH")}
     saved_argv, saved_cwd, saved_execv = sys.argv, os.getcwd(), os.execv
@@ -121,13 +121,13 @@ def _free_port():
 
 def _make_wiki(tmp):
     root = Path(tmp) / "mywiki"
-    (root / "wiki").mkdir(parents=True)
-    (root / "raw").mkdir()
+    (root / "sys42" / "spec" / "wiki").mkdir(parents=True)
+    (root / "sys42" / "spec" / "raw").mkdir()
     for folder in ("metamodel", "anchors"):
-        shutil.copytree(_REPO / "_system" / folder, root / "_system" / folder)
-    (root / "_system" / "wiki.yaml").write_text(
+        shutil.copytree(_REPO / "sys42" / "method" / folder, root / "sys42" / "method" / folder)
+    (root / "sys42" / "sys42.yaml").write_text(
         f'system_name: "Wheel Test"\ndashboard_version: "{VERSION}"\n', encoding="utf-8")
-    shutil.copy(_REPO / "dashboard.sh", root / "dashboard.sh")
+    shutil.copy(_REPO / "sys42" / "dashboard.sh", root / "sys42" / "dashboard.sh")
     # Modules that share a name with the dashboard's own, in the folder the
     # launcher is started from. The dashboard must load its own.
     for name in ("app.py", "preflight.py"):
@@ -136,12 +136,12 @@ def _make_wiki(tmp):
 
 
 def _serve(root, wheel, **extra_env):
-    """Start `./dashboard.sh uv` from the wiki folder, check the home page,
+    """Start `./sys42/dashboard.sh uv` from the wiki folder, check the home page,
     stop it."""
     port = _free_port()
     env = {**os.environ, "DASH_WHEEL": str(wheel), "DASH_PORT": str(port), "DASH_NO_BROWSER": "1", **extra_env}
     env.pop("REPO_DIR", None)
-    server = subprocess.Popen(["bash", str(root / "dashboard.sh"), "uv"], cwd=root, env=env, start_new_session=True,
+    server = subprocess.Popen(["bash", str(root / "sys42" / "dashboard.sh"), "uv"], cwd=root, env=env, start_new_session=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
         page = None

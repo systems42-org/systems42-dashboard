@@ -33,7 +33,7 @@
 <h2 class="mm-h2">All deployment nodes</h2>
 {{ arch_table(list_spec("deployment-node"), rows, [("Kind", "stereotype", "text")]) }}
 {% else %}
-<p class="muted">No deployment nodes yet. Add pages under <code>wiki/{{ type_folder('deployment-node') }}/</code> with <code>_system/scripts/new-page.py deployment-node</code>.</p>
+<p class="muted">No deployment nodes yet. Add pages under <code>sys42/spec/wiki/{{ type_folder('deployment-node') }}/</code> with <code>sys42/method/scripts/new-page.py deployment-node</code>.</p>
 {% endif %}
 {% endblock %}
 {% block scripts %}{% if diagram %}{% include "_mermaid.html" %}{% endif %}{% endblock %}

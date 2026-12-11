@@ -6,7 +6,7 @@ section per dashboard release, newest first; one entry per user-visible
 change. The changelog of the Systems42 product, the method files a new
 project ships with, is in the
 [meta repository](https://github.com/systems42-org/meta/blob/main/CHANGELOG.md).
-Day-to-day operations on *this* wiki's content are in `_system/log.md`, not
+Day-to-day changes to *this* wiki's content are in its Git history, not
 here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -14,6 +14,26 @@ Unreleased changes sit at the top until the next dashboard release:
 `make version` turns them into that release's own section.
 
 ## [Unreleased]
+
+### Changed
+
+- **The dashboard reads the `sys42/` layout only** (meta DR-049, metamodel
+  0.8). It finds the wiki in `sys42/spec/wiki/`, the sources in
+  `sys42/spec/raw/sources/`, the configuration in `sys42/sys42.yaml` and the
+  method in `sys42/method/`. The launcher sits in `sys42/` and starts with
+  `./sys42/dashboard.sh`. A wiki in the old layout (`_system/`, `wiki/`,
+  `raw/`) is told to move with `migrate-layout.py` and does not start; such a
+  wiki keeps its older release until it has moved.
+- The dashboard reads nothing outside `sys42/`. The launcher mounts only
+  `sys42/` into the container. `about:` and `brand:` in `sys42/sys42.yaml` are
+  relative to `sys42/`; the About page and a brand folder of a project's own
+  live in `sys42/custom/`, for example `about: custom/about/README.md` and
+  `brand: custom/brand/`. `DOCS_DIR` is now `CUSTOM_DIR`.
+- The dashboard supports metamodel 0.8 only. Source records name their pages
+  in `captured-pages:` and the status `captured`, as Capture now calls them.
+- This repository moved into the same layout: the dashboard code is in
+  `dashboard/`, the wiki in `sys42/spec/`, the About page in
+  `sys42/custom/about/`. Method synced from meta.
 
 ### Removed
 
@@ -24,6 +44,8 @@ Unreleased changes sit at the top until the next dashboard release:
   the route-parity test and the Homebrew cask are gone. The wiki deletes the
   requirements FR-055, FR-064 and FR-065, the building blocks BB-003, BB-004
   and BB-007, and the term Parity (DT-014).
+- Support for metamodel 0.6 and 0.7, and the mount of `_system/dashboard.yaml`
+  for releases up to 0.11.4.
 
 ## [0.25.0] - 2026-12-10
 

@@ -22,8 +22,6 @@ Planning units for a team: epics and features name an outcome, stories are user 
 
 ## Writing a page
 
-- Title: epics and features as nouns, stories as verb phrases, e.g. "Story map" (feature), "Rank the backlog" (story).
+- Title: verb plus object on every level, e.g. "Prepare the season" (epic), "Map the stories" (feature), "Rank the backlog" (story).
 
-Title grammar (convention A, [[story-mapping]]): epic/feature = noun phrase naming an outcome ("Season Preparation"); story = verb + object ("Cancel Entity"). The story map is a projection over these pages.
-
-History is optional and always last: provenance and reframing notes as blockquotes. Leave the heading out if there is nothing to record.
+Title grammar ([[story-mapping]]): epic, feature and story = verb + object ("Prepare the season", "Cancel Entity"). The title says what a person does or gets. The story map is a projection over these pages.

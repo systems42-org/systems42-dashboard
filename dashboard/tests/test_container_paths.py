@@ -19,19 +19,19 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 DOCKERFILE = (HERE / "Dockerfile").read_text(encoding="utf-8")
-SCRIPT = (HERE.parents[2] / "dashboard.sh").read_text(encoding="utf-8")
+SCRIPT = (HERE.parent / "sys42" / "dashboard.sh").read_text(encoding="utf-8")
 
 
 def test_the_image_names_one_folder_and_the_launcher_mounts_it():
     """One mount (FR-042): the image sets REPO_DIR and no other folder
-    variable, and the launcher mounts the repository there, read-only. The settings
-    file of releases up to 0.11.4 is mounted only where a wiki still has one.
-    `check-diagrams` (#250) mounts the repository the same way."""
+    variable, and the launcher mounts the wiki's sys42/ below it, read-only:
+    the dashboard reads nothing outside sys42/ (meta DR-049).
+    `check-diagrams` (#250) mounts it the same way."""
     dirs = dict(re.findall(r"\b([A-Z_]+_DIR)=(/\S+)", DOCKERFILE))
     assert dirs == {"REPO_DIR": "/repo"}, dirs
     # `command -v "$ENGINE"` looks the engine up, it mounts nothing
     mounts = re.findall(r'(?<!command )-v "([^"]+)"', SCRIPT)
-    assert mounts == ["$ROOT:/repo:ro", "$settings", "$ROOT:/repo:ro"], mounts
+    assert mounts == ["$ROOT/sys42:/repo/sys42:ro", "$ROOT/sys42:/repo/sys42:ro"], mounts
 
 
 def test_every_folder_is_found_below_the_repository():
@@ -39,16 +39,16 @@ def test_every_folder_is_found_below_the_repository():
     out from its own place, which is /app there."""
     tmp = Path(tempfile.mkdtemp())
     env = {k: v for k, v in os.environ.items()
-           if k not in ("WIKI_DIR", "RAW_SOURCES_DIR", "DOCS_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
+           if k not in ("WIKI_DIR", "RAW_SOURCES_DIR", "CUSTOM_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
                         "WIKI_CONFIG")}
     env["REPO_DIR"] = str(tmp)
     code = ("import app, metamodel, settings, wiki\n"
-            "for p in (wiki.WIKI_DIR, wiki.SOURCES_DIR, settings.DOCS_DIR, wiki.CONFIG_PATH,"
+            "for p in (wiki.WIKI_DIR, wiki.SOURCES_DIR, settings.CUSTOM_DIR, wiki.CONFIG_PATH,"
             " metamodel.METAMODEL_DIR, metamodel.ANCHORS_DIR): print(p)")
     out = subprocess.run([sys.executable, "-c", code], cwd=HERE, env=env, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
-    want = ["wiki", "raw/sources", "docs", "_system/wiki.yaml",
-            "_system/metamodel", "_system/anchors"]
+    want = ["sys42/spec/wiki", "sys42/spec/raw/sources", "sys42/custom", "sys42/sys42.yaml",
+            "sys42/method/metamodel", "sys42/method/anchors"]
     assert out.stdout.split() == [str(tmp / w) for w in want], out.stdout
 
 

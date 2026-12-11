@@ -1,6 +1,8 @@
-# Metamodel 0.7 roadmap fixture
+# Roadmap fixture
 
-The metamodel files are a byte-for-byte subset of the [merged Meta metamodel](https://github.com/systems42-org/meta/tree/e36d44c42ac7ff1dbd3c48d6f65e6d27e94b887f/_system/metamodel).
-The fixture covers the same synthetic roadmap and wiki pages in Python and Go.
+The roadmap came with metamodel 0.7. The metamodel files are a byte-for-byte
+subset of the metamodel 0.8 this repository syncs into `sys42/method/metamodel/`.
+It sits in the `sys42/` layout (meta DR-049): the metamodel in
+`sys42/method/metamodel/`, the pages in `sys42/spec/wiki/`.
 The template contract separately reads the legacy FR declaration from Dashboard
 [`1ace642`](https://github.com/systems42-org/systems42-dashboard/blob/1ace642/_system/metamodel/types/type.functional-requirement.md) to cover supported 0.6 fields.

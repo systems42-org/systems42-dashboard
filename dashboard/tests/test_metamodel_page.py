@@ -72,7 +72,7 @@ def test_graph_is_a_projection_of_types_and_relations():
         if d["source"] == d["target"]:
             assert d["loop_dir"]
     # `shows` (meta#102) points from a diagram to any type, so it is listed, not drawn
-    assert {u["field"] for u in g["universal"]} == {"related", "sources", "ingested-pages", "shows"}
+    assert {u["field"] for u in g["universal"]} == {"related", "sources", "captured-pages", "shows"}
     # the two loops on domain-term (parent, relationships) fan out differently
     dm_loops = [e["data"]["loop_dir"] for e in g["edges"]
                 if e["data"]["source"] == "domain-term" == e["data"]["target"]]
@@ -127,9 +127,9 @@ def test_non_universal_type_shows_all_its_fields():
     body = app.app.test_client().get("/metamodel").get_data(as_text=True)
     start = body.index('id="type-source"')
     row = body[start:body.index("</tr>", start)]
-    for name in ("id", "title", "status", "sha256", "ingested-pages"):
+    for name in ("id", "title", "status", "sha256", "captured-pages"):
         assert f"<code>{name}</code>" in row, name
-    assert "ingested" in row and "+ universal" not in row
+    assert "captured" in row and "+ universal" not in row
 
 
 def test_decision_records_link_only_to_the_exact_page():
@@ -173,7 +173,7 @@ def test_what_metamodel_0_6_leaves_to_the_dashboard():
     assert 'Read by: <a class="wl" href="#proj-addressed-by">addressed-by</a>' in bb, bb
     assert 'href="#proj-concepts-applied"' not in bb and 'href="#proj-sequence-diagram"' in bb, bb
     # relations: stored when `inverse` names a relation, enforced when symmetric
-    assert "stored as <code>ingested-pages</code>" in _row(body, "rel-sources")
+    assert "stored as <code>captured-pages</code>" in _row(body, "rel-sources")
     assert "stored as <code>related</code> · reciprocity enforced" in _row(body, "rel-related")
     parent = _row(body, "rel-parent")
     assert "projected, not stored" in parent and "reciprocity" not in parent, parent

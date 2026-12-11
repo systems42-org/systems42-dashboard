@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 _DASH = Path(__file__).resolve().parents[1]
-_REPO = _DASH.parents[2]
+_REPO = _DASH.parent
 BUILD = _REPO / "site" / "build.py"
 if not BUILD.is_file():
     print("skip: no site/build.py beside this dashboard")

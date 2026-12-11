@@ -19,7 +19,7 @@ from markupsafe import escape
 
 import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
-import metamodel  # reader for _system/metamodel/ (meta DR-035)
+import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
 import render  # sanitizer, wikilinks and Markdown
 import settings  # wiki.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
@@ -278,7 +278,7 @@ def page_detail(folder, stem):
 @bp.route("/source/<stem>")
 def source_detail(stem):
     """Detail page for one raw/sources/ provenance record: what it is, where it
-    came from, and which wiki pages it fed (`ingested-pages:`). Reached from a
+    came from, and which wiki pages it fed (`captured-pages:`). Reached from a
     provenance chip on any sourced page; no standalone sources list exists yet,
     so its path is Home › source (FR-020)."""
     src = links_module.source_index().get(stem)
@@ -296,8 +296,8 @@ def source_detail(stem):
     # each ref is plain text: escaped around its wikilinks, label escaped
     # inside them, so a hostile one comes out as inert entities whether or
     # not it resolves to a real page.
-    ingested = ", ".join(render.render_wikilinks_text(str(r), titles, links_module.link_index()) for r in src.as_list("ingested-pages")) or "—"
-    body_html = f'<dl class="source-facts">{facts_html}<dt>Ingested pages</dt><dd>{ingested}</dd></dl>' + render.render_markdown(body, titles)
+    captured = ", ".join(render.render_wikilinks_text(str(r), titles, links_module.link_index()) for r in src.as_list("captured-pages")) or "—"
+    body_html = f'<dl class="source-facts">{facts_html}<dt>Captured pages</dt><dd>{captured}</dd></dl>' + render.render_markdown(body, titles)
     return render_template("detail.html", kind=catalog.type_label("source", "Source"), id=src.id, title=src.title, status=src.status,
                            **web.common.page_head(src), body_html=body_html, crumb=None, crumb_href=None,
                            context_diagram=None, context_flows=None,

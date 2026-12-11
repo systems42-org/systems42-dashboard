@@ -23,7 +23,7 @@ WIKI_FOLDERS = [
     "solution-strategy", "crosscutting-concepts", "runtime-scenarios", "deployment-nodes",
 ]
 
-_system = Path(__file__).resolve().parents[3]
+_system = Path(__file__).resolve().parents[2] / "sys42" / "method"
 _repo = Path(tempfile.mkdtemp()) / "repo"
 _wiki = _repo / "wiki"
 for _f in WIKI_FOLDERS:
@@ -31,10 +31,10 @@ for _f in WIKI_FOLDERS:
 _sources = _repo / "raw" / "sources"
 _sources.mkdir(parents=True)
 (_repo / "docs").mkdir()
-_config = _repo / "_system" / "wiki.yaml"
-_metamodel = _repo / "_system" / "metamodel"
+_config = _repo / "sys42" / "sys42.yaml"
+_metamodel = _repo / "sys42" / "method" / "metamodel"
 shutil.copytree(_system / "metamodel", _metamodel)
-shutil.copytree(_system / "anchors", _repo / "_system" / "anchors")
+shutil.copytree(_system / "anchors", _repo / "sys42" / "method" / "anchors")
 
 
 def _page(folder, stem, frontmatter, body="# T\n"):
@@ -74,7 +74,7 @@ _bad_type.write_bytes(_bad_type.read_bytes() + b"\nGr\xfc\xdfe\n")
 _dated_type = _metamodel / "types" / "type.goal.md"
 _dated_type.write_text(_dated_type.read_text(encoding="utf-8").replace("---\n", "---\nchecked: 2026-02-30\n", 1),
                        encoding="utf-8")
-_bad_anchor = _repo / "_system" / "anchors" / "zz-latin1.md"
+_bad_anchor = _repo / "sys42" / "method" / "anchors" / "zz-latin1.md"
 _bad_anchor.write_bytes(b"---\ntype: anchor\ntitle: Gr\xfc\xdfe\n---\n# Gr\xfc\xdfe\n")
 (_metamodel / "metamodel-version.md").write_bytes(b"---\nversion: \"0.1\"\nnote: Gr\xfc\xdfe\n---\n")
 
@@ -82,7 +82,7 @@ os.environ["REPO_DIR"] = str(_repo)
 os.environ["WIKI_DIR"] = str(_wiki)
 os.environ["WIKI_CONFIG"] = str(_config)
 os.environ["RAW_SOURCES_DIR"] = str(_sources)
-os.environ["DOCS_DIR"] = str(_repo / "docs")
+os.environ["CUSTOM_DIR"] = str(_repo / "docs")
 os.environ["METAMODEL_DIR"] = str(_metamodel)
 for _name in ("STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_name, None)

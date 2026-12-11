@@ -16,7 +16,7 @@ import time
 from flask import Blueprint, abort, current_app, jsonify, make_response, render_template, request
 
 import catalog  # the section catalog
-import metamodel  # reader for _system/metamodel/ (meta DR-035)
+import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
 import search  # search records
 import session  # presence, the Keyholder role, the view and the lifecycle
 import settings  # wiki.yaml, the brand, the about page and what the view hides

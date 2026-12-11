@@ -17,18 +17,18 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[2]
 
 _repo = Path(tempfile.mkdtemp())
-_wiki = _repo / "wiki"
+_wiki = _repo / "sys42" / "spec" / "wiki"
 for _f in ("terms", "domain-terms", "aims", "functional-requirements", "stakeholders", "issues"):
     (_wiki / _f).mkdir(parents=True)
-(_repo / "raw" / "sources").mkdir(parents=True)
-(_repo / "_system").mkdir()
-(_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
-_mm = _repo / "_system" / "metamodel"
-shutil.copytree(REPO / "_system" / "metamodel", _mm)
-shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
+(_repo / "sys42" / "spec" / "raw" / "sources").mkdir(parents=True)
+(_repo / "sys42" / "method").mkdir(parents=True)
+(_repo / "sys42" / "sys42.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
+_mm = _repo / "sys42" / "method" / "metamodel"
+shutil.copytree(REPO / "sys42" / "method" / "metamodel", _mm)
+shutil.copytree(REPO / "sys42" / "method" / "anchors", _repo / "sys42" / "method" / "anchors")
 
 _term_type = _mm / "types" / "type.domain-term.md"
 _goal_type = _mm / "types" / "type.goal.md"
@@ -81,7 +81,7 @@ _page("issues", "ISS-001-who",
       "id: ISS-001\ntype: issue\ntitle: Who is a customer\nstatus: open\nseverity: major\n"
       'related: ["[[DT-001-customer]]"]')
 
-for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
+for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "CUSTOM_DIR", "METAMODEL_DIR",
              "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)

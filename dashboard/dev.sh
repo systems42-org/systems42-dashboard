@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
 # Commands for working on the dashboard itself. Only the dashboard's own
-# repository has this file. The launcher (dashboard.sh in the repository
-# root) hands every command it does not know to this script, so these work:
+# repository has this file. The launcher (sys42/dashboard.sh) hands every
+# command it does not know to this script, so these work:
 #
-#   ./dashboard.sh rebuild    build the local image from scratch, then start
-#   ./dashboard.sh local      run Flask directly, without Docker, on port 8000;
-#                             Ctrl+C stops it
-#   ./dashboard.sh test       run the test scripts in Docker
-#   ./dashboard.sh version X.Y.Z   raise VERSION, as a pull request
-#   ./dashboard.sh publish  publish the release that VERSION names
+#   ./sys42/dashboard.sh rebuild    build the local image from scratch, then start
+#   ./sys42/dashboard.sh local      run Flask directly, without Docker, on port 8000;
+#                                   Ctrl+C stops it
+#   ./sys42/dashboard.sh test       run the test scripts in Docker
+#   ./sys42/dashboard.sh version X.Y.Z   raise VERSION, as a pull request
+#   ./sys42/dashboard.sh publish  publish the release that VERSION names
 #
 # A release takes three steps: `version X.Y.Z`, merge its pull request,
 # `publish`.
@@ -17,7 +17,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "$HERE/../../.." && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
 LOCAL_URL="http://localhost:8000"
 
 stop() { echo "✗ $1" >&2; exit 1; }
@@ -41,8 +41,8 @@ on_current_main() {
 
 case "${1:-}" in
   version)
-    # Raises VERSION, which is the first step of a release. VERSION sits in
-    # _system/, so the change goes through a pull request: this command makes
+    # Raises VERSION, which is the first step of a release. The change goes
+    # through a pull request: this command makes
     # the branch, the commit and the pull request, and returns to main.
     cd "$ROOT"
     current="$(tr -d '[:space:]' < "$HERE/VERSION")"
@@ -99,9 +99,9 @@ case "${1:-}" in
     echo "  CHANGELOG.md lists the release under [$new], with what [Unreleased] said."
     ;;
   rebuild)
-    # Needs `dashboard_version: local` in _system/wiki.yaml to be started.
+    # Needs `dashboard_version: local` in sys42/sys42.yaml to be started.
     "${DASH_ENGINE:-docker}" build --no-cache -t systems42-dashboard:local "$HERE"
-    exec "$ROOT/dashboard.sh" up
+    exec "$ROOT/sys42/dashboard.sh" up
     ;;
   local)
     # A fallback for machines where Docker will not start, without any promise
@@ -171,7 +171,7 @@ case "${1:-}" in
     "${DASH_ENGINE:-docker}" run --rm -v "$ROOT:/repo:ro" systems42-dashboard-test sh -c '
       mkdir /work &&
       tar -C /repo --exclude=./.git --exclude=.venv --exclude=__pycache__ -cf - . | tar -C /work -xf - &&
-      sh /work/_system/apps/dashboard/tests/run-all.sh'
+      sh /work/dashboard/tests/run-all.sh'
     ;;
   publish)
     # Publishes the release that VERSION names. The release itself is built by
@@ -210,7 +210,7 @@ case "${1:-}" in
     ;;
   *)
     echo "Unknown command: ${1:-}" >&2
-    echo "Usage: ./dashboard.sh [up|down|logs|update|clean|uv|rebuild|local|test|version X.Y.Z|publish]" >&2
+    echo "Usage: ./sys42/dashboard.sh [up|down|logs|update|clean|uv|rebuild|local|test|version X.Y.Z|publish]" >&2
     exit 2
     ;;
 esac

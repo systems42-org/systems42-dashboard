@@ -81,7 +81,7 @@ _page("stakeholders", "STK-002-other", "stakeholder", "Other",
 _page(FRS, "FR-001-buy", "functional-requirement", "Buy",
       "## Story\n\nAs a reader I want an [[DT-001-order]].", extra="stereotype: agile\nlevel: story\n")
 (_sources / "SRC-001-notes.md").write_text(
-    '---\nid: SRC-001\ntitle: Notes\ntype: source\ningested-pages: "[[DT-004-hostile]] <b>x</b>"\n---\n\nNotes.\n',
+    '---\nid: SRC-001\ntitle: Notes\ntype: source\ncaptured-pages: "[[DT-004-hostile]] <b>x</b>"\n---\n\nNotes.\n',
     encoding="utf-8")
 
 import app  # noqa: E402

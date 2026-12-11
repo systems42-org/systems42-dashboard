@@ -19,13 +19,13 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[3]
+REPO = HERE.parents[1]
 _tmp = Path(tempfile.mkdtemp())
-_mm = _tmp / "_system" / "metamodel"
-shutil.copytree(REPO / "_system" / "metamodel", _mm)
-shutil.copytree(REPO / "_system" / "templates", _tmp / "_system" / "templates")
+_mm = _tmp / "sys42" / "method" / "metamodel"
+shutil.copytree(REPO / "sys42" / "method" / "metamodel", _mm)
+shutil.copytree(REPO / "sys42" / "method" / "templates", _tmp / "sys42" / "method" / "templates")
 
-_own = _tmp / "custom" / "stereotypes"
+_own = _tmp / "sys42" / "custom" / "stereotypes"
 _own.mkdir(parents=True)
 (_own / "README.md").write_text("# Project stereotypes\n\nNo frontmatter: not a stereotype.\n",
                                 encoding="utf-8")
@@ -45,7 +45,7 @@ anchors: []
 # Stereotype: Report brief
 """
 (_own / "stereotype.functional-requirement.reportbrief.md").write_text(_BRIEF, encoding="utf-8")
-_own_templates = _tmp / "custom" / "templates" / "en"
+_own_templates = _tmp / "sys42" / "custom" / "templates" / "en"
 _own_templates.mkdir(parents=True)
 (_own_templates / "template.functional-requirement.ReportBrief.md").write_text("""---
 audience:
@@ -68,7 +68,7 @@ audience:
 (_own / "stereotype.orphan.md").write_text(
     "---\ntype: metamodel\nconstruct: stereotype\nname: orphan\n---\n\n# x\n", encoding="utf-8")
 
-_cfg = _tmp / "_system" / "wiki.yaml"
+_cfg = _tmp / "sys42" / "sys42.yaml"
 _cfg.write_text("system_name: Stereotypes\n", encoding="utf-8")
 
 os.environ["METAMODEL_DIR"] = str(_mm)
@@ -135,10 +135,10 @@ def test_sections_come_from_the_templates_level_markers():
 
 
 def test_template_language_falls_back_to_english():
-    de = _tmp / "_system" / "templates" / "de"
+    de = _tmp / "sys42" / "method" / "templates" / "de"
     try:
         # no German folder: the English templates
-        assert metamodel.template_path(FR, "agile", "de") == _tmp / "_system" / "templates" / "en" / "template.functional-requirement.agile.md"
+        assert metamodel.template_path(FR, "agile", "de") == _tmp / "sys42" / "method" / "templates" / "en" / "template.functional-requirement.agile.md"
         de.mkdir()
         (de / "template.functional-requirement.agile.md").write_text(
             "# {{title}}\n\n<!-- levels: epic, feature, story -->\n## Geschichte\n", encoding="utf-8")
@@ -265,13 +265,13 @@ def test_no_stereotypes_folder_says_so():
 
 
 def test_own_stereotypes_folder():
-    """custom/stereotypes/ next to _system/, or STEREOTYPES_DIR; a removed page
+    """sys42/custom/stereotypes/ next to sys42/method/, or STEREOTYPES_DIR; a removed page
     leaves no stale cache entry."""
     saved = metamodel.METAMODEL_DIR, metamodel.STEREOTYPES_DIR
     root = Path(tempfile.mkdtemp())
     try:
-        metamodel.METAMODEL_DIR, metamodel.STEREOTYPES_DIR = root / "_system" / "metamodel", None
-        new = root / "custom" / "stereotypes"
+        metamodel.METAMODEL_DIR, metamodel.STEREOTYPES_DIR = root / "sys42" / "method" / "metamodel", None
+        new = root / "sys42" / "custom" / "stereotypes"
         assert metamodel.own_stereotypes_dir() == new
         new.mkdir(parents=True)
         (new / "stereotype.functional-requirement.newbrief.md").write_text(

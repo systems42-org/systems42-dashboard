@@ -9,21 +9,21 @@ nothing in the repository is ever written — and renders them as tiles.
 From the repository root:
 
 ```sh
-./dashboard.sh          # start the release this wiki names, opens http://localhost:8080
-./dashboard.sh down     # stop
-./dashboard.sh logs     # follow logs
-./dashboard.sh update   # name the newest release in _system/wiki.yaml
-./dashboard.sh clean    # remove what can be rebuilt: container, caches
-./dashboard.sh check-diagrams   # check that every PlantUML diagram renders
+./sys42/dashboard.sh          # start the release this wiki names, opens http://localhost:8080
+./sys42/dashboard.sh down     # stop
+./sys42/dashboard.sh logs     # follow logs
+./sys42/dashboard.sh update   # name the newest release in sys42/sys42.yaml
+./sys42/dashboard.sh clean    # remove what can be rebuilt: container, caches
+./sys42/dashboard.sh check-diagrams   # check that every PlantUML diagram renders
 ```
 
 `dashboard.sh` is the launcher (FR-042), the only dashboard code a wiki holds.
-It reads `dashboard_version:` from `_system/wiki.yaml` and starts the image
+It reads `dashboard_version:` from `sys42/sys42.yaml` and starts the image
 `ghcr.io/systems42-org/dashboard:<version>`, pulling it on the first start.
 `update` asks GitHub for the newest release and writes that one line. A wiki
 that names no release is told to run `update`.
 
-**Without Docker.** `./dashboard.sh uv` (also `make uv`) starts the same
+**Without Docker.** `./sys42/dashboard.sh uv` (also `make uv`) starts the same
 release with [uv](https://docs.astral.sh/uv/), for machines where Docker
 cannot run, such as a virtual machine (FR-054). uv is then the one thing to
 install. It fetches Python 3.12 and the release's wheel from the GitHub
@@ -36,38 +36,41 @@ index fetches them there, a machine without any network needs them in uv's
 cache already. Releases up to 0.12.0 have no
 wheel. With `dashboard_version: local` it runs the code in this repository.
 
-**One mount.** The launcher mounts the repository read-only at `/repo`. The
-dashboard writes nothing there (see View). The image sets `REPO_DIR=/repo`, and the dashboard finds
-`wiki/`, `raw/sources/`, `docs/`, `_system/metamodel/`, `_system/anchors/` and
-`_system/wiki.yaml` below it. So the dashboard always shows the current state
+**One mount.** The launcher mounts the wiki's `sys42/` folder read-only at
+`/repo/sys42`: the dashboard reads nothing outside `sys42/` (meta DR-049) and
+writes nothing there (see View). The image sets `REPO_DIR=/repo`, and the
+dashboard finds `sys42/spec/wiki/`, `sys42/spec/raw/sources/`, `sys42/custom/`,
+`sys42/method/metamodel/`, `sys42/method/anchors/` and `sys42/sys42.yaml` below it. So the dashboard always shows the current state
 of the wiki: refresh the browser after editing.
 
 **Systems42 wikis only** (CON-005). Before it starts, the dashboard checks
-that the repository holds `wiki/`, `raw/`, `_system/wiki.yaml`,
-`_system/metamodel/` and `_system/anchors/` (`preflight.py`). If one is
-missing, it names it and stops, and the launcher shows that message.
+that the repository holds `sys42/spec/wiki/`, `sys42/spec/raw/`, `sys42/sys42.yaml`,
+`sys42/method/metamodel/` and `sys42/method/anchors/` (`preflight.py`). If one is
+missing, it names it and stops, and the launcher shows that message. A wiki
+still in the layout from before Systems42 0.8 (`_system/`, `wiki/`, `raw/`) is
+told to move with `migrate-layout.py`, or to pin an older release.
 
-`clean` (also `make clean`) never touches `wiki/`, `raw/`, `docs/`, `sandbox/`,
-the settings files or `harvest-*.patch`. It leaves a pulled release image in
+`clean` (also `make clean`) never touches `sys42/spec/`, `sys42/custom/`,
+`docs/`, `sandbox/` or `harvest-*.patch`. It leaves a pulled release image in
 place, because other wikis on the machine may use it. Without a reachable
 Docker it says so and still removes the local files.
 
 ### In this repository
 
 This repository holds the dashboard code, but its wiki names a release like
-any other wiki, so `./dashboard.sh` starts the published image. To run the code
+any other wiki, so `./sys42/dashboard.sh` starts the published image. To run the code
 in this repository, set `dashboard_version: local`: the launcher then builds the
-image from `_system/apps/dashboard/` at every start. The launcher hands every
+image from `dashboard/` at every start. The launcher hands every
 command it does not know to `dev.sh` here:
 
 ```sh
-./dashboard.sh rebuild    # with `local`: build the image from scratch, then start
-./dashboard.sh local      # no Docker: run Flask directly on http://localhost:8000
-./dashboard.sh test       # run the test scripts in Docker (also `make test`)
+./sys42/dashboard.sh rebuild    # with `local`: build the image from scratch, then start
+./sys42/dashboard.sh local      # no Docker: run Flask directly on http://localhost:8000
+./sys42/dashboard.sh test       # run the test scripts in Docker (also `make test`)
 ```
 
 `local` is the older way to run without Docker and promises nothing. Use
-`./dashboard.sh uv` instead, which runs the server of the image. `local`
+`./sys42/dashboard.sh uv` instead, which runs the server of the image. `local`
 builds a `.venv/` here on first run (~20 s), installs the requirements again
 whenever `requirements.txt` has changed, and serves the same app until you
 press Ctrl+C. It refuses to start while something already answers on port 8000.
@@ -102,7 +105,7 @@ in `TZ` if set, else the host's local zone).
 The dashboard shuts itself down a few seconds after the last browser tab is
 closed, so it never lingers as an orphan process or container.
 `DASH_NO_SHUTDOWN=1` switches this off (FR-050): the dashboard then runs until
-you stop it (`./dashboard.sh down`, Ctrl+C) or the facilitator chooses
+you stop it (`./sys42/dashboard.sh down`, Ctrl+C) or the facilitator chooses
 "Disconnect all". Any value switches it off. The watchdog behind the stop starts only with a
 server: `gunicorn.conf.py` starts it in the Gunicorn worker, `python app.py`
 starts it for `local`. `import app` starts no thread, so the site export and
@@ -125,7 +128,7 @@ renders the same code full-size for projecting, linked from "Who's here?".
 The address defaults to the host's LAN IP (`dashboard.sh`'s `lan_ip()`,
 port 8080 in Docker / 8000 for `local`); set `DASH_PUBLIC_URL` to override it
 when the room has DNS or a tunnel, e.g. `DASH_PUBLIC_URL=http://name.local:8080
-./dashboard.sh`. The QR is generated offline (`segno`, pure Python, no
+./sys42/dashboard.sh`. The QR is generated offline (`segno`, pure Python, no
 network at runtime) and rendered inline as SVG so it follows the theme.
 
 ## Navigation
@@ -172,11 +175,11 @@ macro in `templates/_macros.html`.
 
 The mark, the favicon and an optional intro animation on the home page are the
 only product-specific look. They form a brand, and a wiki picks one in
-`_system/wiki.yaml`: `brand: systems42` (the default) names the
-brand shipped in `brands/`, `brand: brand/` names a folder of the wiki
-repository. `intro: off` hides the intro. Switching is one changed key and a
+`sys42/sys42.yaml`: `brand: systems42` (the default) names the
+brand shipped in `brands/`, `brand: custom/brand/` names a folder in
+`sys42/custom/`, relative to `sys42/`. `intro: off` hides the intro. Switching is one changed key and a
 reload. The dashboard only reads a wiki's brand folder and serves its marks at
-`/brand/<file>`. A folder outside the repository, missing or without all three
+`/brand/<file>`. A folder outside `sys42/`, missing or without all three
 marks falls back to `systems42` with a log warning, as does a `brand:` that is
 not text (`brand: on`). Marks are served with a one-year cache while the URL's
 `?v=` matches the file's checksum. A brand's `intro.html` never becomes part of a
@@ -195,7 +198,7 @@ a path of the dashboard, and no style that loads something (`url()`).
 
 The section structure follows the Systems42 sections diagram.
 `catalog.py` holds the three areas and reads the sections from the framework
-`sections:` in `_system/metamodel/frameworks/` of the repository (FR-044): id,
+`sections:` in `sys42/method/metamodel/frameworks/` of the repository (FR-044): id,
 title, folders (from each listed type's `folder:`) and note. A section's area
 follows from its framework: req42 is Requirements, arc42 Architecture and
 commons Commons (`FRAMEWORK_AREAS` in `metamodel.py`, metamodel 0.6). A type's
@@ -206,7 +209,7 @@ the generic list at `/section/<id>`, a generic tile and its area's colours.
 `catalog.py` also answers where a type's pages live and what they are called:
 `folder("domain-term")`, `type_of(folder)`, `label(folder)` and the ID prefix
 lookups read `folder:`, `prefix:` and `label:` of the type pages in
-`_system/metamodel/types/` (CON-006). Every specialized view asks with the
+`sys42/method/metamodel/types/` (CON-006). Every specialized view asks with the
 type it wants, so a repository that declares `folder: wiki/terms` shows its
 terms at `/domain-terms`. A page's address names the folder it lives in:
 `/page/terms/<stem>`. The Systems42 values are the fallback for a type or a
@@ -280,10 +283,9 @@ it, and after a restart everything shows again. Hidden sections keep their
 routes and search hits. `POST /settings` rejects unknown IDs with 400 and
 changes nothing. `wiki.yaml` stays project identity only.
 
-Releases up to 0.11.4 saved the view in `_system/dashboard.yaml`. This release
-ignores the file. The launcher still mounts it where a wiki has one, so an
-older release keeps working. A wiki that runs this release or a newer one can
-delete it.
+Releases up to 0.11.4 saved the view in `_system/dashboard.yaml`. The
+dashboard ignores the file and the launcher no longer mounts it;
+`migrate-layout.py` deletes it when a wiki moves to the `sys42/` layout.
 
 ## Help
 
@@ -294,15 +296,15 @@ explains how to read the dashboard and the area model; it is linked from the
 
 ## About page
 
-`/about` shows one page of the project's own documentation, for example a brand
-guide explaining the system's name and mark. It exists only while `about:` in
-`_system/wiki.yaml` names a markdown file under `docs/`
-(`about: docs/brand/README.md`); then the hero mark becomes a link to it and a
+`/about` shows one page of the project's own, for example a brand guide
+explaining the system's name and mark. It exists only while `about:` in
+`sys42/sys42.yaml` names a markdown file in `sys42/custom/`, relative to
+`sys42/` (`about: custom/about/README.md`); then the hero mark becomes a link to it and a
 text link appears under the tagline. `about_label:` sets the link text and page
 title (default "About <system_name>"). Relative image and link URLs in the page,
 `../` included, are resolved against its folder and served as
-`/about/files/<path under docs/>`. Paths are resolved before they are checked,
-so neither `..` nor a symlink reaches a file outside `docs/` (404).
+`/about/files/<path under sys42/custom/>`. Paths are resolved before they are
+checked, so neither `..` nor a symlink reaches a file outside `sys42/custom/` (404).
 
 ## Method page
 
@@ -312,7 +314,7 @@ screen (FR-011).
 ## Metamodel page
 
 `/metamodel` (≡ menu, footer, linked from `/help`) explains the wiki's
-metamodel (meta DR-035) from `_system/metamodel/`, read live by `metamodel.py`:
+metamodel (meta DR-035) from `sys42/method/metamodel/`, read live by `metamodel.py`:
 the content types as a cytoscape network grouped by section with every
 declared relation as a labelled arrow (`static/metamodel-graph.js`, same
 visual language as the term network), then tables — types with their section
@@ -324,15 +326,15 @@ one); projections with the fields they read and where the dashboard shows
 them (its own table, `PROJECTION_PLACES` in `web/help.py`); the stereotypes
 (meta DR-044), grouped by the type they extend, with their levels, own fields
 and the level-marked sections of their template, read from
-`_system/metamodel/stereotypes/` and a project's own `custom/stereotypes/`
-(templates from `_system/templates/<language>/` and `custom/templates/<language>/`,
+`sys42/method/metamodel/stereotypes/` and a project's own `custom/stereotypes/`
+(templates from `sys42/method/templates/<language>/` and `custom/templates/<language>/`,
 `language:` of `wiki.yaml`, English as the fallback), the default of each type
 first (`default_stereotypes:` of `wiki.yaml`, else the type's
 `default-stereotype`); the rules; and the meta-meta language
 (constructs, universal fields, lifecycles). Metamodel wikilinks resolve to
 in-page anchors, decision-record links to `/decisions`, method anchors to
 chips. It is the metamodel of the repository the dashboard runs on
-(`_system/metamodel/`).
+(`sys42/method/metamodel/`).
 
 ## Diagrams (mermaid and PlantUML)
 
@@ -379,7 +381,7 @@ without Java or without the jar (`PLANTUML_JAR`, default
 `/opt/plantuml/plantuml.jar`), the dashboard shows the source with a note.
 `DASH_PLANTUML=off` turns rendering off.
 
-`./dashboard.sh check-diagrams` runs `check_diagrams.py` in the release's image
+`./sys42/dashboard.sh check-diagrams` runs `check_diagrams.py` in the release's image
 over `wiki/`, without network. It prints `path:line: message` for every PlantUML
 block of a diagram page (`type: diagram`) that does not render and exits 1 if there is one. Agents run it before
 they commit a changed diagram. It counts Mermaid blocks but does not check them:
@@ -392,15 +394,15 @@ chips right under the page header (`provenance_chips()` in
 `templates/_provenance.html`) — one chip per source, linking to `/source/<stem>`,
 or a dashed "unresolved" chip if the record is missing; a page with no
 `sources:` at all shows an amber "unsourced" chip instead. `/source/<stem>`
-renders one `raw/sources/` provenance record (type, origin, captured date,
-checksum) plus the wiki pages it fed (`ingested-pages:`, resolved to real
-links). The records themselves come from `raw/sources/`, the same folder the home page's
+renders one `sys42/spec/raw/sources/` provenance record (type, origin, captured date,
+checksum) plus the wiki pages it fed (`captured-pages:`, resolved to real
+links). The records themselves come from `sys42/spec/raw/sources/`, the same folder the home page's
 status-strip source count already reads.
 
 ## Layout
 
 ```
-_system/apps/dashboard/
+dashboard/
   app.py             create_app() and the one app of the process (app.app), with what applies
                      to every route: the request cache, the page policy, the template
                      context, the navigation and the 404 page. create_app() registers these
@@ -422,7 +424,7 @@ _system/apps/dashboard/
                      presence endpoints, the reload, the View dialog's data and its saving,
                      Disconnect all
   catalog.py         the three areas, and the sections from the metamodel with routes and colours
-  metamodel.py       reader for _system/metamodel/ (the /metamodel page, ADR-0008)
+  metamodel.py       reader for sys42/method/metamodel/ (the /metamodel page, ADR-0008)
   inputs.py          reads text and YAML from wiki, wiki.yaml and metamodel, and logs what is invalid
   wiki.py            the repository paths, Page, parsing and containment, the parse cache, the
                      folder loaders, wiki.yaml as a mapping and the per-request memo decorator.
@@ -456,7 +458,7 @@ _system/apps/dashboard/
                      tabs, their names and the Keyholder role, the watchdog and the shutdown.
                      May import catalog, never Flask or app
   settings.py        the settings of one dashboard: wiki_config() and its warnings, the about
-                     page and the files under docs/, the brand folders and their files, and
+                     page and the files under sys42/custom/, the brand folders and their files, and
                      what the view hides. May import wiki, catalog, metamodel, inputs and
                      session, never Flask or app
   help.md            source of the /help page
@@ -508,7 +510,7 @@ output. It exits 1 if any failed. The scripts run in the `test` stage of the
 copied inside the container, so a test cannot change a file on the host. The
 first run needs network to build the stage.
 
-While working on one script, run it in the venv `./dashboard.sh local` builds,
+While working on one script, run it in the venv `./sys42/dashboard.sh local` builds,
 from this directory:
 
 ```sh
@@ -555,7 +557,7 @@ terms, context and focus filters),
 contract, the `/reload` control (server-side caches cleared, `static_url`
 versioning), the copy contract (client wording with correct plurals, no glyph
 abbreviations), and two contracts that would otherwise
-drift in silence — `_system/templates/` against `wiki.py`'s parser, and the skills
+drift in silence — `sys42/method/templates/` against `wiki.py`'s parser, and the skills
 `AGENTS.md` and the loop skills name against the ones vendored under `.agents/skills/`. The
 three-area restructure is pinned by `test_catalog.py` (every wiki folder
 belongs to exactly one section), `test_sections_from_metamodel.py` (a renamed
@@ -565,13 +567,13 @@ and an added section show without a code change, FR-044), `test_moved_type_folde
 and the success metric of FR-046), `test_areas.py`, `test_area_chrome.py` (breadcrumbs,
 colour bar), `test_menu.py`, `test_help.py` and `test_home_layout.py`.
 The metamodel is pinned twice: `test_metamodel_lint.py` runs
-`_system/scripts/metamodel-lint.py` (templates, folders and anchors must
-agree with `_system/metamodel/`, with no dashboard code present), and `test_metamodel_page.py`
+`sys42/method/scripts/metamodel-lint.py` (templates, folders and anchors must
+agree with `sys42/method/metamodel/`, with no dashboard code present), and `test_metamodel_page.py`
 checks the `/metamodel` page (loader, graph as a pure projection, every type a
 row with an anchor and a colour token, wikilink resolution, live examples).
 
 ## Obsidian
 
-Hidden automatically: `_system/` is in `.obsidian/app.json` →
+Hidden automatically: `method/` and `custom/` are in `sys42/.obsidian/app.json` →
 `userIgnoreFilters`, and `"showUnsupportedFiles": false` keeps the non-markdown
 code files out of the file explorer. No extra configuration needed.

@@ -23,13 +23,13 @@ WIKI_FOLDERS = [
 # A whole repository, so the tests can show that nothing in it changes.
 _repo = Path(tempfile.mkdtemp())
 for _f in WIKI_FOLDERS:
-    (_repo / "wiki" / _f).mkdir(parents=True)
-(_repo / "raw" / "sources").mkdir(parents=True)
-(_repo / "_system").mkdir()
+    (_repo / "sys42" / "spec" / "wiki" / _f).mkdir(parents=True)
+(_repo / "sys42" / "spec" / "raw" / "sources").mkdir(parents=True)
+(_repo / "sys42" / "method").mkdir(parents=True)
 # the sections come from the repository's metamodel (FR-044)
-shutil.copytree(Path(__file__).resolve().parents[3] / "metamodel", _repo / "_system" / "metamodel")
-(_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
-for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR"):
+shutil.copytree(Path(__file__).resolve().parents[2] / "sys42" / "method" / "metamodel", _repo / "sys42" / "method" / "metamodel")
+(_repo / "sys42" / "sys42.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
+for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "CUSTOM_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
@@ -163,15 +163,11 @@ def test_three_devices_share_the_view_and_no_file_changes():
 
 
 def test_a_restart_shows_everything_again():
-    """A view does not outlive the dashboard: a fresh process hides nothing,
-    even where a settings file of an older release hides a section."""
-    old = _repo / "_system" / "dashboard.yaml"
-    old.write_text("hidden: [C1, architecture]\n", encoding="utf-8")
-    try:
-        out = subprocess.run([sys.executable, "-c", "import app, settings; print(settings.dashboard_config())"],
-                             cwd=HERE, env=dict(os.environ), capture_output=True, text=True)
-    finally:
-        old.unlink()
+    """A view does not outlive the dashboard: a fresh process hides nothing.
+    The settings file of releases up to 0.11.4 is gone with the sys42/ layout
+    (meta DR-049)."""
+    out = subprocess.run([sys.executable, "-c", "import app, settings; print(settings.dashboard_config())"],
+                         cwd=HERE, env=dict(os.environ), capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "{'hidden': []}", out.stdout
 

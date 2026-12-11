@@ -35,17 +35,17 @@ def test_a_complete_wiki_lacks_nothing():
 
 def test_every_missing_part_is_named():
     with tempfile.TemporaryDirectory() as tmp:
-        root = _wiki(tmp, leave_out=("raw/", "_system/metamodel/"))
-        assert preflight.missing(root) == ["raw/", "_system/metamodel/"]
+        root = _wiki(tmp, leave_out=("sys42/spec/raw/", "sys42/method/metamodel/"))
+        assert preflight.missing(root) == ["sys42/spec/raw/", "sys42/method/metamodel/"]
         text = preflight.message(root, preflight.missing(root))
-        assert "raw/, _system/metamodel/" in text and "not a Systems42 wiki" in text, text
+        assert "sys42/spec/raw/, sys42/method/metamodel/" in text and "not a Systems42 wiki" in text, text
 
 
 def test_a_file_where_a_folder_belongs_counts_as_missing():
     with tempfile.TemporaryDirectory() as tmp:
-        root = _wiki(tmp, leave_out=("wiki/",))
-        (root / "wiki").write_text("x", encoding="utf-8")
-        assert preflight.missing(root) == ["wiki/"]
+        root = _wiki(tmp, leave_out=("sys42/spec/wiki/",))
+        (root / "sys42" / "spec" / "wiki").write_text("x", encoding="utf-8")
+        assert preflight.missing(root) == ["sys42/spec/wiki/"]
 
 
 def _run(env_extra):
@@ -57,10 +57,21 @@ def _run(env_extra):
 
 def test_it_stops_and_says_what_is_missing():
     with tempfile.TemporaryDirectory() as tmp:
-        root = _wiki(tmp, leave_out=("_system/anchors/",))
+        root = _wiki(tmp, leave_out=("sys42/method/anchors/",))
         run = _run({"REPO_DIR": str(root)})
         assert run.returncode == 1, run.returncode
-        assert "_system/anchors/" in run.stderr, run.stderr
+        assert "sys42/method/anchors/" in run.stderr, run.stderr
+
+
+def test_a_wiki_in_the_old_layout_is_told_to_move():
+    """Before Systems42 0.8 the wiki sat in _system/, wiki/ and raw/ (meta DR-049)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "_system").mkdir()
+        (root / "_system" / "wiki.yaml").write_text("system_name: x\n", encoding="utf-8")
+        (root / "wiki").mkdir()
+        run = _run({"REPO_DIR": str(root)})
+        assert run.returncode == 1 and "migrate-layout.py" in run.stderr, run.stderr
 
 
 def test_it_lets_a_complete_wiki_start():

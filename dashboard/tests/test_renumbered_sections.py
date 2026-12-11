@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[2]
 
 REQ42 = """\
   - {id: R1, number: "01", title: "Vision & Goals", types: [goal]}
@@ -38,29 +38,29 @@ COMMONS = """\
 
 _repo = Path(tempfile.mkdtemp())
 for _f in ("issues", "functional-requirements", "context", "external-interfaces", "decisions"):
-    (_repo / "wiki" / _f).mkdir(parents=True)
-(_repo / "raw" / "sources").mkdir(parents=True)
-(_repo / "_system").mkdir()
-(_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
-_mm = _repo / "_system" / "metamodel"
-shutil.copytree(REPO / "_system" / "metamodel", _mm)
+    (_repo / "sys42" / "spec" / "wiki" / _f).mkdir(parents=True)
+(_repo / "sys42" / "spec" / "raw" / "sources").mkdir(parents=True)
+(_repo / "sys42" / "method").mkdir(parents=True)
+(_repo / "sys42" / "sys42.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
+_mm = _repo / "sys42" / "method" / "metamodel"
+shutil.copytree(REPO / "sys42" / "method" / "metamodel", _mm)
 for _name, _blocks in (("framework.req42.md", REQ42), ("framework.commons.md", COMMONS)):
     _fw = _mm / "frameworks" / _name
     _text = _fw.read_text(encoding="utf-8")
     _fw.write_text(re.sub(r"^sections:\n(?:  - .*\n)+", "sections:\n" + _blocks, _text, count=1, flags=re.MULTILINE),
                    encoding="utf-8")
 
-(_repo / "wiki" / "functional-requirements" / "FR-001-order.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "functional-requirements" / "FR-001-order.md").write_text(
     "---\nid: FR-001\ntype: functional-requirement\ntitle: Order\nstatus: draft\n---\n\n# Order\n",
     encoding="utf-8")
-(_repo / "wiki" / "external-interfaces" / "EIF-001-pay.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "external-interfaces" / "EIF-001-pay.md").write_text(
     "---\nid: EIF-001\ntype: external-interface\ntitle: Pay\nstatus: draft\n---\n\n# Pay\n",
     encoding="utf-8")
-(_repo / "wiki" / "issues" / "ISS-001-who-pays.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "issues" / "ISS-001-who-pays.md").write_text(
     "---\nid: ISS-001\ntype: issue\ntitle: Who pays\nstatus: open\nseverity: major\n"
     'related: ["[[FR-001-order]]"]\n---\n\n# Who pays\n', encoding="utf-8")
 
-for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "DOCS_DIR", "METAMODEL_DIR",
+for _var in ("WIKI_DIR", "RAW_SOURCES_DIR", "WIKI_CONFIG", "CUSTOM_DIR", "METAMODEL_DIR",
              "STEREOTYPES_DIR", "ANCHORS_DIR"):
     os.environ.pop(_var, None)
 os.environ["REPO_DIR"] = str(_repo)

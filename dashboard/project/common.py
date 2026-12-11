@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 
 import links as links_module  # link resolver and indexes
-import metamodel  # reader for _system/metamodel/ (meta DR-035)
+import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
 import wiki  # paths, pages, parse cache and loaders
 
 
@@ -74,7 +74,7 @@ def is_open_issue(status: object) -> bool:
 MATURITY_ORDER = ["accepted", "review", "draft", "deprecated"]
 _MATURITY_ALIASES = {
     "proposed": "review", "in-progress": "review",
-    "resolved": "accepted", "ingested": "accepted",
+    "resolved": "accepted", "captured": "accepted",
     "open": "draft",
     "superseded": "deprecated", "rejected": "deprecated", "wontfix": "deprecated",
 }

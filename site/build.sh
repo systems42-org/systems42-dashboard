@@ -21,7 +21,7 @@ if [ -n "${SITE_NO_DOCKER:-}" ]; then
 fi
 
 IMAGE="systems42-dashboard-site"
-docker build -q --target base -t "$IMAGE" "$ROOT/_system/apps/dashboard" >/dev/null
+docker build -q --target base -t "$IMAGE" "$ROOT/dashboard" >/dev/null
 
 docker run --rm \
   --user "$(id -u):$(id -g)" \

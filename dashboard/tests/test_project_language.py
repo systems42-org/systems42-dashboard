@@ -14,36 +14,36 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[2]
 
 _repo = Path(tempfile.mkdtemp())
-(_repo / "wiki" / "constraints").mkdir(parents=True)
-(_repo / "raw" / "sources").mkdir(parents=True)
-_mm = _repo / "_system" / "metamodel"
-shutil.copytree(REPO / "_system" / "metamodel", _mm)
-shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
-(_repo / "wiki" / "constraints" / "CON-001-budget.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "constraints").mkdir(parents=True)
+(_repo / "sys42" / "spec" / "raw" / "sources").mkdir(parents=True)
+_mm = _repo / "sys42" / "method" / "metamodel"
+shutil.copytree(REPO / "sys42" / "method" / "metamodel", _mm)
+shutil.copytree(REPO / "sys42" / "method" / "anchors", _repo / "sys42" / "method" / "anchors")
+(_repo / "sys42" / "spec" / "wiki" / "constraints" / "CON-001-budget.md").write_text(
     "---\nid: CON-001\ntype: constraint\ntitle: Budget\nstatus: draft\nrelated: []\n---\n\n# Budget\n",
     encoding="utf-8")
-(_repo / "wiki" / "domain-terms").mkdir()
-(_repo / "wiki" / "domain-terms" / "DT-001-budget.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "domain-terms").mkdir()
+(_repo / "sys42" / "spec" / "wiki" / "domain-terms" / "DT-001-budget.md").write_text(
     "---\nid: DT-001\ntype: domain-term\ntitle: Budget\nstatus: draft\n"
     "related: [\"[[BB-001-ledger]]\", \"[[STK-001-buyer]]\"]\n---\n\n# Budget\n",
     encoding="utf-8")
 # a block and a stakeholder the term links: its network offers them as layers
 for folder, stem, kind in (("building-blocks", "BB-001-ledger", "building-block"),
                            ("stakeholders", "STK-001-buyer", "stakeholder")):
-    (_repo / "wiki" / folder).mkdir()
-    (_repo / "wiki" / folder / f"{stem}.md").write_text(
+    (_repo / "sys42" / "spec" / "wiki" / folder).mkdir()
+    (_repo / "sys42" / "spec" / "wiki" / folder / f"{stem}.md").write_text(
         f"---\nid: {'-'.join(stem.split('-')[:2])}\ntype: {kind}\ntitle: {stem}\nstatus: draft\n"
         "related: []\n---\n\n# X\n", encoding="utf-8")
 # an objective: its card carries the type's badge
-(_repo / "wiki" / "goals").mkdir()
-(_repo / "wiki" / "goals" / "GOAL-002-save.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "goals").mkdir()
+(_repo / "sys42" / "spec" / "wiki" / "goals" / "GOAL-002-save.md").write_text(
     "---\nid: GOAL-002\ntype: goal\ntitle: Save\nstatus: draft\nstereotype: objective\nparent: []\n---\n\n# Save\n",
     encoding="utf-8")
-(_repo / "raw" / "sources" / "SRC-001-notes.md").write_text(
-    "---\nid: SRC-001\ntype: source\ntitle: Notes\nstatus: ingested\n---\n\n# Notes\n", encoding="utf-8")
+(_repo / "sys42" / "spec" / "raw" / "sources" / "SRC-001-notes.md").write_text(
+    "---\nid: SRC-001\ntype: source\ntitle: Notes\nstatus: captured\n---\n\n# Notes\n", encoding="utf-8")
 
 
 def _edit(path: Path, old: str, new: str) -> None:
@@ -58,10 +58,10 @@ _edit(_mm / "frameworks" / "framework.req42.md", 'translations: {de: "Visionen u
 # A translation is text, not markup.
 _edit(_mm / "types" / "type.context.md", "translations: {de: Kontext}", 'translations: {de: "Kontext <b>x</b>"}')
 
-_CONFIG = _repo / "_system" / "wiki.yaml"
+_CONFIG = _repo / "sys42" / "sys42.yaml"
 
 os.environ["REPO_DIR"] = str(_repo)
-for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "DOCS_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
+for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "CUSTOM_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
            "STEREOTYPES_DIR"):
     os.environ.pop(_k, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"

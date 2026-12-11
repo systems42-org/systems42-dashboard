@@ -15,17 +15,17 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[2]
 
 _repo = Path(tempfile.mkdtemp())
-(_repo / "wiki" / "diagrams").mkdir(parents=True)
-(_repo / "raw" / "sources").mkdir(parents=True)
-(_repo / "_system").mkdir()
-(_repo / "_system" / "wiki.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
-_mm = _repo / "_system" / "metamodel"
-shutil.copytree(REPO / "_system" / "metamodel", _mm)
-shutil.copytree(REPO / "_system" / "anchors", _repo / "_system" / "anchors")
-(_repo / "wiki" / "diagrams" / "ACT-001-order.md").write_text(
+(_repo / "sys42" / "spec" / "wiki" / "diagrams").mkdir(parents=True)
+(_repo / "sys42" / "spec" / "raw" / "sources").mkdir(parents=True)
+(_repo / "sys42" / "method").mkdir(parents=True)
+(_repo / "sys42" / "sys42.yaml").write_text('system_name: "Demo"\n', encoding="utf-8")
+_mm = _repo / "sys42" / "method" / "metamodel"
+shutil.copytree(REPO / "sys42" / "method" / "metamodel", _mm)
+shutil.copytree(REPO / "sys42" / "method" / "anchors", _repo / "sys42" / "method" / "anchors")
+(_repo / "sys42" / "spec" / "wiki" / "diagrams" / "ACT-001-order.md").write_text(
     "---\nid: ACT-001\ntype: diagram\ntitle: Order\nstatus: draft\nrelated: []\n---\n\n# Order\n",
     encoding="utf-8")
 
@@ -48,7 +48,7 @@ def _declare(r3: str) -> None:
 _declare("{id: R3, types: [diagram]}")
 
 os.environ["REPO_DIR"] = str(_repo)
-for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "DOCS_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
+for _k in ("WIKI_DIR", "WIKI_CONFIG", "RAW_SOURCES_DIR", "CUSTOM_DIR", "METAMODEL_DIR", "ANCHORS_DIR",
            "STEREOTYPES_DIR"):
     os.environ.pop(_k, None)
 os.environ["DASH_STARTUP_GRACE"] = "3600"

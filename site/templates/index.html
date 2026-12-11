@@ -56,7 +56,7 @@
       </article>
       <article class="card">
         <h3>Branding by configuration</h3>
-        <p>Every Systems42 wiki uses the same released image and sets its own name, marks, favicon and intro in <code>_system/wiki.yaml</code>.</p>
+        <p>Every Systems42 wiki uses the same released image and sets its own name, marks, favicon and intro in <code>sys42/sys42.yaml</code>.</p>
         <a class="card-link" href="/docs/#branding">See branding docs →</a>
       </article>
     </div>
@@ -72,15 +72,15 @@
     <div class="card-grid-2">
       <div class="card">
         <h3>Pinned launcher (<code>dashboard.sh</code> for Docker or uv)</h3>
-        <pre><code>curl -fsSLO https://dashboard.systems42.org/downloads/dashboard.sh
-chmod +x dashboard.sh
-./dashboard.sh up   # Docker, or ./dashboard.sh uv without Docker</code></pre>
-        <p>Reads <code>dashboard_version: "{{ version }}"</code> from <code>_system/wiki.yaml</code> and runs offline after the first pull.</p>
+        <pre><code>curl -fsSL -o sys42/dashboard.sh https://dashboard.systems42.org/downloads/dashboard.sh
+chmod +x sys42/dashboard.sh
+./sys42/dashboard.sh up   # Docker, or ./sys42/dashboard.sh uv without Docker</code></pre>
+        <p>Reads <code>dashboard_version: "{{ version }}"</code> from <code>sys42/sys42.yaml</code> and runs offline after the first pull.</p>
         <a class="card-link" href="/docs/#running">Compare all ways to run →</a>
       </div>
       <div class="card">
         <h3>Without Docker (<code>uv</code>)</h3>
-        <pre><code>./dashboard.sh uv</code></pre>
+        <pre><code>./sys42/dashboard.sh uv</code></pre>
         <p>uv fetches Python and the Python wheel of the pinned release, then runs the same dashboard in the foreground. Ctrl+C stops it.</p>
         <a class="card-link" href="/downloads/">Downloads →</a>
       </div>

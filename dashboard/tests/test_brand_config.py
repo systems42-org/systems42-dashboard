@@ -19,10 +19,11 @@ from pathlib import Path
 
 _tmp = Path(tempfile.mkdtemp())
 _repo = _tmp / "repo"
-(_repo / "wiki").mkdir(parents=True)
+_sys = _repo / "sys42"                      # brand paths are relative to sys42/ (meta DR-049)
+(_repo / "sys42" / "spec" / "wiki").mkdir(parents=True)
 (_repo / "sources").mkdir()
 _cfg = _tmp / "wiki.yaml"
-os.environ["WIKI_DIR"] = str(_repo / "wiki")
+os.environ["WIKI_DIR"] = str(_repo / "sys42" / "spec" / "wiki")
 os.environ["RAW_SOURCES_DIR"] = str(_repo / "sources")
 os.environ["REPO_DIR"] = str(_repo)
 os.environ["WIKI_CONFIG"] = str(_cfg)
@@ -106,22 +107,22 @@ def test_a_brand_the_dashboard_does_not_ship_falls_back():
     configure("brand: atrium\n")
     assert served("mark-dark.svg") == (BRANDS / "systems42" / "mark-dark.svg").read_text(encoding="utf-8")
     assert FRAME in home() and 'id="brand-intro"' in intro()
-    assert any("is no folder in the wiki repository" in m for m in LOG.messages), LOG.messages
+    assert any("is no folder in sys42/" in m for m in LOG.messages), LOG.messages
 
 
 def test_switching_brand_is_read_live_and_changes_the_mark_url():
-    make_brand(_repo / "brand")
+    make_brand(_sys / "custom" / "brand")
     configure("brand: systems42\n")
     first = home()
-    configure("brand: brand/\n")
+    configure("brand: custom/brand/\n")
     second = home()
     url = lambda page: page.split('src="/brand/mark-dark.svg?v=', 1)[1].split('"', 1)[0]
     assert url(first) != url(second), "the cache buster must change with the brand"
 
 
-def test_folder_brand_from_the_wiki_repository():
-    make_brand(_repo / "brand", intro='<div id="own-intro" hidden></div>')
-    configure("brand: brand/\n")
+def test_folder_brand_from_sys42_custom():
+    make_brand(_sys / "custom" / "brand", intro='<div id="own-intro" hidden></div>')
+    configure("brand: custom/brand/\n")
     assert "brand mark-dark.svg" in served("mark-dark.svg")
     assert "brand favicon.svg" in served("favicon.svg")
     page = home()
@@ -134,7 +135,7 @@ def test_folder_brand_from_the_wiki_repository():
 
 
 def test_folder_brand_without_intro_has_none():
-    make_brand(_repo / "plain")
+    make_brand(_sys / "plain")
     configure("brand: plain\n")
     page = home()
     assert FRAME not in page and intro() == ""
@@ -142,11 +143,11 @@ def test_folder_brand_without_intro_has_none():
 
 
 def test_folder_brand_is_never_written():
-    make_brand(_repo / "ro", intro="<div hidden></div>")
-    before = {p.name: (p.stat().st_mtime_ns, p.stat().st_size) for p in (_repo / "ro").iterdir()}
+    make_brand(_sys / "ro", intro="<div hidden></div>")
+    before = {p.name: (p.stat().st_mtime_ns, p.stat().st_size) for p in (_sys / "ro").iterdir()}
     configure("brand: ro\n")
     home(); served("favicon.svg"); client.get("/domain-terms")
-    after = {p.name: (p.stat().st_mtime_ns, p.stat().st_size) for p in (_repo / "ro").iterdir()}
+    after = {p.name: (p.stat().st_mtime_ns, p.stat().st_size) for p in (_sys / "ro").iterdir()}
     assert before == after
 
 
@@ -159,15 +160,18 @@ def _falls_back(value: str) -> None:
     assert any("brand" in m and "systems42" in m for m in LOG.messages), (value, LOG.messages)
 
 
-def test_path_outside_the_repository_is_refused():
-    make_brand(_tmp / "outside")
+def test_path_outside_sys42_is_refused():
+    """The dashboard reads nothing outside sys42/, not even the wiki repository's root."""
+    make_brand(_repo / "outside")
     _falls_back("../outside")
+    make_brand(_tmp / "outside")
+    _falls_back("../../outside")
     _falls_back(str(_tmp / "outside"))
 
 
 def test_symlink_out_of_the_repository_is_refused():
     make_brand(_tmp / "elsewhere")
-    (_repo / "linked").symlink_to(_tmp / "elsewhere")
+    (_sys / "linked").symlink_to(_tmp / "elsewhere")
     _falls_back("linked")
 
 
@@ -176,13 +180,13 @@ def test_missing_folder_falls_back():
 
 
 def test_incomplete_folder_falls_back():
-    make_brand(_repo / "half", files=("mark-dark.svg", "mark-light.svg"))
+    make_brand(_sys / "half", files=("mark-dark.svg", "mark-light.svg"))
     _falls_back("half/")
 
 
 def test_only_the_marks_and_the_intro_are_served():
-    make_brand(_repo / "brand", intro="<div hidden></div>")
-    configure("brand: brand/\n")
+    make_brand(_sys / "custom" / "brand", intro="<div hidden></div>")
+    configure("brand: custom/brand/\n")
     for bad in ("README.md", "..%2Fwiki.yaml", "nope.svg", "intro"):
         assert client.get(f"/brand/{bad}").status_code == 404, bad
 
@@ -191,8 +195,8 @@ def test_the_intro_runs_without_the_dashboards_rights():
     """intro.html holds script from a folder of the wiki repository. It is a
     document of its own, sandboxed into an origin of its own (issue #34)."""
     hostile = '<div id="own-intro" hidden></div><script>fetch("/settings", {method: "POST", body: "HOSTILE"})</script>'
-    make_brand(_repo / "brand", intro=hostile)
-    configure("brand: brand/\n")
+    make_brand(_sys / "custom" / "brand", intro=hostile)
+    configure("brand: custom/brand/\n")
     page = home()
     assert "HOSTILE" not in page and 'id="own-intro"' not in page
     assert 'setAttribute("sandbox", "allow-scripts")' in page
@@ -216,8 +220,8 @@ def test_the_intro_runs_without_the_dashboards_rights():
 
 
 def test_intro_off_hides_every_intro():
-    make_brand(_repo / "brand", intro='<div id="own-intro" hidden></div>')
-    markers = {"systems42": 'id="brand-intro"', "brand/": 'id="own-intro"'}
+    make_brand(_sys / "custom" / "brand", intro='<div id="own-intro" hidden></div>')
+    markers = {"systems42": 'id="brand-intro"', "custom/brand/": 'id="own-intro"'}
     for brand, own in markers.items():
         for off in ("off", '"off"', "false", "no"):
             configure(f"brand: {brand}\nintro: {off}\n")
@@ -259,9 +263,9 @@ def test_wiki_config_reports_the_three_keys():
     configure()
     cfg = settings.wiki_config()
     assert cfg["brand"] == "systems42" and cfg["intro"] is True and cfg["dashboard_version"] == ""
-    configure("brand: brand/\nintro: off\ndashboard_version: 0.9\n")
+    configure("brand: custom/brand/\nintro: off\ndashboard_version: 0.9\n")
     cfg = settings.wiki_config()
-    assert cfg["brand"] == "brand/" and cfg["intro"] is False and cfg["dashboard_version"] == "0.9"
+    assert cfg["brand"] == "custom/brand/" and cfg["intro"] is False and cfg["dashboard_version"] == "0.9"
 
 
 def test_unquoted_dashboard_version_is_warned_about():
@@ -286,8 +290,8 @@ def test_non_string_brand_is_warned_about_and_falls_back():
 
 
 def test_marks_are_cached_long_only_when_the_checksum_matches():
-    make_brand(_repo / "brand")
-    configure("brand: brand/\n")
+    make_brand(_sys / "custom" / "brand")
+    configure("brand: custom/brand/\n")
     url = home().split('src="/brand/mark-dark.svg?v=', 1)[1].split('"', 1)[0]
     fresh = client.get(f"/brand/mark-dark.svg?v={url}")
     assert fresh.status_code == 200
@@ -302,10 +306,10 @@ if __name__ == "__main__":
     test_missing_brand_key_means_systems42()
     test_a_brand_the_dashboard_does_not_ship_falls_back()
     test_switching_brand_is_read_live_and_changes_the_mark_url()
-    test_folder_brand_from_the_wiki_repository()
+    test_folder_brand_from_sys42_custom()
     test_folder_brand_without_intro_has_none()
     test_folder_brand_is_never_written()
-    test_path_outside_the_repository_is_refused()
+    test_path_outside_sys42_is_refused()
     test_symlink_out_of_the_repository_is_refused()
     test_missing_folder_falls_back()
     test_incomplete_folder_falls_back()

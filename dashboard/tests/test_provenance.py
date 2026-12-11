@@ -39,15 +39,15 @@ import project.common  # noqa: E402
 id: SRC-001
 type: source
 title: Project brief
-status: ingested
+status: captured
 created: 2026-09-06
 updated: 2026-09-06
 tags: [source]
 source-type: document
-origin: raw/ingested/brief.md
+origin: raw/captured/brief.md
 captured: 2026-09-06
 sha256: n/a
-ingested-pages: ["[[DT-001-tour]]"]
+captured-pages: ["[[DT-001-tour]]"]
 ---
 
 # Project brief
@@ -111,7 +111,7 @@ tags: [domain-term]
 id: SRC-002
 type: source
 title: Hostile record
-status: ingested
+status: captured
 created: 2026-09-06
 updated: 2026-09-06
 tags: [source]
@@ -119,7 +119,7 @@ source-type: "<img src=x onerror=alert(1)>"
 origin: "raw/<b>x</b>.md"
 captured: 2026-09-06
 sha256: n/a
-ingested-pages: []
+captured-pages: []
 ---
 
 # Hostile record
@@ -133,7 +133,7 @@ def test_provenance_resolves_source_records():
     page = wiki._parse(_wiki / "domain-terms" / "DT-001-tour.md", "domain-terms")
     rows = project.common.provenance(page)
     assert rows == [{"id": "SRC-001", "title": "Project brief", "stem": "SRC-001-brief", "type": "document",
-                     "origin": "raw/ingested/brief.md", "captured": "2026-09-06", "url": "/source/SRC-001-brief"}], rows
+                     "origin": "raw/captured/brief.md", "captured": "2026-09-06", "url": "/source/SRC-001-brief"}], rows
 
 
 def test_chips_on_detail_pages():
@@ -148,8 +148,8 @@ def test_chips_on_detail_pages():
 def test_source_page_renders_and_links_back():
     wiki._PARSE_CACHE.clear()
     body = app.app.test_client().get("/source/SRC-001-brief").get_data(as_text=True)
-    assert "Project brief" in body and "raw/ingested/brief.md" in body
-    assert "/page/domain-terms/DT-001-tour" in body        # ingested-pages resolved
+    assert "Project brief" in body and "raw/captured/brief.md" in body
+    assert "/page/domain-terms/DT-001-tour" in body        # captured-pages resolved
     assert app.app.test_client().get("/source/SRC-999-nope").status_code == 404
 
 

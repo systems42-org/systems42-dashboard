@@ -6,7 +6,7 @@
 <h1 class="page-h1">The metamodel <span class="count-pill">{{ types|length }} types · {{ relations|length }} relations</span></h1>
 <p class="lead">What kinds of pages this wiki holds, how they point at each other, and what
 is only ever <em>projected</em> from them. Every cell below is read live from
-<code>_system/metamodel/</code> (meta DR-035); the examples are real pages of this vault.
+<code>sys42/method/metamodel/</code> (meta DR-035); the examples are real pages of this vault.
 Two levels: the <a href="#language">language</a> a metamodel is written in — seven constructs,
 framework-agnostic — and the req42 instances, which is everything else on this page.</p>
 
@@ -19,7 +19,7 @@ framework-agnostic — and the req42 instances, which is everything else on this
 <h2 class="mm-h2">Metamodel version</h2>
 <dl class="mm-field-list">
   <dt>This wiki</dt>
-  <dd>{% if mc.version %}<code>{{ mc.version }}</code>, from <code>_system/metamodel/{{ mc.file }}</code>{% elif mc.file %}none: <code>_system/metamodel/{{ mc.file }}</code> has no <code>version:</code>{% else %}none: neither <code>_system/metamodel/metamodel-version.md</code> nor <code>meta-metamodel.md</code> exists{% endif %}</dd>
+  <dd>{% if mc.version %}<code>{{ mc.version }}</code>, from <code>sys42/method/metamodel/{{ mc.file }}</code>{% elif mc.file %}none: <code>sys42/method/metamodel/{{ mc.file }}</code> has no <code>version:</code>{% else %}none: neither <code>sys42/method/metamodel/metamodel-version.md</code> nor <code>meta-metamodel.md</code> exists{% endif %}</dd>
   <dt>{{ dash }} supports</dt>
   <dd>{% for v in mc.supported %}<code>{{ v }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
 </dl>
@@ -30,16 +30,16 @@ framework-agnostic — and the req42 instances, which is everything else on this
 Pages built from the metamodel may show wrong or missing content. The dashboard keeps showing the wiki.</p>
 <p class="mm-lead">To fix it, do one of these:</p>
 <ul>
-  {% if mc.older %}<li>Migrate the wiki to metamodel {{ mc.supported|last }}: from Systems42 meta, run <code>_system/scripts/new-project.sh migrate-keys &lt;this wiki&gt;</code> (a wiki older than 0.5 runs <code>migrate-stereotypes</code> first) and <code>_system/scripts/new-project.sh migrate-roadmap &lt;this wiki&gt;</code> for 0.7, review and commit the migrations, then <code>sync</code>.</li>{% endif %}
-  <li>{% if mc.state == "missing" %}Update the metamodel in <code>_system/metamodel/</code> to one that declares its version as <code>version:</code> in the frontmatter of <code>metamodel-version.md</code> or <code>meta-metamodel.md</code>.{% else %}Update the metamodel in <code>_system/metamodel/</code> to a version {{ dash_mid }} supports.{% endif %}</li>
-  <li>{% if mc.state == "missing" %}Name a dashboard release that supports this wiki's metamodel{% else %}Name a dashboard release that supports version {{ mc.version }}{% endif %} in <code>dashboard_version:</code> of <code>_system/wiki.yaml</code>. <code>CHANGELOG.md</code> of the dashboard names the versions each release supports.</li>
+  {% if mc.older %}<li>Move the wiki to metamodel {{ mc.supported|last }}: from a current Systems42 checkout, run <code>sys42/method/scripts/migrate-layout.py &lt;this wiki&gt;</code> twice, commit after each run, then <code>sync</code>.</li>{% endif %}
+  <li>{% if mc.state == "missing" %}Update the metamodel in <code>sys42/method/metamodel/</code> to one that declares its version as <code>version:</code> in the frontmatter of <code>metamodel-version.md</code> or <code>meta-metamodel.md</code>.{% else %}Update the metamodel in <code>sys42/method/metamodel/</code> to a version {{ dash_mid }} supports.{% endif %}</li>
+  <li>{% if mc.state == "missing" %}Name a dashboard release that supports this wiki's metamodel{% else %}Name a dashboard release that supports version {{ mc.version }}{% endif %} in <code>dashboard_version:</code> of <code>sys42/sys42.yaml</code>. <code>CHANGELOG.md</code> of the dashboard names the versions each release supports.</li>
 </ul>
 {% endif %}
 </section>
 
 {% if not present %}
 <p class="empty-state">No metamodel found — expected one page per type under
-<code>_system/metamodel/types/</code> (meta DR-035).</p>
+<code>sys42/method/metamodel/types/</code> (meta DR-035).</p>
 {% else %}
 
 <nav class="mm-toc" aria-label="On this page">
@@ -224,7 +224,7 @@ requirement's stereotypes also define its ordered <code>level:</code> values; <c
 stays a separate graph and may skip levels. A value of a <code>stereotype</code> field without a
 page here is a plain classification. A project adds its own to an open type in
 <code>custom/stereotypes/</code>, with templates in <code>custom/templates/</code>, and chooses
-its default per type in <code>default_stereotypes:</code> of <code>_system/wiki.yaml</code>.</p>
+its default per type in <code>default_stereotypes:</code> of <code>sys42/sys42.yaml</code>.</p>
 {% if stereotypes %}
 <div class="table-card mm-table">
 <table><thead><tr><th>Stereotype</th><th>Extends</th><th>Levels</th><th>Own fields</th><th>Sections (levels)</th></tr></thead><tbody>
@@ -240,7 +240,7 @@ its default per type in <code>default_stereotypes:</code> of <code>_system/wiki.
 </tbody></table>
 </div>
 {% else %}
-<p class="muted">No stereotypes declared in <code>_system/metamodel/stereotypes/</code>.</p>
+<p class="muted">No stereotypes declared in <code>sys42/method/metamodel/stereotypes/</code>.</p>
 {% endif %}
 </section>
 
@@ -276,7 +276,7 @@ what it tests, and what the agent may do about it. Enforcement is advisory —
 <section class="mm-section" id="anchors">
 <h2 class="mm-h2">Anchors <span class="count-pill">{{ method_anchors|length }}</span></h2>
 <p class="mm-lead">The method standards pages follow, such as MADR for a decision record.
-Each entry is read from <code>_system/anchors/</code>. A link to a standard on any page leads here.</p>
+Each entry is read from <code>sys42/method/anchors/</code>. A link to a standard on any page leads here.</p>
 {% if method_anchors %}
 <div class="table-card mm-table mm-table-anchors">
 <table>
@@ -297,7 +297,7 @@ Each entry is read from <code>_system/anchors/</code>. A link to a standard on a
 </table>
 </div>
 {% else %}
-<p class="muted">No anchors found in <code>_system/anchors/</code>.</p>
+<p class="muted">No anchors found in <code>sys42/method/anchors/</code>.</p>
 {% endif %}
 </section>
 
@@ -329,7 +329,7 @@ They know nothing about req42; adding arc42 later adds instances, never construc
     <p class="mm-small">{% for fw in frameworks %}<strong id="fw-{{ fw.name }}">{{ fw.name }}</strong> ({{ fw.sections|length }} sections){% if not loop.last %} · {% endif %}{% endfor %} — {{ n_blocks_in }} of {{ n_blocks }} sections are captured in wiki folders.</p>
   </div>
 </div>
-<p class="mm-small">Source: <code>_system/metamodel/</code>, checked by <code>_system/scripts/metamodel-lint.py</code>. Decision: {{ decision_html | safe }}.</p>
+<p class="mm-small">Source: <code>sys42/method/metamodel/</code>, checked by <code>sys42/method/scripts/metamodel-lint.py</code>. Decision: {{ decision_html | safe }}.</p>
 </section>
 {% endif %}
 {% endblock %}

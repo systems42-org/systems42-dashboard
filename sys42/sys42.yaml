@@ -4,9 +4,9 @@
 system_name: "Systems42 Dashboard"  # the system whose requirements this vault holds
 language: en  # the language of this specification wiki
 tagline: "Requirements for the Systems42 dashboard"  # one line, shown under the name in the dashboard hero
-about: docs/brand/README.md  # optional: a page under docs/ shown at /about (hero mark + link)
+about: custom/about/README.md  # a page in sys42/custom/ shown at /about (hero mark + link); paths here are relative to sys42/
 # about_label: ""                  # optional: link text and page title; empty → "About <system_name>"
 # Dashboard look. All three keys are optional.
-brand: systems42  # the shipped brand (systems42) or a folder in this repository, e.g. brand/; missing → systems42
+brand: systems42  # the shipped brand (systems42) or a folder in sys42/custom/, e.g. custom/brand/; missing → systems42
 intro: on  # off: the home page opens without the brand's intro animation
 dashboard_version: "0.24.0"  # the dashboard release this wiki uses, quoted

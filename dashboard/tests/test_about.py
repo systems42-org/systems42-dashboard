@@ -1,5 +1,5 @@
-"""The /about page: `about:` in wiki.yaml names a page under docs/; the hero
-mark and a text link lead there, the files it links to under docs/ are served.
+"""The /about page: `about:` in sys42.yaml names a page in sys42/custom/; the hero
+mark and a text link lead there, the files it links to in sys42/custom/ are served.
 No pytest.
 
 Run from the dashboard dir:
@@ -25,7 +25,7 @@ _docs = _tmp / "docs"
 _cfg = _tmp / "wiki.yaml"
 os.environ["WIKI_DIR"] = str(_tmp / "wiki")
 os.environ["RAW_SOURCES_DIR"] = str(_tmp / "sources")
-os.environ["DOCS_DIR"] = str(_docs)
+os.environ["CUSTOM_DIR"] = str(_docs)
 os.environ["WIKI_CONFIG"] = str(_cfg)
 os.environ["DASH_STARTUP_GRACE"] = "3600"
 os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
@@ -48,7 +48,7 @@ def test_no_about_key_means_no_link_and_404():
 
 
 def test_about_renders_page_with_rewritten_relative_urls():
-    configure("about: docs/brand/README.md\n")
+    configure("about: custom/brand/README.md\n")
     home = client.get("/").get_data(as_text=True)
     assert 'class="hero-mark-link" href="/about"' in home
     assert "About Demo →" in home
@@ -63,7 +63,7 @@ def test_about_renders_page_with_rewritten_relative_urls():
 def test_parent_relative_urls_are_resolved_against_the_page():
     """`../shared.svg` left to the browser would become /about/shared.svg (404);
     it is resolved here instead. A URL leading out of docs/ is not rewritten."""
-    configure("about: docs/brand/README.md\n")
+    configure("about: custom/brand/README.md\n")
     body = client.get("/about").get_data(as_text=True)
     assert 'src="/about/files/shared.svg"' in body, body
     assert client.get("/about/files/shared.svg").status_code == 200
@@ -71,16 +71,16 @@ def test_parent_relative_urls_are_resolved_against_the_page():
 
 
 def test_label_override():
-    configure('about: docs/brand/README.md\nabout_label: "About the mark"\n')
+    configure('about: custom/brand/README.md\nabout_label: "About the mark"\n')
     assert "About the mark →" in client.get("/").get_data(as_text=True)
 
 
 def test_paths_outside_docs_are_refused():
-    for bad in ("../secret.md", "docs/../secret.md", "docs/brand/svg/mark.svg", "docs/missing.md"):
+    for bad in ("../secret.md", "custom/../secret.md", "custom/brand/svg/mark.svg", "custom/missing.md"):
         configure(f"about: {bad}\n")
         assert client.get("/about").status_code == 404, bad
         assert 'href="/about"' not in client.get("/").get_data(as_text=True), bad
-    configure("about: docs/brand/README.md\n")
+    configure("about: custom/brand/README.md\n")
     assert client.get("/about/files/../../secret.md").status_code == 404
     assert client.get("/about/files/../secret.md").status_code == 404
 
@@ -88,9 +88,9 @@ def test_paths_outside_docs_are_refused():
 def test_symlinks_out_of_docs_are_refused():
     """send_from_directory stops `..` but follows symlinks; the resolved path
     must still lie inside docs/."""
-    configure("about: docs/brand/README.md\n")
+    configure("about: custom/brand/README.md\n")
     assert client.get("/about/files/brand/leak.md").status_code == 404
-    configure("about: docs/brand/leak.md\n")
+    configure("about: custom/brand/leak.md\n")
     assert client.get("/about").status_code == 404
 
 
@@ -98,7 +98,7 @@ def test_about_page_carries_no_brand_animation():
     """/about shows the project's own page as written; the intro animation, if
     a brand ships one, belongs to the home page only (brands/README.md)."""
     for brand, marker in (("systems42", 'id="brand-intro"'),):
-        configure(f"about: docs/brand/README.md\nbrand: {brand}\n")
+        configure(f"about: custom/brand/README.md\nbrand: {brand}\n")
         assert marker in client.get("/brand/intro.html").get_data(as_text=True), brand   # the marker is real
         assert "brand-intro-frame" in client.get("/").get_data(as_text=True), brand
         about = client.get("/about").get_data(as_text=True)

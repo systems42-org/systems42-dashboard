@@ -17,7 +17,7 @@ from markupsafe import escape
 
 import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
-import metamodel  # reader for _system/metamodel/ (meta DR-035)
+import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
 import render  # sanitizer, wikilinks and Markdown
 import settings  # wiki.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
@@ -48,7 +48,7 @@ def help_view():
 
 # --- /metamodel: the explicit metamodel as a help page (meta DR-035) --------------
 #
-# The schema lives in `_system/metamodel/` (one page per type, relation,
+# The schema lives in `sys42/method/metamodel/` (one page per type, relation,
 # framework section, projection and rule; `metamodel.py` reads it). This page
 # explains it the way the term network explains the glossary: a graph of the
 # types with their declared relations as edges, grouped by section, and
@@ -157,7 +157,7 @@ def _mm_inline(text: str, anchors: dict[str, str]) -> str:
 # lowest ID — the page a reader would open first anyway.
 _MM_EXAMPLE_RANK = {"accepted": 0, "review": 1, "draft": 2,
                     "open": 0, "in-progress": 1, "resolved": 2, "wontfix": 3,
-                    "ingested": 0}
+                    "captured": 0}
 
 
 def _mm_example(t: dict) -> dict:
@@ -238,7 +238,7 @@ def build_metamodel_graph(mm: dict) -> dict:
 
 def _mm_anchor_ref(name: object) -> dict:
     """An anchor a metamodel page names (`anchors:`, `anchor:`): its label and,
-    when `_system/anchors/` has it, the in-page link to its entry."""
+    when `sys42/method/anchors/` has it, the in-page link to its entry."""
     a = render.anchor_lookup().get(str(name).strip().lower())
     if not a:
         return {"name": str(name), "href": "", "title": ""}
@@ -287,7 +287,7 @@ def _mm_type_label(name: object, by_name: dict) -> str:
 @bp.route("/metamodel")
 def metamodel_view():
     """The metamodel, explained: graph + tables, every cell from
-    `_system/metamodel/` and every example from the live wiki (meta DR-035)."""
+    `sys42/method/metamodel/` and every example from the live wiki (meta DR-035)."""
     cfg = settings.wiki_config()
     mm = metamodel.load(cfg["language"])
     anchors = metamodel.anchors(mm)
@@ -348,7 +348,7 @@ def metamodel_view():
     roadmap_views = {
         "story-map": "/req42/story-map-by-release",
         "backlog-ranking": "/req42/backlog-ranking",
-    } if metamodel.version_check()["version"] == "0.7" else {}
+    } if metamodel.version_check()["version"] in ("0.7", "0.8") else {}
     for pr in mm["projections"]:
         places = list(PROJECTION_PLACES.get(pr["name"], []))
         if href := roadmap_views.get(pr["name"]):

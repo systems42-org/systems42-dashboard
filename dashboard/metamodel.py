@@ -1,4 +1,4 @@
-"""Reader for `_system/metamodel/` (meta DR-035) — the explicit metamodel the
+"""Reader for `sys42/method/metamodel/` (meta DR-035) — the explicit metamodel the
 `/metamodel` help page explains.
 
 Pure and Flask-free, like `catalog.py`: it parses the markdown pages (YAML
@@ -21,15 +21,15 @@ import yaml
 import inputs
 
 # The metamodel of the repository the dashboard runs on (CON-006): its own
-# variable, else `_system/metamodel/` under REPO_DIR (the one mount, FR-042),
+# variable, else `sys42/method/metamodel/` under REPO_DIR (the one mount, FR-042),
 # else next to this file's repository for a local run.
 _env = os.environ.get("METAMODEL_DIR")
 _repo = os.environ.get("REPO_DIR")
 METAMODEL_DIR = (Path(_env) if _env
-                 else Path(_repo) / "_system" / "metamodel" if _repo
-                 else Path(__file__).resolve().parents[2] / "metamodel")
+                 else Path(_repo) / "sys42" / "method" / "metamodel" if _repo
+                 else Path(__file__).resolve().parents[1] / "sys42" / "method" / "metamodel")
 # A project's own stereotypes (meta DR-044 point 12): its own variable, else
-# `custom/stereotypes/` of the repository. Their templates sit next to it in
+# `sys42/custom/stereotypes/` of the repository. Their templates sit next to it in
 # `custom/templates/<language>/`. Resolved on every read by
 # own_stereotypes_dir(), so that a sync while the dashboard runs is picked up.
 _env_s = os.environ.get("STEREOTYPES_DIR")
@@ -37,14 +37,14 @@ STEREOTYPES_DIR: Path | None = Path(_env_s) if _env_s else None
 
 
 def own_stereotypes_dir() -> Path:
-    """`custom/stereotypes/` next to `_system/`, or STEREOTYPES_DIR."""
+    """`sys42/custom/stereotypes/` next to `sys42/method/`, or STEREOTYPES_DIR."""
     if STEREOTYPES_DIR is not None:
         return STEREOTYPES_DIR
     return METAMODEL_DIR.parent.parent / "custom" / "stereotypes"
 
 
 def template_dirs(language: str = "en") -> list[Path]:
-    """Where the templates of `language` live, product first: `_system/templates/<language>/`
+    """Where the templates of `language` live, product first: `sys42/method/templates/<language>/`
     and the project's `custom/templates/<language>/` (meta DR-044 point 4, 12).
     English follows as the fallback for a language without a folder."""
     product = METAMODEL_DIR.parent / "templates"
@@ -144,7 +144,7 @@ def _parse(path: Path) -> dict | None:
 # removed or renamed type, field, relation, section or projection (ISS-004,
 # meta's `metamodel-version.md`). 0.6 is a hard cut, like 0.5 (meta#140):
 # renamed and removed keys. Keep 0.6 projects working while they migrate to 0.7.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.6", "0.7")
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8",)
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
@@ -502,12 +502,12 @@ def type_for_folder(folder: str) -> str | None:
 
 # --- method anchors (meta-metamodel section 5) -------------------------------
 #
-# The anchors are a metamodel construct whose pages live in `_system/anchors/`
+# The anchors are a metamodel construct whose pages live in `sys42/method/anchors/`
 # (frontmatter `type: anchor`), not in this folder. The dashboard shows them on
 # /metamodel and links every `[[MADR]]` there (FR-035); it adds nothing to
 # them (CON-004).
 
-# The anchors sit next to the metamodel folder (`_system/anchors/`), so the
+# The anchors sit next to the metamodel folder (`sys42/method/anchors/`), so the
 # default is worked out from METAMODEL_DIR, never from this file's own place.
 _aenv = os.environ.get("ANCHORS_DIR")
 ANCHORS_DIR = Path(_aenv) if _aenv else METAMODEL_DIR.parent / "anchors"

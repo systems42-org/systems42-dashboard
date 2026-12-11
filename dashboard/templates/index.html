@@ -65,7 +65,7 @@
   </div>
   {% if not system_name_set %}
   <p class="lead empty-hint">This vault has no name yet — run the bootstrap
-    workflow, or set <code>system_name</code> in <code>_system/wiki.yaml</code>.</p>
+    workflow, or set <code>system_name</code> in <code>sys42/sys42.yaml</code>.</p>
   {% endif %}
 </header>
 
@@ -102,7 +102,7 @@
   <div class="valley">
     <p class="vault-status">
       <span><strong>{{ valley.status.open_issues }}</strong> open {{ noun(valley.status.open_issues, 'issue') }}</span>
-      <span><strong>{{ valley.status.sources }}</strong> {{ noun(valley.status.sources, 'source') }} ingested</span>
+      <span><strong>{{ valley.status.sources }}</strong> {{ noun(valley.status.sources, 'source') }} captured</span>
       <span>last change <strong>{{ valley.status.last_change }}</strong></span>
     </p>
     <div class="valley-block">

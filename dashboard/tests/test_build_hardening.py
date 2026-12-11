@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = HERE.parents[2]
+REPO = HERE.parent
 DOCKERFILE = (HERE / "Dockerfile").read_text(encoding="utf-8")
 
 
@@ -69,7 +69,7 @@ def test_every_python_library_is_pinned():
 
 
 def test_no_launcher_starts_a_privileged_container():
-    for path in (REPO / "dashboard.sh", HERE / "dev.sh"):
+    for path in (REPO / "sys42" / "dashboard.sh", HERE / "dev.sh"):
         text = path.read_text(encoding="utf-8")
         assert "--privileged" not in text, path
         assert not re.search(r"--user[= ](root|0)\b", text), path
