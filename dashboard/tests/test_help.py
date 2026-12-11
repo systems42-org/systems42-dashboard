@@ -31,7 +31,8 @@ def test_help_renders_both_parts_and_the_diagram():
     for word in ("View", "facilitator", "Maturity", "middle column", "Commons", "req42", "arc42"):
         assert word in body, word
     assert (ROOT / "static" / "systems42-sections.svg").stat().st_size > 1000
-    assert "docs/GETTING-STARTED.md" in body
+    assert "sys42/method/docs/GETTING-STARTED.md" in body
+    assert "make new" not in body and "`raw/`" not in body
 
 
 if __name__ == "__main__":

@@ -18,13 +18,13 @@ import markdown as md
 from flask import Blueprint, abort, current_app, make_response, render_template, request, send_file
 
 import render  # sanitizer, wikilinks and Markdown
-import settings  # wiki.yaml, the brand, the about page and what the view hides
+import settings  # sys42.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
 
 bp = Blueprint("brand", __name__)
 
 
-# A file the dashboard serves as it is (a brand mark, a file under docs/) is
+# A file the dashboard serves as it is (a brand mark, a file in sys42/custom/) is
 # shown from the dashboard's own origin. Opened directly, an SVG or HTML file
 # with a script in it would run with the dashboard's rights; sandboxed and
 # without script it is only a picture.
@@ -143,7 +143,7 @@ def _about_url(page: Path, url: str) -> str:
 
 @bp.route("/about")
 def about_view():
-    """The project's own About page (`about:` in wiki.yaml), e.g. the brand
+    """The project's own About page (`about:` in sys42.yaml), e.g. the brand
     guide explaining the system's name and mark. 404 while none is set."""
     path = _about_path()
     if path is None:

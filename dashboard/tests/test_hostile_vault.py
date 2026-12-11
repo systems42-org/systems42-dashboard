@@ -276,7 +276,7 @@ def test_file_routes_stay_inside_their_folder():
 
 
 def test_served_files_cannot_run_script_in_the_dashboard():
-    # docs/ and brand files are served from the dashboard's own origin: a
+    # sys42/custom/ and brand files are served from the dashboard's own origin: a
     # script in an SVG or HTML file opened directly must not run there
     client = app.app.test_client()
     for url in ("/about/files/mark.svg", "/about/files/page.html", "/brand/favicon.svg"):

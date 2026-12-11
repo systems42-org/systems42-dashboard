@@ -89,7 +89,7 @@ def _content_attribute(tag: str, attr: str, value: str) -> str | None:
     return value
 
 
-# The About page is the project's own documentation (docs/), laid out by hand:
+# The About page is the project's own page in sys42/custom/, laid out by hand:
 # it may also place and colour boxes with inline styles. Property names only;
 # CSS in a style attribute cannot run script.
 _ABOUT_STYLES = {"text-align", "display", "gap", "flex", "flex-wrap", "align-items",

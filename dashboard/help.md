@@ -35,22 +35,22 @@ view lasts until the dashboard stops: after a restart everything shows again.
 The dashboard writes no file, and the wiki is read-only here.
 
 **Brand.** The mark, the favicon and the intro animation on the home page come
-from `brand:` in `sys42/sys42.yaml`: `systems42` or a folder of the
-wiki repository. `intro: off` turns the intro off. Edit the file and reload.
+from `brand:` in `sys42/sys42.yaml`: `systems42` or a folder in
+`sys42/custom/`, for example `custom/brand/`. `intro: off` turns the intro off. Edit the file and reload.
 
 ## The LLM wiki {: #llm-wiki }
 
 The wiki behind this dashboard is written by an AI agent and curated by
 humans. It has three layers:
 
-- **`raw/`** holds the sources: interview notes, transcripts, specs, tickets.
+- **`sys42/spec/raw/`** holds the sources: interview notes, transcripts, specs, tickets.
   Humans own them and the agent never edits them.
-- **`wiki/`** holds the typed, interlinked pages the agent writes from those
+- **`sys42/spec/wiki/`** holds the typed, interlinked pages the agent writes from those
   sources. Every page names its sources and carries a status.
 - **The schema** (templates, anchors, the [metamodel](/metamodel)) tells the
   agent which kinds of pages exist and how they link.
 
-The dashboard only reads `wiki/`. To change a page, change the source or ask
+The dashboard only reads, and only inside `sys42/`. To change a page, change the source or ask
 the agent, then reload. You can start the dashboard in two ways: with Docker
 (`./sys42/dashboard.sh`), or with uv (`./sys42/dashboard.sh uv`) where Docker cannot run.
 
@@ -114,13 +114,15 @@ links its successor under **Replaced by**; the successor shows **Replaces**.
 
 ## Spawned from Systems42
 
-A project wiki is created from the Systems42 meta repository with `make new`
-(or the `/new-project` skill). It receives the method — `AGENTS.md`,
-templates, anchors, workflows, skills, this dashboard, the docs — and none of
-the meta repository's content. **No decision records are taken over**:
-decisions are content, so `wiki/decisions/` starts empty and the project's own
-decisions start at DR-001. The method files state their rules themselves.
-`make sync` later refreshes the method files and never touches the wiki.
+A project wiki is created from the Systems42 repository with the
+`/sys42-new-project` skill (or `sys42/method/scripts/new-project.sh new`). It
+receives the method in `sys42/method/` — `AGENTS.md`, templates, anchors, the
+metamodel, the docs — the `sys42-` skills and the launcher, and none of the
+Systems42 repository's own content. **No decision records are taken over**:
+decisions are content, so `sys42/spec/wiki/decisions/` starts empty and the
+project's own decisions start at DR-001. The method files state their rules
+themselves. A sync (the same skill, or `new-project.sh sync`) later refreshes
+the method files and never touches `sys42/spec/` or `sys42/custom/`.
 
-For the full method see `docs/GETTING-STARTED.md` and `docs/req42/` in the
+For the full method see `sys42/method/docs/GETTING-STARTED.md` in the
 repository.

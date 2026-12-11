@@ -1,14 +1,14 @@
 {% macro empty_state(what) %}
 <p class="empty-state">
-  No {{ what }} yet — drop a source into <code>raw/</code> and ask the agent:
-  <em>“capture the new file in raw/”</em>.
+  No {{ what }} yet — drop a source into <code>sys42/spec/raw/</code> and ask the agent:
+  <em>“capture the new file in sys42/spec/raw/”</em>.
 </p>
 {% endmacro %}
 
 {% macro empty_bootstrap(what) %}
 <p class="empty-state">
-  No {{ what }} yet — ask the agent: <em>“run the bootstrap workflow”</em>,
-  or drop a source into <code>raw/</code> to start from material.
+  No {{ what }} yet — ask the agent: <em>“/sys42-bootstrap”</em>,
+  or drop a source into <code>sys42/spec/raw/</code> to start from material.
 </p>
 {% endmacro %}
 

@@ -20,7 +20,7 @@ _docs = _tmp / "docs"
 (_docs / "brand" / "svg" / "mark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
 (_docs / "shared.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
 (_tmp / "secret.md").write_text("# outside docs\n", encoding="utf-8")
-# a symlink inside docs/ that points out of it
+# a symlink inside sys42/custom/ that points out of it
 (_docs / "brand" / "leak.md").symlink_to(_tmp / "secret.md")
 _cfg = _tmp / "wiki.yaml"
 os.environ["WIKI_DIR"] = str(_tmp / "wiki")
@@ -62,7 +62,7 @@ def test_about_renders_page_with_rewritten_relative_urls():
 
 def test_parent_relative_urls_are_resolved_against_the_page():
     """`../shared.svg` left to the browser would become /about/shared.svg (404);
-    it is resolved here instead. A URL leading out of docs/ is not rewritten."""
+    it is resolved here instead. A URL leading out of sys42/custom/ is not rewritten."""
     configure("about: custom/brand/README.md\n")
     body = client.get("/about").get_data(as_text=True)
     assert 'src="/about/files/shared.svg"' in body, body
@@ -87,7 +87,7 @@ def test_paths_outside_docs_are_refused():
 
 def test_symlinks_out_of_docs_are_refused():
     """send_from_directory stops `..` but follows symlinks; the resolved path
-    must still lie inside docs/."""
+    must still lie inside sys42/custom/."""
     configure("about: custom/brand/README.md\n")
     assert client.get("/about/files/brand/leak.md").status_code == 404
     configure("about: custom/brand/leak.md\n")

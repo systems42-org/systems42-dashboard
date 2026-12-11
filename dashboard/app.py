@@ -19,7 +19,7 @@ from flask import Flask, g, has_request_context, render_template, request
 import catalog  # the section catalog
 import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
 import session  # presence, the Keyholder role, the view and the lifecycle
-import settings  # wiki.yaml, the brand, the about page and what the view hides
+import settings  # sys42.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
 import web.brand  # the brand's marks and intro, the about page and its files
 import web.common  # what several route groups share

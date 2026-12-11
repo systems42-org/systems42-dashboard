@@ -20,7 +20,7 @@ import links as links_module  # link resolver and indexes. "links" is a local na
 import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
 import render  # sanitizer, wikilinks and Markdown
 import search  # search records
-import settings  # wiki.yaml, the brand, the about page and what the view hides
+import settings  # sys42.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
 import project.architecture  # decisions, building blocks, runtime, deployment, traces
 import project.common  # what several projections share

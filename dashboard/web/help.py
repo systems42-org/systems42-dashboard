@@ -19,7 +19,7 @@ import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
 import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
 import render  # sanitizer, wikilinks and Markdown
-import settings  # wiki.yaml, the brand, the about page and what the view hides
+import settings  # sys42.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
 import web.common  # what several route groups share
 
@@ -304,7 +304,7 @@ def metamodel_view():
         # lists all of them, because the universal set does not apply to it
         for f in t.get("fields") or []:
             fields.append(_mm_field(f, anchors))
-        # the stereotype new pages get: wiki.yaml's choice, else the type's (meta DR-044 point 10, 11)
+        # the stereotype new pages get: sys42.yaml's choice, else the type's (meta DR-044 point 10, 11)
         default = (cfg["default_stereotypes"].get(str(t["name"]).lower())
                    or str(t.get("default-stereotype") or "").strip().lower())
         types.append({

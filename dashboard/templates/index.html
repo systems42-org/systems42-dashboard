@@ -8,7 +8,7 @@
    without this page's rights (app.py, brand_intro). This script shows it at
    most once per browser tab and never under reduced motion, and takes the
    frame away when the intro says it is over, on any key, or after 4 seconds.
-   Nothing here when the brand has no intro or wiki.yaml says `intro: off`.
+   Nothing here when the brand has no intro or sys42.yaml says `intro: off`.
    Contract: brands/README.md. #}
 {% if active_brand.intro_url %}
 <script nonce="{{ csp_nonce() }}">
@@ -64,8 +64,8 @@
     </a>
   </div>
   {% if not system_name_set %}
-  <p class="lead empty-hint">This vault has no name yet — run the bootstrap
-    workflow, or set <code>system_name</code> in <code>sys42/sys42.yaml</code>.</p>
+  <p class="lead empty-hint">This vault has no name yet — run <code>/sys42-bootstrap</code>,
+    or set <code>system_name</code> in <code>sys42/sys42.yaml</code>.</p>
   {% endif %}
 </header>
 

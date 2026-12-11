@@ -1,5 +1,5 @@
 """FR-075: metamodel titles follow the project language. A type's label and a
-framework section's title show in the language `language:` in wiki.yaml names,
+framework section's title show in the language `language:` in sys42.yaml names,
 else in English; `<html lang>` names that language. No pytest.
 
 Run from the dashboard dir:

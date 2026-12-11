@@ -4,7 +4,7 @@
 #
 #   sh tests/run-all.sh [python]      from the dashboard directory
 #
-# `./dashboard.sh test` runs this in the test stage of the Dockerfile. A plain
+# `./sys42/dashboard.sh test` runs this in the test stage of the Dockerfile. A plain
 # `for` loop would report only its last script, so a failure in the middle
 # would scroll past and the shell would still exit 0.
 #

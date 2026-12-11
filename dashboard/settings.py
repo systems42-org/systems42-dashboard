@@ -4,7 +4,7 @@ Owns `wiki_config()` and its warnings, the about page and the files under
 `sys42/custom/` (CUSTOM_DIR), the brand folders and their files, the path of `help.md`,
 and what the view hides (`dashboard_config()`, `is_hidden()`, the visible
 areas and sections).
-A problem in wiki.yaml is logged once per process on the logger
+A problem in sys42.yaml is logged once per process on the logger
 `systems42.settings`.
 
 May import `wiki`, `catalog`, `metamodel`, `inputs` and `session`. No Flask
@@ -58,7 +58,7 @@ BRAND_INTRO = "intro.html"
 
 
 def _intro_on(value) -> bool:
-    """`intro:` in wiki.yaml. YAML reads a bare `off` as False, a quoted one
+    """`intro:` in sys42.yaml. YAML reads a bare `off` as False, a quoted one
     as a string, so both count. Missing or anything else means on."""
     if value is False:
         return False
@@ -73,8 +73,8 @@ def wiki_config() -> dict:
     error: an unnamed vault is the normal state on day one.
 
     The vault ships named `Systems42` and that is a real name, not a
-    placeholder — renaming it is bootstrap.md step 1, and the workflow is where
-    that is asked for. The dashboard does not second-guess the configured name.
+    placeholder — renaming it is the first step of the sys42-bootstrap skill,
+    which asks for it. The dashboard does not second-guess the configured name.
     """
     data = wiki._config_data()
     name = str(data.get("system_name") or "").strip()
@@ -171,7 +171,7 @@ _config_warned: set[str] = set()
 
 
 def _config_warning(message: str) -> None:
-    """Log a wiki.yaml problem once per process, not on every request."""
+    """Log a sys42.yaml problem once per process, not on every request."""
     if message not in _config_warned:
         _config_warned.add(message)
         log.warning(message)

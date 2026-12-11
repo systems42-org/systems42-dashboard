@@ -1,7 +1,7 @@
 """The brand shipped in brands/ keeps the brand contract
 (brands/README.md): three square marks and an optional intro that shows once
 per tab, never under reduced motion, ends on click or key, starts hidden and
-stays offline. How wiki.yaml selects a brand: tests/test_brand_config.py.
+stays offline. How sys42.yaml selects a brand: tests/test_brand_config.py.
 No pytest.
 
 Run from the dashboard dir:

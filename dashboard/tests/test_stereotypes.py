@@ -1,8 +1,8 @@
 """Stereotypes (meta DR-044): a stereotype extends one type with its own
 fields, rules and template. The dashboard reads the shipped ones from
-`_system/metamodel/stereotypes/` and a project's own from
+`sys42/method/metamodel/stereotypes/` and a project's own from
 `custom/stereotypes/`, takes the level-marked sections of a functional
-requirement's stereotype from its template in `_system/templates/<language>/`
+requirement's stereotype from its template in `sys42/method/templates/<language>/`
 or `custom/templates/<language>/`, and shows them on /metamodel. No pytest
 dependency.
 

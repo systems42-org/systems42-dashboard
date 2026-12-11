@@ -142,8 +142,9 @@ def _parse(path: Path) -> dict | None:
 # The metamodel versions this dashboard release supports, compared as text.
 # The version goes up one step whenever a dashboard has to react to an added,
 # removed or renamed type, field, relation, section or projection (ISS-004,
-# meta's `metamodel-version.md`). 0.6 is a hard cut, like 0.5 (meta#140):
-# renamed and removed keys. Keep 0.6 projects working while they migrate to 0.7.
+# meta's `metamodel-version.md`). 0.8 is a hard cut: the sys42/ layout and
+# captured-pages (meta DR-049). A wiki on 0.7 or older keeps its older release
+# until it has moved with migrate-layout.py.
 SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8",)
 
 # Where the repository declares its metamodel version: `metamodel-version.md`

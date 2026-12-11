@@ -1,5 +1,5 @@
 """Branding is configuration: `brand:`, `intro:` and `dashboard_version:` in
-wiki.yaml. No pytest.
+sys42.yaml. No pytest.
 
 `brand:` names the brand shipped in brands/ (systems42) or a
 folder relative to the wiki repository root (REPO_DIR). Missing means

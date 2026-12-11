@@ -1,5 +1,5 @@
 """The /metamodel help page (meta DR-035): every cell comes from
-`_system/metamodel/`, the examples from the live vault, and the graph is a
+`sys42/method/metamodel/`, the examples from the live vault, and the graph is a
 pure projection of the type and relation pages. No pytest dependency.
 
 Run from the dashboard dir:
@@ -18,7 +18,7 @@ from pathlib import Path
 _FIXTURE = Path(__file__).resolve().parent / "fixtures" / "wiki"
 os.environ["WIKI_DIR"] = str(_FIXTURE)
 # the anchors are the test's own, so the page check does not hang on the
-# wording of _system/anchors/
+# wording of sys42/method/anchors/
 _ANCHORS = Path(tempfile.mkdtemp())
 (_ANCHORS / "pam.md").write_text(
     "---\ntype: anchor\ntitle: PAM\naliases: [PAM]\napplies-to: [goal]\n---\n\n# PAM\n\n"

@@ -1,6 +1,6 @@
 """Read text and YAML from files the dashboard does not write (issue #176).
 
-Wiki pages, wiki.yaml and the metamodel are edited by hand and by agents.
+Wiki pages, sys42.yaml and the metamodel are edited by hand and by agents.
 Every request reads them, so an exception from one file is an error on every
 route. The two readers here raise nothing but OSError, and they log what they
 had to work around: the file and the problem, once per file until the problem
