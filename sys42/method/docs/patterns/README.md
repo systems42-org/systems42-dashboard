@@ -1,7 +1,7 @@
 # Working patterns
 
 Systems42 has one way into the wiki: a source, questioned, then captured. Most sources
-are a file in `raw/`; a conversation with the agent is recorded without one.
+are a file in `sys42/spec/raw/`; a conversation with the agent is recorded without one.
 How that source comes about differs from team to team and from case to case.
 This folder describes the ways we have seen work.
 
@@ -11,7 +11,7 @@ here changes them.
 
 ## The patterns
 
-| Pattern | When it fits | What lands in `raw/` |
+| Pattern | When it fits | What lands in `sys42/spec/raw/` |
 |---|---|---|
 | [Issue discussion](issue-discussion.md) | A change that several people discuss over days, in GitHub or another tracker | A summary of the issue and its decisions |
 | [Workshop](workshop.md) | Several people decide together, in one room or one call | The minutes, with the decisions |
@@ -23,7 +23,7 @@ here changes them.
 ## What they share
 
 - **The source is written before the pages.** Whatever the route, a decision becomes
-  a file in `raw/` (or, for a conversation, a source record that names the chat)
+  a file in `sys42/spec/raw/` (or, for a conversation, a source record that names the chat)
   before it becomes a wiki page. Provenance is what makes the wiki trustworthy.
 - **An opening round comes before writing, and a closing round after it.** Before it
   writes any page, the agent questions the source against the wiki, one question at a time. Once the pages are
@@ -38,7 +38,7 @@ here changes them.
 
 ## Format of a pattern
 
-Each pattern has the same sections: when it fits, the steps, what lands in `raw/`,
+Each pattern has the same sections: when it fits, the steps, what lands in `sys42/spec/raw/`,
 who decides and where that is recorded, pitfalls, and an example from a Systems42
 project (the meta repository or the dashboard).
 
@@ -48,4 +48,4 @@ Patterns we have seen once, not yet written up:
 
 - **Observation.** Someone notices a defect or an odd behaviour and writes it down,
   for example "the dashboard stopped in Firefox while a page was open"
-  ([meta SRC-011](https://github.com/systems42-org/meta/blob/main/raw/sources/SRC-011-dashboard-firefox-shutdown.md)).
+  ([Systems42 SRC-011](https://github.com/systems42-org/systems42/blob/main/sys42/spec/raw/sources/SRC-011-dashboard-firefox-shutdown.md)).

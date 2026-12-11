@@ -1,75 +1,44 @@
 #!/usr/bin/env bash
 #
-# Create a fresh Systems42 requirements wiki from this one, or refresh the
-# method files of an existing one — without ever copying project content
-# (DR-031, resolving ISS-006).
+# Create a fresh Systems42 specification wiki from this one, or refresh the
+# method of an existing one — without ever copying project content
+# (DR-031, resolving ISS-006). Projects use the sys42/ layout (DR-049).
 #
-#   _system/scripts/new-project.sh new     <target-dir> --name "<System>" [--tagline "<one line>"] [--language <code>] [--no-git]
-#   _system/scripts/new-project.sh sync    <target-dir> [--force]
-#   _system/scripts/new-project.sh harvest <target-dir> [--out <patch-file>]
-#   _system/scripts/new-project.sh migrate-decisions <target-dir>
-#   _system/scripts/new-project.sh migrate-requirements <target-dir>
-#   _system/scripts/new-project.sh migrate-domain-terms <target-dir>
-#   _system/scripts/new-project.sh migrate-stereotypes <target-dir>
-#   _system/scripts/new-project.sh migrate-keys <target-dir>
-#   _system/scripts/new-project.sh migrate-roadmap <target-dir> [--preview]
+#   sys42/method/scripts/new-project.sh new     <target-dir> --name "<System>" [--tagline "<one line>"] [--language <code>] [--no-git]
+#   sys42/method/scripts/new-project.sh sync    <target-dir> [--force]
+#   sys42/method/scripts/new-project.sh harvest <target-dir> [--out <patch-file>]
 #
-# `new`  copies the PRODUCT paths (schema, templates, anchors, workflows,
-#        skills, dashboard, docs) into an empty <target-dir>, resets the
-#        project files (wiki/, raw/, wiki.yaml, index.md), starts the
-#        project's own README.md (a copy of this one), CHANGELOG.md (empty),
-#        Makefile and .gitignore, installs the launcher dashboard.sh of the
-#        dashboard release it pins, and makes an initial git commit.
-#        `--language` sets the project language in wiki.yaml (ISO 639-1,
+# `new`  copies the method (sys42/method/), the skills and the vault settings
+#        into an empty <target-dir>, starts the project files (sys42/spec/,
+#        sys42/sys42.yaml, sys42/custom/), the project's own README.md (a copy
+#        of this one), CHANGELOG.md (empty), .gitignore and a root AGENTS.md
+#        with the Systems42 block, installs the launcher sys42/dashboard.sh of
+#        the dashboard release it pins, and makes an initial git commit.
+#        `--language` sets the project language in sys42.yaml (ISO 639-1,
 #        default en): pages are captured in it (meta#65).
-# `sync` re-copies the product paths into an existing project so that method
-#        fixes made here flow forward. It never touches wiki/, raw/, wiki.yaml,
-#        index.md, README.md, CHANGELOG.md, Makefile, .gitignore, nor an older project's log.md (decision records are wiki content, so they never
-#        travel either way), and keeps skills and docs the project added.
-#        It stops when wiki.yaml names no `language:`, so a project whose
-#        language is recorded only in a file sync replaces sets it first.
-#        It replaces dashboard.sh with the launcher of the dashboard release
-#        the project pins (meta#132).
-#        A project's own stereotypes stay in custom/stereotypes/ and
-#        custom/templates/.
-#        It overwrites (and, in the mirrored folders, deletes) the project's
-#        product files, so it refuses when a file it would change has
+# `sync` re-copies the method into an existing project so that method fixes
+#        made here flow forward. It mirrors sys42/method/, keeps skills the
+#        project added, and never touches sys42/spec/, sys42/sys42.yaml, the
+#        project's own files in sys42/custom/, README.md, CHANGELOG.md or the
+#        root AGENTS.md outside its Systems42 block (decision records are
+#        wiki content, so they never travel either way).
+#        It stops when sys42.yaml names no `language:`, and at a project in
+#        the old root layout: move that with migrate-layout.py first.
+#        It replaces sys42/dashboard.sh with the launcher of the dashboard
+#        release the project pins (meta#132).
+#        It overwrites (and in sys42/method/ deletes) the project's copies of
+#        the method, so it refuses when a file it would change has
 #        uncommitted changes or is ignored by git (inside a submodule too), or
 #        when it would change any file in a project that is not a git
 #        repository — that work could not be got back. If one of these checks
 #        cannot be completed, it stops rather than guess.
 #        Commit it (or `harvest` it first), or pass --force to overwrite anyway.
-# `harvest` is the way BACK: it diffs the product paths of a project against
-#        this repository and writes a patch you review and `git apply` here,
-#        then lists the project's new wiki/ folders (new content types need
-#        their folder here) and its own decision records (a method decision
-#        among them gets re-recorded here as a DR under the next free number).
+# `harvest` is the way BACK: it diffs the method of a project against this
+#        repository and writes a patch you review and `git apply` here, then
+#        lists the project's new wiki folders (new content types need their
+#        folder here) and its own decision records (a method decision among
+#        them gets re-recorded here as a DR under the next free number).
 #        It writes nothing but the patch.
-# `migrate-decisions` upgrades a project spawned before decisions became wiki
-#        content: its own ADRs in _system/adr/ become wiki/decisions/DR-NNN
-#        (same number), the inherited Systems42 ADRs are dropped, links and the
-#        index follow, _system/adr/ goes. Uncommitted, for review. `sync`
-#        refuses a project that still has _system/adr/.
-# `migrate-requirements` upgrades a project spawned before functional
-#        requirements carried `notation:` + `level:` (DR-038): `stereotype:`
-#        becomes `notation: agile` + `level:`, and wiki/use-cases/ pages move
-#        into wiki/functional-requirements/ in use-case notation, IDs kept.
-#        Uncommitted, for review. `sync` refuses a project that still needs it.
-# `migrate-stereotypes` upgrades a project to types and stereotypes (DR-044,
-#        metamodel 0.5): `notation:` becomes `stereotype:`, `default_notation` becomes
-#        `default_stereotypes`, links to old metamodel names are rewritten,
-#        and `_templates/` and the old files go. It stops before deleting a
-#        file git could not bring back, and at a project's own notations,
-#        which no project had. Uncommitted, for review. `sync` refuses a
-#        project that still needs it.
-# `migrate-keys` upgrades a project's page keys to metamodel 0.6 (meta#140):
-#        `short_title` becomes `short-title`, `context_role` `context-role`,
-#        `tile_claim` goes (its values are printed), and `dashboard_version`
-#        is pinned to the first release that reads 0.6. Run it after
-#        migrate-stereotypes. Uncommitted, for review. `sync` refuses a
-#        project that still needs it.
-# `migrate-roadmap` moves legacy release assignments to the roadmap before
-#        syncing metamodel 0.7. `--preview` validates the plan without writing.
 #
 # Run it from the project you want to copy FROM: every Systems42 instance
 # carries this script, so a customised wiki can spawn another in its image.
@@ -77,39 +46,41 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_ROOT="$(cd "$HERE/../.." && pwd)"
+SRC_ROOT="$(cd "$HERE/../../.." && pwd)"   # the repository that holds sys42/
 
 # --- the product allow-list ---------------------------------------------------
-# Single files, copied as-is. custom/stereotypes/ and custom/templates/
+# Single files, copied as-is. sys42/custom/stereotypes/ and custom/templates/
 # belong to the project (its own stereotypes, FR-023, DR-044): only the READMEs
 # there are product, so the folders are neither mirrored, merged nor harvested.
-PRODUCT_FILES=(AGENTS.md CLAUDE.md _system/README.md _system/writing-style.md
-               custom/stereotypes/README.md custom/templates/README.md)
+PRODUCT_FILES=(CLAUDE.md sys42/custom/stereotypes/README.md sys42/custom/templates/README.md)
 # README.md and CHANGELOG.md belong to the project from its first commit on
 # (meta#141): `new` copies this README as a start and writes a fresh
-# changelog; `sync` and `harvest` never touch either.
-# Makefile and .gitignore belong to the project too (meta#132): `new` copies
-# them as a start, `sync` adds one only when it is missing.
-PROJECT_STARTER_FILES=(Makefile .gitignore)
-# The launcher dashboard.sh is developed in systems42-dashboard. `new` and
-# `sync` take it from the dashboard release the project pins, never from a
+# changelog; `sync` and `harvest` never touch either. .gitignore belongs to
+# the project too (meta#132): `new` copies it as a start, `sync` adds one only
+# when it is missing. Systems42 ships no Makefile (DR-049).
+PROJECT_STARTER_FILES=(.gitignore)
+# The launcher sys42/dashboard.sh is developed in systems42-dashboard. `new`
+# and `sync` take it from the dashboard release the project pins, never from a
 # copy here (meta#132). DASH_LAUNCHER_URL overrides the address, with %s for
 # the version (the tests use file://).
-LAUNCHER_URL="${DASH_LAUNCHER_URL:-https://raw.githubusercontent.com/systems42-org/systems42-dashboard/v%s/dashboard.sh}"
+LAUNCHER_URL="${DASH_LAUNCHER_URL:-https://raw.githubusercontent.com/systems42-org/systems42-dashboard/v%s/sys42/dashboard.sh}"
+CONFIG=sys42/sys42.yaml
+LAUNCHER=sys42/dashboard.sh
+SPEC=sys42/spec
 # Directories owned entirely by the product: mirrored, stale files removed on sync.
-PRODUCT_DIRS_MIRROR=(_system/templates _system/anchors _system/metamodel _system/scripts raw/examples)
+PRODUCT_DIRS_MIRROR=(sys42/method)
 # Directories the product ships but a project may add to: merged, nothing removed.
-# .obsidian carries the vault settings the guide relies on (excluded files, themes);
-# workspace.json is gitignored and never travels. Skills live in .agents/skills;
-# .claude/skills holds one symlink per skill for Claude Code (DR-037).
-PRODUCT_DIRS_MERGE=(docs .agents/skills .claude/skills .obsidian)
-# Decision records are wiki content (wiki/decisions/, DR-034): a new project
-# inherits none and starts at DR-001; the product states its rules in place.
-DR_DIR=wiki/decisions
-# Never shipped. Patterns are relative to each rsync'd directory, so the
-# anchored '/superpowers/' hits docs/superpowers (this repo's own dev specs and
-# plans) and nothing else.
-RSYNC_EXCLUDES=(--exclude '/superpowers/' --exclude '.venv/' --exclude '__pycache__/'
+# sys42/.obsidian carries the vault settings the guide relies on (excluded
+# files, themes); workspace.json is gitignored and never travels. Skills live
+# in .agents/skills; .claude/skills holds one symlink per skill for Claude
+# Code (DR-037).
+PRODUCT_DIRS_MERGE=(.agents/skills .claude/skills sys42/.obsidian)
+# Decision records are wiki content (DR-034): a new project inherits none and
+# starts at DR-001; the product states its rules in place.
+DR_DIR=sys42/spec/wiki/decisions
+# Never shipped, never deleted: a .git file or folder marks a submodule the
+# project keeps inside the method, which a mirror must not tear out.
+RSYNC_EXCLUDES=(--exclude '.git' --exclude '.venv/' --exclude '__pycache__/'
                 --exclude '*.pyc' --exclude '.pytest_cache/' --exclude '.DS_Store'
                 --exclude 'workspace.json' --exclude 'workspace-mobile.json')
 
@@ -191,7 +162,7 @@ if problem:
 PY
 }
 
-ensure_starter_files() {  # ensure_starter_files <target>: add a missing Makefile or .gitignore
+ensure_starter_files() {  # ensure_starter_files <target>: add a missing .gitignore
   local p
   for p in "${PROJECT_STARTER_FILES[@]}"; do
     if [ -f "$SRC_ROOT/$p" ] && [ ! -e "$1/$p" ]; then
@@ -199,6 +170,23 @@ ensure_starter_files() {  # ensure_starter_files <target>: add a missing Makefil
       echo "  added $p"
     fi
   done
+}
+
+# The root AGENTS.md belongs to the project; Systems42 keeps only its block in
+# it, pointing to the schema in sys42/method/AGENTS.md (DR-049).
+ensure_agents_block() {  # ensure_agents_block <target>
+  python3 - "$HERE/migrate-layout.py" "$1/AGENTS.md" <<'PY'
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("migrate_layout", sys.argv[1])
+layout = importlib.util.module_from_spec(spec); spec.loader.exec_module(layout)
+path = Path(sys.argv[2])
+old = path.read_text(encoding="utf-8") if path.exists() else ""
+new = layout.with_agents_block(old)
+if new != old:
+    path.write_text(new, encoding="utf-8")
+    print("  AGENTS.md: " + ("updated the Systems42 block" if old else "created with the Systems42 block"))
+PY
 }
 
 # --- what a sync would change -------------------------------------------------
@@ -213,12 +201,11 @@ ensure_starter_files() {  # ensure_starter_files <target>: add a missing Makefil
 # such files are neither copied nor deleted. Keep the two lists together.
 is_excluded() {  # is_excluded <path relative to the copied folder>
   local rel="$1" part n i=0 IFS=/
-  case "$rel" in superpowers/*) return 0 ;; esac          # '/superpowers/' (anchored)
   set -f; set -- $rel; set +f
   n=$#
   for part; do
     i=$((i + 1))
-    case "$part" in .DS_Store|workspace.json|workspace-mobile.json|*.pyc) return 0 ;; esac
+    case "$part" in .git|.DS_Store|workspace.json|workspace-mobile.json|*.pyc) return 0 ;; esac
     if [ "$i" -lt "$n" ]; then                             # folder patterns: '.venv/' …
       case "$part" in .venv|__pycache__|.pytest_cache) return 0 ;; esac
     fi
@@ -231,7 +218,7 @@ list_files() {  # list_files <dir>
   local f
   # prune the excluded folders instead of walking them (a local .venv holds
   # thousands of files); is_excluded still has the final word on every path
-  (cd "$1" && find . \( -path ./superpowers -o -name .venv -o -name __pycache__ -o -name .pytest_cache \) \
+  (cd "$1" && find . \( -name .git -o -name .venv -o -name __pycache__ -o -name .pytest_cache \) \
      -type d -prune -o \( -type f -o -type l \) -print) | sed 's#^\./##' \
     | while IFS= read -r f; do is_excluded "$f" || printf '%s\n' "$f"; done
 }
@@ -399,25 +386,25 @@ every capture (the `sys42-capture` skill, step 7).
 
 ## Sources
 EOF
-  } > "$target/_system/index.md"
+  } > "$target/$SPEC/index.md"
 }
 
-write_wiki_yaml() {  # write_wiki_yaml <target> <name> <tagline> <language>
+write_config() {  # write_config <target> <name> <tagline> <language>
   local target="$1" name="$2" tagline="$3" language="$4" version
   # The new project runs the dashboard release this repository runs.
-  version="$(pinned_version "$SRC_ROOT/_system/wiki.yaml")"
-  cat > "$target/_system/wiki.yaml" <<EOF
-# Project identity for this requirements wiki.
+  version="$(pinned_version "$SRC_ROOT/$CONFIG")"
+  cat > "$target/$CONFIG" <<EOF
+# Project identity for this specification wiki.
 #
 # The dashboard reads this file live; edit it and refresh the browser.
-system_name: "$name"  # the system whose requirements this vault holds
+system_name: "$name"  # the system whose specification this vault holds
 tagline: "$tagline"  # one line, shown under the name in the dashboard hero
-# about: docs/<folder>/README.md  # optional: a page under docs/ shown at /about (hero mark + link)
+# about: custom/about/README.md   # optional: a page in sys42/custom/ shown at /about (hero mark + link); paths here are relative to sys42/
 # about_label: ""                  # optional: link text and page title; empty → "About <system_name>"
 # default_stereotypes: {functional-requirement: agile}  # optional: the stereotype new pages get, per type (FR-004)
-language: "$language"  # the project language (ISO 639-1): pages are captured in it; templates come from _system/templates/<language>/, else en
-# brand: brand/                    # optional: a folder with this wiki's marks, favicon and intro; empty → systems42
-dashboard_version: "$version"  # the dashboard release this wiki runs; \`./dashboard.sh update\` names the newest
+language: "$language"  # the project language (ISO 639-1): pages are captured in it; templates come from method/templates/<language>/, else en
+# brand: custom/brand/             # optional: a folder in sys42/custom/ with this wiki's marks, favicon and intro; empty → systems42
+dashboard_version: "$version"  # the dashboard release this wiki runs; \`./sys42/dashboard.sh update\` names the newest
 EOF
 }
 
@@ -433,16 +420,6 @@ this wiki was created from ($3).
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
-EOF
-}
-
-write_dashboard_yaml() {  # write_dashboard_yaml <target>
-  cat > "$1/_system/dashboard.yaml" <<'EOF'
-# Dashboard settings — written by the dashboard's Configure dialog (facilitator
-# only); hand-editable too. Everything is visible unless listed here.
-# `hidden` takes area keys (requirements | architecture | commons) and/or
-# section IDs (R1-R6, A1-A5, C1-C7) from the Systems42 sections diagram.
-hidden: []
 EOF
 }
 
@@ -474,11 +451,11 @@ cmd_new() {
   copy_product "$target" mirror
 
   local d
-  for d in "$SRC_ROOT"/wiki/*/; do
-    mkdir -p "$target/wiki/$(basename "$d")"; touch "$target/wiki/$(basename "$d")/.gitkeep"
+  for d in "$SRC_ROOT/$SPEC"/wiki/*/; do
+    mkdir -p "$target/$SPEC/wiki/$(basename "$d")"; touch "$target/$SPEC/wiki/$(basename "$d")/.gitkeep"
   done
-  for d in raw raw/ingested raw/sources raw/assets; do
-    mkdir -p "$target/$d"; touch "$target/$d/.gitkeep"
+  for d in raw raw/captured raw/sources raw/assets; do
+    mkdir -p "$target/$SPEC/$d"; touch "$target/$SPEC/$d/.gitkeep"
   done
 
   local ref="$SRC_ROOT"
@@ -487,16 +464,15 @@ cmd_new() {
   fi
   rsync -a "$SRC_ROOT/README.md" "$target/README.md"
   write_changelog "$target" "$name" "$ref"
-  write_wiki_yaml "$target" "$name" "$tagline" "$language"
-  write_dashboard_yaml "$target"
+  write_config "$target" "$name" "$tagline" "$language"
   write_index "$target"
-  ensure_about "$target"
   ensure_starter_files "$target"
+  ensure_agents_block "$target"
   local version
-  version="$(pinned_version "$target/_system/wiki.yaml")"
-  if ! fetch_launcher "$version" "$target/dashboard.sh"; then
-    rsync -a "$SRC_ROOT/dashboard.sh" "$target/dashboard.sh"
-    echo "  WARNING: could not download the launcher of dashboard $version; copied this repository's dashboard.sh instead." >&2
+  version="$(pinned_version "$target/$CONFIG")"
+  if ! fetch_launcher "$version" "$target/$LAUNCHER"; then
+    rsync -a "$SRC_ROOT/$LAUNCHER" "$target/$LAUNCHER"
+    echo "  WARNING: could not download the launcher of dashboard $version; copied this repository's $LAUNCHER instead." >&2
     echo "           Replace it later: $0 sync from a machine that reaches GitHub." >&2
   fi
 
@@ -506,15 +482,15 @@ cmd_new() {
     git -C "$target" -c user.name="${GIT_AUTHOR_NAME:-new-project.sh}" \
                      -c user.email="${GIT_AUTHOR_EMAIL:-new-project@localhost}" \
                      commit -q -m "New project: $name requirements wiki from Systems42 ($ref)" \
-                       -m "No decision records are inherited: wiki/decisions/ starts empty and this project's own decisions start at DR-001."
+                       -m "No decision records are inherited: $DR_DIR/ starts empty and this project's own decisions start at DR-001."
   fi
 
   cat <<EOF
 
 Done. Next:
   1. cd "$target"
-  2. open it in Obsidian and start Claude Code there
-  3. tell the agent: "Run the bootstrap workflow"
+  2. open sys42/ in Obsidian and start Claude Code in the repository
+  3. tell the agent: "Run the Bootstrap loop"
 EOF
 }
 
@@ -536,18 +512,6 @@ dirty_paths() {  # dirty_paths <target>
   done
 }
 
-check_migration() {  # check_migration <command> <target> <condition>
-  local migration="$1" target="$2" condition="$3" legacy rc=0
-  legacy="$(python3 "$HERE/$migration.py" --check "$target")" || rc=$?
-  if [ "$rc" -eq 1 ] && [ -n "$legacy" ]; then
-    die "sync: $target $condition:
-$legacy
-Migrate them first:  $0 $migration \"$target\"   (then review, commit, and sync again)"
-  elif [ "$rc" -ne 0 ]; then
-    die "sync: $migration could not check $target"
-  fi
-}
-
 cmd_sync() {  # sync <target-dir> [--force]
   local target="${1:-}" force=0
   [ -n "$target" ] || die "sync: missing <target-dir>"
@@ -558,75 +522,41 @@ cmd_sync() {  # sync <target-dir> [--force]
       *) die "sync: unknown option $1" ;;
     esac
   done
-  [ -f "$target/_system/wiki.yaml" ] || die "sync: $target is not a Systems42 project (no _system/wiki.yaml)"
+  if [ -f "$target/_system/wiki.yaml" ]; then
+    die "sync: $target still has the old root layout (_system/, wiki/, raw/). Move it into sys42/ first:
+  python3 $HERE/migrate-layout.py \"$target\"   (twice, committing after each run; see its help)"
+  fi
+  [ -f "$target/$CONFIG" ] || die "sync: $target is not a Systems42 project (no $CONFIG)"
   target="$(cd "$target" && pwd)"
   [ "$target" != "$SRC_ROOT" ] || die "sync: target is this project"
   local problem
-  problem="$(language_problem --file "$target/_system/wiki.yaml")" || return 1
+  problem="$(language_problem --file "$target/$CONFIG")" || return 1
   if [ -n "$problem" ]; then
-    die "sync: $target/_system/wiki.yaml $problem (meta#65). Set the language the
+    die "sync: $target/$CONFIG $problem (meta#65). Set the language the
 wiki's pages are written in, as a two-letter code (ISO 639-1), e.g.
   language: en
-If the project records a language elsewhere (a Constraint, custom/conventions.md, or a Language
-rule in AGENTS.md, which sync replaces), use that one, and move a rule from AGENTS.md to
-custom/conventions.md. Then commit and sync again."
-  fi
-  if [ -d "$target/_system/adr" ]; then
-    die "sync: $target still keeps decisions in _system/adr/, which the synced dashboard no longer reads.
-Migrate them first:  $0 migrate-decisions \"$target\"   (then review, commit, and sync again)"
-  fi
-  check_migration migrate-requirements "$target" \
-    'still has functional requirements or use cases in the pre-notation format'
-  check_migration migrate-domain-terms "$target" 'still has legacy glossary or data-model content'
-  if [ -n "$(find "$target/wiki/activity-models" -name '*.md' 2>/dev/null)" ]; then
-    die "sync: $target still has activity models in wiki/activity-models/. The synced metamodel replaces
-that type with diagram (meta#102). Move each page to wiki/diagrams/ under the same file name, with
-type: diagram, diagram-type, syntax, shows instead of actors and trigger, and its flow as one
-diagram block (see the pages there in this repository). Then commit and sync again."
-  fi
-  if [ -n "$(grep -l '^attribute:' "$target"/wiki/quality-requirements/*.md 2>/dev/null)" ]; then
-    die "sync: $target still classifies quality requirements by ISO 25010 attribute:. The synced
-metamodel uses Q42 dimensions instead (meta#35). In each page under wiki/quality-requirements/
-replace attribute: with dimensions: [...], one or more of reliable, flexible, maintainable,
-efficient, usable, safe, secure, suitable, operable (see _system/anchors/q42.md and
-https://quality.arc42.org for which dimensions an ISO characteristic belongs to). Then commit
-and sync again."
-  fi
-  check_migration migrate-stereotypes "$target" \
-    'still uses notations and the metamodel layout from before metamodel 0.5 (DR-044)'
-  check_migration migrate-keys "$target" 'still uses page keys from before metamodel 0.6 (meta#140)'
-
-  local legacy
-  if legacy="$(python3 "$HERE/migrate-roadmap.py" --check "$target")"; then
-    :
-  elif [ "$?" -eq 1 ] && [ -n "$legacy" ]; then
-    die "sync: $target still needs the roadmap release migration for metamodel 0.7:
-$legacy
-Preview it:  $0 migrate-roadmap \"$target\" --preview
-Migrate it before syncing the new schema:  $0 migrate-roadmap \"$target\"   (then review, commit, and sync again)"
-  else
-    die "sync: could not check legacy roadmap release assignments in $target:
-$legacy"
+If the project records a language elsewhere (a Constraint or sys42/custom/conventions.md),
+use that one. Then commit and sync again."
   fi
 
   # sync overwrites the project's copies of the product files and deletes
   # stale ones in the mirrored folders. Method edits made there and not yet
   # committed would be gone for good, so stop unless told otherwise — but only
-  # for files this sync would really change: a project's own docs, skills or
-  # excluded folders (docs/superpowers/) are never touched and never block.
+  # for files this sync would really change: a project's own skills or files
+  # outside the method are never touched and never block.
   # Files git ignores count as uncommitted: git status hides them, and git
   # could not restore them either.
   local launcher version
   launcher="$(mktemp)"
   trap 'rm -f "${launcher:-}"' EXIT   # a refusal below exits through die
-  version="$(pinned_version "$target/_system/wiki.yaml")"
+  version="$(pinned_version "$target/$CONFIG")"
   if ! fetch_launcher "$version" "$launcher"; then
     rm -f "$launcher"; launcher=""
   fi
   if [ "$force" -eq 0 ]; then
     local touched dirty at_risk rc=0
     touched="$({ changed_paths "$target" || exit 1
-                 if [ -n "$launcher" ] && ! cmp -s "$launcher" "$target/dashboard.sh"; then echo dashboard.sh; fi
+                 if [ -n "$launcher" ] && ! cmp -s "$launcher" "$target/$LAUNCHER"; then echo "$LAUNCHER"; fi
                } | LC_ALL=C sort -u)" \
       || die "sync: could not work out which files sync would change in $target"
     dirty="$(dirty_paths "$target")" || rc=$?
@@ -658,56 +588,28 @@ or run again with --force to overwrite them."
   echo "Syncing product files from $SRC_ROOT into $target"
   copy_product "$target" mirror
   ensure_type_folders "$target"
-  retire_type_folders "$target"
-  ensure_about "$target"
   ensure_starter_files "$target"
+  ensure_agents_block "$target"
   if [ -n "$launcher" ]; then
-    if ! cmp -s "$launcher" "$target/dashboard.sh"; then
-      cp "$launcher" "$target/dashboard.sh" && chmod +x "$target/dashboard.sh"
-      echo "  dashboard.sh is now the launcher of dashboard $version"
+    if ! cmp -s "$launcher" "$target/$LAUNCHER"; then
+      cp "$launcher" "$target/$LAUNCHER" && chmod +x "$target/$LAUNCHER"
+      echo "  $LAUNCHER is now the launcher of dashboard $version"
     fi
     rm -f "$launcher"
   else
-    echo "  dashboard.sh unchanged: no launcher for dashboard_version \"${version:-}\" could be downloaded" >&2
-  fi
-  # sync never deletes under docs/, so a copy the product no longer ships
-  # stays; name it, so a project that wants no German knows (meta#65).
-  if [ -e "$target/docs/req42" ]; then
-    echo "  docs/req42/ is no longer shipped (meta#65): the req42 anchor links the upstream text."
-    echo "    Delete it if nobody reads it (git rm -r docs/req42, or rm -r outside git)."
+    echo "  $LAUNCHER unchanged: no launcher for dashboard_version \"${version:-}\" could be downloaded" >&2
   fi
   echo
   echo "Done. Review with: git -C \"$target\" status"
 }
 
-# The attribution of the method (CC BY-SA 4.0, as arc42's "About arc42"): a
-# project gets ABOUT-SYSTEMS42.md once. It is no product file, so sync adds it
-# when it is missing and never overwrites what the project made of it.
-ensure_about() {  # ensure_about <target>
-  local about=ABOUT-SYSTEMS42.md
-  if [ -f "$SRC_ROOT/$about" ] && [ ! -e "$1/$about" ]; then
-    cp "$SRC_ROOT/$about" "$1/$about"
-    echo "  added $about (the method's licence and attribution)"
-  fi
-}
-
 ensure_type_folders() {  # <target>: every content type's wiki folder exists (a new type added since)
   local f folder
-  for f in "$1"/_system/metamodel/types/type.*.md; do
+  for f in "$1"/sys42/method/metamodel/types/type.*.md; do
     folder="$(sed -n 's/^folder: *//p' "$f" | head -1)"
-    [ -n "$folder" ] && [ ! -d "$1/$folder" ] || continue
-    mkdir -p "$1/$folder" && touch "$1/$folder/.gitkeep"
+    [ -n "$folder" ] && [ ! -d "$1/$SPEC/$folder" ] || continue
+    mkdir -p "$1/$SPEC/$folder" && touch "$1/$SPEC/$folder/.gitkeep"
     echo "  created $folder/ (new content type)"
-  done
-}
-
-retire_type_folders() {  # <target>: drop the empty folder of a content type that is gone (meta#102)
-  local folder
-  for folder in wiki/activity-models; do
-    [ -d "$1/$folder" ] || continue
-    [ -z "$(find "$1/$folder" -mindepth 1 ! -name .gitkeep -print -quit)" ] || continue
-    rm -rf "${1:?}/$folder"
-    echo "  removed the empty $folder/ (type replaced by diagram, meta#102)"
   done
 }
 
@@ -721,12 +623,12 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
       *) die "harvest: unknown option $1" ;;
     esac
   done
-  [ -f "$target/_system/wiki.yaml" ] || die "harvest: $target is not a Systems42 project (no _system/wiki.yaml)"
+  [ -f "$target/$CONFIG" ] || die "harvest: $target is not a Systems42 project in the sys42/ layout (no $CONFIG)"
   target="$(cd "$target" && pwd)"
   [ "$target" != "$SRC_ROOT" ] || die "harvest: target is this project"
 
   local slug
-  slug="$(sed -n 's/^system_name: *//p' "$target/_system/wiki.yaml" | head -1 | sed 's/#.*//' | tr -d '"' \
+  slug="$(sed -n 's/^system_name: *//p' "$target/$CONFIG" | head -1 | sed 's/#.*//' | tr -d '"' \
           | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')"
   [ -n "$slug" ] || slug="$(basename "$target")"
   [ -n "$out" ] || out="$SRC_ROOT/harvest-$slug-$(date +%Y%m%d).patch"
@@ -756,9 +658,6 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
       mkdir -p "$work/$side/$p"
       rsync -a "${RSYNC_EXCLUDES[@]}" "$src/$p/" "$work/$side/$p/"
     done
-    # retired (meta#65): a project synced before keeps its copy; harvesting
-    # it must not bring the copy back here
-    rm -rf "$work/$side/docs/req42"
   done
   # Diff into the scratch dir first: `git diff` exits 1 for "there are
   # differences", which a failed redirect into an unwritable $out would also
@@ -772,12 +671,12 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
   trap - EXIT
   local n_files; n_files="$(grep -c '^diff --git ' "$out" || true)"
 
-  # New content types need their wiki/ folder here, or the next `new` lacks it.
+  # New content types need their wiki folder here, or the next `new` lacks it.
   local d n folders=()
-  for d in "$target"/wiki/*/; do
+  for d in "$target/$SPEC"/wiki/*/; do
     [ -d "$d" ] || continue
     n="$(basename "$d")"
-    [ -d "$SRC_ROOT/wiki/$n" ] || folders+=("$n")
+    [ -d "$SRC_ROOT/$SPEC/wiki/$n" ] || folders+=("$n")
   done
 
   # The project's own decision records: a method decision among them gets
@@ -806,9 +705,9 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
   fi
   if [ "${#folders[@]}" -gt 0 ]; then
     echo
-    echo "wiki/ folders the project has and this repository lacks (new content types?):"
+    echo "Wiki folders the project has and this repository lacks (new content types?):"
     for n in "${folders[@]}"; do
-      echo "  wiki/$n/   →  mkdir -p wiki/$n && touch wiki/$n/.gitkeep   (plus its type page and template, AGENTS.md row, catalog entry)"
+      echo "  $SPEC/wiki/$n/   →  mkdir -p $SPEC/wiki/$n && touch $SPEC/wiki/$n/.gitkeep   (plus its type page and template, AGENTS.md row, catalog entry)"
     done
   fi
   if [ "${#drs[@]}" -gt 0 ]; then
@@ -821,74 +720,10 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
   echo "  $0 sync \"$target\"   # so the project matches again"
 }
 
-cmd_migrate_decisions() {  # migrate-decisions <target-dir>
-  local target="${1:-}"
-  [ -n "$target" ] || die "migrate-decisions: missing <target-dir>"
-  [ -f "$target/_system/wiki.yaml" ] || die "migrate-decisions: $target is not a Systems42 project (no _system/wiki.yaml)"
-  target="$(cd "$target" && pwd)"
-  [ "$target" != "$SRC_ROOT" ] || die "migrate-decisions: target is this project"
-  command -v python3 >/dev/null || die "migrate-decisions: python3 is required"
-  python3 "$HERE/migrate-decisions.py" "$target"
-  echo
-  echo "Review with: git -C \"$target\" status   — then commit there and run sync."
-}
-
-cmd_migrate_requirements() {  # migrate-requirements <target-dir>
-  local target="${1:-}"
-  [ -n "$target" ] || die "migrate-requirements: missing <target-dir>"
-  [ -f "$target/_system/wiki.yaml" ] || die "migrate-requirements: $target is not a Systems42 project (no _system/wiki.yaml)"
-  target="$(cd "$target" && pwd)"
-  [ "$target" != "$SRC_ROOT" ] || die "migrate-requirements: target is this project"
-  command -v python3 >/dev/null || die "migrate-requirements: python3 is required"
-  python3 "$HERE/migrate-requirements.py" "$target"
-  echo
-  echo "Review with: git -C \"$target\" status   — then commit there and run sync."
-}
-
-cmd_migrate_domain_terms() {
-  local target="${1:-}"
-  [ -n "$target" ] || die "migrate-domain-terms: missing <target-dir>"
-  [ -f "$target/_system/wiki.yaml" ] || die "migrate-domain-terms: target is not a Systems42 project"
-  target="$(cd "$target" && pwd)"
-  [ "$target" != "$SRC_ROOT" ] || die "migrate-domain-terms: target is this project"
-  python3 "$HERE/migrate-domain-terms.py" "$target"
-}
-
-cmd_migrate_stereotypes() {  # migrate-stereotypes <target-dir>
-  local target="${1:-}"
-  [ -n "$target" ] || die "migrate-stereotypes: missing <target-dir>"
-  [ -f "$target/_system/wiki.yaml" ] || die "migrate-stereotypes: $target is not a Systems42 project (no _system/wiki.yaml)"
-  target="$(cd "$target" && pwd)"
-  [ "$target" != "$SRC_ROOT" ] || die "migrate-stereotypes: target is this project"
-  command -v python3 >/dev/null || die "migrate-stereotypes: python3 is required"
-  python3 "$HERE/migrate-stereotypes.py" "$target"
-}
-
-cmd_migrate_keys() {  # migrate-keys <target-dir>
-  local target="${1:-}"
-  [ -n "$target" ] || die "migrate-keys: missing <target-dir>"
-  [ -f "$target/_system/wiki.yaml" ] || die "migrate-keys: $target is not a Systems42 project (no _system/wiki.yaml)"
-  target="$(cd "$target" && pwd)"
-  [ "$target" != "$SRC_ROOT" ] || die "migrate-keys: target is this project"
-  command -v python3 >/dev/null || die "migrate-keys: python3 is required"
-  python3 "$HERE/migrate-keys.py" "$target"
-}
-
-cmd_migrate_roadmap() {  # migrate-roadmap <target-dir> [--preview]
-  [ "$#" -gt 0 ] || die "migrate-roadmap: missing <target-dir>"
-  python3 "$HERE/migrate-roadmap.py" "$@"
-}
-
 case "${1:-}" in
   new)     shift; cmd_new "$@" ;;
   sync)    shift; cmd_sync "$@" ;;
   harvest) shift; cmd_harvest "$@" ;;
-  migrate-decisions) shift; cmd_migrate_decisions "$@" ;;
-  migrate-requirements) shift; cmd_migrate_requirements "$@" ;;
-  migrate-domain-terms) shift; cmd_migrate_domain_terms "$@" ;;
-  migrate-stereotypes) shift; cmd_migrate_stereotypes "$@" ;;
-  migrate-keys) shift; cmd_migrate_keys "$@" ;;
-  migrate-roadmap) shift; cmd_migrate_roadmap "$@" ;;
   -h|--help|"") usage ;;
-  *) die "unknown command: $1 (expected new|sync|harvest|migrate-decisions|migrate-requirements|migrate-domain-terms|migrate-stereotypes|migrate-keys|migrate-roadmap)" ;;
+  *) die "unknown command: $1 (expected new|sync|harvest)" ;;
 esac

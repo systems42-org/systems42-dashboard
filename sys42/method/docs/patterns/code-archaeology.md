@@ -3,7 +3,7 @@
 Something exists and works, but no requirement says what it should do. The agent
 reads the code, describes what it does today, and that description is captured.
 
-The [Recover loop](../../.agents/skills/sys42-recover/SKILL.md) (`sys42-recover` skill) does
+The [Recover loop](../../../../.agents/skills/sys42-recover/SKILL.md) (`sys42-recover` skill) does
 this for a whole scope, top-down to a limited depth, and writes the report.
 
 ## When it fits
@@ -17,7 +17,7 @@ this for a whole scope, top-down to a limited depth, and writes the report.
 1. **Pick one feature,** not the whole system.
 2. **Let the agent describe it from the code,** in the words of a user: what it
    shows, what it does, what it refuses. Name the release or commit it read.
-3. **Put the description into `raw/`.**
+3. **Put the description into `sys42/spec/raw/`.**
 4. **Capture it.** In the opening round, for each point the human decides: is this wanted, or did it just
    happen? What is wanted becomes a requirement. What is not wanted is settled by
    that answer: it stays out of the wiki, or becomes a requirement to change the
@@ -26,7 +26,7 @@ this for a whole scope, top-down to a limited depth, and writes the report.
 5. **Capture.** Mark what is built and what is only wanted, so nobody mistakes one for
    the other.
 
-## What lands in `raw/`
+## What lands in `sys42/spec/raw/`
 
 A description of the feature as it is, with the release or commit it was read from,
 split into "today" and, if any, "planned".
@@ -50,6 +50,6 @@ record names each decision.
 
 The Systems42 dashboard's requirements were largely extracted from its code, one
 feature at a time, for example the shared session in a workshop
-([systems42-dashboard SRC-032](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/raw/sources/SRC-032-shared-session-in-a-workshop.md)).
+([systems42-dashboard SRC-032](https://github.com/systems42-org/systems42-dashboard/blob/main/raw/sources/SRC-032-shared-session-in-a-workshop.md)).
 The grilling decided which behaviours stay, and which ones, such as where the view
 is stored, change.

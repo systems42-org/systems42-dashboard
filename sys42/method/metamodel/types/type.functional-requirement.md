@@ -11,7 +11,7 @@ lifecycle: content
 default-stereotype: agile
 stereotypes-open: true
 fields:
-  - {name: stereotype, kind: enum, values: [agile, use-case, ears, prose], required: true, doc: "writing form and level vocabulary. The product stereotypes; on this open type a project stereotype under custom/stereotypes/ is valid too. An explicit choice, else the parents' shared stereotype, else default_stereotypes.functional-requirement in wiki.yaml, else default-stereotype"}
+  - {name: stereotype, kind: enum, values: [agile, use-case, ears, prose], required: true, doc: "writing form and level vocabulary. The product stereotypes; on this open type a project stereotype under sys42/custom/stereotypes/ is valid too. An explicit choice, else the parents' shared stereotype, else default_stereotypes.functional-requirement in wiki.yaml, else default-stereotype"}
   - {name: level, kind: scalar, required: true, doc: "one of the stereotype's levels; independent of graph depth"}
   - {name: parent, kind: link-list, relation: parent, doc: "coarser item(s); several allowed, so the hierarchy is a graph"}
   - {name: building-blocks, kind: link-list, relation: concerns, doc: "building blocks this requirement concerns; assignment, set at capture"}
@@ -38,7 +38,7 @@ story map, ranked backlog and goal coverage are projections. Renamed from
 
 `stereotypes-open: true`: a project may add its own stereotypes for this type.
 A project stereotype has the same form as the product's: a page under
-`custom/stereotypes/` and a template under `custom/templates/<language>/`.
+`sys42/custom/stereotypes/` and a template under `sys42/custom/templates/<language>/`.
 They stay the project's, and sync never touches them. Their names are valid
 values of `stereotype:` next to the product's.
 

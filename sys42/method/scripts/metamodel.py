@@ -6,9 +6,10 @@ fields a page of a given type and stereotype carries (DR-044).
 
 File names follow `<construct>.<name>.md`, and a stereotype's
 `stereotype.<type>.<name>.md`. Templates live in
-`_system/templates/<language>/template.<type>.md` and
+`method/templates/<language>/template.<type>.md` and
 `template.<type>.<stereotype>.md`; a project's own stereotypes and their
 templates in `custom/stereotypes/` and `custom/templates/<language>/`.
+Paths are relative to the vault, the `sys42/` folder (DR-049, layout.py).
 Requires PyYAML, except for the old-name table and `split`.
 """
 from __future__ import annotations
@@ -17,6 +18,8 @@ import re
 import subprocess
 import unicodedata
 from pathlib import Path
+
+import layout
 
 try:
     import yaml
@@ -49,7 +52,7 @@ def language_code_problem(code) -> str | None:
         return f"{code} is not a two-letter language code (ISO 639-1)"
     return None
 
-# Construct folder and file prefix under _system/metamodel/.
+# Construct folder and file prefix under method/metamodel/.
 CONSTRUCTS = {
     "type": "types",
     "relation": "relations",
@@ -131,12 +134,13 @@ def used_ids(model: Metamodel, type_name: str) -> dict[str, str]:
     """Every ID of the type in use or once used, with a file that had it."""
     spec = model.types[type_name]
     prefix = str(spec["prefix"])
-    folder = model.root / str(spec["folder"])
+    folder = model.spec / str(spec["folder"])
     names = [p.name for p in folder.glob("*.md")] if folder.is_dir() else []
-    # IDs are never reused: Git also knows pages that were deleted or renamed.
+    # IDs are never reused: Git also knows pages that were deleted or renamed,
+    # also from before the move into sys42/spec/ (DR-049), hence any parent folder.
     try:
         names += subprocess.run(["git", "-C", str(model.root), "log", "--all", "--name-only",
-                                 "--format=", "--", str(spec["folder"])],
+                                 "--format=", "--", f":(top,glob)**/{spec['folder']}/*"],
                                 capture_output=True, text=True, check=True).stdout.split()
     except (OSError, subprocess.CalledProcessError):
         pass
@@ -149,12 +153,13 @@ def used_ids(model: Metamodel, type_name: str) -> dict[str, str]:
 
 
 class Metamodel:
-    """The metamodel of one wiki, rooted at `root`."""
+    """The metamodel of one vault (the `sys42/` folder), rooted at `root`."""
 
     def __init__(self, root: Path, *, product_root: Path | None = None):
         self.root = Path(root)
         self.product_root = Path(product_root) if product_root is not None else self.root
-        self.mm = self.product_root / "_system" / "metamodel"
+        self.spec = layout.spec(self.root)
+        self.mm = layout.method(self.product_root) / "metamodel"
         self.meta = load_yaml((self.mm / "meta-metamodel.md").read_text(encoding="utf-8")) \
             if (self.mm / "meta-metamodel.md").is_file() else {}
         self.universal = [f["name"] for f in self.meta.get("universal-fields", [])]
@@ -188,7 +193,7 @@ class Metamodel:
         """Product stereotypes, then a project's own under custom/stereotypes/."""
         out: dict[tuple[str, str], dict] = {}
         for folder, custom in ((self.mm / "stereotypes", False),
-                               (self.root / "custom" / "stereotypes", True)):
+                               (layout.custom(self.root) / "stereotypes", True)):
             for p in sorted(folder.glob("*.md")) if folder.is_dir() else []:
                 if p.name == "README.md":
                     continue
@@ -204,7 +209,7 @@ class Metamodel:
         return out
 
     def _wiki_yaml(self) -> dict:
-        path = self.root / "_system" / "wiki.yaml"
+        path = layout.config(self.root)
         try:
             data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
         except yaml.YAMLError:
@@ -277,7 +282,7 @@ class Metamodel:
         lang = language or self.language
         # English is the fallback for a template the language lacks, as in the dashboard.
         return [base / "templates" / code for code in dict.fromkeys([lang, "en"])
-                for base in (self.product_root / "_system", self.root / "custom")]
+                for base in (layout.method(self.product_root), layout.custom(self.root))]
 
     def template(self, type_name: str, stereotype: str = "", language: str | None = None) -> Path | None:
         name = f"template.{type_name}.{stereotype}.md" if stereotype else f"template.{type_name}.md"
@@ -287,5 +292,5 @@ class Metamodel:
         return None
 
     def languages(self) -> list[str]:
-        base = self.product_root / "_system" / "templates"
+        base = layout.method(self.product_root) / "templates"
         return sorted(p.name for p in base.iterdir() if p.is_dir()) if base.is_dir() else []

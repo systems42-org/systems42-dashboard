@@ -43,7 +43,7 @@ would drift). Two output shapes — same data, different strengths:
 
 Optionally derive a rough **Mermaid** sketch. The default rendering (table vs list) is a
 generator choice, made when a story-map view/export is actually built. Worked
-examples: `docs/methods/story-mapping.md`.
+examples: `sys42/method/docs/methods/story-mapping.md`.
 
 ## Checklist (audit / grill)
 - [ ] Backbone identified — coarse items in narrative order?
@@ -60,4 +60,4 @@ A set of functional requirements that is a flat list with no backbone → sugges
 if scope-completeness is in doubt.
 
 > Cite as `[[story-mapping]]`. Distilled from Jeff Patton, *"The New Backlog is a Map"*
-> (2008) — fuller attributed reference in `docs/methods/story-mapping.md`.
+> (2008) — fuller attributed reference in `sys42/method/docs/methods/story-mapping.md`.

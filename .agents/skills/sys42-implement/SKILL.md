@@ -78,7 +78,7 @@ source of intent; the implementation PR records the plan and evidence.
    not verified. Keep the human's review and merge as the final gate; this repo
    does not have branch protection enforcing that gate.
 8. **Recheck before merge.** Update the branch from `main`, run
-   `python3 _system/scripts/delivery.py FR-NNN` for every selected requirement,
+   `python3 sys42/method/scripts/delivery.py FR-NNN` for every selected requirement,
    and recheck affected criteria if a requirement page changed on `main`.
    Resolve drift before asking for merge.
 

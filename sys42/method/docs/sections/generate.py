@@ -12,7 +12,7 @@ The layout is a strict four-column grid: req42 and arc42 have the same arrangeme
 wide drawer on top, the tall drawer on the left column, three drawers on the right),
 and C6 Decisions sits centred under both. Colours are the systems42.org tokens (systems42.org-site, _sass/_tokens.scss).
 Every drawer's id and title is checked against the framework pages in
-_system/metamodel/frameworks/ before anything is written.
+sys42/method/metamodel/frameworks/ before anything is written.
 """
 import re, sys
 from pathlib import Path
@@ -84,7 +84,7 @@ com = [
 
 def check_against_frameworks():
     known = {}
-    for fw in sorted((ROOT / '_system/metamodel/frameworks').glob('framework.*.md')):
+    for fw in sorted((ROOT / 'metamodel/frameworks').glob('framework.*.md')):
         for m in re.finditer(r'\{id: (\w+),.*?title: "([^"]+)"', fw.read_text()):
             known[m.group(1)] = m.group(2)
     problems = []
@@ -95,7 +95,7 @@ def check_against_frameworks():
         elif known[did] != title:
             problems.append(f'{did}: graphic says "{title}", framework says "{known[did]}"')
     if problems:
-        sys.exit('Graphic out of step with _system/metamodel/frameworks:\n  ' + '\n  '.join(problems))
+        sys.exit('Graphic out of step with sys42/method/metamodel/frameworks:\n  ' + '\n  '.join(problems))
 
 check_against_frameworks()
 

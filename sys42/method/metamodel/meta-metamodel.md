@@ -18,14 +18,14 @@ universal-fields:
 lifecycles:
   content: [draft, review, accepted, deprecated]
   issue:   [open, in-progress, resolved, wontfix]
-  source:  [ingested]
+  source:  [captured]
 field-kinds: [scalar, enum, bool, int, date, timestamp, list, link, link-list, structured-list, map]
 constructs: [type, stereotype, relation, framework, projection, anchor, rule]
 ---
 
 # The meta-metamodel — the language a metamodel is written in
 
-Everything in `_system/metamodel/` is an instance of one of **seven constructs**.
+Everything in `sys42/method/metamodel/` is an instance of one of **seven constructs**.
 The constructs are generic: they know nothing about req42, arc42, epics or use
 cases. A metamodel for a different method would reuse them unchanged. Each
 construct is a markdown page whose **frontmatter is the contract** and whose body
@@ -41,10 +41,10 @@ each other by `name:` (`extends: goal`).
 
 **Pages and templates.** A metamodel page holds the fields, the rules and the
 explanation of the method, in English. What ends up on a wiki page is in a
-template: `_system/templates/<language>/template.<type>.md` and
+template: `sys42/method/templates/<language>/template.<type>.md` and
 `template.<type>.<stereotype>.md`, one copy per language. A template's path
 follows from this naming rule, so no metamodel page names one.
-`_system/scripts/new-page.py` assembles a new page from them; agents always
+`sys42/method/scripts/new-page.py` assembles a new page from them; agents always
 use it (see *Templates* below).
 
 ## 1. `type` — a content unit
@@ -55,15 +55,15 @@ A kind of page the wiki stores: one folder, one template, one ID prefix.
 | `name` | the value instances carry in `type:` |
 | `prefix` | ID prefix, e.g. `FR` |
 | `old-prefixes` | optional: prefixes that pages of this type kept from an earlier type, e.g. `[ACT]` on `diagram`. New pages never use them |
-| `folder` | where instances live, e.g. `wiki/functional-requirements` |
+| `folder` | where instances live, e.g. `sys42/spec/wiki/functional-requirements` |
 | `label` | the display name, in English |
 | `translations` | optional: the label in other languages, keyed by ISO 639-1 code, e.g. `{de: Ziel}` |
 | `lifecycle` | which status list applies: `content`, `issue`, `source` |
 | `universal` | `true` (default) ⇒ carries the universal fields (an `optional` one, like `aliases`, may be left out of the template); `false` ⇒ lists every field itself |
 | `fields` | the type-specific frontmatter fields: `{name, kind, values?, required?, relation?, stereotypes?, doc}`. A type with sub-kinds declares a field `stereotype` (`kind: enum`); its `values` are the only list of its stereotypes, and its `required` says whether a page must have one. A field with `stereotypes:` applies only to pages with one of those stereotypes |
 | `default-stereotype` | optional: the stereotype a new page gets when nothing is chosen; a project may override it in `default_stereotypes:` in `wiki.yaml` |
-| `stereotypes-open` | optional, `true`: a project may add its own stereotypes for this type under `custom/stereotypes/` |
-| `anchors` | the `_system/anchors/` standards applied to instances |
+| `stereotypes-open` | optional, `true`: a project may add its own stereotypes for this type under `sys42/custom/stereotypes/` |
+| `anchors` | the `sys42/method/anchors/` standards applied to instances |
 
 A type names neither its section nor its projections. Its section is the
 framework section whose `types` lists it, and the projections that read it are
@@ -80,7 +80,7 @@ Prose wikilinks in the body are untyped edges and are not declared.
 | `field` | the frontmatter key |
 | `direction` | `directed` or `symmetric` |
 | `semantics` | one word: `hierarchy`, `association`, `provenance`, `serves`, `actor`, `beneficiary`, `structure`, `origin`, `revision`, `rationale`, `dependency`, `interaction`, `depicts` |
-| `inverse` | the name of the reverse reading (e.g. `children`). When it names another declared relation (`sources` ↔ `ingested-pages`), the reverse is stored in that field on the target; otherwise it is a **projection** |
+| `inverse` | the name of the reverse reading (e.g. `children`). When it names another declared relation (`sources` ↔ `captured-pages`), the reverse is stored in that field on the target; otherwise it is a **projection** |
 | `edges` | `{from, to, cardinality, note?}` — the type pairs this field may connect; `to: any` allowed. The lint checks the links on every page against them |
 
 The rule from the relations check (`.agents/skills/sys42-inspect/relations.md`) follows from `direction`: only a
@@ -114,7 +114,7 @@ A projection is never stored: one that gets persisted has become a type.
 Where a tool shows a projection is the tool's business, not the metamodel's.
 
 ## 5. `anchor` — a standard applied to instances
-Already exists as `_system/anchors/` (frontmatter `type: anchor`, `applies-to`).
+Already exists as `sys42/method/anchors/` (frontmatter `type: anchor`, `applies-to`).
 The metamodel does not duplicate anchors; type pages reference them by alias.
 
 ## 6. `stereotype` — a kind of page within a type
@@ -124,8 +124,8 @@ its stereotype in the `stereotype:` field. A stereotype gets a page only when
 it brings fields, rules, guidance or a template; a value that only classifies
 (the deployment node's `host`) stays a value of the `stereotype` field,
 explained in the field's `doc:`. Product stereotypes live in
-`_system/metamodel/stereotypes/`; on an open type, a project's own in
-`custom/stereotypes/`, in the same form, which sync never overwrites and
+`sys42/method/metamodel/stereotypes/`; on an open type, a project's own in
+`sys42/custom/stereotypes/`, in the same form, which sync never overwrites and
 harvest never carries back.
 
 | key | meaning |
@@ -141,7 +141,7 @@ harvest never carries back.
 | `delivery-states` | the `delivery` values this stereotype allows; `partial` only where a requirement is built in slices (use case) |
 | `summary` | optional: one line for the `/metamodel` page |
 
-`default_stereotypes:` in `_system/wiki.yaml` names, per type, the stereotype
+`default_stereotypes:` in `sys42/sys42.yaml` names, per type, the stereotype
 new pages get, e.g. `{functional-requirement: use-case}`; unset, the type's
 `default-stereotype` applies. A new functional requirement with a parent
 takes its parents' stereotype first; only an explicit choice comes before

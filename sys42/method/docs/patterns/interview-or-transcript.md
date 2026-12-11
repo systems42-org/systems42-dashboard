@@ -1,7 +1,7 @@
 # Interview or transcript
 
 You talk to one stakeholder, or record a meeting. The transcript or the notes go
-into `raw/` and are captured.
+into `sys42/spec/raw/` and are captured.
 
 ## When it fits
 
@@ -15,8 +15,8 @@ into `raw/` and are captured.
 2. **Run the interview,** or record the meeting.
 3. **Prepare the source.** Transcribe it, or let a tool do so. Remove what must not
    be kept, such as names of customers or personal data, before the file enters
-   `raw/`. What is in `raw/` is kept for good.
-4. **Put the source into `raw/`** as it is: the transcript, or the recording if
+   `sys42/spec/raw/`. What is in `sys42/spec/raw/` is kept for good.
+4. **Put the source into `sys42/spec/raw/`** as it is: the transcript, or the recording if
    there is no transcript yet. Whatever you put in is the original; the capture
    records and hashes it. A transcript or markdown copy the agent derives during the
    capture is working material and leaves the original untouched.
@@ -26,7 +26,7 @@ into `raw/` and are captured.
    further round. What only the interviewee can answer goes back to them; what the
    requirements owner declines, defers or cannot answer becomes an Issue.
 
-## What lands in `raw/`
+## What lands in `sys42/spec/raw/`
 
 The transcript or the interview notes, after redaction, with the date and the
 people. An audio or video file may stay beside it as the original.
@@ -43,7 +43,7 @@ record's closing round holds what was decided from it.
   agreement. Several interviews may contradict each other; the agent puts the
   contradiction to the requirements owner and never picks a side. Only if the owner
   does not decide it becomes an Issue that links both sides.
-- **Something sensitive reaches `raw/`.** Redact first. `raw/` is never edited.
+- **Something sensitive reaches `sys42/spec/raw/`.** Redact first. `sys42/spec/raw/` is never edited.
 - **The transcript is too long for one opening round.** Split it by topic and capture
   the parts one at a time.
 
@@ -52,4 +52,4 @@ record's closing round holds what was decided from it.
 No interview has been captured in the Systems42 meta repository yet. What it has
 is a requirement for supporting this pattern: capture a
 meeting transcript or minutes
-([meta FR-014](https://github.com/systems42-org/meta/blob/main/wiki/functional-requirements/FR-014-capture-a-meeting-transcript.md)).
+([Systems42 FR-014](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/functional-requirements/FR-014-capture-a-meeting-transcript.md)).

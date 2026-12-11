@@ -14,12 +14,12 @@ local copy of the repository.
 [Download GitHub Desktop](https://desktop.github.com/)
 
 1. In GitHub Desktop, choose **File → Clone Repository…**, then select **URL**.
-2. Paste `https://github.com/systems42-org/meta` into the URL field, choose
+2. Paste `https://github.com/systems42-org/systems42` into the URL field, choose
    where to save the folder, and click **Clone**.
-   [Systems42 repository](https://github.com/systems42-org/meta)
+   [Systems42 repository](https://github.com/systems42-org/systems42)
 
 In the next section, select your wiki folder. It contains `AGENTS.md` and the
-`raw/` and `wiki/` folders.
+`sys42/spec/raw/` and `sys42/spec/wiki/` folders.
 
 ### To be Done
 
@@ -56,9 +56,9 @@ Paste this message into either app and press Enter.
 
 > How do I add a new requirement to this project? Read the project instructions and explain the steps in plain English.
 
-The reply should tell you to save your note in `raw/` and explain what to say to
+The reply should tell you to save your note in `sys42/spec/raw/` and explain what to say to
 start Capture. If your wiki is empty, it should guide you through the one-time
-setup first. [Capture skill](../.agents/skills/sys42-capture/SKILL.md) · [Bootstrap skill](../.agents/skills/sys42-bootstrap/SKILL.md)
+setup first. [Capture skill](../../../.agents/skills/sys42-capture/SKILL.md) · [Bootstrap skill](../../../.agents/skills/sys42-bootstrap/SKILL.md)
 
 ## Capture your requirement
 
@@ -77,7 +77,7 @@ you’re working from `meta`, you can create one with the Starter Guide.
    > Run the bootstrap workflow for a practice project called Room Booking. The vision is to help office coordinators find and reserve meeting rooms. Start with the term “reservation” and the stakeholder “office coordinator.”
 
 2. Open a text editor such as Notepad or TextEdit in plain text mode. Paste the
-   note below and save it as `prevent-double-booking.md` directly inside `raw/`
+   note below and save it as `prevent-double-booking.md` directly inside `sys42/spec/raw/`
    in your project folder.
 
    ```text
@@ -90,17 +90,17 @@ you’re working from `meta`, you can create one with the Starter Guide.
 
 3. Send this message in either app.
 
-   > Capture the new requirement in `raw/prevent-double-booking.md` using the Systems42 Capture workflow.
+   > Capture the new requirement in `sys42/spec/raw/prevent-double-booking.md` using the Systems42 Capture workflow.
 
 4. Answer the app’s questions about the requirement. It might ask whether a
    booking can start at the exact time another booking ends. You could answer,
    “Yes. If a booking ends at 10:00, the next one can start at 10:00.”
 5. Open the requirement page the app links to when it finishes. Check that it
    reflects your answer and that it links back to the source note. You can find
-   the original note in `raw/ingested/` after capture.
-   [Capture skill](../.agents/skills/sys42-capture/SKILL.md)
+   the original note in `sys42/spec/raw/captured/` after capture.
+   [Capture skill](../../../.agents/skills/sys42-capture/SKILL.md)
 
 ### Now capture your own requirement
 
-Open your project wiki and save your own note in `raw/`. Send the same Capture
-message, replacing `raw/prevent-double-booking.md` with the path to your note.
+Open your project wiki and save your own note in `sys42/spec/raw/`. Send the same Capture
+message, replacing `sys42/spec/raw/prevent-double-booking.md` with the path to your note.

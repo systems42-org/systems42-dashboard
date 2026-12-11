@@ -1,7 +1,7 @@
 # Issue discussion
 
 A change is discussed in an issue tracker, over days and between several people.
-When the discussion settles, its result is summarised into `raw/` and captured.
+When the discussion settles, its result is summarised into `sys42/spec/raw/` and captured.
 
 ## When it fits
 
@@ -22,12 +22,12 @@ workshop is faster for that.
    but the people decide.
 4. **Record each decision as a comment** in the issue as it is made. The issue stays
    the place where the decision is.
-5. **Summarise into `raw/`.** The agent writes a note that summarises the issue and
+5. **Summarise into `sys42/spec/raw/`.** The agent writes a note that summarises the issue and
    its decisions, with links. The human reads and corrects it.
 6. **Capture** the note, opening round included, as for any source.
 7. **Deliver** by the commit policy. Link the issue from the commit or pull request.
 
-## What lands in `raw/`
+## What lands in `sys42/spec/raw/`
 
 A summary of the issue: the decision, the rules that follow from it, the scope, and
 links to the issue and its comments. When the issue changes later, the note is
@@ -35,7 +35,7 @@ updated before it is captured, or a new note follows.
 
 ## Who decides, and where it is recorded
 
-The people in the issue. The issue comments are the first record; the note in `raw/`
+The people in the issue. The issue comments are the first record; the note in `sys42/spec/raw/`
 and its source record are the second. Both name the same decisions.
 
 ## Pitfalls
@@ -43,7 +43,7 @@ and its source record are the second. Both name the same decisions.
 - **Two people work on the same point.** Nobody claimed it, so both started. Claim
   the point in the issue first (step 2).
 - **The note and the issue drift apart.** A later comment changes a decision, but the
-  note in `raw/` still says the old one. Before the note is captured, correct it.
+  note in `sys42/spec/raw/` still says the old one. Before the note is captured, correct it.
   After it is captured it is archived and never edited; write a new note for the
   later decision and capture that.
 - **The repository moved on.** Pull every repository involved before you compare or
@@ -55,12 +55,12 @@ and its source record are the second. Both name the same decisions.
 ## Example
 
 In the Systems42 meta repository, the dashboard's requirements had two homes.
-[meta #38](https://github.com/systems42-org/meta/issues/38) stated the problem,
-the sub-issue [meta #49](https://github.com/systems42-org/meta/issues/49) took one
+[meta #38](https://github.com/systems42-org/systems42/issues/38) stated the problem,
+the sub-issue [meta #49](https://github.com/systems42-org/systems42/issues/49) took one
 point, and its comments recorded the comparison and each decision. A note in
-`raw/` summarised the issue
-([meta SRC-036](https://github.com/systems42-org/meta/blob/main/raw/sources/SRC-036-dashboard-requirements-one-home.md)),
+`sys42/spec/raw/` summarised the issue
+([Systems42 SRC-036](https://github.com/systems42-org/systems42/blob/main/sys42/spec/raw/sources/SRC-036-dashboard-requirements-one-home.md)),
 was grilled and captured, and the result went out as
-[meta #51](https://github.com/systems42-org/meta/pull/51). The same day, a second
+[meta #51](https://github.com/systems42-org/systems42/pull/51). The same day, a second
 person had worked on the same point without claiming it in the issue, which led to
 two competing pull requests.

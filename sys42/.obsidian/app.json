@@ -1,11 +1,7 @@
 {
   "userIgnoreFilters": [
-    "_system/",
-    "custom/",
-    "docs/",
-    "AGENTS.md",
-    "CLAUDE.md",
-    "README.md"
+    "method/",
+    "custom/"
   ],
   "showUnsupportedFiles": false,
   "spellcheck": false,

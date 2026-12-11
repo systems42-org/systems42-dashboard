@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble a new wiki page from its type's and stereotype's templates (DR-044).
 
-    python3 _system/scripts/new-page.py <type> --title "<title>" [--stereotype <s>] [--level <l>]
+    python3 sys42/method/scripts/new-page.py <type> --title "<title>" [--stereotype <s>] [--level <l>]
                                         [--parent <ID>]... [--id <ID>] [--language <code>] [--stdout]
 
 Agents always create pages with this script and never assemble them by hand.
@@ -49,10 +49,11 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fr_hierarchy  # noqa: E402
+import layout  # noqa: E402
 import metamodel as mm  # noqa: E402
 from metamodel import slug, used_ids  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = layout.VAULT
 
 
 def yaml_string(value: str) -> str:
@@ -76,7 +77,7 @@ def resolve_parent(model: mm.Metamodel, type_name: str, ref: str) -> tuple[str, 
     """The stem and frontmatter of the page a `--parent` names: an ID
     (`FR-012`), a stem or a wikilink."""
     stem = fr_hierarchy.stem_of(ref)
-    folder = model.root / str(model.types[type_name]["folder"])
+    folder = model.spec / str(model.types[type_name]["folder"])
     if (folder / f"{stem}.md").is_file():
         hits = [folder / f"{stem}.md"]
     elif re.fullmatch(r"[A-Z]+-\d{3,}", stem):
@@ -84,7 +85,7 @@ def resolve_parent(model: mm.Metamodel, type_name: str, ref: str) -> tuple[str, 
     else:
         hits = []
     if len(hits) != 1:
-        raise SystemExit(f"new-page: --parent {ref} names no page in {folder.relative_to(model.root)}")
+        raise SystemExit(f"new-page: --parent {ref} names no page in {folder.relative_to(model.spec)}")
     fm, _ = mm.split(hits[0].read_text(encoding="utf-8"))
     return hits[0].stem, yaml.safe_load(fm) or {}
 
@@ -226,7 +227,7 @@ def main(argv: list[str]) -> int:
         return 2
 
     prefix = str(model.types[args.type]["prefix"])
-    folder = model.root / str(model.types[args.type]["folder"])
+    folder = model.spec / str(model.types[args.type]["folder"])
     if args.page_id:
         if not re.fullmatch(rf"{re.escape(prefix)}-\d{{3,}}", args.page_id):
             print(f"new-page: --id {args.page_id} is not of the form {prefix}-NNN", file=sys.stderr)
@@ -246,13 +247,13 @@ def main(argv: list[str]) -> int:
     if args.stdout:
         sys.stdout.write(text)
         return 0
-    path = model.root / str(model.types[args.type]["folder"]) / f"{page_id}-{slug(args.title)}.md"
+    path = model.spec / str(model.types[args.type]["folder"]) / f"{page_id}-{slug(args.title)}.md"
     if path.exists():
-        print(f"new-page: {path.relative_to(model.root)} exists", file=sys.stderr)
+        print(f"new-page: {path.relative_to(model.root.parent)} exists", file=sys.stderr)
         return 1
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
-    print(path.relative_to(model.root))
+    print(path.relative_to(model.root.parent))
     return 0
 
 

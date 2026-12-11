@@ -1,6 +1,11 @@
-# _system
+# sys42/method
 
-Internal machinery for the wiki. Not requirements content — this is *about* the wiki.
+The Systems42 method: the machinery of the wiki, not its content. Every sync
+replaces this folder as a whole; a project keeps its own rules, stereotypes and
+templates in `sys42/custom/`.
+
+- `AGENTS.md` — the schema the agent follows. The repository's root `AGENTS.md`
+  points here from a marked block.
 
 - `writing-style.md` — writing guidance for new and changed text.
 - The operating procedures the agent follows are not here: each loop is a skill in
@@ -17,14 +22,14 @@ Internal machinery for the wiki. Not requirements content — this is *about* th
 - `anchors/` — reusable methodological standards (SMART, PAM, user-story-format,
   INVEST, MoSCoW) cited across content types. Method, not domain knowledge; see its
   own README.
-- `wiki.yaml` — project identity (system name, tagline). Filled in during
-  bootstrap; the dashboard reads it live.
 - `scripts/` — standalone maintenance scripts: `new-project.sh` (create a fresh
   wiki from this one, refresh its method files, or harvest method changes made
-  there back here as a patch; `make new` / `make sync` / `make harvest`
-  wrap it in the meta repository only, via `meta.mk`, `test-new-project.sh` tests it) and `concept-cluster-audit.py`
-  (deterministic support for the relations check, `.agents/skills/sys42-inspect/relations.md`).
-- The dashboard is not in this repository. `dashboard.sh` starts the published
-  release that `dashboard_version:` in `wiki.yaml` names (read-only over the
-  wiki; writes only `dashboard.yaml`). Its code lives in
-  systems42-org/systems42-dashboard.
+  there back here as a patch), `migrate-layout.py` (moves a project from before
+  metamodel 0.8 into `sys42/`) and `concept-cluster-audit.py` (deterministic
+  support for the relations check, `.agents/skills/sys42-inspect/relations.md`).
+- `docs/` — the human guides; `brand/` — the Systems42 brand the dashboard
+  falls back to when `sys42/custom/brand/` holds none.
+- Project identity lives one level up, in `sys42/sys42.yaml`. The dashboard is
+  not in this repository: `sys42/dashboard.sh` starts the published release
+  that `dashboard_version:` there names, read-only over the wiki. Its code
+  lives in systems42-org/systems42-dashboard.

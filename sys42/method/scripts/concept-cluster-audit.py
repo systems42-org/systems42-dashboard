@@ -15,7 +15,7 @@ This script finds those multi-lens clusters by grouping pages on normalized
      canonical meanings across lenses. Drift is a *content* contradiction → raise an
      ISS-NNN (inspect.md), never auto-resolve.
 
-Run from the repo root:  python3 _system/scripts/concept-cluster-audit.py
+Run from the repo root:  python3 sys42/method/scripts/concept-cluster-audit.py
 """
 import os
 import re
@@ -28,7 +28,7 @@ try:
 except ImportError:
     raise SystemExit("concept-cluster-audit needs PyYAML (included in the dashboard dependencies)")
 
-WIKI = "wiki"
+WIKI = "sys42/spec/wiki"
 LEAD_LABELS = ["Definition", "Purpose", "Snapshot", "Identity"]
 ID_RE = re.compile(r"\[\[([A-Z]{2,4}-\d{3})")
 

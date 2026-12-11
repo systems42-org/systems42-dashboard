@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Lint `_system/metamodel/` against the files that must agree with it.
+"""Lint `sys42/method/metamodel/` against the files that must agree with it.
 
 The metamodel is the single statement of the schema (DR-035); templates,
 wiki folders and anchors are its consumers. Nothing
 raises when they drift, so this script diffs them:
 
   * file names: `<construct>.<name>.md`, a stereotype's `stereotype.<type>.<name>.md`;
-  * every type page: its template in every language under _system/templates/
+  * every type page: its template in every language under sys42/method/templates/
     exists, `id: {{id}}` and `type:` match, its frontmatter keys equal
     universal + declared fields (an `optional` universal field may be left
     out), the wiki folder exists, its anchors exist, every link field names a relation
@@ -19,7 +19,7 @@ raises when they drift, so this script diffs them:
     and `<!-- levels: … -->` markers agree; `<!-- super -->` appears once at
     most, only in a stereotype template, before any levels marker; templates
     have no other comments and no placeholder in their frontmatter or nested
-    in another; `default_stereotypes` in wiki.yaml names real stereotypes;
+    in another; `default_stereotypes` in sys42.yaml names real stereotypes;
   * every `relation`: `from` / `to` types exist (or `any`), and every `from`
     type, or one of its stereotypes, declares a field for it;
   * every `framework`: section types exist, every wiki folder sits in exactly
@@ -32,7 +32,7 @@ raises when they drift, so this script diffs them:
     only the fields of their type and stereotype; FR pages one of the
     stereotype's levels and their required fields;
   * `translations` on any page: ISO 639-1 language codes, non-empty text;
-  * wiki.yaml names the project language as an ISO 639-1 code;
+  * sys42.yaml names the project language as an ISO 639-1 code;
   * diagram pages: the type's prefix or an old one, only declared fields,
     `diagram-type` and `syntax` from their lists, exactly one diagram block
     in the language `syntax` names, every `shows:` target an existing page;
@@ -46,7 +46,7 @@ raises when they drift, so this script diffs them:
   * no link to a metamodel file under its name from before DR-044, and no
     template variable left on a wiki page.
 
-Run from the repo root:  python3 _system/scripts/metamodel-lint.py [--no-targets]
+Run from the repo root:  python3 sys42/method/scripts/metamodel-lint.py [--no-targets]
 Exit status 1 on any finding. Requires PyYAML.
 """
 from __future__ import annotations
@@ -65,14 +65,19 @@ except ImportError:  # pragma: no cover
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fr_hierarchy  # noqa: E402
+import layout  # noqa: E402
 import metamodel as mmodel  # noqa: E402
 import roadmap  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
-MM = ROOT / "_system" / "metamodel"
-TEMPLATES = ROOT / "_system" / "templates"
-CUSTOM_TEMPLATES = ROOT / "custom" / "templates"
-ANCHORS = ROOT / "_system" / "anchors"
+ROOT = layout.VAULT  # the sys42/ folder (DR-049)
+REPO = ROOT.parent
+METHOD = layout.method(ROOT)
+SPEC = layout.spec(ROOT)
+CUSTOM = layout.custom(ROOT)
+MM = METHOD / "metamodel"
+TEMPLATES = METHOD / "templates"
+CUSTOM_TEMPLATES = CUSTOM / "templates"
+ANCHORS = METHOD / "anchors"
 _FM = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 _KEY = re.compile(r"^([a-zA-Z][a-zA-Z0-9_-]*)\s*:", re.MULTILINE)
 
@@ -85,16 +90,16 @@ def fail(msg: str) -> None:
 
 def frontmatter(path: Path) -> dict:
     if not path.is_file():
-        fail(f"{path.relative_to(ROOT)}: missing")
+        fail(f"{path.relative_to(REPO)}: missing")
         return {}
     m = _FM.match(path.read_text(encoding="utf-8"))
     if not m:
-        fail(f"{path.relative_to(ROOT)}: no frontmatter")
+        fail(f"{path.relative_to(REPO)}: no frontmatter")
         return {}
     try:
         return yaml.safe_load(m.group(1)) or {}
     except (ValueError, yaml.YAMLError) as e:  # noqa: PERF203
-        fail(f"{path.relative_to(ROOT)}: YAML error: {e}")
+        fail(f"{path.relative_to(REPO)}: YAML error: {e}")
         return {}
 
 
@@ -121,11 +126,11 @@ def load(construct: str, folder: str) -> dict[str, dict]:
     for p in sorted((MM / folder).glob("*.md")):
         fm = frontmatter(p)
         if fm.get("type") != "metamodel" or fm.get("construct") != construct:
-            fail(f"{p.relative_to(ROOT)}: expected type: metamodel, construct: {construct}")
+            fail(f"{p.relative_to(REPO)}: expected type: metamodel, construct: {construct}")
             continue
         fm["_path"] = p
         if p.name != f"{construct}.{fm.get('name')}.md":
-            fail(f"{p.relative_to(ROOT)}: file name must be {construct}.{fm.get('name')}.md")
+            fail(f"{p.relative_to(REPO)}: file name must be {construct}.{fm.get('name')}.md")
         out[str(fm.get("name"))] = fm
     return out
 
@@ -133,27 +138,27 @@ def load(construct: str, folder: str) -> dict[str, dict]:
 def load_stereotypes() -> dict[tuple[str, str], dict]:
     """Product stereotypes plus a project's own under custom/stereotypes/."""
     out: dict[tuple[str, str], dict] = {}
-    for old in (ROOT / "_system" / "notations", ROOT / "custom" / "notations", MM / "notations"):
+    for old in (METHOD / "notations", CUSTOM / "notations", MM / "notations"):
         for p in sorted(old.glob("*.md")) if old.is_dir() else []:
             if p.name != "README.md":
-                fail(f"{p.relative_to(ROOT)}: notations are stereotypes now (DR-044); "
+                fail(f"{p.relative_to(REPO)}: notations are stereotypes now (DR-044); "
                      "run new-project.sh migrate-stereotypes")
-    for directory, custom in ((MM / "stereotypes", False), (ROOT / "custom" / "stereotypes", True)):
+    for directory, custom in ((MM / "stereotypes", False), (CUSTOM / "stereotypes", True)):
         for p in sorted(directory.glob("*.md")) if directory.is_dir() else []:
             if p.name == "README.md":
                 continue
             fm = frontmatter(p)
             if fm.get("type") != "metamodel" or fm.get("construct") != "stereotype":
-                fail(f"{p.relative_to(ROOT)}: expected type: metamodel, construct: stereotype")
+                fail(f"{p.relative_to(REPO)}: expected type: metamodel, construct: stereotype")
                 continue
             name, extends = str(fm.get("name") or ""), str(fm.get("extends") or "")
             if not name:
-                fail(f"{p.relative_to(ROOT)}: stereotype has no name")
+                fail(f"{p.relative_to(REPO)}: stereotype has no name")
                 continue
             if p.name != f"stereotype.{extends}.{name}.md":
-                fail(f"{p.relative_to(ROOT)}: file name must be stereotype.{extends}.{name}.md")
+                fail(f"{p.relative_to(REPO)}: file name must be stereotype.{extends}.{name}.md")
             if (extends, name) in out:
-                fail(f"{p.relative_to(ROOT)}: duplicate stereotype {name} of {extends}")
+                fail(f"{p.relative_to(REPO)}: duplicate stereotype {name} of {extends}")
                 continue
             fm["_path"], fm["_custom"] = p, custom
             out[(extends, name)] = fm
@@ -166,7 +171,7 @@ _COMMENT = re.compile(r"<!--(.*?)-->", re.S)
 
 def lint_template(path: Path, stereotype: bool, levels: list[str] | None) -> None:
     """DR-044 points 24 to 27 for one template file."""
-    where = path.relative_to(ROOT)
+    where = path.relative_to(REPO)
     text = path.read_text(encoding="utf-8")
     fm, body = mmodel.split(text)
     if _PLACEHOLDER.search(fm.replace("{{", "").replace("}}", "")):
@@ -227,7 +232,7 @@ def empty(value: object) -> bool:
 
 
 def lint_domain_terms(spec: dict, universal: list[str]) -> None:
-    folder = ROOT / spec["folder"]
+    folder = SPEC / spec["folder"]
     pages = {path.stem: frontmatter(path) for path in sorted(folder.glob("*.md"))}
     allowed = set(universal) | {field["name"] for field in spec["fields"]}
     stereotypes = next((f.get("values") or [] for f in spec["fields"] if f.get("name") == "stereotype"), [])
@@ -237,7 +242,7 @@ def lint_domain_terms(spec: dict, universal: list[str]) -> None:
         return pages.get(match[1].rsplit("/", 1)[-1]) if match else None
 
     for stem, data in pages.items():
-        where = folder.relative_to(ROOT) / f"{stem}.md"
+        where = folder.relative_to(REPO) / f"{stem}.md"
         term_id = str(data.get("id") or "")
         if not re.fullmatch(rf"{re.escape(spec['prefix'])}-\d{{3,}}", term_id) or not stem.startswith(f"{term_id}-"):
             fail(f"{where}: ID and filename must use the {spec['prefix']}- prefix")
@@ -312,15 +317,15 @@ def fenced_languages(body: str) -> list[str]:
 
 
 def lint_diagrams(spec: dict, universal: list[str]) -> None:
-    folder = ROOT / spec["folder"]
+    folder = SPEC / spec["folder"]
     fields = {f["name"]: f for f in spec.get("fields", [])}
     allowed = set(universal) | set(fields)
     prefixes = [str(spec["prefix"])] + [str(p) for p in spec.get("old-prefixes") or []]
     syntaxes = [str(v) for v in fields.get("syntax", {}).get("values") or []]
-    stems = {path.stem for path in (ROOT / "wiki").rglob("*.md")} | \
-            {path.stem for path in (ROOT / "raw" / "sources").glob("*.md")}
+    stems = {path.stem for path in (SPEC / "wiki").rglob("*.md")} | \
+            {path.stem for path in (SPEC / "raw" / "sources").glob("*.md")}
     for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
-        where = path.relative_to(ROOT)
+        where = path.relative_to(REPO)
         data = frontmatter(path)
         page_id = str(data.get("id") or "")
         if not any(re.fullmatch(rf"{re.escape(p)}-\d{{3,}}", page_id) for p in prefixes) \
@@ -358,13 +363,13 @@ def lint_diagrams(spec: dict, universal: list[str]) -> None:
 def lint_quality_requirements(spec: dict) -> None:
     """Every quality requirement names one or more Q42 dimensions from the
     type's list. The ISO 25010 `attribute:` it replaced is a finding."""
-    folder = ROOT / spec["folder"]
+    folder = SPEC / spec["folder"]
     field = next((f for f in spec.get("fields", []) if f.get("name") == "dimensions"), None)
     if field is None:
         return
     allowed = [str(v) for v in field.get("values") or []]
     for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
-        where = path.relative_to(ROOT)
+        where = path.relative_to(REPO)
         data = frontmatter(path)
         if "attribute" in data:
             fail(f"{where}: attribute is replaced by dimensions (Q42)")
@@ -379,12 +384,12 @@ def lint_quality_requirements(spec: dict) -> None:
 
 
 def lint_resources(spec: dict) -> None:
-    folder = ROOT / spec["folder"]
+    folder = SPEC / spec["folder"]
     kinds = next((field.get("values", []) for field in spec.get("fields", [])
                   if field.get("name") == "kind"), [])
-    wiki_pages = {path.stem for path in (ROOT / "wiki").rglob("*.md")}
+    wiki_pages = {path.stem for path in (SPEC / "wiki").rglob("*.md")}
     for path in sorted(folder.glob("*.md")):
-        where = path.relative_to(ROOT)
+        where = path.relative_to(REPO)
         data = frontmatter(path)
         if not isinstance(data, dict):
             fail(f"{where}: frontmatter must be a mapping")
@@ -442,8 +447,8 @@ def lint_roadmap(model: mmodel.Metamodel) -> None:
         spec = model.types.get(type_name)
         if not spec:
             continue
-        for path in sorted((ROOT / spec["folder"]).glob("*.md")):
-            where = path.relative_to(ROOT)
+        for path in sorted((SPEC / spec["folder"]).glob("*.md")):
+            where = path.relative_to(REPO)
             try:
                 page = roadmap.load_page(path.read_text(encoding="utf-8"))
             except (ValueError, yaml.YAMLError) as exc:
@@ -480,9 +485,9 @@ def lint_translations() -> None:
     language (meta#143). Any page may carry it, metamodel pages and framework
     sections included (meta#65)."""
     paths = []
-    for folder in (ROOT / "wiki", ROOT / "_system" / "metamodel", ROOT / "custom" / "stereotypes"):
+    for folder in (SPEC / "wiki", MM, CUSTOM / "stereotypes"):
         paths += sorted(folder.rglob("*.md")) if folder.is_dir() else []
-    paths += sorted((ROOT / "raw" / "sources").glob("*.md")) if (ROOT / "raw" / "sources").is_dir() else []
+    paths += sorted((SPEC / "raw" / "sources").glob("*.md")) if (SPEC / "raw" / "sources").is_dir() else []
     for path in paths:
         m = _FM.match(path.read_text(encoding="utf-8"))
         try:
@@ -491,7 +496,7 @@ def lint_translations() -> None:
             data = {}
         if not isinstance(data, dict):
             continue
-        where = path.relative_to(ROOT)
+        where = path.relative_to(REPO)
         check_translations(where, data.get("translations"))
         sections = data.get("sections") if data.get("construct") == "framework" else None
         for section in sections if isinstance(sections, list) else []:
@@ -503,8 +508,8 @@ def lint_unique_ids() -> None:
     """Two pages must never share an ID (ISS-017). Branches that number in
     parallel can take the same `TYPE-NNN` under different slugs, and Git
     reports no conflict for that."""
-    paths = sorted((ROOT / "wiki").rglob("*.md")) if (ROOT / "wiki").is_dir() else []
-    paths += sorted((ROOT / "raw" / "sources").glob("*.md")) if (ROOT / "raw" / "sources").is_dir() else []
+    paths = sorted((SPEC / "wiki").rglob("*.md")) if (SPEC / "wiki").is_dir() else []
+    paths += sorted((SPEC / "raw" / "sources").glob("*.md")) if (SPEC / "raw" / "sources").is_dir() else []
     seen: dict[str, Path] = {}
     for path in paths:
         # pages without frontmatter, or with broken YAML, are other checks'
@@ -518,7 +523,7 @@ def lint_unique_ids() -> None:
         if not page_id:
             continue
         if page_id in seen:
-            fail(f"{path.relative_to(ROOT)}: duplicate ID {page_id}, also {seen[page_id].relative_to(ROOT)}")
+            fail(f"{path.relative_to(REPO)}: duplicate ID {page_id}, also {seen[page_id].relative_to(REPO)}")
         else:
             seen[page_id] = path
 
@@ -544,8 +549,8 @@ def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", u
     relation field points at a page of a type the edges allow for the type of
     the linking page. A link to no page is Inspect's finding (broken links),
     and a value that is no wikilink (`raised-by: agent`) is none."""
-    paths = sorted((ROOT / "wiki").rglob("*.md")) if (ROOT / "wiki").is_dir() else []
-    paths += sorted((ROOT / "raw" / "sources").glob("*.md")) if (ROOT / "raw" / "sources").is_dir() else []
+    paths = sorted((SPEC / "wiki").rglob("*.md")) if (SPEC / "wiki").is_dir() else []
+    paths += sorted((SPEC / "raw" / "sources").glob("*.md")) if (SPEC / "raw" / "sources").is_dir() else []
     pages: dict[Path, dict] = {}
     for path in paths:
         # as in lint_unique_ids: a page this check cannot read is another check's concern
@@ -574,11 +579,11 @@ def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", u
             for stem in linked_pages(data.get(f["name"])):
                 target = type_of.get(stem)
                 if target and target not in allowed:
-                    fail(f"{path.relative_to(ROOT)}: {f['name']} links {stem} ({target}); "
+                    fail(f"{path.relative_to(REPO)}: {f['name']} links {stem} ({target}); "
                          f"relation {rel['name']} allows {', '.join(allowed)}")
 
 
-_OLD_LINK_SCOPE = ("wiki", "_system", ".agents", "docs", "custom")
+_OLD_LINK_SCOPE = ("sys42/spec/wiki", "sys42/method", ".agents", "sys42/custom")
 _CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")  # CommonMark: a run of n backticks closes with n
 
 
@@ -602,9 +607,9 @@ def lint_old_names() -> None:
     """DR-044 point 28: no link to a metamodel file under its old name, and
     no `_templates/` path. Text in code spans and fenced blocks is no link."""
     pattern = mmodel.old_name_pattern()
-    paths = [p for p in ROOT.glob("*.md") if p.name != "CHANGELOG.md"]
+    paths = [p for p in REPO.glob("*.md") if p.name != "CHANGELOG.md"]
     for top in _OLD_LINK_SCOPE:
-        base = ROOT / top
+        base = REPO / top
         if base.is_dir():
             paths += [p for p in base.rglob("*.md") if "superpowers" not in p.parts]
     for path in sorted(paths):
@@ -625,7 +630,7 @@ def lint_old_names() -> None:
                 old = m.group(0) if m else None
                 new = mmodel.rewrite_old_names(old) if m else None
             if m:
-                fail(f"{path.relative_to(ROOT)}: links {old}, now {new} "
+                fail(f"{path.relative_to(REPO)}: links {old}, now {new} "
                      "(run new-project.sh migrate-stereotypes)")
                 break
 
@@ -633,12 +638,12 @@ def lint_old_names() -> None:
 def lint_page_stereotypes(spec: dict, stereotypes: dict, model: "mmodel.Metamodel") -> None:
     """A goal or domain-term page carries a known stereotype and only the
     fields of its type and stereotype."""
-    folder = ROOT / spec["folder"]
+    folder = SPEC / spec["folder"]
     name = spec["name"]
     values = model.stereotype_values(name)
     field = model.stereotype_field(name) or {}
     for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
-        where = path.relative_to(ROOT)
+        where = path.relative_to(REPO)
         data = frontmatter(path)
         kind = str(data.get("stereotype") or "")
         if kind and kind not in values:
@@ -677,7 +682,7 @@ _CITATION = re.compile(r"(?<![A-Za-z])((?:DR|FR)-\d{3})\b")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Lint _system/metamodel/ against the files that must agree with it.")
+    parser = argparse.ArgumentParser(description="Lint sys42/method/metamodel/ against the files that must agree with it.")
     parser.add_argument("--no-targets", action="store_true",
                         help="skip the check of link targets against the relations' edges")
     args = parser.parse_args()
@@ -700,7 +705,7 @@ def main() -> int:
     anchors = anchor_names()
     langs = languages()
     if not langs:
-        fail("_system/templates/ has no language folder")
+        fail("sys42/method/templates/ has no language folder")
     sections: dict[str, tuple[str, dict]] = {}
     for fw_name, fw in frameworks.items():
         for b in fw.get("sections", []):
@@ -729,7 +734,7 @@ def main() -> int:
     # --- types -------------------------------------------------------------
     bodyless: set[str] = set()
     for name, t in types.items():
-        where = t["_path"].relative_to(ROOT)
+        where = t["_path"].relative_to(REPO)
         if "template" in t:
             fail(f"{where}: no template key; the template's path follows from the naming rule (DR-044)")
         values = [str(v) for v in ((model.stereotype_field(name) or {}).get("values") or [])]
@@ -747,47 +752,47 @@ def main() -> int:
         expected_all = set(declared) | (set(universal) if t.get("universal", True) else set())
         for lang, tpl in template_files(name).items():
             if not tpl.is_file():
-                fail(f"{where}: template {tpl.relative_to(ROOT)} missing")
+                fail(f"{where}: template {tpl.relative_to(REPO)} missing")
                 continue
             tfm, tbody = mmodel.split(tpl.read_text(encoding="utf-8"))
             if not tfm:
-                fail(f"{tpl.relative_to(ROOT)}: no frontmatter")
+                fail(f"{tpl.relative_to(REPO)}: no frontmatter")
                 continue
             if not re.search(r"^id:\s*\{\{id\}\}\s*$", tfm, re.M):
-                fail(f"{tpl.relative_to(ROOT)}: id is not {{{{id}}}}")
+                fail(f"{tpl.relative_to(REPO)}: id is not {{{{id}}}}")
             if not re.search(rf"^type:\s*{re.escape(name)}\s*$", tfm, re.M):
-                fail(f"{tpl.relative_to(ROOT)}: `type:` is not {name}")
+                fail(f"{tpl.relative_to(REPO)}: `type:` is not {name}")
             actual = set(mmodel.KEY.findall(tfm))
             expected = set(expected_all)
             if t.get("universal", True):
                 expected -= optional_universal - actual
             if expected != actual:
-                fail(f"{where}: fields differ from {tpl.relative_to(ROOT)} — only in metamodel: "
+                fail(f"{where}: fields differ from {tpl.relative_to(REPO)} — only in metamodel: "
                      f"{sorted(expected - actual)}; only in template: {sorted(actual - expected)}")
             lint_template(tpl, stereotype=False, levels=None)
             if not tbody.strip():
                 bodyless.add(name)
-        folder = ROOT / str(t.get("folder", ""))
+        folder = SPEC / str(t.get("folder", ""))
         if not folder.is_dir():
             fail(f"{where}: folder {t.get('folder')} does not exist")
         if t.get("lifecycle") not in lifecycles:
             fail(f"{where}: unknown lifecycle {t.get('lifecycle')}")
         for a in t.get("anchors", []):
             if a not in anchors:
-                fail(f"{where}: anchor {a} not in _system/anchors/")
+                fail(f"{where}: anchor {a} not in sys42/method/anchors/")
     for base, custom in ((TEMPLATES, False), (CUSTOM_TEMPLATES, True)):
         for tpl in sorted(base.glob("*/*.md")) if base.is_dir() else []:
             if tpl.name == "README.md":
                 continue
             parts = tpl.name.split(".")
             if parts[0] != "template" or len(parts) not in (3, 4):
-                fail(f"{tpl.relative_to(ROOT)}: file name must be template.<type>[.<stereotype>].md")
+                fail(f"{tpl.relative_to(REPO)}: file name must be template.<type>[.<stereotype>].md")
             elif parts[1] not in types:
-                fail(f"{tpl.relative_to(ROOT)}: no type {parts[1]}")
+                fail(f"{tpl.relative_to(REPO)}: no type {parts[1]}")
             elif len(parts) == 3 and custom:
-                fail(f"{tpl.relative_to(ROOT)}: a project adds stereotype templates, not type templates")
+                fail(f"{tpl.relative_to(REPO)}: a project adds stereotype templates, not type templates")
             elif len(parts) == 4 and (parts[1], parts[2]) not in stereotypes:
-                fail(f"{tpl.relative_to(ROOT)}: no stereotype {parts[2]} of {parts[1]}")
+                fail(f"{tpl.relative_to(REPO)}: no stereotype {parts[2]} of {parts[1]}")
 
     # --- stereotypes (DR-044 points 20 to 27) --------------------------------
     classifications = 0
@@ -795,7 +800,7 @@ def main() -> int:
         values = [str(v) for v in ((model.stereotype_field(name) or {}).get("values") or [])]
         classifications += sum(1 for v in values if (name, v) not in stereotypes)
     for (extends, name), st in stereotypes.items():
-        where = st["_path"].relative_to(ROOT)
+        where = st["_path"].relative_to(REPO)
         if extends not in types:
             fail(f"{where}: extends names no type ({extends})")
             continue
@@ -815,7 +820,7 @@ def main() -> int:
         for anchor in st.get("anchors") or []:
             scoped = anchor if isinstance(anchor, dict) else {"name": anchor}
             if str(scoped.get("name")) not in anchors:
-                fail(f"{where}: anchor {scoped.get('name')} not in _system/anchors/")
+                fail(f"{where}: anchor {scoped.get('name')} not in sys42/method/anchors/")
             for level in scoped.get("levels") or []:
                 if level not in (level_list or []):
                     fail(f"{where}: anchor {scoped.get('name')} names unknown level {level}")
@@ -847,45 +852,45 @@ def main() -> int:
         for lang, tpl in template_files(extends, name, custom=st.get("_custom", False)).items():
             if not tpl.is_file():
                 if needs_template:
-                    fail(f"{where}: template {tpl.relative_to(ROOT)} missing")
+                    fail(f"{where}: template {tpl.relative_to(REPO)} missing")
                 continue
             keys = set(mmodel.template_keys(tpl))
             if keys != seen:
-                fail(f"{where}: fields differ from {tpl.relative_to(ROOT)} — only in metamodel: "
+                fail(f"{where}: fields differ from {tpl.relative_to(REPO)} — only in metamodel: "
                      f"{sorted(seen - keys)}; only in template: {sorted(keys - seen)}")
             lint_template(tpl, stereotype=True, levels=level_list)
             if level_list and not _LEVEL_MARK.search(tpl.read_text(encoding="utf-8")):
-                fail(f"{tpl.relative_to(ROOT)}: no <!-- levels: … --> markers")
+                fail(f"{tpl.relative_to(REPO)}: no <!-- levels: … --> markers")
         if st.get("_custom") and needs_template:
             for lang in langs:
                 if not (CUSTOM_TEMPLATES / lang / f"template.{extends}.{name}.md").is_file():
-                    fail(f"{where}: template custom/templates/{lang}/template.{extends}.{name}.md missing")
+                    fail(f"{where}: template sys42/custom/templates/{lang}/template.{extends}.{name}.md missing")
 
     cfg = model.config
-    if not (ROOT / "_system" / "wiki.yaml").is_file():
+    if not layout.config(ROOT).is_file():
         pass  # no project here, only the schema (as in the lint's own tests)
     elif "language" not in cfg:
-        fail("_system/wiki.yaml: names no project language; add language: <code> (ISO 639-1), e.g. language: en")
+        fail("sys42/sys42.yaml: names no project language; add language: <code> (ISO 639-1), e.g. language: en")
     else:
         problem = mmodel.language_code_problem(cfg["language"])
         if problem:
-            fail(f"_system/wiki.yaml: language {problem}")
+            fail(f"sys42/sys42.yaml: language {problem}")
     if "default_notation" in cfg:
-        fail("_system/wiki.yaml: default_notation is replaced by default_stereotypes (DR-044); "
+        fail("sys42/sys42.yaml: default_notation is replaced by default_stereotypes (DR-044); "
              "run new-project.sh migrate-stereotypes")
     defaults = cfg.get("default_stereotypes") or {}
     if not isinstance(defaults, dict):
-        fail("_system/wiki.yaml: default_stereotypes must map a type to a stereotype")
+        fail("sys42/sys42.yaml: default_stereotypes must map a type to a stereotype")
     else:
         for tn, sn in defaults.items():
             if tn not in types:
-                fail(f"_system/wiki.yaml: default_stereotypes names unknown type {tn}")
+                fail(f"sys42/sys42.yaml: default_stereotypes names unknown type {tn}")
             elif str(sn) not in model.stereotype_values(tn):
-                fail(f"_system/wiki.yaml: default_stereotypes.{tn} {sn} is not one of its stereotypes")
+                fail(f"sys42/sys42.yaml: default_stereotypes.{tn} {sn} is not one of its stereotypes")
 
     # --- relations ---------------------------------------------------------
     for name, r in relations.items():
-        where = r["_path"].relative_to(ROOT)
+        where = r["_path"].relative_to(REPO)
         if r.get("direction") not in ("directed", "symmetric"):
             fail(f"{where}: direction must be directed | symmetric")
         for e in r.get("edges", []):
@@ -903,7 +908,7 @@ def main() -> int:
     folder_owner: dict[str, str] = {}
     listed_in: dict[str, list[str]] = {}
     for fw_name, fw in frameworks.items():
-        where = fw["_path"].relative_to(ROOT)
+        where = fw["_path"].relative_to(REPO)
         links = fw.get("links") or {}
         if not isinstance(links, dict):
             fail(f"{where}: links must be a map of name to URL")
@@ -928,14 +933,14 @@ def main() -> int:
                     fail(f"{where}: folder {folder} is in {folder_owner[folder]} and {b['id']}")
                 folder_owner[folder] = b["id"]
                 listed_in.setdefault(tn, []).append(b["id"])
-    wiki = ROOT / "wiki"
+    wiki = SPEC / "wiki"
     for d in sorted(wiki.iterdir()) if wiki.is_dir() else []:
         if d.is_dir() and d.name not in folder_owner:
-            fail(f"wiki/{d.name}/ belongs to no framework section")
+            fail(f"sys42/spec/wiki/{d.name}/ belongs to no framework section")
 
     # --- projections -------------------------------------------------------
     for name, pr in projections.items():
-        where = pr["_path"].relative_to(ROOT)
+        where = pr["_path"].relative_to(REPO)
         if pr.get("output") not in SHAPES:
             fail(f"{where}: output {pr.get('output')} is no shape; name one of "
                  f"{', '.join(SHAPES)} and leave the format to the tool (meta#97)")
@@ -974,11 +979,11 @@ def main() -> int:
     # --- functional-requirement instances -------------------------------
     fr_type = types.get("functional-requirement") or {}
     fr_fields = {f["name"]: f for f in fr_type.get("fields", [])}
-    fr_dir = ROOT / str(fr_type.get("folder") or "wiki/functional-requirements")
+    fr_dir = SPEC / str(fr_type.get("folder") or "wiki/functional-requirements")
     fr_values = model.stereotype_values("functional-requirement")
     fr_pages: dict[str, dict] = {}
     for page in sorted(fr_dir.glob("*.md")) if fr_dir.is_dir() else []:
-        where = page.relative_to(ROOT)
+        where = page.relative_to(REPO)
         data = frontmatter(page)
         fr_pages[page.stem] = data
         if "notation" in data:
@@ -1046,7 +1051,7 @@ def main() -> int:
                  f"its use-case parent {parent} at {p_level}")
 
     for name, ru in rules.items():
-        where = ru["_path"].relative_to(ROOT)
+        where = ru["_path"].relative_to(REPO)
         tn = (ru.get("applies-to") or {}).get("type")
         if tn not in types and tn != "any":
             fail(f"{where}: applies-to unknown type {tn}")
@@ -1072,17 +1077,17 @@ def main() -> int:
                              ("stereotype", {k: v for k, v in stereotypes.items()})):
         for page in pages.values():
             for key in sorted(REMOVED_KEYS.get(construct, {}).keys() & page.keys()):
-                fail(f"{page['_path'].relative_to(ROOT)}: {key} {REMOVED_KEYS[construct][key]} (metamodel 0.6)")
+                fail(f"{page['_path'].relative_to(REPO)}: {key} {REMOVED_KEYS[construct][key]} (metamodel 0.6)")
     for path in sorted(MM.rglob("*.md")):
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for cited in _CITATION.findall(line):
-                fail(f"{path.relative_to(ROOT)}:{n}: cites {cited}; a project numbers its own, "
+                fail(f"{path.relative_to(REPO)}:{n}: cites {cited}; a project numbers its own, "
                      "so state the rule or reason in words")
 
-    for path in sorted((ROOT / "wiki").rglob("*.md")) if (ROOT / "wiki").is_dir() else []:
+    for path in sorted((SPEC / "wiki").rglob("*.md")) if (SPEC / "wiki").is_dir() else []:
         text = _CODE_SPAN.sub("", re.sub(r"^(`{3,}|~{3,}).*?^\1", "", path.read_text(encoding="utf-8"), flags=re.M | re.S))
         if re.search(r"\{\{(id|title|date)\}\}", text):
-            fail(f"{path.relative_to(ROOT)}: template variable left on the page")
+            fail(f"{path.relative_to(REPO)}: template variable left on the page")
 
     if findings:
         print(f"metamodel-lint: {len(findings)} finding(s)")

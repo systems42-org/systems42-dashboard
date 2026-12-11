@@ -8,8 +8,8 @@ The script compares the current page with its baseline version while ignoring
 the two delivery frontmatter fields. Detected drift marks active delivery `outdated`
 and prints a unified diff for human review.
 
-Run from the vault root:
-    python3 _system/scripts/delivery.py [FR-ID ...]
+Run from the repository root:
+    python3 sys42/method/scripts/delivery.py [FR-ID ...]
 Use --dry-run to report drift without changing the page.
 """
 from __future__ import annotations
@@ -28,12 +28,13 @@ except ImportError:  # pragma: no cover
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fr_hierarchy  # noqa: E402
+import layout  # noqa: E402
 import metamodel  # noqa: E402
 import roadmap  # noqa: E402
 import stereotype_migration  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
-WIKI = ROOT / "wiki" / "functional-requirements"
+ROOT = layout.VAULT.parent  # the Git root that holds sys42/
+WIKI = layout.wiki() / "functional-requirements"
 FM = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 TRACKED_FIELDS = re.compile(r"^(?:delivery|delivery-checked)\s*:")
 DELIVERY_VALUES = {"partial", "implemented", "outdated", "removed"}
@@ -180,7 +181,7 @@ def inspect_page(path: Path, dry_run: bool, root: Path) -> tuple[bool, str]:
     # A baseline from before migrate-stereotypes is compared as the migration
     # would have rewritten it: its own changes are no drift (DR-044 point 28).
     if re.search(r"^notation:", metadata_text(baseline_text), re.M):
-        baseline_text = stereotype_migration.migrate_page(baseline_text, metamodel.Metamodel(root))
+        baseline_text = stereotype_migration.migrate_page(baseline_text, metamodel.Metamodel(root / "sys42"))
     if "release" not in data:
         # A roadmap migration moves planning data off the page without
         # changing what the delivered requirement says.
@@ -257,11 +258,11 @@ def use_cases_to_recheck(pages: dict[str, dict], drifted: set[str],
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("requirements", nargs="*", help="FR IDs; default checks all delivered pages")
-    parser.add_argument("--root", type=Path, default=ROOT, help="vault Git root (default: repo root)")
+    parser.add_argument("--root", type=Path, default=ROOT, help="the Git root that holds sys42/ (default: this repository)")
     parser.add_argument("--dry-run", action="store_true", help="report drift without changing pages")
     args = parser.parse_args()
     root = args.root.resolve()
-    wiki = root / "wiki" / "functional-requirements"
+    wiki = layout.wiki(root / "sys42") / "functional-requirements"
     if not (root / ".git").exists():
         print(f"ERROR: {root} is not a Git worktree", file=sys.stderr)
         return 2

@@ -22,7 +22,7 @@ resolved: null
 
 **Affects.** {[[...]] every content unit blocked or made uncertain by this.}
 
-**Context / evidence.** {Quotes or links from [[raw/sources/SRC-...]]; both sides if a contradiction.}
+**Context / evidence.** {Quotes or links from [[sys42/spec/raw/sources/SRC-...]]; both sides if a contradiction.}
 
 **Options.**
 1. {option} — {implication}

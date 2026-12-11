@@ -1,5 +1,5 @@
 ---
-version: "0.7"
+version: "0.8"
 ---
 
 # Metamodel version
@@ -14,6 +14,12 @@ change the version. Each step gets an entry in `CHANGELOG.md` that names what
 changed.
 
 **History.**
+- 0.8 (2026-12-11): the `sys42/` layout. Paths are relative to the
+  vault: the metamodel and templates in `method/`, page folders in `spec/`,
+  the config in `sys42.yaml`. **Breaking:** the source relation
+  `ingested-pages` becomes `captured-pages`, the source status `ingested`
+  becomes `captured`, and captured sources move to `raw/captured/`. Migrate
+  with `migrate-layout.py`.
 - 0.7 (2026-12-06): R4 (Resources & Teams) adds the `resource` type (`RES-NNN`,
   `wiki/resources/`) and the `members` relation. R5 (Roadmap) adds `roadmap-entry`
   (`RDM-NNN`, `wiki/roadmap/`), `roadmap-targets`, `responsible`, a `uses` edge to

@@ -7,7 +7,7 @@ applies-to: {type: functional-requirement, stereotype: agile, level: [epic, feat
 check: "`goal` is non-empty, or `lane` is platform | display (an explicit enabler), or the first `parent` is a use case with non-empty `goal` (the feature serves the use case's goals)"
 confidence: medium
 action: issue
-derived-from: "_system/anchors/story-mapping.md checklist"
+derived-from: "sys42/method/anchors/story-mapping.md checklist"
 ---
 
 # Rule: a backbone epic or feature traces to a goal

@@ -28,7 +28,7 @@ writes no wiki pages. Alias: archeology. See [[DT-025-recover-loop]],
    They may name one feature or building block to go one level deeper.
    Without that, the depth is level 1. If they ask for more depth across the
    whole scope, decline and ask them to name one element.
-2. **Wiki first.** Read `_system/index.md` and the pages that touch the
+2. **Wiki first.** Read `sys42/spec/index.md` and the pages that touch the
    scope. Note which levels are rich and which are thin or empty. Dig where
    the wiki is thin; where it is rich, compare instead of re-deriving.
 3. **Pin the revision.** Record the repository and the commit you read
@@ -88,7 +88,7 @@ writes no wiki pages. Alias: archeology. See [[DT-025-recover-loop]],
    criterion by criterion. Recover never sets a delivery state: a *read*
    finding is not a checked criterion. If the wiki's metamodel has no
    delivery fields, say so.
-10. **Write the report** to the `raw/` inbox of the wiki the scope belongs
+10. **Write the report** to the `sys42/spec/raw/` inbox of the wiki the scope belongs
     to, as `recovery-<repository>-<short-commit>.md`, using the skeleton
     below. No wiki page changes in a Recover run.
 11. **Closing round, one gap at a time.** Unlike Capture's closing round,

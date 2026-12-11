@@ -1,7 +1,7 @@
 # Dictation
 
 One person knows what they want and says it, by voice or by typing it out in one go.
-The text goes into `raw/` as it was said.
+The text goes into `sys42/spec/raw/` as it was said.
 
 ## When it fits
 
@@ -13,7 +13,7 @@ The text goes into `raw/` as it was said.
 
 1. **Dictate.** Speak or type the idea as it comes. Do not structure it into
    requirements.
-2. **Save it into `raw/` as it was said,** including half sentences. A voice note
+2. **Save it into `sys42/spec/raw/` as it was said,** including half sentences. A voice note
    goes in as it is; the agent derives a text copy to work from.
 3. **Opening round.** Before it writes any page, the agent asks about what the dictation left
    vague, one question at a time. Most of the precision comes from this step.
@@ -21,7 +21,7 @@ The text goes into `raw/` as it was said.
    up to you in a numbered closing round, and in a further round if an answer opens a
    new question.
 
-## What lands in `raw/`
+## What lands in `sys42/spec/raw/`
 
 The dictated text, unedited, with the date. For a voice note, the recording is the
 original; the transcript is a derived copy.
@@ -41,7 +41,7 @@ precise decisions.
 ## Example
 
 The Systems42 loops were dictated: capture and inspect on 2026-10-06
-([meta SRC-005](https://github.com/systems42-org/meta/blob/main/raw/sources/SRC-005-capture-loop-definition.md),
-[meta SRC-006](https://github.com/systems42-org/meta/blob/main/raw/sources/SRC-006-inspect-loop-definition.md)). Both
+([Systems42 SRC-005](https://github.com/systems42-org/systems42/blob/main/sys42/spec/raw/sources/SRC-005-capture-loop-definition.md),
+[Systems42 SRC-006](https://github.com/systems42-org/systems42/blob/main/sys42/spec/raw/sources/SRC-006-inspect-loop-definition.md)). Both
 started as a few rough paragraphs and became domain terms, an activity model and
 Issues through grilling.

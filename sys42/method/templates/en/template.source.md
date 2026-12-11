@@ -2,7 +2,7 @@
 id: {{id}}
 type: source
 title: {{title}}
-status: ingested
+status: captured
 created: {{date}}
 updated: {{date}}
 tags: [source]
@@ -10,7 +10,7 @@ source-type: document
 origin:
 captured: {{date}}
 sha256:
-ingested-pages: []
+captured-pages: []
 ---
 
 # {{title}}

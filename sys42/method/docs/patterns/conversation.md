@@ -1,7 +1,7 @@
 # Conversation
 
 The decisions come up while you talk to the agent, mostly during Capture's opening round. There is
-no file to put into `raw/`; the chat itself is the source.
+no file to put into `sys42/spec/raw/`; the chat itself is the source.
 
 ## When it fits
 
@@ -24,9 +24,9 @@ no file to put into `raw/`; the chat itself is the source.
 4. **Record the decisions.** Each answer goes into the source record, under
    **Closing round** or **Decisions in the opening round**, one line per question.
 
-## What lands in `raw/`
+## What lands in `sys42/spec/raw/`
 
-Only the source record in `raw/sources/`, with no file behind it. It holds the
+Only the source record in `sys42/spec/raw/sources/`, with no file behind it. It holds the
 decisions. The history of each page shows what they changed.
 
 ## Who decides, and where it is recorded
@@ -46,6 +46,6 @@ The person in the chat. The source record says who, when and what.
 
 Grilling sessions in systems42-dashboard are recorded this way, for example the
 answers on the shared session
-([systems42-dashboard SRC-033](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/raw/sources/SRC-033-grilling-session-on-the-shared-session.md))
+([systems42-dashboard SRC-033](https://github.com/systems42-org/systems42-dashboard/blob/main/raw/sources/SRC-033-grilling-session-on-the-shared-session.md))
 and on the requirements moved from meta
-([systems42-dashboard SRC-035](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/raw/sources/SRC-035-grilling-session-on-the-requirements-moved-from-meta.md)).
+([systems42-dashboard SRC-035](https://github.com/systems42-org/systems42-dashboard/blob/main/raw/sources/SRC-035-grilling-session-on-the-requirements-moved-from-meta.md)).

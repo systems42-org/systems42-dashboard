@@ -9,4 +9,4 @@ Attribution-ShareAlike 4.0 International License
 (https://creativecommons.org/licenses/by-sa/4.0/). Systems42 builds on req42
 (https://req42.de) and arc42 (https://arc42.org), both CC BY-SA 4.0.
 
-The project's own requirements in `wiki/` and `raw/` belong to the project.
+The project's own requirements in `sys42/spec/wiki/` and `sys42/spec/raw/` belong to the project.

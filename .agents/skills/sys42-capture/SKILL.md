@@ -1,15 +1,15 @@
 ---
 name: sys42-capture
 description: >
-  Run the Capture loop on one source from the `raw/` inbox: an opening round of
+  Run the Capture loop on one source from the `sys42/spec/raw/` inbox: an opening round of
   questions, then typed, interlinked wiki pages, a closing round, the index and
   one commit. Use when the user runs `/sys42-capture`, says "capture <file>",
-  "capture the new file in raw/", or otherwise asks to turn a source in the
-  `raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
+  "capture the new file in sys42/spec/raw/", or otherwise asks to turn a source in the
+  `sys42/spec/raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
   definition, recovery report) into wiki pages. Also use when a source has been
-  dropped into `raw/` and nobody has captured it yet. Not for inspecting the
+  dropped into `sys42/spec/raw/` and nobody has captured it yet. Not for inspecting the
   wiki, reporting, or bootstrapping an empty vault.
-argument-hint: "[source file in the raw/ inbox, or empty to pick one]"
+argument-hint: "[source file in the sys42/spec/raw/ inbox, or empty to pick one]"
 ---
 
 # Capture
@@ -22,21 +22,21 @@ loop (see [[DT-003-capture]] and [[ACT-001-capture]]).
 
 The argument the user gave (`$ARGUMENTS` in Claude Code) names the source.
 Accept a path, a bare filename, or a distinctive fragment of the filename; match
-it against the top level of `raw/` (the inbox — not `raw/ingested/`,
-`raw/sources/`, `raw/assets/`, `raw/examples/`).
+it against the top level of `sys42/spec/raw/` (the inbox — not `sys42/spec/raw/captured/`,
+`sys42/spec/raw/sources/`, `sys42/spec/raw/assets/`, `sys42/spec/raw/examples/`).
 
 | Argument | Do |
 |---|---|
 | matches exactly one inbox file | capture it |
 | matches several | list the matches, ask which one |
 | matches none / empty | list the inbox, ask which one — or, if there is exactly one file, propose it |
-| names a file in `raw/ingested/` | stop: already captured; point at its `SRC-NNN` record |
+| names a file in `sys42/spec/raw/captured/` | stop: already captured; point at its `SRC-NNN` record |
 
 Capture one source per run. If the human names several, run the loop once per
 source, in the order given, with one commit each.
 
 Read the vault's `AGENTS.md` (schema, conventions, ID scheme) and skim
-`_system/index.md`, so you extend existing pages instead of duplicating.
+`sys42/spec/index.md`, so you extend existing pages instead of duplicating.
 
 ## The loop in one breath
 
@@ -65,18 +65,18 @@ batch. The first gates starting a capture; the second gates filing an Issue.
 
 **Language:** You may ask in any language, but every page you
 write below is captured **in the project language**, `language:` in
-`_system/wiki.yaml` (see the **Language** convention in `AGENTS.md`).
+`sys42/sys42.yaml` (see the **Language** convention in `AGENTS.md`).
 
 When a content type or stereotype becomes relevant, read its type page in
-`_system/metamodel/types/` and its stereotype page in
-`_system/metamodel/stereotypes/` (or `custom/stereotypes/`), and apply their
+`sys42/method/metamodel/types/` and its stereotype page in
+`sys42/method/metamodel/stereotypes/` (or `sys42/custom/stereotypes/`), and apply their
 guidance at the step it concerns.
 
 ## Steps
 
-1. **Capture provenance.** Confirm the human's source file is in the `raw/` **inbox**
+1. **Capture provenance.** Confirm the human's source file is in the `sys42/spec/raw/` **inbox**
    (top level). Create a **slim** `SRC-NNN` provenance record with
-   `python3 _system/scripts/new-page.py source --title "…"` — only frontmatter plus a one-line summary — in **`raw/sources/`**. Compute
+   `python3 sys42/method/scripts/new-page.py source --title "…"` — only frontmatter plus a one-line summary — in **`sys42/spec/raw/sources/`**. Compute
    a body sha256 for drift detection (`shasum -a 256 <file>`); record it in frontmatter.
    The record holds no narrative. Step 6 adds the closing round and the
    opening-round decisions to it.
@@ -99,9 +99,9 @@ guidance at the step it concerns.
    quality-requirement / constraint / resource / roadmap-entry / building-block /
    solution-strategy / runtime-scenario / deployment-node / crosscutting-concept).
    Prefer extending an existing page over creating a near-duplicate — check
-   `_system/index.md` first.
+   `sys42/spec/index.md` first.
 5. **Write / update pages.** Create every new page with
-   `python3 _system/scripts/new-page.py <type> --title "…" [--stereotype <s>] [--level <l>] [--parent <ID>]…`;
+   `python3 sys42/method/scripts/new-page.py <type> --title "…" [--stereotype <s>] [--level <l>] [--parent <ID>]…`;
    never assemble one by hand. For a functional requirement, decide its
    parents first and pass each with `--parent`. It assembles the type's and stereotype's
    templates, keeps the blocks of the page's level and takes the next free
@@ -110,16 +110,16 @@ guidance at the step it concerns.
    `{…}` placeholder on the page. Wikilink every cross-reference. Write what
    is required, not how the page came about: no dates, no "the human said",
    no History section; a former title goes into `aliases:`
-   (`_system/writing-style.md`). Add a stereotype and structure to an
+   (`sys42/method/writing-style.md`). Add a stereotype and structure to an
    existing domain term when needed. Keep one term page per meaning and context. If the page is the *same domain concept*
    as an existing page of another type (same slug/title — e.g. a building block that implements an
    existing domain term), add the reciprocal `related:` link on **both** pages now
    (Tier 1 of the relations check in the `sys42-inspect` skill, so the relationship inspection stays cleanup). Link the source
    in `sources:` and add the page to the source's `ingested-pages:`. Apply the relevant
-   `_system/anchors/` standard (goal frame, story format/quality, priority) and
+   `sys42/method/anchors/` standard (goal frame, story format/quality, priority) and
    cite it; flag conformance gaps as Issues per step 6.
    **Diagrams follow their pages.** For every page you change, find the
-   diagrams that show it (`shows:` on `wiki/diagrams/` pages) and update them
+   diagrams that show it (`shows:` on `sys42/spec/wiki/diagrams/` pages) and update them
    in the same commit, or put the change to the human in the closing round
    when it is unclear. A new diagram never draws what a projection already
    shows (context diagram, entity diagram, white box, sequence diagram,
@@ -129,7 +129,7 @@ guidance at the step it concerns.
    on every diagram you wrote or changed.
    A **functional requirement** takes its stereotype in this order: one the human
    chose explicitly for it; else its parents' stereotype; else
-   `default_stereotypes` in `_system/wiki.yaml`; else the type's
+   `default_stereotypes` in `sys42/sys42.yaml`; else the type's
    `default-stereotype`, `agile` (FR-004, FR-019, FR-023). Pass `--stereotype`
    only for the human's explicit choice; `new-page.py` takes the rest from the
    parents, with the level directly below the deepest parent. It stops in
@@ -206,7 +206,7 @@ guidance at the step it concerns.
    Never silently overwrite a conflicting claim, and never pick a side on your
    own. An answered question is the human deciding; an unasked one is you
    guessing.
-7. **Update index.** Add/adjust entries in `_system/index.md` under the right type heading.
+7. **Update index.** Add/adjust entries in `sys42/spec/index.md` under the right type heading.
    A decision record the session produced goes under **Decisions** like any other type.
    When a source gives the *reason* for a decision or a building block, fill its
    `drivers:` with the goals, use cases, FRs, QRs or constraints named — linked,
@@ -215,8 +215,8 @@ guidance at the step it concerns.
 8. **Commit.** One commit for the capture, subject
    `Capture: <source title> (<SRC-NNN>, <main IDs>)`. The body, if any, lists the
    pages created or updated and the Issues raised.
-9. **Archive the source.** Move the captured original from the `raw/` inbox
-   to **`raw/ingested/`** and update the `SRC-NNN` `origin:` to its new path. This keeps
+9. **Archive the source.** Move the captured original from the `sys42/spec/raw/` inbox
+   to **`sys42/spec/raw/captured/`** and update the `SRC-NNN` `origin:` to its new path. This keeps
    the inbox to *un-captured* sources only; the file's content (and thus its sha256) is
    unchanged, so drift detection still resolves it via `origin:`. Sources with no file
    (e.g. a verbal interview) skip this. The folder keeps its historical name
@@ -229,9 +229,9 @@ question became an Issue without the human ever being asked, you skipped step 6.
 
 ## Done means
 
-The source has a `SRC-NNN` in `raw/sources/` with a sha256, the original is moved to
-`raw/ingested/` with `origin:` updated, every page created or touched is in
-`_system/index.md`, the source record holds the closing round and the opening-round
+The source has a `SRC-NNN` in `sys42/spec/raw/sources/` with a sha256, the original is moved to
+`sys42/spec/raw/captured/` with `origin:` updated, every page created or touched is in
+`sys42/spec/index.md`, the source record holds the closing round and the opening-round
 decisions, and one commit `Capture: <title> (…)` holds the run.
 
 Then report to the human, keeping these apart — never lump them under "still open":
@@ -241,7 +241,7 @@ Then report to the human, keeping these apart — never lump them under "still o
   They are recorded; what is missing is the decision. Name who decides.
 - **Parked follow-ups** — work deliberately deferred (e.g. schema changes waiting
   for an Issue), and the page where it is noted.
-- **Not yet captured** — other sources still in the `raw/` inbox. Nothing about
+- **Not yet captured** — other sources still in the `sys42/spec/raw/` inbox. Nothing about
   them is recorded yet; each needs its own capture run.
 
 Say explicitly when the human answered every closing-round question, so no

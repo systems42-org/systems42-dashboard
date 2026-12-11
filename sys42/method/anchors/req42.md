@@ -31,22 +31,22 @@ The 12 drawers fall into three groups: **Clean Start** (01 Business Goals · 09 
 
 req42's own section names are German in origin (Hruschka & Meuten); this anchor uses
 the English ones. Their titles in other languages are the `translations:` on the
-framework pages in `_system/metamodel/frameworks/`.
+framework pages in `sys42/method/metamodel/frameworks/`.
 
 | # | req42 section | Home in this vault |
 |---|-------------|--------------------|
-| 01 | Business Goals | `wiki/goals/` — one type, `stereotype: vision\|objective`; the vision is the roof, objectives hang under it via `parent:`; framed via [[PAM]] (req42's primary notation), promoted to [[SMART]] once a horizon is set |
-| 02 | Stakeholders | `wiki/stakeholders/` |
-| 03 | Scope | `wiki/context/` (boundary, in/out-of-scope) + `wiki/external-interfaces/` (neighbours) |
-| 04 | Functional Requirements (called "Product Backlog" until the 2026 edition) | `wiki/functional-requirements/` — one type with notation-specific `level:` vocabularies; Agile defaults to **Epic → Feature → Story**, Cockburn use cases are FRs too; hierarchy via `parent:` and projected as a [[story-mapping\|story map]]; [[user-story-format]], [[acceptance-criteria]], [[INVEST]], [[MoSCoW]] |
-| 05 | Supporting Models | `wiki/diagrams/` (text-syntax diagrams, PlantUML or Mermaid) and [[projection.entity-diagram|entity diagram]] |
-| 06 | Quality Requirements | `wiki/quality-requirements/` ([[Q42]] dimensions and quality scenario) |
-| 07 | Constraints | `wiki/constraints/` (arc42 categories) |
-| 08 | Domain Terminology | `wiki/domain-terms/` (ubiquitous language) |
-| 09 | Assets | `wiki/resources/` — R4 (Resources & Teams) |
-| 10 | Teams | `wiki/resources/` — teams in R4 (Resources & Teams) |
-| 11 | Roadmaps | `wiki/roadmap/` — R5 (Roadmap) |
-| 12 | Risks & Assumptions | `wiki/issues/` (`kind: risk`) + `> [!assumption]` flags |
+| 01 | Business Goals | `sys42/spec/wiki/goals/` — one type, `stereotype: vision\|objective`; the vision is the roof, objectives hang under it via `parent:`; framed via [[PAM]] (req42's primary notation), promoted to [[SMART]] once a horizon is set |
+| 02 | Stakeholders | `sys42/spec/wiki/stakeholders/` |
+| 03 | Scope | `sys42/spec/wiki/context/` (boundary, in/out-of-scope) + `sys42/spec/wiki/external-interfaces/` (neighbours) |
+| 04 | Functional Requirements (called "Product Backlog" until the 2026 edition) | `sys42/spec/wiki/functional-requirements/` — one type with notation-specific `level:` vocabularies; Agile defaults to **Epic → Feature → Story**, Cockburn use cases are FRs too; hierarchy via `parent:` and projected as a [[story-mapping\|story map]]; [[user-story-format]], [[acceptance-criteria]], [[INVEST]], [[MoSCoW]] |
+| 05 | Supporting Models | `sys42/spec/wiki/diagrams/` (text-syntax diagrams, PlantUML or Mermaid) and [[projection.entity-diagram|entity diagram]] |
+| 06 | Quality Requirements | `sys42/spec/wiki/quality-requirements/` ([[Q42]] dimensions and quality scenario) |
+| 07 | Constraints | `sys42/spec/wiki/constraints/` (arc42 categories) |
+| 08 | Domain Terminology | `sys42/spec/wiki/domain-terms/` (ubiquitous language) |
+| 09 | Assets | `sys42/spec/wiki/resources/` — R4 (Resources & Teams) |
+| 10 | Teams | `sys42/spec/wiki/resources/` — teams in R4 (Resources & Teams) |
+| 11 | Roadmaps | `sys42/spec/wiki/roadmap/` — R5 (Roadmap) |
+| 12 | Risks & Assumptions | `sys42/spec/wiki/issues/` (`kind: risk`) + `> [!assumption]` flags |
 
 Section 03 has two types, Context and External interface.
 
@@ -62,5 +62,5 @@ A systematically empty block (e.g. no quality requirements at all) → raise an 
 > Cite as `[[req42]]`. Adapted under CC BY-SA 4.0 from the req42 framework
 > (Hruschka & Meuten); the explanatory framing above is distilled from **Dr. Peter
 > Hruschka's req42 chapter** (© author; the original is not shipped with this
-> starter; see `_system/anchors/README.md` on the method layer). See the canonical
+> starter; see `sys42/method/anchors/README.md` on the method layer). See the canonical
 > source above for the full text.
