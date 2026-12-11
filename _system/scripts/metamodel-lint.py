@@ -1036,6 +1036,15 @@ def main() -> int:
                 fail(f"wiki/functional-requirements/{stem}.md: delivery implemented, but refining story "
                      f"{st} is {fr_pages[st].get('delivery') or 'without delivery'}; the use case is at most partial")
 
+    # A use case sits strictly below each use-case parent and may skip a level
+    # (FR-019, rule.use-case-child-below-parent). Mixed stereotypes are allowed.
+    uc_levels = [str(x) for x in (stereotypes.get(("functional-requirement", "use-case")) or {})
+                 .get("levels") or []]
+    for stem, d in fr_pages.items():
+        for parent, p_level in fr_hierarchy.use_case_parents_not_above(d, fr_pages, uc_levels):
+            fail(f"wiki/functional-requirements/{stem}.md: use case at {d.get('level')} must sit below "
+                 f"its use-case parent {parent} at {p_level}")
+
     for name, ru in rules.items():
         where = ru["_path"].relative_to(ROOT)
         tn = (ru.get("applies-to") or {}).get("type")

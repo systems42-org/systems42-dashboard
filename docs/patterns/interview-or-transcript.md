@@ -50,9 +50,6 @@ record's closing round holds what was decided from it.
 ## Example
 
 No interview has been captured in the Systems42 meta repository yet. What it has
-are requirements for supporting this pattern: capture a
+is a requirement for supporting this pattern: capture a
 meeting transcript or minutes
-([meta FR-014](https://github.com/systems42-org/meta/blob/main/wiki/functional-requirements/FR-014-capture-a-meeting-transcript.md)),
-and prepare and redact a meeting source before it enters `raw/`
-([meta FR-015](https://github.com/systems42-org/meta/blob/main/wiki/functional-requirements/FR-015-prepare-and-redact-a-meeting-source-before-it-enters-raw.md),
-rated Won't for now).
+([meta FR-014](https://github.com/systems42-org/meta/blob/main/wiki/functional-requirements/FR-014-capture-a-meeting-transcript.md)).

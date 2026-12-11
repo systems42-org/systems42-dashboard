@@ -17,7 +17,7 @@ wiki pages and in custom/templates/ and custom/stereotypes/ it
 
 The metamodel files themselves need no migration: sync replaces them.
 It commits nothing: review the changes with `git status` and `git diff`.
-`--check` lists what still needs migrating and exits 1, or exits 0.
+`--check` exits 0 if clean, 1 if migration is needed, or 2 if the check fails.
 """
 from __future__ import annotations
 
@@ -38,7 +38,11 @@ def main(argv: list[str]) -> int:
     if not (root / "_system" / "wiki.yaml").is_file():
         print(f"migrate-keys: {root} is not a Systems42 project", file=sys.stderr)
         return 2
-    todo = km.reasons(root)
+    try:
+        todo = km.reasons(root)
+    except (OSError, ValueError) as exc:
+        print(f"migrate-keys: {exc}", file=sys.stderr)
+        return 2
     if check:
         for line in todo:
             print(f"  - {line}")

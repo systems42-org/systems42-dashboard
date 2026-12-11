@@ -8,7 +8,7 @@ direction: directed
 semantics: hierarchy
 inverse: children
 edges:
-  - {from: functional-requirement, to: functional-requirement, cardinality: "0..*", note: "story → feature → epic; a feature or story may also name a sea- or fish-level use case; several parents make it a graph, and a tree view draws the first"}
+  - {from: functional-requirement, to: functional-requirement, cardinality: "0..*", note: "story → feature → epic, fish → sea → kite; levels may be skipped; a parent may have another stereotype (unusual, not enforced), most often a feature or story under a sea- or fish-level use case; several parents make it a graph, and a tree view draws the first"}
   - {from: goal, to: goal, cardinality: "0..1", note: "objective → vision"}
   - {from: domain-term, to: domain-term, cardinality: "0..1", note: "sum-type variant → sum-type"}
   - {from: building-block, to: building-block, cardinality: "0..1", note: "block → enclosing block (arc42 levels)"}

@@ -139,6 +139,85 @@ def test_a_template_the_language_lacks_falls_back_to_english():
         assert "Acceptance criteria" in r.stdout, r.stdout
 
 
+def _fr_tree(root: Path, pages: dict[str, tuple[str, str]]) -> None:
+    """A schema copy plus FR pages `{stem: (stereotype, level)}`."""
+    for rel in ("_system/metamodel", "_system/templates"):
+        shutil.copytree(REPO / rel, root / rel)
+    folder = root / "wiki" / "functional-requirements"
+    folder.mkdir(parents=True)
+    for stem, (stereotype, level) in pages.items():
+        (folder / f"{stem}.md").write_text(
+            f"---\nid: {stem[:6]}\ntype: functional-requirement\ntitle: x\n"
+            f"stereotype: {stereotype}\nlevel: {level}\n---\n", encoding="utf-8")
+
+
+def _child(root: Path, *args: str) -> tuple[subprocess.CompletedProcess, dict]:
+    r = new_page("functional-requirement", "--title", "Child", "--id", "FR-900", "--stdout",
+                 *args, root=root)
+    return r, (yaml.safe_load(mm.split(r.stdout)[0]) if r.returncode == 0 else {})
+
+
+def test_a_child_inherits_the_stereotype_and_the_next_level():
+    """FR-019: kite -> sea -> fish, EARS -> EARS, no parent -> project default."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _fr_tree(root, {"FR-001-kite": ("use-case", "kite"), "FR-002-sea": ("use-case", "sea"),
+                        "FR-003-reporting": ("ears", "feature")})
+        r, d = _child(root, "--parent", "FR-001")
+        assert r.returncode == 0, r.stderr
+        assert (d["stereotype"], d["level"], d["parent"]) == ("use-case", "sea", ["[[FR-001-kite]]"]), d
+        r, d = _child(root, "--parent", "[[FR-002-sea]]")
+        assert (d.get("stereotype"), d.get("level")) == ("use-case", "fish"), r.stderr
+        # the parent comes before the project default
+        (root / "_system" / "wiki.yaml").write_text(
+            "default_stereotypes:\n  functional-requirement: prose\n", encoding="utf-8")
+        r, d = _child(root, "--parent", "FR-003-reporting")
+        assert (d.get("stereotype"), d.get("level")) == ("ears", "requirement"), r.stderr
+        # several parents: the level below the deepest, whatever their order; all are stored
+        r, d = _child(root, "--parent", "FR-002", "--parent", "FR-001")
+        assert (d.get("stereotype"), d.get("level")) == ("use-case", "fish"), r.stderr
+        assert d.get("parent") == ["[[FR-002-sea]]", "[[FR-001-kite]]"], d
+        # no parent: the project default
+        r, d = _child(root)
+        assert (d.get("stereotype"), d.get("level"), d.get("parent")) == ("prose", "feature", []), r.stderr
+
+
+def test_a_use_case_child_sits_below_its_parent_and_may_skip_a_level():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _fr_tree(root, {"FR-001-kite": ("use-case", "kite"), "FR-002-sea": ("use-case", "sea"),
+                        "FR-003-fish": ("use-case", "fish")})
+        r, d = _child(root, "--parent", "FR-001", "--level", "fish")
+        assert (d.get("stereotype"), d.get("level")) == ("use-case", "fish"), r.stderr
+        for parent, level in (("FR-001", "kite"), ("FR-002", "sea"), ("FR-002", "kite")):
+            r, _ = _child(root, "--parent", parent, "--level", level)
+            assert r.returncode == 2 and "must sit below each use-case parent" in r.stderr, (parent, level, r.stderr)
+        r, _ = _child(root, "--parent", "FR-003")
+        assert r.returncode == 2 and "lowest level of use-case" in r.stderr, r.stderr
+
+
+def test_an_explicit_stereotype_wins_and_asks_for_the_level():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _fr_tree(root, {"FR-001-kite": ("use-case", "kite"), "FR-002-sea": ("use-case", "sea"),
+                        "FR-003-epic": ("agile", "epic")})
+        r, _ = _child(root, "--parent", "FR-002", "--stereotype", "agile")
+        assert r.returncode == 2 and "choose the level with --level" in r.stderr, r.stderr
+        r, d = _child(root, "--parent", "FR-002", "--stereotype", "agile", "--level", "story")
+        assert (d.get("stereotype"), d.get("level")) == ("agile", "story"), r.stderr
+        # mixing is allowed, even an epic under a kite
+        r, d = _child(root, "--parent", "FR-001", "--stereotype", "agile", "--level", "epic")
+        assert (d.get("stereotype"), d.get("level")) == ("agile", "epic"), r.stderr
+        # parents with different stereotypes: the human chooses
+        r, _ = _child(root, "--parent", "FR-002", "--parent", "FR-003")
+        assert r.returncode == 2 and "different stereotypes" in r.stderr and "--stereotype" in r.stderr, r.stderr
+        assert "FR-002-sea (use-case)" in r.stderr and "FR-003-epic (agile)" in r.stderr, r.stderr
+        r, d = _child(root, "--parent", "FR-002", "--parent", "FR-003", "--stereotype", "agile")
+        assert (d.get("stereotype"), d.get("level")) == ("agile", "feature"), r.stderr
+        r, _ = _child(root, "--parent", "FR-099")
+        assert r.returncode == 2 and "names no page" in r.stderr, r.stderr
+
+
 if __name__ == "__main__":
     test_every_combination_assembles()
     test_level_blocks_follow_the_level()
@@ -146,4 +225,7 @@ if __name__ == "__main__":
     test_an_explicit_id_is_checked()
     test_a_project_default_applies_to_an_optional_stereotype()
     test_a_template_the_language_lacks_falls_back_to_english()
+    test_a_child_inherits_the_stereotype_and_the_next_level()
+    test_a_use_case_child_sits_below_its_parent_and_may_skip_a_level()
+    test_an_explicit_stereotype_wins_and_asks_for_the_level()
     print("ALL PASSED")

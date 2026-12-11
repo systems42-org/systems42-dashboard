@@ -165,28 +165,20 @@ pinned_version() {  # pinned_version <wiki.yaml>
 
 language_problem() {  # language_problem <code> | language_problem --file <wiki.yaml>
   # Prints why the code (or wiki.yaml's language:) is no ISO 639-1 code; empty if it is one.
-  # The same check as metamodel-lint.py; without PyYAML it reads the language: line itself.
+  # Apply the same language check as metamodel-lint.py.
   python3 - "$HERE" "$@" <<'PY'
 import sys
 sys.path.insert(0, sys.argv[1])
 import metamodel
 if sys.argv[2] == "--file":
-    text = open(sys.argv[3], encoding="utf-8").read()
+    yaml = metamodel.yaml
+    if yaml is None:
+        sys.exit("new-project.sh: sync: Install PyYAML with `python3 -m pip install PyYAML` before syncing.")
     try:
-        import yaml
-    except ImportError:  # sync runs without PyYAML: read the one top-level line
-        import re
-        m = re.search(r"^language:[ \t]*(.*?)[ \t]*(?:#.*)?$", text, re.M)
-        raw = m[1] if m else ""
-        value = raw[1:-1] if raw[:1] in "'\"" and raw[-1:] == raw[:1] and len(raw) > 1 else raw
-        unquoted = value == raw
-        data = {"language": None if unquoted and value in ("", "null", "~") else
-                False if unquoted and value in ("no", "No", "NO", "false", "False", "off", "n") else value}
-    else:
-        try:
-            data = yaml.safe_load(text) or {}
-        except yaml.YAMLError as e:
-            sys.exit(f"wiki.yaml does not parse: {e}")
+        with open(sys.argv[3], encoding="utf-8") as config:
+            data = yaml.safe_load(config) or {}
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        sys.exit(f"new-project.sh: sync: Could not read {sys.argv[3]}: {exc}")
     if not isinstance(data, dict) or data.get("language") is None:
         print("names no project language")
         sys.exit()
@@ -544,6 +536,18 @@ dirty_paths() {  # dirty_paths <target>
   done
 }
 
+check_migration() {  # check_migration <command> <target> <condition>
+  local migration="$1" target="$2" condition="$3" legacy rc=0
+  legacy="$(python3 "$HERE/$migration.py" --check "$target")" || rc=$?
+  if [ "$rc" -eq 1 ] && [ -n "$legacy" ]; then
+    die "sync: $target $condition:
+$legacy
+Migrate them first:  $0 $migration \"$target\"   (then review, commit, and sync again)"
+  elif [ "$rc" -ne 0 ]; then
+    die "sync: $migration could not check $target"
+  fi
+}
+
 cmd_sync() {  # sync <target-dir> [--force]
   local target="${1:-}" force=0
   [ -n "$target" ] || die "sync: missing <target-dir>"
@@ -558,7 +562,7 @@ cmd_sync() {  # sync <target-dir> [--force]
   target="$(cd "$target" && pwd)"
   [ "$target" != "$SRC_ROOT" ] || die "sync: target is this project"
   local problem
-  problem="$(language_problem --file "$target/_system/wiki.yaml")" || die "sync: could not check the project language in $target/_system/wiki.yaml"
+  problem="$(language_problem --file "$target/_system/wiki.yaml")" || return 1
   if [ -n "$problem" ]; then
     die "sync: $target/_system/wiki.yaml $problem (meta#65). Set the language the
 wiki's pages are written in, as a two-letter code (ISO 639-1), e.g.
@@ -571,19 +575,9 @@ custom/conventions.md. Then commit and sync again."
     die "sync: $target still keeps decisions in _system/adr/, which the synced dashboard no longer reads.
 Migrate them first:  $0 migrate-decisions \"$target\"   (then review, commit, and sync again)"
   fi
-  local legacy
-  if ! legacy="$(python3 "$HERE/migrate-requirements.py" --check "$target")"; then
-    die "sync: $target still has functional requirements or use cases in the pre-notation format,
-which the synced dashboard and lint no longer read:
-$legacy
-Migrate them first:  $0 migrate-requirements \"$target\"   (then review, commit, and sync again)"
-  fi
-
-  if ! legacy="$(python3 "$HERE/migrate-domain-terms.py" --check "$target")"; then
-    die "sync: $target still has legacy glossary or data-model content:
-$legacy
-Migrate it first:  $0 migrate-domain-terms \"$target\"   (then review, commit, and sync again)"
-  fi
+  check_migration migrate-requirements "$target" \
+    'still has functional requirements or use cases in the pre-notation format'
+  check_migration migrate-domain-terms "$target" 'still has legacy glossary or data-model content'
   if [ -n "$(find "$target/wiki/activity-models" -name '*.md' 2>/dev/null)" ]; then
     die "sync: $target still has activity models in wiki/activity-models/. The synced metamodel replaces
 that type with diagram (meta#102). Move each page to wiki/diagrams/ under the same file name, with
@@ -598,19 +592,14 @@ efficient, usable, safe, secure, suitable, operable (see _system/anchors/q42.md 
 https://quality.arc42.org for which dimensions an ISO characteristic belongs to). Then commit
 and sync again."
   fi
-  if ! legacy="$(python3 "$HERE/migrate-stereotypes.py" --check "$target")"; then
-    die "sync: $target still uses notations and the metamodel layout from before metamodel 0.5 (DR-044):
-$legacy
-Migrate it first:  $0 migrate-stereotypes \"$target\"   (then review, commit, and sync again)"
-  fi
-  if ! legacy="$(python3 "$HERE/migrate-keys.py" --check "$target")"; then
-    die "sync: $target still uses page keys from before metamodel 0.6 (meta#140):
-$legacy
-Migrate it first:  $0 migrate-keys \"$target\"   (then review, commit, and sync again)"
-  fi
+  check_migration migrate-stereotypes "$target" \
+    'still uses notations and the metamodel layout from before metamodel 0.5 (DR-044)'
+  check_migration migrate-keys "$target" 'still uses page keys from before metamodel 0.6 (meta#140)'
+
+  local legacy
   if legacy="$(python3 "$HERE/migrate-roadmap.py" --check "$target")"; then
     :
-  elif [ "$?" -eq 1 ]; then
+  elif [ "$?" -eq 1 ] && [ -n "$legacy" ]; then
     die "sync: $target still needs the roadmap release migration for metamodel 0.7:
 $legacy
 Preview it:  $0 migrate-roadmap \"$target\" --preview

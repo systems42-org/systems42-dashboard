@@ -13,6 +13,10 @@ import re
 import stat
 import sys
 
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 OLD = {"glossary": "glossary-term", "data-models": "data-model"}
 FRONT = re.compile(r"\A---\s*\n(.*?)\n---(?:\n|\Z)", re.DOTALL)
@@ -40,10 +44,12 @@ def front(text):
 
 def legacy_pages(root):
     for path in sorted((root / "wiki").glob("*/*.md")):
-        fm, _ = front(path.read_text(encoding="utf-8"))
-        if path.parent.name in OLD or re.search(
-            r"""^type:\s*['"]?(?:glossary-term|data-model)['"]?\s*(?:#.*)?$""", fm, re.M
-        ):
+        try:
+            fm, _ = front(path.read_text(encoding="utf-8"))
+            fields = yaml.safe_load(fm) if fm else None
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            raise ValueError(f"{path.relative_to(root)}: {exc}") from exc
+        if path.parent.name in OLD or (isinstance(fields, dict) and fields.get("type") in OLD.values()):
             yield path
 
 
@@ -407,23 +413,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project_dir", type=Path)
     options = parser.add_mutually_exclusive_group()
-    options.add_argument("--check", action="store_true")
+    options.add_argument("--check", action="store_true",
+                         help="exit 0 if clean, 1 if migration is needed, or 2 if the check fails")
     options.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     root = args.project_dir.resolve()
     if not (root / "wiki").is_dir():
         parser.error(f"{root} has no wiki directory")
-    if os.name == "posix":
-        # Lock the project directory itself: no stale lock file after a crash.
-        # This also serializes sync checks with an in-progress migration.
-        import fcntl
-        directory = os.open(root, os.O_RDONLY)
-        try:
-            fcntl.flock(directory, fcntl.LOCK_EX)
-            return run(root, args)
-        finally:
-            os.close(directory)
-    return run(root, args)
+    if yaml is None:
+        print("migrate-domain-terms: Install PyYAML with `python3 -m pip install PyYAML`.", file=sys.stderr)
+        return 2
+    try:
+        if os.name == "posix":
+            # Lock the project directory to serialize checks and migrations.
+            import fcntl
+            directory = os.open(root, os.O_RDONLY)
+            try:
+                fcntl.flock(directory, fcntl.LOCK_EX)
+                return run(root, args)
+            finally:
+                os.close(directory)
+        return run(root, args)
+    except (ValueError, OSError, yaml.YAMLError) as exc:
+        print(f"migrate-domain-terms: {exc}", file=sys.stderr)
+        return 2
 
 
 def run(root, args):
@@ -454,19 +467,7 @@ def run(root, args):
     if not (paths or old_folders):
         print("No legacy domain pages.")
         return 0
-    if paths:
-        try:
-            import yaml
-        except ImportError:
-            sys.exit("Migration needs PyYAML. Install the dashboard dependencies or run with uv run --with pyyaml.")
-        failures = (ValueError, OSError, yaml.YAMLError)
-    else:
-        yaml = None
-        failures = (ValueError, OSError)
-    try:
-        migrate(root, paths, args.dry_run, yaml)
-    except failures as exc:
-        sys.exit(f"Migration stopped: {exc}")
+    migrate(root, paths, args.dry_run, yaml)
     return 0
 
 

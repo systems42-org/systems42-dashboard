@@ -143,7 +143,9 @@ harvest never carries back.
 
 `default_stereotypes:` in `_system/wiki.yaml` names, per type, the stereotype
 new pages get, e.g. `{functional-requirement: use-case}`; unset, the type's
-`default-stereotype` applies.
+`default-stereotype` applies. A new functional requirement with a parent
+takes its parents' stereotype first; only an explicit choice comes before
+that.
 
 ### Templates
 

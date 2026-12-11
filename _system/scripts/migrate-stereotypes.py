@@ -22,7 +22,7 @@ not carried over; create them as stereotypes by hand.
   - pins `dashboard_version` to the first release that reads the new layout.
 
 It commits nothing: review the changes with `git status` and `git diff`.
-`--check` lists what still needs migrating and exits 1, or exits 0.
+`--check` exits 0 if clean, 1 if migration is needed, or 2 if the check fails.
 Requires PyYAML.
 """
 from __future__ import annotations
@@ -46,7 +46,14 @@ def main(argv: list[str]) -> int:
     if not (root / "_system" / "wiki.yaml").is_file():
         print(f"migrate-stereotypes: {root} is not a Systems42 project", file=sys.stderr)
         return 2
-    todo = sm.reasons(root)
+    if sm.yaml is None:
+        print("migrate-stereotypes: the migration needs PyYAML: pip install pyyaml", file=sys.stderr)
+        return 2
+    try:
+        todo = sm.reasons(root)
+    except (OSError, ValueError, sm.yaml.YAMLError) as exc:
+        print(f"migrate-stereotypes: {exc}", file=sys.stderr)
+        return 2
     if check:
         for line in todo:
             print(f"  - {line}")
@@ -54,13 +61,10 @@ def main(argv: list[str]) -> int:
     if not todo:
         print("Nothing to migrate: the project already uses types and stereotypes.")
         return 0
-    if sm.yaml is None:
-        print("migrate-stereotypes: the migration needs PyYAML: pip install pyyaml", file=sys.stderr)
-        return 2
     print(f"Migrating {root} to types and stereotypes (DR-044):")
     try:
         notes = sm.migrate(root, PRODUCT_ROOT)
-    except RuntimeError as e:
+    except (OSError, RuntimeError, ValueError, sm.yaml.YAMLError) as e:
         print(f"migrate-stereotypes: {e}", file=sys.stderr)
         return 1
     except SystemExit as e:

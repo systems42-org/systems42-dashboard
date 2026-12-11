@@ -20,7 +20,7 @@ from pathlib import Path
 
 try:
     import yaml
-except ImportError:  # the light checks (old names, reasons) run without it
+except ImportError:  # the language-code and text helpers run without it
     yaml = None
 
 FM = re.compile(r"^---[ \t]*\n(.*?)\n?---[ \t]*(?:\n|$)", re.DOTALL)

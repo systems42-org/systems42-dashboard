@@ -32,7 +32,6 @@ template replaces the whole body.
   extension after its main-flow step.
 - At sea and fish level, Agile features and stories may also refine this use
   case. The dashboard lists them under "Realized by".
-- History is optional and always last.
 
 ## Derive use cases during Capture
 

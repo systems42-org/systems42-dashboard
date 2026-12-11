@@ -10,11 +10,12 @@ from collections import defaultdict
 from pathlib import Path
 from typing import NamedTuple
 
-import yaml
-
 import metamodel as mm
-import roadmap
-from stereotype_migration import _blocks, _inside, _write
+from stereotype_migration import FR_FOLDER, _blocks, _inside, _write
+
+yaml = mm.yaml
+if yaml is not None:
+    import roadmap
 
 
 PRODUCT = Path(__file__).resolve().parents[2]
@@ -38,7 +39,7 @@ def check_rewritten_page(path: Path, text: str, action: str) -> None:
 
 def legacy_pages(root: Path) -> dict[Path, tuple[str, str, str]]:
     legacy = {}
-    for path in sorted((root / "wiki/functional-requirements").glob("*.md")):
+    for path in sorted((root / FR_FOLDER).glob("*.md")):
         try:
             text = read(path)
             value, updated = roadmap.remove_legacy_release(text)
@@ -224,12 +225,17 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="list legacy FR pages and exit 1 if migration is needed")
+    mode.add_argument("--check", action="store_true",
+                      help="exit 0 if clean, 1 with legacy FR pages, or 2 if the check fails")
     mode.add_argument("--preview", action="store_true", help="validate and list changes without writing")
     args = parser.parse_args(argv)
     root = args.project.resolve()
     if not (root / "_system/wiki.yaml").is_file():
         print(f"migrate-roadmap: {root} is not a Systems42 project", file=sys.stderr)
+        return 2
+    if yaml is None:
+        print("migrate-roadmap: Install PyYAML with `python3 -m pip install PyYAML`.",
+              file=sys.stdout if args.check else sys.stderr)
         return 2
     try:
         legacy = legacy_pages(root)

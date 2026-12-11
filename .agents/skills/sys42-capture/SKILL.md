@@ -93,7 +93,7 @@ guidance at the step it concerns.
    describes that state. Before using a finding, check it against the current
    wiki and, if the code has changed since, against the current code. Tell the
    human which findings no longer hold before asking about them.
-4. **Extract by type.** For each piece of requirements knowledge, decide its type
+4. **Extract by type.** For each piece of knowledge, decide its type
    (domain-term / goal / stakeholder / context / external-interface /
    diagram / functional-requirement with `stereotype:` and `level:` /
    quality-requirement / constraint / resource / roadmap-entry / building-block /
@@ -101,12 +101,16 @@ guidance at the step it concerns.
    Prefer extending an existing page over creating a near-duplicate — check
    `_system/index.md` first.
 5. **Write / update pages.** Create every new page with
-   `python3 _system/scripts/new-page.py <type> --title "…" [--stereotype <s>] [--level <l>]`;
-   never assemble one by hand. It assembles the type's and stereotype's
+   `python3 _system/scripts/new-page.py <type> --title "…" [--stereotype <s>] [--level <l>] [--parent <ID>]…`;
+   never assemble one by hand. For a functional requirement, decide its
+   parents first and pass each with `--parent`. It assembles the type's and stereotype's
    templates, keeps the blocks of the page's level and takes the next free
    `TYPE-NNN`: one above the highest ID ever used, never a retired one of this
    wiki (it asks Git for retired pages too). Then replace or delete every
-   `{…}` placeholder on the page. Wikilink every cross-reference. Add a stereotype and structure to an
+   `{…}` placeholder on the page. Wikilink every cross-reference. Write what
+   is required, not how the page came about: no dates, no "the human said",
+   no History section; a former title goes into `aliases:`
+   (`_system/writing-style.md`). Add a stereotype and structure to an
    existing domain term when needed. Keep one term page per meaning and context. If the page is the *same domain concept*
    as an existing page of another type (same slug/title — e.g. a building block that implements an
    existing domain term), add the reciprocal `related:` link on **both** pages now
@@ -124,11 +128,20 @@ guidance at the step it concerns.
    ([systems42-dashboard#250](https://github.com/systems42-org/systems42-dashboard/issues/250))
    on every diagram you wrote or changed.
    A **functional requirement** takes its stereotype in this order: one the human
-   chose explicitly for it; else `default_stereotypes` in `_system/wiki.yaml`;
-   else the type's `default-stereotype`, `agile` (FR-004, FR-023). Building-block defaults (FR-019) are not configurable
-   yet; when the human names one, treat it as an explicit choice. Pass it to
-   `new-page.py --stereotype`; it lands in `stereotype:`, and you never change it
-   later without asking. Set
+   chose explicitly for it; else its parents' stereotype; else
+   `default_stereotypes` in `_system/wiki.yaml`; else the type's
+   `default-stereotype`, `agile` (FR-004, FR-019, FR-023). Pass `--stereotype`
+   only for the human's explicit choice; `new-page.py` takes the rest from the
+   parents, with the level directly below the deepest parent. It stops in
+   three cases. Ask the human and run it again with the answer. The parents'
+   stereotypes differ: pass the chosen one as `--stereotype` (the level
+   follows from the parents that share it). The chosen stereotype is none of
+   the parents': pass `--level` too. A parent is at its stereotype's lowest
+   level: pass another `--stereotype` with `--level`, or pick another parent.
+   Mixing stereotypes across `parent:` is allowed but unusual. A
+   use case sits strictly below each use-case parent and may skip a level.
+   The stereotype lands in `stereotype:`, and you never change it later
+   without asking. Set
    `building-blocks:` to the blocks the requirement concerns (FR-005).
    Before changing an FR with `delivery: implemented` or `partial`, follow the
    **Delivery drift** convention in `AGENTS.md`.
@@ -164,7 +177,8 @@ guidance at the step it concerns.
    passage to the recorded answer in the source record. Record every question
    with its answer there, under **Closing round**, and every decision the human
    took in the opening round under **Decisions in the opening round**: one line each, in
-   words a colleague understands.
+   words a colleague understands. The pages get the content of an answer,
+   never a dated note about it.
    Keep the existing wording wherever the answer does not change it; add to a
    page rather than rephrase it, above all on a page someone else wrote. Before
    finishing this step, read the diff of every page and remove what no answer

@@ -3,7 +3,7 @@
 notation + level model (DR-038 in the Systems42 meta repository).
 
     _system/scripts/migrate-requirements.py <project-dir>          # migrate
-    _system/scripts/migrate-requirements.py --check <project-dir>  # list, exit 1 if any
+    _system/scripts/migrate-requirements.py --check <project-dir>  # list, exit 1 if any, 2 on error
 
 Called by `new-project.sh migrate-requirements`. For a project spawned before
 functional requirements carried `notation:` and `level:`:
@@ -163,9 +163,17 @@ def main() -> None:
     if check:
         args = args[1:]
     if len(args) != 1:
-        die("usage: migrate-requirements.py [--check] <project-dir>")
+        print("usage: migrate-requirements.py [--check] <project-dir>", file=sys.stderr)
+        sys.exit(2)
     root = Path(args[0]).resolve()
-    frs, ucs = legacy_frs(root), legacy_ucs(root)
+    if check and not (root / "_system/wiki.yaml").is_file():
+        print(f"migrate-requirements: {root} is not a Systems42 project", file=sys.stderr)
+        sys.exit(2)
+    try:
+        frs, ucs = legacy_frs(root), legacy_ucs(root)
+    except (OSError, ValueError) as exc:
+        print(f"migrate-requirements: {exc}", file=sys.stderr)
+        sys.exit(2)
     if check:
         for p in frs + ucs:
             print(p.relative_to(root))

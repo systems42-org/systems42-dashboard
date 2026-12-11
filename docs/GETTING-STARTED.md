@@ -189,6 +189,9 @@ files only; it never touches the project's pages (decision records
 included), sources, or identity. Treat method files in a spawned project as read-only: fix at the
 source, then sync.
 
+Sync requires PyYAML in the environment used by `python3`. Install it in that
+environment with `python3 -m pip install PyYAML`.
+
 A project spawned before decisions became wiki pages still keeps them in
 `_system/adr/`, which the current dashboard no longer reads, so sync refuses
 it. Run `make migrate-decisions TARGET=../foo-shop` once: the project's own

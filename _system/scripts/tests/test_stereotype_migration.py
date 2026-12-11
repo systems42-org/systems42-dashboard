@@ -54,8 +54,26 @@ def test_a_write_target_must_stay_inside_the_project():
         assert not sm._inside(root, root / "custom" / "link" / "t.md")
 
 
+def test_migration_refuses_to_write_an_undefined_alias():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        page = root / sm.FR_FOLDER / "FR-001-example.md"
+        page.parent.mkdir(parents=True)
+        original = "---\ntype: functional-requirement\n&legacy notation: ears\ntitle: *legacy\n---\n"
+        page.write_text(original, encoding="utf-8")
+        try:
+            sm.migrate(root, REPO)
+        except SystemExit as exc:
+            assert "renaming notation would produce invalid YAML" in str(exc), exc
+            assert "undefined alias" in str(exc), exc
+        else:
+            raise AssertionError("migration accepted an undefined alias")
+        assert page.read_text(encoding="utf-8") == original
+
+
 if __name__ == "__main__":
     test_old_metamodel_names_are_rewritten_and_other_links_left_alone()
     test_a_rewritten_file_keeps_its_permissions()
     test_a_write_target_must_stay_inside_the_project()
+    test_migration_refuses_to_write_an_undefined_alias()
     print("ALL PASSED")

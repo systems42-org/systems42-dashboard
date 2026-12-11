@@ -40,8 +40,18 @@ framework pages in `_system/metamodel/frameworks/` (`fw-req42`, `fw-arc42`,
 
 ## Where it is used
 
-- Dashboard help page: `_system/apps/dashboard/static/systems42-sections.svg` in
-  systems42-dashboard.
-- Website home page: built from `_data/sections.yml` with the same layout in CSS,
-  so it follows the site's light and dark themes.
+Each place below copies the layout or a picture of it. When the layout changes,
+update all of them in the same round:
+
+- **Dashboard help page:** `_system/apps/dashboard/static/systems42-sections.svg`
+  in systems42-dashboard, synced from here. A wiki shows it only after a dashboard
+  release that contains it *and* a `dashboard_version:` pin in that wiki's
+  `_system/wiki.yaml` naming that release (meta, shop-example, isaqb-atrium, …).
+- **Website home page:** built from `_data/sections.yml` (ids, titles, group names,
+  subtitles) with the layout in CSS, `grid-template-areas` in `_sass/_home.scss`, so
+  it follows the site's light and dark themes. The arrangement there is written by
+  hand; keep it equal to `generate.py`.
+- **Website blog posts:** screenshots of the dashboard (for example
+  `assets/img/blog/dashboard-home*.webp`) show the sections as they were. Retake
+  them from the live demo when ids or titles change.
 - Slides, flyers and other material outside the repositories.

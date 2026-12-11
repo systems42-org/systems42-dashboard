@@ -1,6 +1,6 @@
-# Requirements Wiki — Agent Schema
+# Specification Wiki — Agent Schema
 
-You maintain a **software systems requirements wiki**. This file defines what the
+You maintain a **software systems specification wiki**. This file defines what the
 wiki is, how it is structured, and the conventions you must follow. The detailed
 *procedures* for operating it live in the loop skills, one per loop, in
 `.agents/skills/sys42-<loop>/` (see *Harnesses and skills*). Load the loop's
@@ -17,7 +17,7 @@ You own the `wiki/` layer entirely. The human owns `raw/`. You write; they curat
    **`raw/ingested/`**; the provenance records *you* author live in **`raw/sources/`**
    (Source type). All three hold human-owned originals or agent provenance —
    never silently edit a source file.
-2. **`wiki/`** — the structured, interlinked requirements knowledge you generate
+2. **`wiki/`** — the structured, interlinked specification knowledge you generate
    and maintain. Every page is a typed content unit (see below).
 3. **schema** — this file + `_system/templates/` + `_system/anchors/` + **`_system/metamodel/`**
    (the explicit metamodel: one page per type, relation, framework section and
@@ -131,7 +131,10 @@ never block or silently rewrite. The human decides.
   language code, e.g. `{de: Schulungsanbieter}`) are optional on any page;
   type-specific fields per template.
 - **Status lifecycle**: `draft → review → accepted → deprecated`. Issues use
-  `open → in-progress → resolved → wontfix`.
+  `open → in-progress → resolved → wontfix`. An `accepted` page should have
+  no open points: its Open points block says "None.". Before you propose a page for `accepted`, name its open
+  points to the human, who settles each, turns it into an Issue or keeps the
+  page at `review`. Never delete an open point to make a page ready.
 - **Delivery drift**: before you change a functional requirement with
   `delivery: implemented` or `partial`, tell the human that the edit puts its
   implementation claim under a drift check; Inspect then marks it `outdated`.

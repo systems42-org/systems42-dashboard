@@ -47,6 +47,32 @@ def _empty(value: object) -> bool:
     return value is None or (isinstance(value, (str, list, dict)) and not value)
 
 
+def _legacy_key(text: str, name: str):
+    document = yaml.compose(text, Loader=yaml.SafeLoader)
+    if not isinstance(document, yaml.MappingNode):
+        return None
+    keys = [key for key, _ in document.value if isinstance(key, yaml.ScalarNode) and key.value == name]
+    if len(keys) > 1:
+        raise ValueError(f"duplicate {name} field")
+    return keys[0] if keys else None
+
+
+def _rename_key(text: str, key, name: str) -> str:
+    start, end = key.start_mark.index, key.end_mark.index
+    if not re.match(r"[ \t]*:", text[end:]):
+        raise ValueError(f"{key.value} must be a key followed by a colon on the same line")
+    renamed = text[:start] + name + text[end:]
+    expected = yaml.safe_load(text)
+    expected[name] = expected.pop(key.value)
+    try:
+        actual = yaml.safe_load(renamed)
+    except yaml.YAMLError as exc:
+        raise ValueError(f"renaming {key.value} would produce invalid YAML: {exc}") from exc
+    if actual != expected:
+        raise ValueError(f"renaming {key.value} would change other YAML fields")
+    return renamed
+
+
 def migrate_page(text: str, model: mm.Metamodel) -> str:
     """One wiki page: `notation:` becomes `stereotype:` on a functional
     requirement, empty keys that belong neither to the page's type nor to its
@@ -55,8 +81,9 @@ def migrate_page(text: str, model: mm.Metamodel) -> str:
     if fm:
         data = mm.load_yaml(text)
         type_name = str(data.get("type") or "")
-        if type_name == "functional-requirement" and "notation" in data and "stereotype" not in data:
-            fm = re.sub(r"^notation:", "stereotype:", fm, count=1, flags=re.M)
+        if type_name == "functional-requirement" and "notation" in data and "stereotype" not in data \
+                and (key := _legacy_key(fm, "notation")) is not None:
+            fm = _rename_key(fm, key, "stereotype")
             data["stereotype"] = data.pop("notation")
         if type_name in model.types:
             allowed = model.allowed_keys(type_name, str(data.get("stereotype") or ""))
@@ -114,10 +141,17 @@ def old_product_files(root: Path) -> list[Path]:
 
 def reasons(root: Path) -> list[str]:
     """Why a project still needs this migration; empty when it does not."""
+    def has_key(path: Path, name: str) -> bool:
+        try:
+            text = path.read_text(encoding="utf-8")
+            if path.suffix == ".md":
+                text, _ = mm.split(text)
+            return _legacy_key(text, name) is not None
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            raise ValueError(f"{path.relative_to(root)}: {exc}") from exc
+
     out = []
-    fr = root / FR_FOLDER
-    pages = [p for p in sorted(fr.glob("*.md")) if re.search(r"^notation:", mm.split(
-        p.read_text(encoding="utf-8"))[0], re.M)] if fr.is_dir() else []
+    pages = [p for p in sorted((root / FR_FOLDER).glob("*.md")) if has_key(p, "notation")]
     if pages:
         out.append(f"{len(pages)} functional requirement(s) with notation: instead of stereotype:")
     if (root / "_templates").is_dir():
@@ -127,7 +161,7 @@ def reasons(root: Path) -> list[str]:
         out.append("metamodel files under their old names")
     if old_notation_files(root):
         out.append("project notations in custom/notations/ or _system/notations/")
-    if re.search(r"^default_notation:", _read(root / "_system" / "wiki.yaml"), re.M):
+    if has_key(root / "_system" / "wiki.yaml", "default_notation"):
         out.append("default_notation in _system/wiki.yaml")
     return out
 
@@ -253,20 +287,26 @@ def migrate(root: Path, model_root: Path, log=print) -> list[str]:
                 new = migrate_page(old, model)
             else:
                 new = mm.rewrite_old_names(old)
-        except yaml.YAMLError as e:
+        except (ValueError, yaml.YAMLError) as e:
             broken.append(f"{p.relative_to(root)}: {' '.join(str(e).split())}")
             continue
         if new != old:
             writes[p] = new
     if broken:
-        raise SystemExit("these pages have frontmatter that is not valid YAML; fix them and run again:\n"
+        raise SystemExit("these pages could not be migrated safely; fix them and run again:\n"
                          + "\n".join(f"  {b}" for b in broken))
 
     wiki_yaml = root / "_system" / "wiki.yaml"
     cfg = _read(wiki_yaml)
     if cfg:
         new = cfg
-        m = re.search(r"^default_notation:[ \t]*([^#\n]*)(.*)$", new, re.M)
+        key = _legacy_key(cfg, "default_notation")
+        if key is not None:
+            # Normalize a quoted key before moving its value into the new field.
+            new = _rename_key(cfg, key, "default_notation")
+        m = re.search(r"^default_notation[ \t]*:[ \t]*([^#\n]*)(.*)$", new, re.M)
+        if key is not None and not m:
+            raise ValueError(f"{wiki_yaml}: default_notation must be on its own line")
         if m and m.group(1).strip():
             new = new[:m.start()] + ("default_stereotypes:  # the stereotype new pages get, per type\n"
                                      f"  functional-requirement: {m.group(1).strip()}") + new[m.end():]
@@ -277,6 +317,7 @@ def migrate(root: Path, model_root: Path, log=print) -> list[str]:
                      new, flags=re.M)
         new = re.sub(r'^(dashboard_version:[ \t]*)"?[^"#\n]*"?', rf'\g<1>"{DASHBOARD_VERSION}"', new, flags=re.M)
         if new != cfg:
+            yaml.safe_load(new)
             writes[wiki_yaml] = new
 
     escaping = sorted(str(t.relative_to(root)) if t.is_relative_to(root) else str(t)

@@ -29,6 +29,10 @@ structure, the template wins. Do not rewrite existing text only to conform.
   sentence punctuation.
 - Requirement and architecture pages state what is required, planned or known,
   and carry no opinion. Docs and rationales may carry one.
+- A wiki page states what is required, planned or known, not how the page
+  came about. Who said what and when and the date of a decision belong in the
+  source record and the commit. A former title goes into `aliases:`.
+  Implementation belongs in `building-blocks:` and the delivery fields.
 
 Instead of "It is not just a framework; it is a testament to modular design."
 write "The framework enforces strict separation between domain models and

@@ -43,15 +43,45 @@ def agile_children(pages: dict[str, dict]) -> dict[str, list[str]]:
 
 def refining_stories(stem: str, pages: dict[str, dict],
                      children: dict[str, list[str]]) -> tuple[list[str], list[str]]:
-    """Stories refining `stem`, directly or via a feature, and the features without stories."""
+    """Stories refining `stem`, directly or through features and epics below it,
+    and the direct children whose subtree holds no story."""
+    def below(node: str, seen: set[str]) -> list[str]:
+        if str(pages[node].get("level") or "") == "story":
+            return [node]
+        out: list[str] = []
+        for kid in children.get(node, []):
+            if kid not in seen:
+                seen.add(kid)
+                out += below(kid, seen)
+        return out
+
     stories: list[str] = []
     empty: list[str] = []
     for kid in children.get(stem, []):
-        if str(pages[kid].get("level") or "") == "story":
-            stories.append(kid)
-            continue
-        grand = [g for g in children.get(kid, []) if str(pages[g].get("level") or "") == "story"]
-        stories += grand
-        if not grand:
+        found = below(kid, {stem, kid})
+        stories += [s for s in found if s not in stories]
+        if not found:
             empty.append(kid)
     return stories, empty
+
+
+def use_case_parents_not_above(meta: dict, pages: dict[str, dict],
+                               levels: list[str]) -> list[tuple[str, str]]:
+    """The use-case parents of a use case that are not on a higher level than it
+    (FR-019): `(parent stem, parent level)`. A use case sits strictly below each
+    use-case parent; it may skip a level. Parents with another stereotype, or
+    with a level outside `levels`, are not checked (mixing is allowed)."""
+    if str(meta.get("stereotype") or "") != "use-case":
+        return []
+    level = str(meta.get("level") or "")
+    if level not in levels:
+        return []
+    out = []
+    for parent in parent_stems(meta):
+        p = pages.get(parent)
+        if not p or str(p.get("stereotype") or "") != "use-case":
+            continue
+        p_level = str(p.get("level") or "")
+        if p_level in levels and levels.index(level) <= levels.index(p_level):
+            out.append((parent, p_level))
+    return out

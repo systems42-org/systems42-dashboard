@@ -43,6 +43,18 @@ class DomainMigration(unittest.TestCase):
         return subprocess.run([sys.executable, str(SCRIPT), *args, str(self.root)],
                               capture_output=True, text=True)
 
+    def test_check_and_migration_recognize_quoted_type_outside_old_folders(self):
+        path = self.write("wiki/domain-terms/GLO-002-credit.md",
+                          '---\nid: GLO-002\n"type": glossary-term\ntitle: Credit\n---\nDefinition.\n')
+        check = self.command("--check")
+        self.assertEqual(check.returncode, 1, check.stderr)
+        self.assertIn(path.relative_to(self.root).as_posix(), check.stdout.splitlines())
+        result = self.command()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(path.exists())
+        self.assertTrue((self.folder / "DT-002-credit.md").is_file())
+        self.assertEqual(self.command("--check").returncode, 0)
+
     def test_retry_keeps_allocated_id_and_protects_intervening_edits(self):
         replace = migration.replace_file
 
