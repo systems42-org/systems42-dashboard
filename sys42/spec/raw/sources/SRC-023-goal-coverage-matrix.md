@@ -2,15 +2,15 @@
 id: SRC-023
 type: source
 title: Goal coverage matrix
-status: ingested
+status: captured
 created: 2026-11-13
 updated: 2026-11-13
 tags: [source]
 source-type: document
-origin: raw/ingested/fr-16-goal-coverage-matrix.md
+origin: raw/captured/fr-16-goal-coverage-matrix.md
 captured: 2026-11-13
 sha256: dfc78d817ea316a69cc24c50202f8cda74ee8611d95650953265c5ff5992a4d6
-ingested-pages: ["[[FR-036-goal-coverage-matrix]]"]
+captured-pages: ["[[FR-036-goal-coverage-matrix]]"]
 ---
 
 # Goal coverage matrix

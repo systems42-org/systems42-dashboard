@@ -2,15 +2,15 @@
 id: SRC-063
 type: source
 title: The dashboard follows the project language
-status: ingested
+status: captured
 created: 2026-12-08
 updated: 2026-12-08
 tags: [source]
 source-type: document
-origin: raw/ingested/the-dashboard-follows-the-project-language.md
+origin: raw/captured/the-dashboard-follows-the-project-language.md
 captured: 2026-12-08
 sha256: 51b16ca26653e33241362dbc472f464b16363c056250224267532bb0423880e5
-ingested-pages: ["[[FR-075-the-dashboard-follows-the-project-language]]", "[[QR-007-the-interface-can-be-translated]]", "[[FR-029-the-dashboard-as-a-product]]", "[[FR-068-read-the-metamodel-as-a-reference]]"]
+captured-pages: ["[[FR-075-the-dashboard-follows-the-project-language]]", "[[QR-007-the-interface-can-be-translated]]", "[[FR-029-the-dashboard-as-a-product]]", "[[FR-068-read-the-metamodel-as-a-reference]]"]
 ---
 
 # The dashboard follows the project language

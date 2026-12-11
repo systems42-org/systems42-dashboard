@@ -171,13 +171,13 @@ Unreleased changes sit at the top until the next dashboard release:
   dashboard's own `README.md`, `CHANGELOG.md`, `Makefile`, `dashboard.sh`,
   `CLAUDE.md`, `.gitignore`, `.obsidian/` and `_system/README.md` stay as this
   repository has them. The type `diagram` has a colour on `/metamodel`
-  ([ISS-003](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-003-goal-coverage-projection-cites-decisions-from-another-wiki.md),
-  [ISS-008](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-008-q42-dimensions-belong-in-meta.md)).
+  ([ISS-003](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-003-goal-coverage-projection-cites-decisions-from-another-wiki.md),
+  [ISS-008](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-008-q42-dimensions-belong-in-meta.md)).
 - Dashboard code: references name what they mean. Decisions that belong to
   meta read "meta DR-NNN", three requirement IDs that pointed at the wrong
   local page read "meta FR-NNN", and references to decisions that exist
   nowhere are gone
-  ([ISS-009](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-009-correct-ambiguous-code-references.md)).
+  ([ISS-009](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-009-correct-ambiguous-code-references.md)).
 - The dashboard supports metamodel version 0.3
   ([meta#106](https://github.com/systems42-org/meta/issues/106)). Block and
   node pages call the panel of crosscutting concepts that apply to them
@@ -186,7 +186,7 @@ Unreleased changes sit at the top until the next dashboard release:
   `stereotype` field, so `/metamodel` still names them. A page that has the
   list keeps it.
 - Tests: `test_build_hardening.py` checks the build rules of
-  [CON-008](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/constraints/CON-008-builds-are-pinned-and-the-container-runs-unprivileged.md).
+  [CON-008](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/constraints/CON-008-builds-are-pinned-and-the-container-runs-unprivileged.md).
 
 ## [0.19.0] - 2026-12-02
 
@@ -229,7 +229,7 @@ Unreleased changes sit at the top until the next dashboard release:
 
 - Dashboard: supports metamodel version 0.2, which meta declares in
   `_system/metamodel/metamodel-version.md`
-  ([ISS-004](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-004-where-the-metamodel-declares-its-version.md),
+  ([ISS-004](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-004-where-the-metamodel-declares-its-version.md),
   [meta#126](https://github.com/systems42-org/meta/pull/126)).
 
 - Dashboard: R3 shows the entity diagram because its block lists the

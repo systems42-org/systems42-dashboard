@@ -2,7 +2,7 @@
 id: SRC-012
 type: source
 title: Conversation on tailoring and the view
-status: ingested
+status: captured
 created: 2026-11-11
 updated: 2026-11-11
 tags: [source]
@@ -10,7 +10,7 @@ source-type: interview
 origin: "Gernot Starke, chat session of 2026-11-11, on the configurable metamodel and the Configure dialog"
 captured: 2026-11-11
 sha256: n/a (no file, the answers were given in chat)
-ingested-pages: ["[[DR-002-tailoring-belongs-to-systems42-the-view-to-the-dashboard]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]"]
+captured-pages: ["[[DR-002-tailoring-belongs-to-systems42-the-view-to-the-dashboard]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]"]
 ---
 
 # Conversation on tailoring and the view

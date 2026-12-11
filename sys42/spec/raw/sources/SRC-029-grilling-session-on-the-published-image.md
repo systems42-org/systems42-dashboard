@@ -2,7 +2,7 @@
 id: SRC-029
 type: source
 title: Grilling session on the published image
-status: ingested
+status: captured
 created: 2026-11-18
 updated: 2026-11-18
 tags: [source]
@@ -10,7 +10,7 @@ source-type: interview
 origin: "Gernot Starke, chat session of 2026-11-18 (a request and four questions, asked in one round)"
 captured: 2026-11-18
 sha256: n/a (no file, the answers were given in chat)
-ingested-pages: ["[[FR-030-numbered-releases]]"]
+captured-pages: ["[[FR-030-numbered-releases]]"]
 ---
 
 # Grilling session on the published image

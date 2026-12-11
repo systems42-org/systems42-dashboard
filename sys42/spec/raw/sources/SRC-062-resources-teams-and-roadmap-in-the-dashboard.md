@@ -2,16 +2,16 @@
 id: SRC-062
 type: source
 title: Resources & Teams and Roadmap in the dashboard
-status: ingested
+status: captured
 created: 2026-12-06
 updated: 2026-12-06
 tags:
 - source
 source-type: document
-origin: raw/ingested/resources-and-teams-dashboard.md
+origin: raw/captured/resources-and-teams-dashboard.md
 captured: 2026-12-06
 sha256: 4fbbd24f16177fa6978bbd291f0b18734a73655479c18e54b418e16aba4921c5
-ingested-pages:
+captured-pages:
 - '[[FR-070-browse-project-resources-and-teams]]'
 - '[[FR-071-browse-roadmap-entries-in-delivery-order]]'
 - '[[FR-072-show-and-sort-releases-from-the-roadmap]]'
