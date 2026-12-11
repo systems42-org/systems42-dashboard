@@ -29,11 +29,6 @@
         <a class="card-link" href="/docs/brand-prompt/">Open Brand Prompt →</a>
       </article>
       <article class="card">
-        <h2>Go Desktop App Requirements</h2>
-        <p>Why the Go implementation exists: Docker independence, OS portability, macOS desktop app packaging and parity guarantees.</p>
-        <a class="card-link" href="/docs/go-dashboard/">Read Requirements Summary →</a>
-      </article>
-      <article class="card">
         <h2>Try the Live Demo</h2>
         <p>Browse the live static export of <strong>{{ demo_name }}</strong>, including its Method overview, Metamodel graph and Help page.</p>
         <a class="card-link" href="/demo/method/">Open Method in Demo →</a>
@@ -98,7 +93,7 @@
     <p>If a brand folder is missing or incomplete, the dashboard falls back to the shipped <code>systems42</code> brand without showing an error.</p>
 
     <h2 id="running">Ways to run the dashboard</h2>
-    <p>Every delivery method serves the exact same pages, search, diagrams and workshop session features (verified on every pull request by the Python vs Go route parity suite):</p>
+    <p>Both ways run the same Python dashboard and serve the same pages, search, diagrams and workshop session features:</p>
     <table class="info-table">
       <thead>
         <tr>
@@ -109,18 +104,6 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td><strong>macOS App</strong> (<code>.dmg</code>)</td>
-          <td>macOS 14+ (universal)</td>
-          <td>One app opens any wiki; shows mismatch notice if <code>dashboard_version:</code> differs</td>
-          <td>Mac users and VMs without Docker, uv, Python or a terminal</td>
-        </tr>
-        <tr>
-          <td><strong>Standalone Go binary</strong></td>
-          <td>None (static binary)</td>
-          <td>One binary opens any wiki; shows mismatch notice if versions differ</td>
-          <td>Linux and Windows machines without Docker or Python</td>
-        </tr>
         <tr>
           <td><strong>uv</strong> (<code>./dashboard.sh uv</code>)</td>
           <td><code>uv</code></td>
@@ -138,7 +121,7 @@
 
     <h2 id="workshops">Workshops &amp; shared sessions</h2>
     <ul>
-      <li>Start the dashboard on the facilitator's laptop with <code>./dashboard.sh up</code> (Docker), <code>./dashboard.sh uv</code> (uv), the macOS desktop app, or <code>systems42-dashboard --open /path/to/wiki</code>.</li>
+      <li>Start the dashboard on the facilitator's laptop with <code>./dashboard.sh up</code> (Docker) or <code>./dashboard.sh uv</code> (uv).</li>
       <li>Participants scan the QR code on the home page (or project <code>/join</code>) to open the same wiki on their phones or laptops with zero installation.</li>
       <li>The first browser tab to connect becomes the <strong>Keyholder</strong> ("Yoda") and controls the temporary <strong>View</strong> dialog and <strong>Disconnect all</strong>.</li>
       <li>Closing the last open tab stops the server or container automatically.</li>

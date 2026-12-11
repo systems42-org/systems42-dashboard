@@ -4,7 +4,7 @@ type: functional-requirement
 title: See the backlog ranked by roadmap release
 status: draft
 created: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-10
 sources:
 - '[[SRC-062-resources-teams-and-roadmap-in-the-dashboard]]'
 related:
@@ -15,7 +15,7 @@ stereotype: agile
 level: feature
 parent:
 - '[[FR-017-browse-by-area-and-section]]'
-building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
+building-blocks: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 74

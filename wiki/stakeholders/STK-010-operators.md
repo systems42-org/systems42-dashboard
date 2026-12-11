@@ -4,9 +4,9 @@ type: stakeholder
 title: Operators
 status: draft
 created: 2026-11-10
-updated: 2026-11-20
+updated: 2026-12-10
 sources: ["[[SRC-001-stakeholders-of-the-systems42-dashboard]]", "[[SRC-002-grilling-session-on-stakeholders]]", "[[SRC-036-grilling-session-on-running-without-a-container-engine]]"]
-related: ["[[STK-023-keyholder]]", "[[STK-012-maintainers]]", "[[ISS-001-who-holds-the-keys-in-parallel-work]]", "[[FR-054-a-start-without-a-container-engine]]", "[[FR-055-an-installable-dashboard-app]]"]
+related: ["[[STK-023-keyholder]]", "[[STK-012-maintainers]]", "[[ISS-001-who-holds-the-keys-in-parallel-work]]", "[[FR-054-a-start-without-a-container-engine]]"]
 tags: ["stakeholder"]
 aliases: ["People who run the dashboard", "People who set up a project wiki"]
 role: Person who sets up a project wiki and runs its dashboard

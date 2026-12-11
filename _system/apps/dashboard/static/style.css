@@ -856,10 +856,9 @@ pre.mermaid:not([data-processed]) { color: transparent; min-height: 2rem; }
 /* shown only when wiki.yaml names a dashboard_version other than this one */
 .version-mismatch, .metamodel-mismatch { margin-top: .25rem; color: var(--warn); }
 
-/* small "built with" credit: Python or Go mark (static/python-logo.svg, static/go-logo.svg) */
+/* small "built with" credit: the Python mark (static/python-logo.svg) */
 .stack-badge { display: inline-flex; align-items: center; gap: .35rem; }
 .stack-icon { width: .95rem; height: .95rem; display: block; }
-.stack-icon-go { width: auto; height: 1.1rem; display: block; }
 
 /* "N connected" badge — a pulsing dot reads as "live" at a glance from the
    back of the room, without competing with the theme toggle for attention. */

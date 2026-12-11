@@ -4,14 +4,14 @@ type: functional-requirement
 title: Area colours show where a section belongs
 status: draft
 created: 2026-12-01
-updated: 2026-12-01
-sources: ["[[SRC-057-github-issue-232-area-and-section-colours]]", "[[SRC-058-grilling-session-on-area-colours]]", "[[SRC-059-dropping-the-mac-native-app]]", "[[SRC-060-github-issue-242-colour-legibility-check]]"]
+updated: 2026-12-10
+sources: ["[[SRC-057-github-issue-232-area-and-section-colours]]", "[[SRC-058-grilling-session-on-area-colours]]", "[[SRC-059-dropping-the-mac-native-app]]", "[[SRC-060-github-issue-242-colour-legibility-check]]", "[[SRC-064-dropping-the-go-and-macos-apps]]"]
 related: ["[[STK-001-readers]]", "[[DT-005-area]]", "[[DT-006-section]]", "[[FR-044-sections-come-from-the-repositorys-metamodel]]", "[[ISS-012-is-the-organisation-colour-still-needed]]"]
 tags: ["functional-requirement", "navigation"]
 stereotype: agile
 level: story
 parent: ["[[FR-020-know-where-you-are]]"]
-building-blocks: ["[[BB-001-python-dashboard]]", "[[BB-003-go-dashboard]]"]
+building-blocks: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 69
@@ -34,7 +34,6 @@ As a [[STK-001-readers|reader]] I want **every area and section to carry one col
 - **Given** the Requirements, Architecture and Commons areas **when** they are shown **then** they are green (`req`), blue (`arc`) and teal (`fuse`), and every section has the colour of its area.
 - **Given** the light or the dark theme **when** a page is shown **then** `req`, `arc` and `fuse` equal the tokens of that theme in `_sass/_tokens.scss` of [systems42.org-site](https://github.com/systems42-org/systems42.org-site).
 - **Given** any place that shows an area or section colour **when** it is shown **then** a label next to it or the breadcrumb of [[FR-020-know-where-you-are]] names the same area or section, so colour is never the only cue.
-- **Given** the Python and the Go dashboard **when** either shows an area **then** it uses the same colour.
 
 **Scope.** in: the area bar under the header, the area page header, the home page tiles, the section ID chips · out: the colours of page types in diagrams, and the help graphic, whose source is in meta.
 

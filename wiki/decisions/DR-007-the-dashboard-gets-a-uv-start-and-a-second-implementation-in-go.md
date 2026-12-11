@@ -4,9 +4,9 @@ type: decision-record
 title: The dashboard gets a uv start and implementations in Go and Swift
 status: draft
 created: 2026-11-20
-updated: 2026-12-01
-sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]"]
-related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[DR-005-the-dashboard-lives-in-its-own-repository]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]", "[[FR-065-a-mac-native-dashboard-app]]"]
+updated: 2026-12-10
+sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]", "[[SRC-064-dropping-the-go-and-macos-apps]]"]
+related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[DR-005-the-dashboard-lives-in-its-own-repository]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]"]
 tags: [decision-record]
 aliases: []
 kind: architecture
@@ -14,7 +14,7 @@ decided: 2026-11-22
 decision-makers: [Gernot Starke]
 consulted: [Claude]
 informed: []
-drivers: ["[[FR-054-a-start-without-a-container-engine]]", "[[FR-055-an-installable-dashboard-app]]", "[[GOAL-008-one-way-into-every-systems42-wiki]]", "[[FR-065-a-mac-native-dashboard-app]]"]
+drivers: ["[[FR-054-a-start-without-a-container-engine]]", "[[GOAL-008-one-way-into-every-systems42-wiki]]"]
 amends: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]"]
 superseded-by: []
 ---
@@ -29,16 +29,16 @@ Some people run their Systems42 wiki inside a virtual machine, where neither Doc
 
 How does the dashboard reach a machine without a container engine?
 
-Two days later a second question followed. The Go app shows its pages in the browser and needs a reload after every change. People who write the wiki on a Mac want a window that follows the files and behaves like a Mac app ([[FR-065-a-mac-native-dashboard-app]]).
+Two days later a second question followed. The Go app shows its pages in the browser and needs a reload after every change. People who write the wiki on a Mac want a window that follows the files and behaves like a Mac app.
 
 How does the dashboard become a Mac app of its own?
 
 ## Decision Drivers
 
 - The dashboard must start where no container engine runs ([[FR-054-a-start-without-a-container-engine]]).
-- People who do not work in a terminal need an app they can install ([[FR-055-an-installable-dashboard-app]]).
+- People who do not work in a terminal need an app they can install.
 - Every wiki still uses the same released dashboard ([[GOAL-008-one-way-into-every-systems42-wiki]]).
-- People who work on the wiki on a Mac see a saved change at once, in a Mac app ([[FR-065-a-mac-native-dashboard-app]]).
+- People who work on the wiki on a Mac see a saved change at once, in a Mac app.
 
 ## Considered Options
 
@@ -81,7 +81,9 @@ The three implementations are equal products. For what a page shows, the Python 
 
 ## More Information
 
-**2026-12-01: part C dropped.** Gernot Starke removed the Swift app for now, because there is no capacity to maintain a third implementation ([[SRC-059-dropping-the-mac-native-app]]). The Python and the Go dashboard stay. [[FR-065-a-mac-native-dashboard-app]] is deprecated and `_system/apps/dashboard-mac/` is removed. The consequences above that name Swift no longer hold.
+**2026-12-01: part C dropped.** Gernot Starke removed the Swift app for now, because there is no capacity to maintain a third implementation ([[SRC-059-dropping-the-mac-native-app]]). The Python and the Go dashboard stay. Its requirement is deprecated and `_system/apps/dashboard-mac/` is removed. The consequences above that name Swift no longer hold.
+
+**2026-12-10: the Go app dropped.** Gernot Starke removed the Go implementation and its macOS app ([[SRC-064-dropping-the-go-and-macos-apps]]). The Python dashboard is the only implementation, run with Docker or with uv. The start with uv stays. The requirements of the app and of the Mac-native app are deleted, and the Go and Swift code is removed from the repository. The consequences above that name Go or Swift no longer hold.
 
 The plan for the Go implementation is [issue #80](https://github.com/systems42-org/systems42-dashboard/issues/80). The plan for the Swift implementation is [issue #112](https://github.com/systems42-org/systems42-dashboard/issues/112).
 

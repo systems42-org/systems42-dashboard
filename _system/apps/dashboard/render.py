@@ -467,8 +467,8 @@ def render_markdown(body: str, titles: dict[str, str]) -> str:
 
 
 # A fenced ```plantuml block as the Markdown renderer writes it, after the
-# sanitizer. The Go version keeps it as source and adds PLANTUML_NOTE, and so
-# does this one where PlantUML does not run (plantuml.enabled()).
+# sanitizer. Where PlantUML does not run (plantuml.enabled()), it stays as
+# source and gets PLANTUML_NOTE.
 _PLANTUML_BLOCK_RE = re.compile(r'<pre><code class="language-plantuml">(.*?)</code></pre>', re.S)
 PLANTUML_NOTE = '<p class="diagram-note">PlantUML diagrams render in the Docker version of the dashboard.</p>'
 

@@ -3,7 +3,7 @@
 A fenced ```plantuml block in a wiki page becomes an SVG. PlantUML runs as a
 Java process, so it renders only where Java and the PlantUML jar are there:
 in the container image, which installs both (Dockerfile). Without them, a
-block stays as source with a note, the same as in the Go version.
+block stays as source with a note.
 
 Every call runs under PlantUML's SANDBOX security profile, which refuses
 `!include` of files and URLs: a wiki page cannot read the container's files
@@ -18,8 +18,7 @@ loads nothing. A rendered diagram is kept in memory, keyed by its source,
 its theme and the PlantUML jar, up to CACHE_BYTES.
 
 Settings from the environment: PLANTUML_JAR (default
-/opt/plantuml/plantuml.jar), DASH_PLANTUML=off turns rendering off (the
-parity test compares the Python and the Go version that way).
+/opt/plantuml/plantuml.jar), DASH_PLANTUML=off turns rendering off.
 """
 from __future__ import annotations
 

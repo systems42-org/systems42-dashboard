@@ -4,9 +4,9 @@ type: functional-requirement
 title: A start without a container engine
 status: draft
 created: 2026-11-20
-updated: 2026-11-20
-sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]"]
-related: ["[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-050-stop-the-dashboard-when-nobody-is-watching]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]", "[[FR-055-an-installable-dashboard-app]]"]
+updated: 2026-12-10
+sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-064-dropping-the-go-and-macos-apps]]"]
+related: ["[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-050-stop-the-dashboard-when-nobody-is-watching]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]"]
 tags: ["functional-requirement", "product"]
 stereotype: agile
 level: feature
@@ -33,7 +33,7 @@ As a [[STK-010-operators|person who runs the dashboard]] inside a virtual machin
 
 **Success metric(s).** In a Systems42 derivative on a machine with uv and without Docker, `./dashboard.sh uv` shows the dashboard in the release the wiki names. Started a second time without network, it still comes up.
 
-**Scope.** in: the launcher command, the package per release · out: Windows, installing uv, an app that needs no terminal ([[FR-055-an-installable-dashboard-app]]).
+**Scope.** in: the launcher command, the package per release · out: Windows, installing uv.
 
 ## Hierarchy
 

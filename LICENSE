@@ -4,7 +4,7 @@ This repository holds the Systems42 dashboard and its own requirements wiki.
 It is licensed in two parts.
 
 Code, under the MIT License (LICENSE-MIT):
-- _system/apps/ (the dashboard in Python and Go), _system/scripts/
+- _system/apps/ (the dashboard), _system/scripts/
 - site/ (the website generator, its templates, styles and scripts)
 - dashboard.sh, Makefile, .github/
 
@@ -21,8 +21,7 @@ Not covered by these licences:
   its layout plugins, cola (MIT), and the fonts Bricolage Grotesque and
   JetBrains Mono (SIL Open Font License 1.1). Their README names each source
   and licence.
-- _system/apps/dashboard/static/go-logo.svg, python-logo.svg and
-  req42-logo-white.png: the logos of Go, Python and req42, trademarks of their
-  owners.
+- _system/apps/dashboard/static/python-logo.svg and req42-logo-white.png:
+  the logos of Python and req42, trademarks of their owners.
 - _system/apps/dashboard/static/yoda.jpg: own work of Gernot Starke, under
   CC BY-SA 4.0 like the other content.

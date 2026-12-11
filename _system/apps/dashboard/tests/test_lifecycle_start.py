@@ -180,7 +180,7 @@ result = {"started": started, "kills": kills}
 
 
 def test_without_a_server_entry_disconnect_all_stops_only_this_process():
-    # A server that imports app without a hook (the parity test does) has no
+    # A server that imports app without a hook (a test client, say) has no
     # established master: the facilitator's "Disconnect all" ends it alone.
     result, pid = _child("""
 client = app.app.test_client()
