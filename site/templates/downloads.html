@@ -1,27 +1,18 @@
 {% extends "layout.html" %}
 {% block title %}Downloads{% endblock %}
-{% block description %}Download the macOS desktop app (.dmg), standalone Go binaries, dashboard.sh for Docker or uv, or pull the Systems42 Dashboard image from GHCR.{% endblock %}
+{% block description %}Download dashboard.sh for Docker or uv, or pull the Systems42 Dashboard image from GHCR.{% endblock %}
 {% block content %}
 <section class="page-hero">
   <div class="container">
     <div class="crumbs"><a href="/">Home</a> › Downloads</div>
     <h1>Downloads</h1>
-    <p>Current release: <strong>v{{ version }}</strong>. Run the dashboard with Docker, with uv, or natively with the Go desktop app and standalone binaries.</p>
+    <p>Current release: <strong>v{{ version }}</strong>. Run the dashboard with Docker or with uv.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
     <div class="card-grid">
-      <article class="card">
-        <h2>macOS desktop app (<code>.dmg</code>)</h2>
-        <p>Universal macOS app (Apple Silicon &amp; Intel, macOS 14+). Menu-bar launcher with folder picker and recent wikis. Needs no Docker, uv, Python or terminal.</p>
-        <div class="cta-row" style="margin-top: auto;">
-          <a class="btn btn-primary" href="https://github.com/systems42-org/systems42-dashboard/releases/download/v{{ version }}/Systems42-Dashboard-{{ version }}-universal.dmg" rel="noopener">Download macOS App (.dmg)</a>
-        </div>
-        <a class="card-link" href="https://github.com/systems42-org/systems42-dashboard/releases/download/v{{ version }}/Systems42-Dashboard-{{ version }}-universal.dmg.sha256" rel="noopener">SHA-256 checksum →</a>
-      </article>
-
       <article class="card">
         <h2>Launcher script (<code>dashboard.sh</code>)</h2>
         <p>The only dashboard file a wiki repository needs. Reads <code>dashboard_version:</code> from <code>_system/wiki.yaml</code> and starts the pinned release with Docker (<code>./dashboard.sh up</code>) or uv (<code>./dashboard.sh uv</code>).</p>
@@ -32,19 +23,6 @@
       </article>
 
       <article class="card">
-        <h2>Standalone Go binaries (Linux &amp; Windows)</h2>
-        <p>Single static binary with all templates and assets embedded. Needs no Docker or Python: run <code>systems42-dashboard --open /path/to/wiki</code>.</p>
-        <ul style="margin: 0.4rem 0 0.8rem; padding-left: 1.2rem;">
-          <li><a href="https://github.com/systems42-org/systems42-dashboard/releases/download/v{{ version }}/systems42-dashboard-{{ version }}-linux-amd64.tar.gz" rel="noopener">Linux x86_64 (<code>.tar.gz</code>)</a></li>
-          <li><a href="https://github.com/systems42-org/systems42-dashboard/releases/download/v{{ version }}/systems42-dashboard-{{ version }}-linux-arm64.tar.gz" rel="noopener">Linux arm64 (<code>.tar.gz</code>)</a></li>
-          <li><a href="https://github.com/systems42-org/systems42-dashboard/releases/download/v{{ version }}/systems42-dashboard-{{ version }}-windows-amd64.zip" rel="noopener">Windows x86_64 (<code>.zip</code>)</a></li>
-        </ul>
-        <a class="card-link" href="https://github.com/systems42-org/systems42-dashboard/releases/download/v{{ version }}/systems42-dashboard-{{ version }}-cli.sha256" rel="noopener">Binary SHA-256 checksums →</a>
-      </article>
-    </div>
-
-    <div class="card-grid-2" style="margin-top: 1.15rem;">
-      <article class="card">
         <h2>Container image (Docker)</h2>
         <p>Multi-architecture image (<code>linux/amd64</code> and <code>linux/arm64</code>) published publicly on GitHub Container Registry. No registry login required.</p>
         <pre><code>docker pull ghcr.io/systems42-org/dashboard:{{ version }}</code></pre>
@@ -53,7 +31,7 @@
 
       <article class="card">
         <h2>GitHub releases &amp; Python wheel</h2>
-        <p>Every numbered release publishes the container image, the Python wheel for <code>./dashboard.sh uv</code>, the macOS <code>.dmg</code> and the standalone Go binaries from one tag.</p>
+        <p>Every numbered release publishes the container image and the Python wheel for <code>./dashboard.sh uv</code> from one tag.</p>
         <pre><code>./dashboard.sh update</code></pre>
         <a class="card-link" href="https://github.com/systems42-org/systems42-dashboard/releases/tag/v{{ version }}" rel="noopener">Release v{{ version }} on GitHub →</a>
       </article>
@@ -65,23 +43,9 @@
   <div class="container">
     <div class="section-head">
       <h2>Quick installation snippets</h2>
-      <p>Choose the option that fits your machine: macOS app, standalone binary, uv or Docker. Every step is in the <a href="/docs/install/">install guide</a>.</p>
+      <p>Choose the option that fits your machine: Docker or uv. Every step is in the <a href="/docs/install/">install guide</a>.</p>
     </div>
     <div class="card-grid-2">
-      <div class="card">
-        <h3>macOS Desktop App (<code>.dmg</code>)</h3>
-        <p>Open <code>Systems42-Dashboard-{{ version }}-universal.dmg</code>, drag <strong>Systems42 Dashboard.app</strong> into <strong>Applications</strong>, and launch it. Pick any Systems42 wiki folder from the menu bar or drop a folder onto the app icon.</p>
-        <p>The app is ad-hoc signed (not Apple-notarised). After downloading via a browser, approve it once in <em>System Settings → Privacy &amp; Security → Open Anyway</em>, or clear the browser quarantine flag in a terminal:</p>
-        <pre><code>xattr -dr com.apple.quarantine "/Applications/Systems42 Dashboard.app"</code></pre>
-        <p>Downloading with <code>curl</code> avoids the browser quarantine flag altogether:</p>
-        <pre><code>curl -fsSLO https://github.com/systems42-org/systems42-dashboard/releases/download/v{{ version }}/Systems42-Dashboard-{{ version }}-universal.dmg</code></pre>
-      </div>
-      <div class="card">
-        <h3>Standalone Go binary (Linux &amp; Windows)</h3>
-        <pre><code>tar -xzf systems42-dashboard-{{ version }}-linux-amd64.tar.gz
-./systems42-dashboard --open /path/to/your-wiki</code></pre>
-        <p>Pass <code>--port 0</code> to pick any free port or <code>--check /path/to/your-wiki</code> to run the Systems42 layout check. Works offline with zero external runtime.</p>
-      </div>
       <div class="card">
         <h3>Install launcher via curl (Docker or uv)</h3>
         <pre><code>curl -fsSLO https://dashboard.systems42.org/downloads/dashboard.sh
@@ -102,7 +66,7 @@ dashboard_version: "{{ version }}"</code></pre>
 
     <div class="callout">
       <strong>Supported platforms &amp; scope</strong>
-      <p>Run with Docker or uv on Linux and macOS, with the universal macOS desktop app (macOS 14+), or with standalone Go binaries on Linux and Windows. All variants read your wiki strictly read-only, share full route parity, and run offline after install. Read the <a href="/docs/go-dashboard/">Go Dashboard Requirements Summary</a> for design details and trade-offs.</p>
+      <p>Run with Docker or uv on Linux and macOS. Both read your wiki strictly read-only and run offline after the first start.</p>
     </div>
   </div>
 </section>

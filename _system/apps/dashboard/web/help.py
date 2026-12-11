@@ -60,7 +60,7 @@ _MM_DR_RE = re.compile(r"^DR-\d{3}\b")
 
 # Where the dashboard shows each projection: a route, or a panel on detail
 # pages (no single route, so no link). The metamodel leaves this to the tool
-# since 0.6 (meta#140); internal/web/metamodel.go keeps the same table.
+# since 0.6 (meta#140).
 # A projection not listed here is not shown.
 PROJECTION_PLACES: dict[str, list[dict]] = {
     "addressed-by": [{"label": "requirement detail pages (Addressed by)", "href": ""}],

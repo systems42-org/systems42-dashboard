@@ -25,9 +25,8 @@ WIKI_FOLDERS = [
     "solution-strategy", "crosscutting-concepts", "runtime-scenarios", "deployment-nodes",
 ]
 
-# The pages are the fixture tests/fixtures/link-spellings, so test_parity.py
-# compares the same cases in the Go implementation. Here they are copied into
-# a temporary wiki.
+# The pages are the fixture tests/fixtures/link-spellings. Here they are
+# copied into a temporary wiki.
 _system = Path(__file__).resolve().parents[3]
 _fixture = Path(__file__).resolve().parent / "fixtures" / "link-spellings"
 _repo = Path(tempfile.mkdtemp()) / "repo"

@@ -345,7 +345,7 @@ def start_lifecycle(gunicorn_master: int | None = None) -> None:
 
     DASH_NO_SHUTDOWN, set to anything, switches the automatic stop off
     (FR-050): the watchdog still drops clients that are gone, and "Disconnect
-    all" still stops the server. The Go dashboard reads the same variable."""
+    all" still stops the server."""
     global _watchdog_started, _gunicorn_master, _server_started
     with _lifecycle_lock:
         if _watchdog_started:

@@ -15,6 +15,16 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Removed
+
+- The Go implementation of the dashboard and its macOS app (SRC-064). The
+  Python dashboard is the only version, started with Docker or with uv.
+  Releases publish the container image and the wheel, no `.dmg` and no Go
+  programs for Linux and Windows. The `app-start` and `app-bundle` commands,
+  the route-parity test and the Homebrew cask are gone. The wiki deletes the
+  requirements FR-055, FR-064 and FR-065, the building blocks BB-003, BB-004
+  and BB-007, and the term Parity (DT-014).
+
 ## [0.25.0] - 2026-12-10
 
 ### Changed

@@ -1,7 +1,7 @@
 """PlantUML diagrams rendered on the server (#250, meta#102). No pytest.
 
-Without PlantUML (no Java or no jar), a block stays as source with a note,
-as in the Go version. With it, a block becomes one image per theme, an error
+Without PlantUML (no Java or no jar), a block stays as source with a note.
+With it, a block becomes one image per theme, an error
 shows its message and line, and a wiki page cannot read the container's
 files, make the dashboard fetch from the network, run script in the page or
 hold a render thread for long. check_diagrams.py reports errors with their

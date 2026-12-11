@@ -157,7 +157,6 @@ def test_a_hostile_definition_stays_text():
 
 
 def test_the_title_and_the_class_pass_markdown_and_the_sanitizer():
-    # the same literal as internal/render/render_test.go
     assert render._title_attribute(HOSTILE_TEXT) == (
         "&#34;&gt;&lt;script&gt;alert(1)&lt;/script&gt; &lt;img src=x onerror=alert(2)&gt; it&#39;s "
         "click) javascript:alert(4) a &#96; tick, a &#92;&#42; star &amp; an &#91;open bracket")
