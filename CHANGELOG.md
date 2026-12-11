@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-11
+
 ### Changed
 
 - **The dashboard reads the `sys42/` layout only** (meta DR-049, metamodel
@@ -34,6 +36,9 @@ Unreleased changes sit at the top until the next dashboard release:
 - This repository moved into the same layout: the dashboard code is in
   `dashboard/`, the wiki in `sys42/spec/`, the About page in
   `sys42/custom/about/`. Method synced from meta.
+- The website publishes on a push to `main` only once the release that
+  `dashboard/VERSION` names exists, so its launcher and its downloads page
+  always match a published release.
 
 ### Removed
 
