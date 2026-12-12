@@ -5,7 +5,7 @@ dashboard app, its website, and the method files this wiki runs on. One
 section per dashboard release, newest first; one entry per user-visible
 change. The changelog of the Systems42 product, the method files a new
 project ships with, is in the
-[meta repository](https://github.com/systems42-org/meta/blob/main/CHANGELOG.md).
+[Systems42 repository](https://github.com/systems42-org/systems42/blob/main/sys42/method/CHANGELOG.md).
 Day-to-day changes to *this* wiki's content are in its Git history, not
 here.
 
@@ -143,7 +143,7 @@ Unreleased changes sit at the top until the next dashboard release:
 
 - The dashboard supports metamodel version 0.5, types and stereotypes, and
   only that version: a hard cut, as
-  [meta DR-044](https://github.com/systems42-org/meta/blob/main/wiki/decisions/DR-044-types-and-stereotypes-hold-the-rules-templates-hold-only-the-page.md)
+  [meta DR-044](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-044-types-and-stereotypes-hold-the-rules-templates-hold-only-the-page.md)
   decides ([meta#77](https://github.com/systems42-org/meta/issues/77)). A
   wiki on an older version sees the notice in the footer, which now names
   `migrate-stereotypes`, and `/metamodel#version` says how to run it.

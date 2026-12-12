@@ -36,7 +36,7 @@ chmod +x sys42/dashboard.sh
 ./sys42/dashboard.sh update
 ```
 
-The last command writes one line to `sys42/sys42.yaml`, for example `dashboard_version: "0.13.0"`. Commit that file, so that everybody on the team runs the same release.
+The last command writes one line to `sys42/sys42.yaml`, for example `dashboard_version: "0.26.0"`. Commit that file, so that everybody on the team runs the same release.
 
 **Another container engine.** `DASH_ENGINE` names an engine that takes the same commands as Docker, for example `DASH_ENGINE=podman ./sys42/dashboard.sh`. This should work, but it is not tested.
 
@@ -56,7 +56,7 @@ The first start fetches the release, which takes a minute. Later starts take sec
 ./sys42/dashboard.sh         # start it
 ```
 
-Commit `sys42/sys42.yaml` again. To go back to an older release, set `dashboard_version:` to its number by hand and start again.
+Commit `sys42/sys42.yaml` again. To go back to an older release, set `dashboard_version:` to its number by hand and start again. A wiki in the `sys42/` layout needs 0.26.0 or newer.
 
 ### Remove
 
@@ -67,7 +67,7 @@ Commit `sys42/sys42.yaml` again. To go back to an older release, set `dashboard_
 ### Install
 
 1. Install uv, see <https://docs.astral.sh/uv/getting-started/installation/>. You do not need to install Python: uv fetches it.
-2. Get the launcher and name a release, as in steps 2 to 4 for Docker. The release must be 0.13.0 or newer.
+2. Get the launcher and name a release, as in steps 2 to 4 for Docker. The release must be 0.26.0 or newer.
 
 ### Start and stop
 
