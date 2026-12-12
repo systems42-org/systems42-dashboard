@@ -5,8 +5,8 @@ dashboard app, its website, and the method files this wiki runs on. One
 section per dashboard release, newest first; one entry per user-visible
 change. The changelog of the Systems42 product, the method files a new
 project ships with, is in the
-[meta repository](https://github.com/systems42-org/meta/blob/main/CHANGELOG.md).
-Day-to-day operations on *this* wiki's content are in `_system/log.md`, not
+[Systems42 repository](https://github.com/systems42-org/systems42/blob/main/sys42/method/CHANGELOG.md).
+Day-to-day changes to *this* wiki's content are in its Git history, not
 here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -14,6 +14,31 @@ Unreleased changes sit at the top until the next dashboard release:
 `make version` turns them into that release's own section.
 
 ## [Unreleased]
+
+## [0.26.0] - 2026-12-11
+
+### Changed
+
+- **The dashboard reads the `sys42/` layout only** (meta DR-049, metamodel
+  0.8). It finds the wiki in `sys42/spec/wiki/`, the sources in
+  `sys42/spec/raw/sources/`, the configuration in `sys42/sys42.yaml` and the
+  method in `sys42/method/`. The launcher sits in `sys42/` and starts with
+  `./sys42/dashboard.sh`. A wiki in the old layout (`_system/`, `wiki/`,
+  `raw/`) is told to move with `migrate-layout.py` and does not start; such a
+  wiki keeps its older release until it has moved.
+- The dashboard reads nothing outside `sys42/`. The launcher mounts only
+  `sys42/` into the container. `about:` and `brand:` in `sys42/sys42.yaml` are
+  relative to `sys42/`; the About page and a brand folder of a project's own
+  live in `sys42/custom/`, for example `about: custom/about/README.md` and
+  `brand: custom/brand/`. `DOCS_DIR` is now `CUSTOM_DIR`.
+- The dashboard supports metamodel 0.8 only. Source records name their pages
+  in `captured-pages:` and the status `captured`, as Capture now calls them.
+- This repository moved into the same layout: the dashboard code is in
+  `dashboard/`, the wiki in `sys42/spec/`, the About page in
+  `sys42/custom/about/`. Method synced from meta.
+- The website publishes on a push to `main` only once the release that
+  `dashboard/VERSION` names exists, so its launcher and its downloads page
+  always match a published release.
 
 ### Removed
 
@@ -24,6 +49,8 @@ Unreleased changes sit at the top until the next dashboard release:
   the route-parity test and the Homebrew cask are gone. The wiki deletes the
   requirements FR-055, FR-064 and FR-065, the building blocks BB-003, BB-004
   and BB-007, and the term Parity (DT-014).
+- Support for metamodel 0.6 and 0.7, and the mount of `_system/dashboard.yaml`
+  for releases up to 0.11.4.
 
 ## [0.25.0] - 2026-12-10
 
@@ -116,7 +143,7 @@ Unreleased changes sit at the top until the next dashboard release:
 
 - The dashboard supports metamodel version 0.5, types and stereotypes, and
   only that version: a hard cut, as
-  [meta DR-044](https://github.com/systems42-org/meta/blob/main/wiki/decisions/DR-044-types-and-stereotypes-hold-the-rules-templates-hold-only-the-page.md)
+  [meta DR-044](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-044-types-and-stereotypes-hold-the-rules-templates-hold-only-the-page.md)
   decides ([meta#77](https://github.com/systems42-org/meta/issues/77)). A
   wiki on an older version sees the notice in the footer, which now names
   `migrate-stereotypes`, and `/metamodel#version` says how to run it.
@@ -171,13 +198,13 @@ Unreleased changes sit at the top until the next dashboard release:
   dashboard's own `README.md`, `CHANGELOG.md`, `Makefile`, `dashboard.sh`,
   `CLAUDE.md`, `.gitignore`, `.obsidian/` and `_system/README.md` stay as this
   repository has them. The type `diagram` has a colour on `/metamodel`
-  ([ISS-003](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-003-goal-coverage-projection-cites-decisions-from-another-wiki.md),
-  [ISS-008](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-008-q42-dimensions-belong-in-meta.md)).
+  ([ISS-003](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-003-goal-coverage-projection-cites-decisions-from-another-wiki.md),
+  [ISS-008](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-008-q42-dimensions-belong-in-meta.md)).
 - Dashboard code: references name what they mean. Decisions that belong to
   meta read "meta DR-NNN", three requirement IDs that pointed at the wrong
   local page read "meta FR-NNN", and references to decisions that exist
   nowhere are gone
-  ([ISS-009](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-009-correct-ambiguous-code-references.md)).
+  ([ISS-009](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-009-correct-ambiguous-code-references.md)).
 - The dashboard supports metamodel version 0.3
   ([meta#106](https://github.com/systems42-org/meta/issues/106)). Block and
   node pages call the panel of crosscutting concepts that apply to them
@@ -186,7 +213,7 @@ Unreleased changes sit at the top until the next dashboard release:
   `stereotype` field, so `/metamodel` still names them. A page that has the
   list keeps it.
 - Tests: `test_build_hardening.py` checks the build rules of
-  [CON-008](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/constraints/CON-008-builds-are-pinned-and-the-container-runs-unprivileged.md).
+  [CON-008](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/constraints/CON-008-builds-are-pinned-and-the-container-runs-unprivileged.md).
 
 ## [0.19.0] - 2026-12-02
 
@@ -229,7 +256,7 @@ Unreleased changes sit at the top until the next dashboard release:
 
 - Dashboard: supports metamodel version 0.2, which meta declares in
   `_system/metamodel/metamodel-version.md`
-  ([ISS-004](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-004-where-the-metamodel-declares-its-version.md),
+  ([ISS-004](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/issues/ISS-004-where-the-metamodel-declares-its-version.md),
   [meta#126](https://github.com/systems42-org/meta/pull/126)).
 
 - Dashboard: R3 shows the entity diagram because its block lists the

@@ -24,10 +24,10 @@ judgment call (same stance as the other Inspect checks).
    repairs it.
 3. **Entity ⇄ import-format / boundary-owner (medium — candidate).** A data entity marked
    *configuration* (loaded from a file — body says "loaded via CSV/file", or a
-   `raw/drafts/*-format-proposal.md` shares its slug) should link the boundary node that
+   `sys42/spec/raw/drafts/*-format-proposal.md` shares its slug) should link the boundary node that
    owns its format: `FR-006` for config bootstrap, the relevant `EIF-` for an external
    feed — and that node should list the entities it governs. Suggest; let the
-   human confirm. Also flag a **raw-path string** (e.g. `` `raw/drafts/…-format-vorschlag.md` ``)
+   human confirm. Also flag a **raw-path string** (e.g. `` `sys42/spec/raw/drafts/…-format-vorschlag.md` ``)
    used where a wikilink to a boundary owner belongs.
 4. **Unlinked mentions (low–medium — candidate).** Prose names a *defined* domain term
    (its `title:` or an `aliases:` entry) without wrapping it in a wikilink. Inverse of
@@ -42,8 +42,8 @@ judgment call (same stance as the other Inspect checks).
 2. **Tiers 1–3 are computed, not judged.** Cluster by slug-suffix/title for Tier 1; diff
    the `related:` edges in both directions for Tier 2; scan config/import markers plus
    `*-format-vorschlag.md` drafts for Tier 3. Tier 1 + the Tier-2 `related:` reciprocity
-   gaps are implemented deterministically in **`_system/scripts/concept-cluster-audit.py`**
-   (`python3 _system/scripts/concept-cluster-audit.py` from the repo root, using the dashboard’s PyYAML dependency) — act on its
+   gaps are implemented deterministically in **`sys42/method/scripts/concept-cluster-audit.py`**
+   (`python3 sys42/method/scripts/concept-cluster-audit.py` from the repo root, using the dashboard’s PyYAML dependency) — act on its
    `GAPS` list. The same script prints each cluster's definition-leads side by side, which
    feeds the *content*-drift review owned by the other Inspect checks (conflicting canonical meanings →
    `ISS-NNN`, never auto-merge).

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 468" width="1140" height="468" font-family="'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-labelledby="s42-title s42-desc">
+  <title id="s42-title">systems42 sections: req42, arc42 and commons</title>
+  <desc id="s42-desc">Two cabinets with the same arrangement above a shared one. req42 (problem space): R1 Vision &amp; Goals, R2 Functional Requirements, R3 Supporting Models, R4 Resources &amp; Team(s), R5 Roadmap. arc42 (solution space): A1 Solution Strategy, A2 Building Block View, A3 Deployment View, A4 Runtime View, A5 Crosscutting Concepts. R2 and A2, the central sections, are the tall drawers on the left of their cabinets. commons (shared by both): C1 Scope &amp; Context, C2 Quality Requirements, C3 Constraints, C4 Stakeholders, C5 Domain Terms, C6 Decisions, centred under both cabinets, C7 Risks &amp; Assumptions. Colour: green = req42 requirements, blue = arc42 architecture, teal = common to both.</desc>
+  <rect width="1140" height="468" fill="#F5F8FB"/>
+  <rect x="16" y="16" width="540" height="266" rx="10" fill="#FFFFFF" stroke="#D6DFEA"/>
+  <circle cx="36" cy="37" r="6" fill="#3FC4A2"/>
+  <text x="50" y="42" font-size="18" fill="#15213A"><tspan font-weight="bold">req42</tspan><tspan fill="#55657C" font-size="14.5" dx="8">Requirements</tspan></text>
+  <rect x="584" y="16" width="540" height="266" rx="10" fill="#FFFFFF" stroke="#D6DFEA"/>
+  <circle cx="604" cy="37" r="6" fill="#58A0FC"/>
+  <text x="618" y="42" font-size="18" fill="#15213A"><tspan font-weight="bold">arc42</tspan><tspan fill="#55657C" font-size="14.5" dx="8">Architecture</tspan></text>
+  <rect x="16" y="298" width="1108" height="154" rx="10" fill="#FFFFFF" stroke="#D6DFEA"/>
+  <circle cx="36" cy="319" r="6" fill="#39C0DB"/>
+  <text x="50" y="324" font-size="18" fill="#15213A"><tspan font-weight="bold">commons</tspan><tspan fill="#55657C" font-size="14.5" dx="8">Shared by req42 and arc42</tspan></text>
+  <g>
+    <rect x="30" y="56" width="512" height="44" rx="6" fill="#E0FCF2" stroke="#A9E4D5" stroke-width="1.2"/>
+    <text x="40" y="83.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#0F7F66">R1</text>
+    <text font-size="16" font-weight="600" fill="#0F7F66" text-anchor="middle"><tspan x="286.0" y="83.5">Vision &amp; Goals</tspan></text>
+  </g>
+  <g>
+    <rect x="30" y="112" width="250" height="156" rx="6" fill="#E0FCF2" stroke="#A9E4D5" stroke-width="1.2"/>
+    <text x="40" y="139.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#0F7F66">R2</text>
+    <text font-size="16" font-weight="600" fill="#0F7F66" text-anchor="middle"><tspan x="155.0" y="185.5">Functional</tspan><tspan x="155.0" y="205.5">Requirements</tspan></text>
+  </g>
+  <g>
+    <rect x="292" y="112" width="250" height="44" rx="6" fill="#E0FCF2" stroke="#A9E4D5" stroke-width="1.2"/>
+    <text x="302" y="139.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#0F7F66">R3</text>
+    <text font-size="16" font-weight="600" fill="#0F7F66" text-anchor="middle"><tspan x="417.0" y="139.5">Supporting Models</tspan></text>
+  </g>
+  <g>
+    <rect x="292" y="168" width="250" height="44" rx="6" fill="#E0FCF2" stroke="#A9E4D5" stroke-width="1.2"/>
+    <text x="302" y="195.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#0F7F66">R4</text>
+    <text font-size="16" font-weight="600" fill="#0F7F66" text-anchor="middle"><tspan x="417.0" y="195.5">Resources &amp; Team(s)</tspan></text>
+  </g>
+  <g>
+    <rect x="292" y="224" width="250" height="44" rx="6" fill="#E0FCF2" stroke="#A9E4D5" stroke-width="1.2"/>
+    <text x="302" y="251.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#0F7F66">R5</text>
+    <text font-size="16" font-weight="600" fill="#0F7F66" text-anchor="middle"><tspan x="417.0" y="251.5">Roadmap</tspan></text>
+  </g>
+  <g>
+    <rect x="598" y="56" width="512" height="44" rx="6" fill="#E4EFFF" stroke="#B4D4FE" stroke-width="1.2"/>
+    <text x="608" y="83.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1667C4">A1</text>
+    <text font-size="16" font-weight="600" fill="#1667C4" text-anchor="middle"><tspan x="854.0" y="83.5">Solution Strategy</tspan></text>
+  </g>
+  <g>
+    <rect x="598" y="112" width="250" height="156" rx="6" fill="#E4EFFF" stroke="#B4D4FE" stroke-width="1.2"/>
+    <text x="608" y="139.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1667C4">A2</text>
+    <text font-size="16" font-weight="600" fill="#1667C4" text-anchor="middle"><tspan x="723.0" y="185.5">Building Block</tspan><tspan x="723.0" y="205.5">View</tspan></text>
+  </g>
+  <g>
+    <rect x="860" y="112" width="250" height="44" rx="6" fill="#E4EFFF" stroke="#B4D4FE" stroke-width="1.2"/>
+    <text x="870" y="139.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1667C4">A3</text>
+    <text font-size="16" font-weight="600" fill="#1667C4" text-anchor="middle"><tspan x="985.0" y="139.5">Deployment View</tspan></text>
+  </g>
+  <g>
+    <rect x="860" y="168" width="250" height="44" rx="6" fill="#E4EFFF" stroke="#B4D4FE" stroke-width="1.2"/>
+    <text x="870" y="195.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1667C4">A4</text>
+    <text font-size="16" font-weight="600" fill="#1667C4" text-anchor="middle"><tspan x="985.0" y="195.5">Runtime View</tspan></text>
+  </g>
+  <g>
+    <rect x="860" y="224" width="250" height="44" rx="6" fill="#E4EFFF" stroke="#B4D4FE" stroke-width="1.2"/>
+    <text x="870" y="251.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1667C4">A5</text>
+    <text font-size="16" font-weight="600" fill="#1667C4" text-anchor="middle"><tspan x="985.0" y="251.5">Crosscutting Concepts</tspan></text>
+  </g>
+  <g>
+    <rect x="30" y="338" width="250" height="44" rx="6" fill="#E6F9FE" stroke="#A6E3EF" stroke-width="1.2"/>
+    <text x="40" y="365.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#007B8F">C1</text>
+    <text font-size="16" font-weight="600" fill="#007B8F" text-anchor="middle"><tspan x="155.0" y="365.5">Scope &amp; Context</tspan></text>
+  </g>
+  <g>
+    <rect x="292" y="338" width="250" height="44" rx="6" fill="#E6F9FE" stroke="#A6E3EF" stroke-width="1.2"/>
+    <text x="302" y="365.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#007B8F">C2</text>
+    <text font-size="16" font-weight="600" fill="#007B8F" text-anchor="middle"><tspan x="417.0" y="365.5">Quality Requirements</tspan></text>
+  </g>
+  <g>
+    <rect x="598" y="338" width="250" height="44" rx="6" fill="#E6F9FE" stroke="#A6E3EF" stroke-width="1.2"/>
+    <text x="608" y="365.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#007B8F">C3</text>
+    <text font-size="16" font-weight="600" fill="#007B8F" text-anchor="middle"><tspan x="723.0" y="365.5">Constraints</tspan></text>
+  </g>
+  <g>
+    <rect x="860" y="338" width="250" height="44" rx="6" fill="#E6F9FE" stroke="#A6E3EF" stroke-width="1.2"/>
+    <text x="870" y="365.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#007B8F">C4</text>
+    <text font-size="16" font-weight="600" fill="#007B8F" text-anchor="middle"><tspan x="985.0" y="365.5">Stakeholders</tspan></text>
+  </g>
+  <g>
+    <rect x="30" y="394" width="250" height="44" rx="6" fill="#E6F9FE" stroke="#A6E3EF" stroke-width="1.2"/>
+    <text x="40" y="421.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#007B8F">C5</text>
+    <text font-size="16" font-weight="600" fill="#007B8F" text-anchor="middle"><tspan x="155.0" y="421.5">Domain Terms</tspan></text>
+  </g>
+  <g>
+    <rect x="292" y="394" width="556" height="44" rx="6" fill="#E6F9FE" stroke="#A6E3EF" stroke-width="1.2"/>
+    <text x="302" y="421.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#007B8F">C6</text>
+    <text font-size="16" font-weight="600" fill="#007B8F" text-anchor="middle"><tspan x="570.0" y="421.5">Decisions</tspan></text>
+  </g>
+  <g>
+    <rect x="860" y="394" width="250" height="44" rx="6" fill="#E6F9FE" stroke="#A6E3EF" stroke-width="1.2"/>
+    <text x="870" y="421.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#007B8F">C7</text>
+    <text font-size="16" font-weight="600" fill="#007B8F" text-anchor="middle"><tspan x="985.0" y="421.5">Risks &amp; Assumptions</tspan></text>
+  </g>
+</svg>

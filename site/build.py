@@ -302,7 +302,7 @@ def transform_demo_html(html: str, demo_name: str) -> str:
 
 def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
     """Crawl and export the real dashboard app for demo_wiki into out_dir/demo/."""
-    dashboard_dir = repo_dir / "_system" / "apps" / "dashboard"
+    dashboard_dir = repo_dir / "dashboard"
     os.environ["REPO_DIR"] = str(demo_wiki.resolve())
     sys.path.insert(0, str(dashboard_dir))
 
@@ -512,7 +512,7 @@ def verify_output(out_dir: Path) -> None:
 
 def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
     site_dir = repo_dir / "site"
-    version = (repo_dir / "_system" / "apps" / "dashboard" / "VERSION").read_text(encoding="utf-8").strip()
+    version = (repo_dir / "dashboard" / "VERSION").read_text(encoding="utf-8").strip()
     built_date = datetime.date.today().isoformat()
 
     if out_dir.exists():
@@ -536,18 +536,18 @@ def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
     fonts_dir = assets_dir / "fonts"
     fonts_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(
-        repo_dir / "_system" / "apps" / "dashboard" / "static" / "vendor" / "fonts"
+        repo_dir / "dashboard" / "static" / "vendor" / "fonts"
         / "BricolageGrotesque-var.woff2",
         fonts_dir / "BricolageGrotesque-var.woff2",
     )
-    brand_dir = repo_dir / "_system" / "apps" / "dashboard" / "brands" / "systems42"
+    brand_dir = repo_dir / "dashboard" / "brands" / "systems42"
     for name in ("favicon.svg", "mark-light.svg", "mark-dark.svg"):
         shutil.copy2(brand_dir / name, assets_dir / name)
 
     # 3. Copy downloadable launcher script and compute checksum.
     dl_dir = out_dir / "downloads"
     dl_dir.mkdir(parents=True, exist_ok=True)
-    launcher_src = repo_dir / "dashboard.sh"
+    launcher_src = repo_dir / "sys42" / "dashboard.sh"
     shutil.copy2(launcher_src, dl_dir / "dashboard.sh")
     launcher_sha256 = sha256_file(launcher_src)
 
@@ -589,7 +589,7 @@ def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
     write_page("imprint.html", "imprint/index.html", active_nav="imprint")
 
     # Render repository documentation pages into /docs/...
-    gs_path = repo_dir / "docs" / "GETTING-STARTED.md"
+    gs_path = repo_dir / "sys42" / "method" / "docs" / "GETTING-STARTED.md"
     if gs_path.is_file():
         write_page(
             "doc_page.html",

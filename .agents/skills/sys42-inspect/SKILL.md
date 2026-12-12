@@ -50,18 +50,28 @@ and skip the checks below.
   method: raise it with the human. The fix belongs in the method's
   repository, never in a project's copy of the relation page, which the next
   sync overwrites.
-- **Anchor conformance** — check instances against `_system/anchors/` checklists:
+- **Anchor conformance** — check instances against `sys42/method/anchors/` checklists:
   goals not following [[SMART]]/[[PAM]], stories failing [[INVEST]] or the
   [[user-story-format]], priorities misusing [[MoSCoW]] (e.g. a mostly-`Must`
   hierarchy of functional requirements). Raise an Issue per misfit with the proposed fix; advisory, never auto-rewrite.
 - **Untestable quality requirements** — any `QR-NNN` with `testable: false` or no
   quantified measure → Issue.
 - **Unsourced claims** — assertions with empty `sources:` and no `> [!assumption]`.
+- **Page history and open points** — pages that tell how they came about: a
+  History section, dated notes such as "(human, 2026-10-13)", a former name
+  in the text instead of `aliases:` (`sys42/method/writing-style.md`). An Open
+  points block that is missing where the template has one, open points that
+  are settled, and an `accepted` page whose block says anything but "None."
+  (in the project language). Propose moving what is not recorded elsewhere
+  to the source record and deleting the rest, but keep any requirement
+  content of such a note in the page body; for a missing block, propose
+  adding it; for an open point on an `accepted` page, propose an Issue or
+  `review`.
 - **Source drift** — recompute sha256 for each `SRC-NNN` against the file at its
-  `origin:` path (archived sources live in `raw/ingested/`); mismatch means
+  `origin:` path (archived sources live in `sys42/spec/raw/captured/`); mismatch means
   the raw file changed after capture → re-capture. A missing file at `origin:` is itself
   an Issue.
-- **Requirement delivery drift** — run `python3 _system/scripts/delivery.py`.
+- **Requirement delivery drift** — run `python3 sys42/method/scripts/delivery.py`.
   For pages with `delivery: implemented` or `partial`, compare the current FR
   with its latest committed active-delivery baseline while ignoring `delivery`
   and `delivery-checked`.
@@ -70,7 +80,7 @@ and skip the checks below.
   the prior delivery value and a new check timestamp are restored.
   When a story that refines a use case is `outdated`, the check also lists the
   use case for a human recheck; it never changes the use case itself.
-- **Stereotype conformance** — run `python3 _system/scripts/metamodel-lint.py`
+- **Stereotype conformance** — run `python3 sys42/method/scripts/metamodel-lint.py`
   (known stereotype and level, only the fields of the page's type and
   stereotype, required fields filled in, no template variable left). Then
   compare each page with its stereotype's template: every block marked for the
@@ -88,7 +98,7 @@ and skip the checks below.
   drift by construction (a pure projection, nothing persisted) — so this is a
   consistency check only, not a redraw loop.
 - **Diagrams** — `metamodel-lint.py` checks the structure of every page in
-  `wiki/diagrams/` (one diagram block in the language `syntax:` names, values
+  `sys42/spec/wiki/diagrams/` (one diagram block in the language `syntax:` names, values
   from the lists, existing `shows:` targets). Then report every diagram whose
   `updated:` date is older than that of a page it shows, and raise an Issue
   for a diagram that draws what a projection already shows (context diagram,
@@ -96,7 +106,7 @@ and skip the checks below.
   Report every fenced ` ```plantuml ` or ` ```mermaid ` block in the body of a
   page that is not a diagram page: a diagram lives only on a diagram page and
   reaches the page through that diagram's `shows:`
-  ([meta#102](https://github.com/systems42-org/meta/issues/102), decision 13).
+  ([meta#102](https://github.com/systems42-org/systems42/issues/102), decision 13).
   Propose the diagram page that replaces the block. Run the dashboard's
   diagram check
   ([systems42-dashboard#250](https://github.com/systems42-org/systems42-dashboard/issues/250))

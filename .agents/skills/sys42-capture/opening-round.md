@@ -8,7 +8,7 @@ Walk down each branch of the source's decision tree, resolving dependencies
 between decisions one by one. Ask the questions **one at a time**, and wait for
 the answer before the next. Give your recommended answer with every question.
 
-If the wiki, the `raw/` sources or the repository can answer a question, look
+If the wiki, the `sys42/spec/raw/` sources or the repository can answer a question, look
 it up instead of asking.
 
 ## What this round does not do
@@ -22,13 +22,13 @@ answer now goes into the closing round.
 ## Orient first
 
 Capture has already read `AGENTS.md` and the index. Note the
-`_system/anchors/` standards in play (SMART, PAM, user-story-format, INVEST,
+`sys42/method/anchors/` standards in play (SMART, PAM, user-story-format, INVEST,
 MoSCoW). The wiki is your source of truth.
 
 ## Questioning techniques
 
 ### Challenge against the domain terminology
-When the human uses a term that conflicts with `wiki/domain-terms/`, call it
+When the human uses a term that conflicts with `sys42/spec/wiki/domain-terms/`, call it
 out immediately. "Your glossary defines *cancellation* as X, but you seem to
 mean Y — which is it?" If a needed term has no definition yet, propose one.
 Propose extending an existing term with a stereotype and attributes when the
@@ -56,7 +56,7 @@ flows or a data model's invariants must cover.
 
 ### Cross-reference against the wiki
 When the human states how something works, check whether existing pages or
-`raw/` sources agree. On a contradiction, put both sides to the human as a
+`sys42/spec/raw/` sources agree. On a contradiction, put both sides to the human as a
 question and do not pick a winner. "UC-007 says partial cancellation is
 allowed, but you just said all-or-nothing — which is right?"
 

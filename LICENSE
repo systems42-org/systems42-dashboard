@@ -4,24 +4,24 @@ This repository holds the Systems42 dashboard and its own requirements wiki.
 It is licensed in two parts.
 
 Code, under the MIT License (LICENSE-MIT):
-- _system/apps/ (the dashboard), _system/scripts/
+- dashboard/ (the dashboard), sys42/method/scripts/
 - site/ (the website generator, its templates, styles and scripts)
-- dashboard.sh, Makefile, .github/
+- sys42/dashboard.sh, Makefile, .github/
 
 Everything else, under the Creative Commons Attribution-ShareAlike 4.0
 International License (LICENSE-CC-BY-SA-4.0,
 https://creativecommons.org/licenses/by-sa/4.0/): the requirements wiki
-(wiki/, raw/), the documentation (docs/, the Markdown files at the top level)
-and the Systems42 method files (AGENTS.md, _templates/, _system/ apart from
-apps/ and scripts/, .agents/, custom/). Systems42 builds on req42 and arc42,
+(sys42/spec/), the documentation (docs/, the Markdown files at the top level)
+and the Systems42 method files (AGENTS.md, sys42/method/ apart from scripts/,
+sys42/custom/, .agents/). Systems42 builds on req42 and arc42,
 which are CC BY-SA 4.0 as well.
 
 Not covered by these licences:
-- _system/apps/dashboard/static/vendor/: mermaid, DOMPurify, Cytoscape.js and
+- dashboard/static/vendor/: mermaid, DOMPurify, Cytoscape.js and
   its layout plugins, cola (MIT), and the fonts Bricolage Grotesque and
   JetBrains Mono (SIL Open Font License 1.1). Their README names each source
   and licence.
-- _system/apps/dashboard/static/python-logo.svg and req42-logo-white.png:
+- dashboard/static/python-logo.svg and req42-logo-white.png:
   the logos of Python and req42, trademarks of their owners.
-- _system/apps/dashboard/static/yoda.jpg: own work of Gernot Starke, under
+- dashboard/static/yoda.jpg: own work of Gernot Starke, under
   CC BY-SA 4.0 like the other content.

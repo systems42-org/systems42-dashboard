@@ -4,5 +4,5 @@
 
 ## Checklist
 
-- [ ] `./dashboard.sh test` passes.
+- [ ] `./sys42/dashboard.sh test` passes.
 - [ ] `CHANGELOG.md` updated for user-visible changes.

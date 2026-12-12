@@ -2,7 +2,12 @@
 # directly to GitHub Pages via GitHub Actions (no gh-pages branch).
 #
 # Publishes on every push to main and after every release. Builds and checks,
-# without publishing, on every pull request.
+# without publishing, on every pull request. Every run publishes only once the
+# release that dashboard/VERSION names exists (also after a failed release run
+# or a manual start): the site's launcher and its
+# downloads page must match a published release. A merge that raises VERSION
+# therefore leaves the old site up until `make publish` has run; the release
+# run then publishes the new one.
 #
 # Repository setup (Settings -> Pages):
 #   Source: GitHub Actions
@@ -46,9 +51,28 @@ jobs:
     # After a release run, only for a release tag (v1.2.3), not for its other runs.
     if: github.event_name != 'workflow_run' || startsWith(github.event.workflow_run.head_branch, 'v')
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
     steps:
       - name: Checkout dashboard repository
         uses: actions/checkout@v7
+
+      - name: Publish only what a release backs
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          version="$(tr -d '[:space:]' < dashboard/VERSION)"
+          if [ "$EVENT" = pull_request ]; then
+            publish=false
+          elif ! gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::Release $version is not published yet. The site stays as it is; the release run publishes it."
+            publish=false
+          else
+            publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
       - name: Optional checkout of external demo wiki
         id: demo
@@ -65,21 +89,21 @@ jobs:
           fi
 
       - name: Setup Pages
-        if: github.event_name != 'pull_request'
+        if: steps.gate.outputs.publish == 'true'
         uses: actions/configure-pages@v5
 
       - name: Build static site
         run: make site DEMO_WIKI="${{ steps.demo.outputs.path }}"
 
       - name: Upload site/_site artifact
-        if: github.event_name != 'pull_request'
+        if: steps.gate.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site/_site
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

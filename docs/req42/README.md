@@ -8,7 +8,7 @@
 > The explanatory framing below is additionally **distilled from Dr. Peter Hruschka's
 > req42 chapter** (ordinary copyright, © author) — summarised with attribution, not
 > reproduced, and the verbatim chapter is not shipped with this starter.
-> For the citable, condensed version used inside the wiki, see `_system/anchors/req42.md` (`[[req42]]`).
+> For the citable, condensed version used inside the wiki, see `sys42/method/anchors/req42.md` (`[[req42]]`).
 
 ## What req42 is
 

@@ -1,0 +1,10 @@
+{
+  "userIgnoreFilters": [
+    "method/",
+    "custom/"
+  ],
+  "showUnsupportedFiles": false,
+  "spellcheck": false,
+  "defaultViewMode": "preview",
+  "livePreview": false
+}
