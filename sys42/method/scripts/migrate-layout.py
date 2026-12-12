@@ -236,6 +236,13 @@ def path_map(method_source: bool) -> list[tuple[str, str]]:
 
 
 SHIPPED_BRANDS = {"systems42"}
+# The first dashboard release whose launcher and app read the sys42/ layout.
+FIRST_SYS42_DASHBOARD = (0, 26, 0)
+
+
+def _release(version: str) -> tuple[int, ...] | None:
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+    return tuple(int(p) for p in m.groups()) if m else None
 
 
 def hand_moves(root: Path) -> list[str]:
@@ -243,7 +250,9 @@ def hand_moves(root: Path) -> list[str]:
     are relative to sys42/, and the dashboard reads nothing outside it, so a
     brand folder or About page elsewhere in the repository has to move into
     sys42/custom/. Moving it needs judgement (names, linked files), so the
-    script only says what to do."""
+    script only says what to do. The same goes for the dashboard release the
+    project names: one from before the sys42/ layout cannot start the moved
+    project, and choosing a release is the project's decision."""
     cfg = root / "sys42" / "sys42.yaml"
     if not cfg.exists():
         return []
@@ -258,6 +267,16 @@ def hand_moves(root: Path) -> list[str]:
                     "in sys42/sys42.yaml.")
     m = re.search(r"^about:[ \t]*([^\s#]+)", text, re.M)
     about = m.group(1).strip("\"'") if m else ""
+    m = re.search(r"^dashboard_version:[ \t]*([^\s#]+)", text, re.M)
+    version = m.group(1).strip("\"'") if m else ""
+    release = _release(version)
+    if version != "local" and (release is None or release < FIRST_SYS42_DASHBOARD):
+        first = ".".join(map(str, FIRST_SYS42_DASHBOARD))
+        named = (f"names dashboard release {version}, which reads only the old layout."
+                 if release else "names no dashboard release that reads sys42/.")
+        todo.append(f"sys42/sys42.yaml {named} "
+                    f'Set dashboard_version: "{first}" (or a newer release) there before the next '
+                    "sync, so that the sync installs a launcher that reads sys42/.")
     if about and not (root / "sys42" / about).is_file():
         todo.append(f"about: names {about}. Move that page, with the images and pages it "
                     "links to, into a folder in sys42/custom/ (e.g. sys42/custom/about/) and "

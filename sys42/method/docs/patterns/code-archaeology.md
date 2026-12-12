@@ -50,6 +50,6 @@ record names each decision.
 
 The Systems42 dashboard's requirements were largely extracted from its code, one
 feature at a time, for example the shared session in a workshop
-([systems42-dashboard SRC-032](https://github.com/systems42-org/systems42-dashboard/blob/main/raw/sources/SRC-032-shared-session-in-a-workshop.md)).
+([systems42-dashboard SRC-032](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/raw/sources/SRC-032-shared-session-in-a-workshop.md)).
 The grilling decided which behaviours stay, and which ones, such as where the view
 is stored, change.

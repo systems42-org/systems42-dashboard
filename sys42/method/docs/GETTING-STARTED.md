@@ -194,8 +194,10 @@ A project from before metamodel 0.8 still has `_system/`, `wiki/` and `raw/`
 at its top level, so sync refuses it. Run
 `sys42/method/scripts/migrate-layout.py ../foo-shop` twice: the first run
 moves the files into `sys42/`, the second rewrites paths and fields and lists
-what is left to do by hand, such as moving a brand folder into `sys42/custom/`.
-Commit in the project after each run and after those steps, then sync.
+what is left to do by hand, such as moving a brand folder into `sys42/custom/`
+and naming a dashboard release that reads `sys42/` (0.26.0 or newer) in
+`dashboard_version:`. Commit in the project after each run and after those
+steps, then sync: the sync installs the launcher of that release.
 
 **Bringing method changes back.** Sometimes the method has to grow inside a
 project, because only real content shows what a new type or template should
