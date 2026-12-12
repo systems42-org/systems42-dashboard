@@ -2,8 +2,9 @@
 # directly to GitHub Pages via GitHub Actions (no gh-pages branch).
 #
 # Publishes on every push to main and after every release. Builds and checks,
-# without publishing, on every pull request. A push to main publishes only once
-# the release that dashboard/VERSION names exists: the site's launcher and its
+# without publishing, on every pull request. Every run publishes only once the
+# release that dashboard/VERSION names exists (also after a failed release run
+# or a manual start): the site's launcher and its
 # downloads page must match a published release. A merge that raises VERSION
 # therefore leaves the old site up until `make publish` has run; the release
 # run then publishes the new one.
@@ -65,7 +66,7 @@ jobs:
           version="$(tr -d '[:space:]' < dashboard/VERSION)"
           if [ "$EVENT" = pull_request ]; then
             publish=false
-          elif [ "$EVENT" = push ] && ! gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          elif ! gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::notice::Release $version is not published yet. The site stays as it is; the release run publishes it."
             publish=false
           else
