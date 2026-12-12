@@ -36,7 +36,7 @@ As a [[STK-008-workshop-participants-and-facilitators|workshop facilitator]] I w
 - **Children:** none.
 
 > [!note] Open points
-> - Not built. The delivery fields come from the Systems42 method ([meta FR-031, Track requirement delivery](https://github.com/systems42-org/meta/blob/main/wiki/functional-requirements/FR-031-track-requirement-delivery.md)), whose Implement loop is still being built. The dashboard reads the fields once the metamodel declares them ([[ISS-004-where-the-metamodel-declares-its-version]]).
+> - Not built. The delivery fields come from the Systems42 method ([meta FR-031, Track requirement delivery](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/functional-requirements/FR-031-track-requirement-delivery.md)), whose Implement loop is still being built. The dashboard reads the fields once the metamodel declares them ([[ISS-004-where-the-metamodel-declares-its-version]]).
 
 ## History
 

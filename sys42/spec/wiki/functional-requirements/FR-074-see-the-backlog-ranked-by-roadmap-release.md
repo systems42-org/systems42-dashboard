@@ -42,7 +42,7 @@ As a [[STK-001-readers|reader]] I want to **see a ranked backlog grouped by road
 
 - **Parent:** [[FR-017-browse-by-area-and-section]]
 
-This follow-up builds on [[FR-072-show-and-sort-releases-from-the-roadmap]]. [Meta DR-046 – Roadmap owns release assignments](https://github.com/systems42-org/meta/blob/main/wiki/decisions/DR-046-roadmap-owns-release-assignments.md)
+This follow-up builds on [[FR-072-show-and-sort-releases-from-the-roadmap]]. [Meta DR-046 – Roadmap owns release assignments](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-046-roadmap-owns-release-assignments.md)
 
 ## History
 

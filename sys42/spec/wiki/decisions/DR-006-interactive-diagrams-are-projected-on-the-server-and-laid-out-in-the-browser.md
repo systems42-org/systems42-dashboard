@@ -58,4 +58,4 @@ The library that does the arranging is a detail of the code and can change witho
 
 ## More Information
 
-The reasoning behind it, with the weighing of the three options and the later amendments on layout and readability, is in the Systems42 method wiki ([meta DR-023](https://github.com/systems42-org/meta/blob/main/wiki/decisions/DR-023-glossary-term-network-force-graph.md)), where it was recorded for the term network alone.
+The reasoning behind it, with the weighing of the three options and the later amendments on layout and readability, is in the Systems42 method wiki ([meta DR-023](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-023-glossary-term-network-force-graph.md)), where it was recorded for the term network alone.

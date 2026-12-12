@@ -44,7 +44,7 @@ As a [[STK-001-readers|reader]] I want to **see release information from R5 (Roa
 
 - **Parent:** [[FR-021-sort-lists]]
 
-[Meta DR-046 – Roadmap owns release assignments](https://github.com/systems42-org/meta/blob/main/wiki/decisions/DR-046-roadmap-owns-release-assignments.md)
+[Meta DR-046 – Roadmap owns release assignments](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-046-roadmap-owns-release-assignments.md)
 
 ## History
 

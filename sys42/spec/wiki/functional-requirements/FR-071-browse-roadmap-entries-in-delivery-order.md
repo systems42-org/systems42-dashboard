@@ -40,7 +40,7 @@ As a [[STK-001-readers|reader]] I want to **browse R5 (Roadmap) in delivery orde
 
 - **Parent:** [[FR-044-sections-come-from-the-repositorys-metamodel]]
 
-[Meta FR-048 – R5 (Roadmap)](https://github.com/systems42-org/meta/blob/main/wiki/functional-requirements/FR-048-record-roadmap-entries.md)
+[Meta FR-048 – R5 (Roadmap)](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/functional-requirements/FR-048-record-roadmap-entries.md)
 
 ## History
 

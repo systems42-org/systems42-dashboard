@@ -28,7 +28,7 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **the dashbo
 
 > follows [[user-story-format]]
 
-The dashboard used to show each metamodel type's title with its German translation, whatever language the project uses. The metamodel carries titles in other languages as `translations:`, and the dashboard shows the title in the project language, else English (meta [DR-045](https://github.com/systems42-org/meta/blob/main/wiki/decisions/DR-045-the-product-is-multilingual-the-project-language-selects.md), [closing round 1](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)). The project language is `language:` in `_system/wiki.yaml`, a two-letter ISO 639-1 code.
+The dashboard used to show each metamodel type's title with its German translation, whatever language the project uses. The metamodel carries titles in other languages as `translations:`, and the dashboard shows the title in the project language, else English (meta [DR-045](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-045-the-product-is-multilingual-the-project-language-selects.md), [closing round 1](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)). The project language is `language:` in `_system/wiki.yaml`, a two-letter ISO 639-1 code.
 
 **Acceptance criteria.** A title is a metamodel type's or framework section's title, wherever it appears: navigation, home tiles, page titles and breadcrumbs, the metamodel page, its graph and the help ([closing round 4](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)).
 
