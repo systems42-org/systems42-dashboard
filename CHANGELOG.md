@@ -22,6 +22,11 @@ Unreleased changes sit at the top until the next dashboard release:
   it with Mistral Large 4 under `/demo-shop-mistral/`. Every demo page switches
   between them.
 
+### Fixed
+
+- **The links in the demo's diagrams** led to a page that does not exist: a
+  click on a node of the goal diagrams left the demo.
+
 ## [0.26.0] - 2026-12-11
 
 ### Changed

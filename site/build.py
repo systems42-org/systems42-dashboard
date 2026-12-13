@@ -127,6 +127,9 @@ def issue_filters_tag(prefix: str) -> str:
 ROOT_NAVIGATION_RE = re.compile(
     r"""location\s*\.\s*(?:assign|replace)\(\s*["'`](/[^"'`]*)|location(?:\s*\.\s*href)?\s*=\s*["'`](/[^"'`]*)"""
 )
+# The target of a Mermaid click directive. The template escapes the diagram's
+# source, so its quotes reach the page as entities.
+MERMAID_CLICK_RE = re.compile(r"""(\bclick\s+[A-Za-z0-9_.-]+\s+)("|&#34;|&quot;)(/.*?)\2""")
 ISSUE_ROW_VALUES = ("status", "open", "category", "severity", "sections", "owner")
 
 DEMO_BANNER_CSS = """
@@ -349,11 +352,9 @@ def transform_demo_html(
     html = html.replace('"/brand/intro.html', f'"{demo.prefix}/brand/intro.html')
 
     # 9. Rewrite Mermaid click directives: click ID "/path"
-    def _mermaid_click_repl(m: re.Match) -> str:
-        prefix, val = m.group(1), m.group(2)
-        return f'{prefix}"{demo_url(val, demo.prefix)}"'
-
-    html = re.sub(r'(\bclick\s+[A-Za-z0-9_.-]+\s+)"(/[^"]*)"', _mermaid_click_repl, html)
+    html = MERMAID_CLICK_RE.sub(
+        lambda m: f"{m.group(1)}{m.group(2)}{demo_url(m.group(3), demo.prefix)}{m.group(2)}", html
+    )
 
     # 10. Inject top navigation bar back to dashboard.systems42.org (AFTER URL rewrite!).
     switcher = ""
@@ -600,8 +601,9 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
         if own and rel != f"{own}/brand/intro.html":
             if 'fetch("/ping"' in text or 'fetch("/presence/count"' in text:
                 live_leaks.append(rel)
-        for m in re.finditer(r'\b(?:href|src)=["\'](/[^"\']*)["\']', text):
-            raw = m.group(1)
+        targets = [m.group(1) for m in re.finditer(r'\b(?:href|src)=["\'](/[^"\']*)["\']', text)]
+        targets += [m.group(3) for m in MERMAID_CLICK_RE.finditer(text)]
+        for raw in targets:
             if raw.startswith("//") or "&lt;" in raw or "<" in raw or "{" in raw:
                 continue
             path = urlsplit(raw).path or "/"
