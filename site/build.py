@@ -46,6 +46,11 @@ DEMO_PATH_RE = re.compile(r"demo-[a-z0-9]+(?:-[a-z0-9]+)*")
 # the other demos.
 SITE_LINKS = {"/", "/docs/", "/downloads/"}
 
+# The only files a further demo's wiki may bring, besides SVG without script
+# (see check_inert). A list of what is harmless: a list of what is not would
+# miss a type some browser runs.
+INERT_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".md", ".txt", ".yaml", ".yml"}
+
 
 class Demo(NamedTuple):
     prefix: str
@@ -540,7 +545,7 @@ def export_demo(
 
 
 def check_inert(wiki: Path, brand: Path | None = None) -> None:
-    """Fail when a further demo's wiki brings a file that could run script.
+    """Fail when a further demo's wiki brings a file that is not known to be harmless.
 
     The dashboard serves a wiki's own files with a Content-Security-Policy that
     keeps them inert (web/brand.py). A static host sends none, and the file
@@ -553,11 +558,13 @@ def check_inert(wiki: Path, brand: Path | None = None) -> None:
         files |= set(brand.resolve().iterdir())
     refused: list[str] = []
     for f in sorted(files):
+        if not f.is_file() or f.name == ".gitkeep":
+            continue
         suffix = f.suffix.lower()
-        if f.is_file() and (suffix in {".html", ".htm", ".xml"} or suffix == ".svg" and not inert_svg(f)):
+        if not (inert_svg(f) if suffix == ".svg" else suffix in INERT_SUFFIXES):
             refused.append(f.relative_to(wiki).as_posix())
     if refused:
-        raise RuntimeError(f"A further demo takes no file that could run script: {', '.join(refused)}")
+        raise RuntimeError(f"A further demo takes only images, text and SVG without script, not: {', '.join(refused)}")
 
 
 def inert_svg(path: Path) -> bool:

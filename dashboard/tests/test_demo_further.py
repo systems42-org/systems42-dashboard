@@ -31,10 +31,17 @@ BAD = {
     "custom/about/x.svg": SVG % '<rect onload="alert(1)"/>',
     "custom/about/page.html": "<p></p>",
     "custom/about/broken.svg": "<svg",
+    # not on the list of harmless types, whatever a browser would make of them
+    "custom/about/page.xhtml": "<p/>",
+    "custom/about/code.js": "alert(1)",
+    "custom/about/data.bin": "x",
 }
 GOOD = {
     "custom/brand/mark-light.svg": SVG % '<defs><path id="p" d="M0 0"/></defs><use xlink:href="#p"/>',
     "custom/about/README.md": "# About",
+    "custom/about/photo.PNG": "x",
+    "custom/about/notes.yaml": "a: 1",
+    "custom/about/.gitkeep": "",
 }
 
 for name, text in {**BAD, **GOOD}.items():

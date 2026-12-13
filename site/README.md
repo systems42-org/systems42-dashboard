@@ -10,7 +10,7 @@ The site has its own build, `site/build.py`. It is a Python script, and it uses 
 2. **Files.** It copies the site's stylesheet, the marks of the `systems42` brand, `dashboard.sh` and `CNAME`, and works out the SHA-256 checksum of `dashboard.sh`.
 3. **Pages.** It renders the pages of the site from the Jinja templates in `site/templates/`: overview, downloads, docs and imprint. The release number comes from `dashboard/VERSION`, the changelog excerpt from `CHANGELOG.md`.
 4. **Guides.** It renders three Markdown files from `docs/` as pages under `/docs/`: `INSTALL.md` and `prompts/brand-mark-and-intro.md`, plus `sys42/method/docs/GETTING-STARTED.md`.
-5. **Checks.** It fails when a required page is missing, when a link inside the site leads nowhere, when a demo page still calls a running dashboard, when a demo script navigates outside its demo's folder, when a demo page links into another demo's pages, when a further demo's wiki brings a file that could run script, or when the demo's issue list cannot filter in the browser.
+5. **Checks.** It fails when a required page is missing, when a link inside the site leads nowhere, when a demo page still calls a running dashboard, when a demo script navigates outside its demo's folder, when a demo page links into another demo's pages, when a further demo's wiki brings a file that is not an image or text, or when the demo's issue list cannot filter in the browser.
 
 The result is the folder `site/_site/`. The `site` workflow (`.github/workflows/site.yml`) runs the same `make site` and hands that folder to GitHub Pages as it is. GitHub does no build of its own.
 
@@ -56,7 +56,7 @@ path | repository | branch or tag | label | note
 The path starts with `demo-` and becomes the address, for example `dashboard.systems42.org/demo-shop/`. The label names the demo in the drop-down above every demo page, in the browser tab's title and, with the note, on the overview. The note also stands above the demo's start page. To add or remove a demo, edit that file.
 
 - The repository must be public, and its owner must agree: the demo makes the whole wiki public. The clone uses no stored credentials, so a private repository fails to clone over HTTPS.
-- The wiki brings no file that could run script: no `intro.html` or other HTML or XML under `sys42/custom/`, and only SVG files without script, event handlers or outside links. GitHub Pages sends no header that would keep such a file inert, so the build fails.
+- Under `sys42/custom/` and in its brand folder, the wiki brings only images (PNG, JPEG, GIF, WebP, ICO), SVG without script, event handlers or outside links, and Markdown, text or YAML files. So it has no `intro.html` of its own. GitHub Pages sends no header that would keep another file inert, so the build fails.
 - `site/build.sh` clones each branch afresh, so `make site` needs network access. A repository or branch that cannot be cloned fails the build, and the published site stays as it is. `SITE_DEMOS=/dev/null make site` builds without the further demos.
 - A change in such a wiki does not start a build. It appears with the next build of the site: a push to `main`, a release, or a manual start:
 

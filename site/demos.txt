@@ -1,6 +1,6 @@
 # Further demos beside /demo/, one per line:
 #   path | repository | branch or tag | label | note
-# The wiki brings no file that could run script (see site/README.md).
+# The wiki brings only images and text files (see site/README.md).
 # The path starts with "demo-". The repository is owner/name on GitHub and must
 # be public: each demo makes its whole wiki public.
 demo-shop | systems42-org/shop-example | main | Shop Example | The reference wiki of the Shop Example: a small online shop, specified with use cases. The wiki is in German.
