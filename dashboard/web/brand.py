@@ -126,19 +126,35 @@ def _about_path() -> Path | None:
 _REL_URL = re.compile(r'(\s(?:src|href)=")(?![a-z][a-z0-9+.-]*:|/|#)([^"]+)"')
 
 
-def _about_url(page: Path, url: str) -> str:
+def _about_url(page: Path, url: str) -> str | None:
     """`url`, relative to `page`, as an /about/files/ route. It is resolved
     against the page's folder here, not left to the browser: `../shared.svg`
     would otherwise become `/about/files/../shared.svg`, which the browser
-    turns into `/about/shared.svg`. A URL leading out of sys42/custom/ is left as is."""
+    turns into `/about/shared.svg`.
+
+    None when the route cannot serve the target: it leads out of
+    sys42/custom/, or it is a folder (the route serves files only). A file
+    that is missing still gets its route, so a mistyped name shows up as a
+    broken link and the static build reports it."""
     target = re.split(r"[?#]", url, maxsplit=1)[0]
     if not target:
         return url
     root = settings.CUSTOM_DIR.resolve()
     path = (page.parent / unquote(target)).resolve()
-    if root not in path.parents:
-        return url
+    if root not in path.parents or path.is_dir():
+        return None
     return f"/about/files/{quote(path.relative_to(root).as_posix())}{url[len(target):]}"
+
+
+def _about_attribute(page: Path, m: re.Match) -> str:
+    """One relative `src` or `href` of the about page, rewritten. A link the
+    dashboard cannot serve loses its target, so the page shows its text and
+    no dead link (dashboard#285). An image keeps its URL: there is nothing to
+    show instead."""
+    url = _about_url(page, m.group(2))
+    if url is not None:
+        return f'{m.group(1)}{url}"'
+    return "" if m.group(1).lstrip().startswith("href") else m.group(0)
 
 
 @bp.route("/about")
@@ -150,7 +166,7 @@ def about_view():
         abort(404)
     html = render.sanitize_html(render.wrap_tables(md.markdown(path.read_text(encoding="utf-8", errors="replace"),
                                                  extensions=["extra", "sane_lists"])), about=True)
-    html = _REL_URL.sub(lambda m: f'{m.group(1)}{_about_url(path, m.group(2))}"', html)
+    html = _REL_URL.sub(lambda m: _about_attribute(path, m), html)
     title = settings.wiki_config()["about_label"]
     return render_template("about.html", html=html, title=title)
 
