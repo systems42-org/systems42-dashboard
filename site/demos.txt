@@ -2,5 +2,5 @@
 #   path | repository | branch or tag | label | note
 # The path starts with "demo-". The repository is owner/name on GitHub and must
 # be public: each demo makes its whole wiki public.
-demo-shop | systems42-org/shop-example | main | Shop Example | A small online shop, specified with use cases. The wiki is in German.
+demo-shop | systems42-org/shop-example | main | Shop Example | The reference wiki of the Shop Example: a small online shop, specified with use cases. The wiki is in German.
 demo-shop-mistral | systems42-org/shop-example | demo/mistral-large-4 | Shop Example (Mistral) | A test run: the shop wiki as Mistral Large 4 captured it, unedited, with its open gaps. The wiki is in German.

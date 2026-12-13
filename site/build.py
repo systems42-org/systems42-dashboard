@@ -182,6 +182,16 @@ DEMO_BANNER_CSS = """
 .s42-demo-switch li { margin: 0; }
 .s42-demo-switch li a { display: block; padding: 0.4rem 0.8rem; white-space: nowrap; }
 .s42-demo-switch a[aria-current="true"] { color: #ffffff; background: #1e293b; }
+.s42-demo-note {
+  padding: 0.5rem 1rem;
+  background: #1e293b;
+  color: #e2e8f0;
+  border-bottom: 1px solid #334155;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  text-align: center;
+}
 .s42-demo-bar-tag {
   font-size: 0.78rem;
   color: #cbd5e1;
@@ -253,7 +263,9 @@ def demo_url(raw: str, prefix: str = DEMO_PREFIX) -> str:
     return urlunsplit((parts.scheme, parts.netloc, new_path, parts.query, parts.fragment))
 
 
-def transform_demo_html(html: str, demo_name: str, demo: Demo, demos: list[Demo]) -> str:
+def transform_demo_html(
+    html: str, demo_name: str, demo: Demo, demos: list[Demo], home: bool = False
+) -> str:
     """Convert a live dashboard HTML response into a self-contained static demo page."""
     # 1. Remove LAN QR join widget on the home page.
     html = re.sub(
@@ -368,6 +380,9 @@ def transform_demo_html(html: str, demo_name: str, demo: Demo, demos: list[Demo]
         f'<span class="s42-demo-bar-tag">Interactive static demo · {html_lib.escape(demo_name)}</span>'
         '</div>'
     )
+    # The start page of a further demo says what the demo shows (its note in demos.txt).
+    if home and demo.note:
+        demo_bar += f'<div class="s42-demo-note">{html_lib.escape(demo.note)}</div>'
     if "</head>" in html:
         html = html.replace("</head>", DEMO_BANNER_CSS + "</head>", 1)
     if "<body>" in html:
@@ -491,7 +506,7 @@ def export_demo(
             for m in re.finditer(r'"url"\s*:\s*"(/[^"]*)"', raw_html):
                 enqueue(m.group(1))
 
-            fixed_html = transform_demo_html(raw_html, bar_name, demo, demos)
+            fixed_html = transform_demo_html(raw_html, bar_name, demo, demos, home=route == "/")
             # The tab title ends with the system's name; two demos of one system need their labels there.
             if prefix != DEMO_PREFIX:
                 fixed_html = fixed_html.replace(
