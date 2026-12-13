@@ -492,6 +492,11 @@ def export_demo(
                 enqueue(m.group(1))
 
             fixed_html = transform_demo_html(raw_html, bar_name, demo, demos)
+            # The tab title ends with the system's name; two demos of one system need their labels there.
+            if prefix != DEMO_PREFIX:
+                fixed_html = fixed_html.replace(
+                    f"· {html_lib.escape(demo_name)}</title>", f"· {html_lib.escape(demo.label)}</title>", 1
+                )
             if route == "/issues":
                 fixed_html = fixed_html.replace("</body>", issue_filters_tag(prefix) + "\n</body>", 1)
             if route == "/":
