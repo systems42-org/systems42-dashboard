@@ -22,6 +22,7 @@ import hashlib
 import html as html_lib
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -29,7 +30,8 @@ import sys
 from collections import deque
 from pathlib import Path
 from typing import NamedTuple
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
+from xml.etree import ElementTree
 
 import jinja2
 import markdown as md
@@ -535,6 +537,48 @@ def export_demo(
     }
 
 
+def check_inert(wiki: Path) -> None:
+    """Fail when a further demo's wiki brings a file that could run script.
+
+    The dashboard serves a wiki's own files with a Content-Security-Policy that
+    keeps them inert (web/brand.py). A static host sends none, and the file
+    would run on the site's own address (QR-006). Only sys42/custom/ reaches
+    the export as files."""
+    refused: list[str] = []
+    for f in sorted((wiki / "sys42" / "custom").rglob("*")):
+        suffix = f.suffix.lower()
+        if f.is_file() and (suffix in {".html", ".htm", ".xml"} or suffix == ".svg" and not inert_svg(f)):
+            refused.append(f.relative_to(wiki).as_posix())
+    if refused:
+        raise RuntimeError(f"A further demo takes no file that could run script: {', '.join(refused)}")
+
+
+def inert_svg(path: Path) -> bool:
+    """An SVG without script, event handlers or links out of itself."""
+    try:
+        root = ElementTree.fromstring(path.read_bytes())
+    except ElementTree.ParseError:
+        return False
+    for element in root.iter():
+        if element.tag.rsplit("}", 1)[-1].lower() in {"script", "foreignobject"}:
+            return False
+        for name, value in element.attrib.items():
+            name = name.rsplit("}", 1)[-1].lower()
+            value = "".join(value.split()).lower()
+            if name.startswith("on") or "javascript:" in value:
+                return False
+            if name == "href" and not value.startswith(("#", "data:image/png")):
+                return False
+    return True
+
+
+def link_path(raw: str) -> str:
+    """The path a browser asks for when it follows this root-relative link."""
+    path = unquote(urlsplit(raw).path) or "/"
+    clean = posixpath.normpath(path)
+    return clean + "/" if path.endswith("/") and clean != "/" else clean
+
+
 def root_navigation(text: str, prefix: str = DEMO_PREFIX) -> list[str]:
     """The paths outside the demo's folder that a script in this text navigates to."""
     paths = [m.group(1) or m.group(2) for m in ROOT_NAVIGATION_RE.finditer(text)]
@@ -606,7 +650,7 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
         for raw in targets:
             if raw.startswith("//") or "&lt;" in raw or "<" in raw or "{" in raw:
                 continue
-            path = urlsplit(raw).path or "/"
+            path = link_path(raw)
             if own and not path.startswith(f"/{own}/") and path not in allowed_outside:
                 strays.append((rel, raw))
             if path == "/":
@@ -671,6 +715,7 @@ def build_site(
         wiki = demos_dir / demo.prefix.lstrip("/")
         if not (wiki / "sys42" / "sys42.yaml").is_file():
             raise RuntimeError(f"No Systems42 wiki for {demo.prefix}/ in {wiki}")
+        check_inert(wiki)
         info = export_further_demo(repo_dir, wiki, out_dir, demos_file, demo)
         print(f"✓ {demo.prefix}/ '{info['name']}': {info['pages']} wiki pages, {info['routes']} HTML views")
 

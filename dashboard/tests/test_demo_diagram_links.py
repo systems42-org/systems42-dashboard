@@ -9,7 +9,7 @@ from pathlib import Path
 _REPO = Path(__file__).resolve().parent.parent.parent
 if not (_REPO / "site" / "build.py").is_file():
     print("skip: no site/build.py beside this dashboard")
-    sys.exit(0)
+    sys.exit(77)
 sys.path.insert(0, str(_REPO / "site"))
 import build  # noqa: E402
 

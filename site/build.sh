@@ -17,6 +17,8 @@ OUT="${SITE_OUT:-$HERE/_site}"
 DEMOS="${SITE_DEMOS:-$HERE/demos.txt}"
 
 mkdir -p "$OUT"
+# Docker takes a bare file name for a named volume: mount an absolute path.
+DEMOS="$(cd "$(dirname "$DEMOS")" && pwd)/$(basename "$DEMOS")"
 
 # Fetch the wiki of every further demo: path | repository | ref | label | note.
 # A repository is owner/name on GitHub, or a URL or absolute path git can clone.
@@ -32,7 +34,7 @@ while IFS='|' read -r path repo ref _ || [ -n "$path" ]; do
   repo="${repo//[[:space:]]/}"
   ref="${ref//[[:space:]]/}"
   case "$repo" in *://* | /*) url="$repo" ;; *) url="https://github.com/${repo}.git" ;; esac
-  GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --branch "$ref" -- "$url" "$WIKIS/$path" </dev/null
+  GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q --depth 1 --branch "$ref" -- "$url" "$WIKIS/$path" </dev/null
 done < "$DEMOS"
 
 if [ -n "${SITE_NO_DOCKER:-}" ]; then
