@@ -75,6 +75,9 @@
           <ul>
             <li><a href="/">Overview</a></li>
             <li><a href="/demo/">Live Demo ({{ demo_name }})</a></li>
+            {% for demo in further_demos %}
+            <li><a href="{{ demo.prefix }}/">Demo: {{ demo.label }}</a></li>
+            {% endfor %}
             <li><a href="/docs/">Documentation</a></li>
             <li><a href="/downloads/">Downloads</a></li>
             <li><a href="/docs/getting-started/">Getting Started</a></li>

@@ -15,6 +15,13 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The website shows further demos beside `/demo/`**, listed in
+  `site/demos.txt`: the Shop Example wiki under `/demo-shop/` and a test run of
+  it with Mistral Large 4 under `/demo-shop-mistral/`. Every demo page switches
+  between them.
+
 ## [0.26.0] - 2026-12-11
 
 ### Changed

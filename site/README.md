@@ -1,16 +1,16 @@
 # Public website (`dashboard.systems42.org`)
 
-Static showcase, documentation, downloads and interactive `/demo/` export for the Systems42 Dashboard, deployed directly from `site/_site/` via GitHub Actions (no `gh-pages` branch).
+Static showcase, documentation, downloads and interactive `/demo/` and `/demo-*/` exports for the Systems42 Dashboard, deployed directly from `site/_site/` via GitHub Actions (no `gh-pages` branch).
 
 ## How the site is built
 
 The site has its own build, `site/build.py`. It is a Python script, and it uses no site generator. `make site` runs it in the dashboard's Docker image (`site/build.sh`), so it needs Docker and no local Python. The script does five things, in this order:
 
-1. **Demo.** It loads the dashboard's own code (`dashboard/app.py`) on the demo wiki and asks it for every page, starting from a list of routes and following the links it finds. Each page is saved as a file under `/demo/`, with its links rewritten and everything removed that needs a running dashboard (joining, connected tabs, View dialog, Reload). The dashboard filters its issue list on the server, so the exported list holds every issue and `site/demo/issue-filters.js` filters it in the browser from the address.
+1. **Demos.** It loads the dashboard's own code (`dashboard/app.py`) on the demo wiki and asks it for every page, starting from a list of routes and following the links it finds. Each page is saved as a file under `/demo/`, with its links rewritten and everything removed that needs a running dashboard (joining, connected tabs, View dialog, Reload). The dashboard filters its issue list on the server, so the exported list holds every issue and `site/demo/issue-filters.js` filters it in the browser from the address. The same then happens for each further wiki in `site/demos.txt`, each in its own process and folder.
 2. **Files.** It copies the site's stylesheet, the marks of the `systems42` brand, `dashboard.sh` and `CNAME`, and works out the SHA-256 checksum of `dashboard.sh`.
 3. **Pages.** It renders the pages of the site from the Jinja templates in `site/templates/`: overview, downloads, docs and imprint. The release number comes from `dashboard/VERSION`, the changelog excerpt from `CHANGELOG.md`.
 4. **Guides.** It renders three Markdown files from `docs/` as pages under `/docs/`: `INSTALL.md` and `prompts/brand-mark-and-intro.md`, plus `sys42/method/docs/GETTING-STARTED.md`.
-5. **Checks.** It fails when a required page is missing, when a link inside the site leads nowhere, when a demo page still calls a running dashboard, when a demo script navigates outside `/demo/`, or when the demo's issue list cannot filter in the browser.
+5. **Checks.** It fails when a required page is missing, when a link inside the site leads nowhere, when a demo page still calls a running dashboard, when a demo script navigates outside its demo's folder, when a demo page links into another demo's pages, or when the demo's issue list cannot filter in the browser.
 
 The result is the folder `site/_site/`. The `site` workflow (`.github/workflows/site.yml`) runs the same `make site` and hands that folder to GitHub Pages as it is. GitHub does no build of its own.
 
@@ -44,6 +44,24 @@ make site DEMO_WIKI=/path/to/isaqb-atrium
 ```
 
 In GitHub Actions (`.github/workflows/site.yml`), set the repository variable `SITE_DEMO_WIKI_REPO` (or pass `demo_wiki_repo` on manual dispatch, for example `systems42-org/isaqb-atrium`) to switch the live demo on `dashboard.systems42.org`.
+
+## Further demos (`site/demos.txt`)
+
+Beside `/demo/`, the site shows each wiki listed in `site/demos.txt`, one per line:
+
+```
+path | repository | branch or tag | label | note
+```
+
+The path starts with `demo-` and becomes the address, for example `dashboard.systems42.org/demo-shop/`. The label names the demo in the switcher above every demo page and, with the note, on the overview. To add or remove a demo, edit that file.
+
+- The repository must be public, and its owner must agree: the demo makes the whole wiki public.
+- `site/build.sh` clones each branch afresh, so `make site` needs network access. A repository or branch that cannot be cloned fails the build, and the published site stays as it is. `SITE_DEMOS=/dev/null make site` builds without the further demos.
+- A change in such a wiki does not start a build. It appears with the next build of the site: a push to `main`, a release, or a manual start:
+
+```sh
+gh workflow run site.yml --repo systems42-org/systems42-dashboard
+```
 
 ## GitHub Pages & DNS setup
 
