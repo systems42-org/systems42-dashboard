@@ -4,8 +4,8 @@ type: functional-requirement
 title: A demo to try without installing
 status: draft
 created: 2026-11-21
-updated: 2026-11-21
-sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]"]
+updated: 2026-12-13
+sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]", "[[SRC-065-further-demos-on-the-public-website]]"]
 related: ["[[FR-010-show-the-method]]", "[[CON-001-proof-of-concept-not-production-ready]]", "[[FR-046-shared-session-in-a-workshop]]", "[[FR-001-search-the-wiki]]", "[[STK-012-maintainers]]"]
 tags: ["functional-requirement", "website"]
 stereotype: agile
@@ -31,11 +31,11 @@ As a [[STK-013-people-learning-or-presenting-systems42|person who considers usin
 - **What is left out.** Everything that needs a running dashboard: joining by QR code, the list of connected tabs, the View dialog, Reload and Disconnect all ([[FR-046-shared-session-in-a-workshop]]). The demo says that it is static and read-only.
 - **A way back.** Every demo page links to the site, its documentation and its downloads.
 - **Introduced on the overview.** The overview names the demo's wiki, says how many wiki pages and views it holds, and links to things worth trying: search, goals and the goal coverage matrix, requirements and open issues, the metamodel and graphs, the method overview.
-- **Which wiki.** The demo shows the dashboard's own wiki. The [[STK-012-maintainers|maintainers]] can switch it to another Systems42 wiki without changing the site, and do so only when that wiki's owner agrees: the demo makes the whole wiki public.
+- **Which wiki.** This demo, under `/demo/`, shows the dashboard's own wiki. Demos of other wikis stand beside it ([[FR-076-demos-of-other-wikis-on-the-website]]). The [[STK-012-maintainers|maintainers]] can switch it to another Systems42 wiki without changing the site, and do so only when that wiki's owner agrees: the demo makes the whole wiki public.
 
 **Success metric(s).** Every page the dashboard links for the demo's wiki opens in the demo. Search finds a page by its ID. No demo page calls a running dashboard.
 
-**Scope.** in: the demo and its introduction on the overview · out: publishing any other wiki as a static site, the shared session.
+**Scope.** in: the demo and its introduction on the overview · out: demos of other wikis beside it ([[FR-076-demos-of-other-wikis-on-the-website]]), the shared session.
 
 ## Hierarchy
 
