@@ -53,7 +53,7 @@ Beside `/demo/`, the site shows each wiki listed in `site/demos.txt`, one per li
 path | repository | branch or tag | label | note
 ```
 
-The path starts with `demo-` and becomes the address, for example `dashboard.systems42.org/demo-shop/`. The label names the demo in the switcher above every demo page and, with the note, on the overview. To add or remove a demo, edit that file.
+The path starts with `demo-` and becomes the address, for example `dashboard.systems42.org/demo-shop/`. The label names the demo in the drop-down above every demo page and, with the note, on the overview. To add or remove a demo, edit that file.
 
 - The repository must be public, and its owner must agree: the demo makes the whole wiki public.
 - `site/build.sh` clones each branch afresh, so `make site` needs network access. A repository or branch that cannot be cloned fails the build, and the published site stays as it is. `SITE_DEMOS=/dev/null make site` builds without the further demos.

@@ -157,7 +157,31 @@ DEMO_BANNER_CSS = """
   align-items: center;
   gap: 0.9rem;
 }
-.s42-demo-bar a[aria-current="true"] { color: #ffffff; text-decoration: underline; }
+.s42-demo-switch { position: relative; }
+.s42-demo-switch summary {
+  cursor: pointer;
+  padding: 0.14rem 0.6rem;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.s42-demo-switch ul {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.3rem);
+  z-index: 1000;
+  min-width: 100%;
+  margin: 0;
+  padding: 0.3rem 0;
+  list-style: none;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.s42-demo-switch li { margin: 0; }
+.s42-demo-switch li a { display: block; padding: 0.4rem 0.8rem; white-space: nowrap; }
+.s42-demo-switch a[aria-current="true"] { color: #ffffff; background: #1e293b; }
 .s42-demo-bar-tag {
   font-size: 0.78rem;
   color: #cbd5e1;
@@ -322,12 +346,17 @@ def transform_demo_html(html: str, demo_name: str, demo: Demo, demos: list[Demo]
     # 10. Inject top navigation bar back to dashboard.systems42.org (AFTER URL rewrite!).
     switcher = ""
     if len(demos) > 1:
+        # <details> opens without a script, and its entries stay ordinary links.
         links = "".join(
-            f'<a href="{d.prefix}/"{' aria-current="true"' if d.prefix == demo.prefix else ""}>'
-            f"{html_lib.escape(d.label)}</a>"
+            f'<li><a href="{d.prefix}/"{' aria-current="true"' if d.prefix == demo.prefix else ""}>'
+            f"{html_lib.escape(d.label)}</a></li>"
             for d in demos
         )
-        switcher = f'<div class="s42-demo-bar-links"><span>Demo:</span>{links}</div>'
+        switcher = (
+            '<details class="s42-demo-switch">'
+            f"<summary>Demo: {html_lib.escape(demo.label)}</summary>"
+            f"<ul>{links}</ul></details>"
+        )
     demo_bar = (
         '<div class="s42-demo-bar" role="region" aria-label="Public showcase navigation">'
         '<div class="s42-demo-bar-links">'
