@@ -21,7 +21,7 @@ mkdir -p "$OUT"
 DEMOS="$(cd "$(dirname "$DEMOS")" && pwd)/$(basename "$DEMOS")"
 
 # Fetch the wiki of every further demo: path | repository | ref | label | note.
-# A repository is owner/name on GitHub, or a URL or absolute path git can clone.
+# A repository is owner/name on GitHub, or a local path or file:// URL.
 WIKIS="$(mktemp -d)"
 trap 'rm -rf "$WIKIS"' EXIT
 while IFS='|' read -r path repo ref _ || [ -n "$path" ]; do
@@ -33,7 +33,16 @@ while IFS='|' read -r path repo ref _ || [ -n "$path" ]; do
   fi
   repo="${repo//[[:space:]]/}"
   ref="${ref//[[:space:]]/}"
-  case "$repo" in *://* | /*) url="$repo" ;; *) url="https://github.com/${repo}.git" ;; esac
+  # A public GitHub repository, or a local one to try things out. No other
+  # address, so no credentials can travel in one.
+  if [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+    url="https://github.com/${repo}.git"
+  elif [[ "$repo" == /* || "$repo" == file:///* ]]; then
+    url="$repo"
+  else
+    echo "✗ Not owner/name or a local path in $DEMOS: $repo" >&2
+    exit 1
+  fi
   GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q --depth 1 --branch "$ref" -- "$url" "$WIKIS/$path" </dev/null
 done < "$DEMOS"
 

@@ -20,6 +20,8 @@ assert build.link_path("/demo-shop/../demo/goals/") == "/demo/goals/"
 assert build.link_path("/demo-shop/%2e%2e/demo/") == "/demo/"
 assert build.link_path("/demo-shop/a/?x=1#y") == "/demo-shop/a/"
 assert build.link_path("/") == "/"
+assert build.link_path("../../demo/goals/", "/demo-shop/about/") == "/demo/goals/"
+assert build.link_path("x.png", "/demo-shop/about/") == "/demo-shop/about/x.png"
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">%s</svg>'
 BAD = {
@@ -46,5 +48,17 @@ for name, text in {**BAD, **GOOD}.items():
             assert name in BAD, f"refused {name}"
         else:
             assert name in GOOD, f"accepted {name}"
+
+# a brand folder may lie anywhere under sys42/
+with tempfile.TemporaryDirectory() as temp:
+    brand = Path(temp) / "sys42" / "look"
+    brand.mkdir(parents=True)
+    (brand / "intro.html").write_text("<div></div>", encoding="utf-8")
+    try:
+        build.check_inert(Path(temp), brand)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("accepted an intro outside sys42/custom/")
 
 print("ok")

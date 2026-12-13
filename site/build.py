@@ -30,7 +30,7 @@ import sys
 from collections import deque
 from pathlib import Path
 from typing import NamedTuple
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree
 
 import jinja2
@@ -418,6 +418,8 @@ def export_demo(
     bar_name = demo_name if demo.prefix == DEMO_PREFIX else demo.label
     demos = demos or [demo]
     prefix = demo.prefix
+    if prefix != DEMO_PREFIX:
+        check_inert(demo_wiki, dash_settings.brand_dir(cfg["brand"]))
 
     demo_out = out_dir / prefix.lstrip("/")
     demo_out.mkdir(parents=True, exist_ok=True)
@@ -537,15 +539,20 @@ def export_demo(
     }
 
 
-def check_inert(wiki: Path) -> None:
+def check_inert(wiki: Path, brand: Path | None = None) -> None:
     """Fail when a further demo's wiki brings a file that could run script.
 
     The dashboard serves a wiki's own files with a Content-Security-Policy that
     keeps them inert (web/brand.py). A static host sends none, and the file
-    would run on the site's own address (QR-006). Only sys42/custom/ reaches
-    the export as files."""
+    would run on the site's own address (QR-006). The export takes a wiki's
+    files from sys42/custom/ and from its brand folder, which may lie anywhere
+    under sys42/."""
+    wiki = wiki.resolve()
+    files = set((wiki / "sys42" / "custom").rglob("*"))
+    if brand is not None and wiki in brand.resolve().parents:
+        files |= set(brand.resolve().iterdir())
     refused: list[str] = []
-    for f in sorted((wiki / "sys42" / "custom").rglob("*")):
+    for f in sorted(files):
         suffix = f.suffix.lower()
         if f.is_file() and (suffix in {".html", ".htm", ".xml"} or suffix == ".svg" and not inert_svg(f)):
             refused.append(f.relative_to(wiki).as_posix())
@@ -572,9 +579,9 @@ def inert_svg(path: Path) -> bool:
     return True
 
 
-def link_path(raw: str) -> str:
-    """The path a browser asks for when it follows this root-relative link."""
-    path = unquote(urlsplit(raw).path) or "/"
+def link_path(raw: str, page: str = "/") -> str:
+    """The path a browser asks for when it follows this link on that page."""
+    path = unquote(urlsplit(urljoin(page, raw)).path) or "/"
     clean = posixpath.normpath(path)
     return clean + "/" if path.endswith("/") and clean != "/" else clean
 
@@ -647,6 +654,15 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
                 live_leaks.append(rel)
         targets = [m.group(1) for m in re.finditer(r'\b(?:href|src)=["\'](/[^"\']*)["\']', text)]
         targets += [m.group(3) for m in MERMAID_CLICK_RE.finditer(text)]
+        if own:
+            # A relative link can climb out of its demo too.
+            page = "/" + rel.removesuffix("index.html")
+            for m in re.finditer(r"""\b(?:href|src)=["']([^"'/#?{<&][^"'{<]*)["']""", text):
+                raw = m.group(1)
+                if not re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", raw):
+                    path = link_path(raw, page)
+                    if not path.startswith(f"/{own}/") and path not in allowed_outside:
+                        strays.append((rel, raw))
         for raw in targets:
             if raw.startswith("//") or "&lt;" in raw or "<" in raw or "{" in raw:
                 continue
@@ -715,7 +731,6 @@ def build_site(
         wiki = demos_dir / demo.prefix.lstrip("/")
         if not (wiki / "sys42" / "sys42.yaml").is_file():
             raise RuntimeError(f"No Systems42 wiki for {demo.prefix}/ in {wiki}")
-        check_inert(wiki)
         info = export_further_demo(repo_dir, wiki, out_dir, demos_file, demo)
         print(f"✓ {demo.prefix}/ '{info['name']}': {info['pages']} wiki pages, {info['routes']} HTML views")
 
