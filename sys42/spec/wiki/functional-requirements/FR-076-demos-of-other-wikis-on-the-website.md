@@ -4,7 +4,7 @@ type: functional-requirement
 title: Demos of other wikis on the website
 status: draft
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-14
 sources: ["[[SRC-065-further-demos-on-the-public-website]]"]
 related: ["[[FR-058-a-demo-to-try-without-installing]]", "[[FR-062-the-website-is-built-and-published-from-the-repository]]", "[[QR-006-hostile-wiki-content-is-inert]]", "[[STK-012-maintainers]]"]
 tags: ["functional-requirement", "website"]
@@ -32,6 +32,7 @@ As a [[STK-013-people-learning-or-presenting-systems42|person who considers usin
 - **The list.** The [[STK-012-maintainers|maintainers]] list the further demos in `site/demos.txt`: path, repository, branch or tag, name, short description.
 - **First two.** Both show `shop-example`: `/demo-shop/` its `main` branch, `/demo-shop-mistral/` the branch `demo/mistral-large-4`, a test run with Mistral Large 4. The test run is labelled as such and stays unedited, open gaps included.
 - **Public and agreed.** A demo shows only a public repository whose owner agrees: it makes the whole wiki public.
+- **Harmless files only.** A further demo's wiki brings only images, text files and SVG without script or references outside the file; anything else fails the build ([[QR-006-hostile-wiki-content-is-inert]]).
 - **Choice.** Every demo page offers all demos in a drop-down.
 - **Found on the overview.** The overview lists every further demo with its name, description and a link ([[SRC-065-further-demos-on-the-public-website|closing round]]).
 - **Telling them apart.** The browser tab's title of a further demo carries the demo's own name. Its start page says what the demo shows.
