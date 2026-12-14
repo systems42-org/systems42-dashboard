@@ -26,6 +26,14 @@ Unreleased changes sit at the top until the next dashboard release:
 
 - **The links in the demo's diagrams** led to a page that does not exist: a
   click on a node of the goal diagrams left the demo.
+- **The About page shows no dead link for a target the dashboard cannot
+  serve.** A relative link to a folder in `sys42/custom/`, or to anything
+  outside `sys42/custom/`, is shown as text without a target. Before, a link
+  to a folder became an `/about/files/` address that answered 404 and stopped
+  the static site build, and a link out of `sys42/custom/` stayed as written
+  and led nowhere. A link to a file with a mistyped name still shows up as a
+  broken link
+  ([#285](https://github.com/systems42-org/systems42-dashboard/issues/285)).
 
 ## [0.26.0] - 2026-12-11
 

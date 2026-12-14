@@ -16,7 +16,9 @@ _docs = _tmp / "docs"
 (_docs / "brand" / "svg").mkdir(parents=True)
 (_docs / "brand" / "README.md").write_text(
     "# Brand\n\n![mark](svg/mark.svg) ![shared](../shared.svg) ![out](../../secret.md)\n\n"
-    "[site](https://example.org) [top](#brand)\n", encoding="utf-8")
+    "[site](https://example.org) [top](#brand)\n\n"
+    "[the svg folder](svg/) [no slash](svg) [outside](../../secret.md) [typo](svg/missing.svg)\n",
+    encoding="utf-8")
 (_docs / "brand" / "svg" / "mark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
 (_docs / "shared.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
 (_tmp / "secret.md").write_text("# outside docs\n", encoding="utf-8")
@@ -70,6 +72,38 @@ def test_parent_relative_urls_are_resolved_against_the_page():
     assert 'src="../../secret.md"' in body, body
 
 
+def test_a_link_to_a_folder_gets_no_dead_address():
+    """/about/files/ serves files only. A relative link to a folder in
+    sys42/custom/ must not become an address there: it would answer 404 and
+    stop the static build (dashboard#285). The link is shown without a target."""
+    configure("about: custom/brand/README.md\n")
+    body = client.get("/about").get_data(as_text=True)
+    assert 'href="/about/files/brand/svg/"' not in body, body
+    assert 'href="/about/files/brand/svg"' not in body, body
+    assert "<a>the svg folder</a>" in body and "<a>no slash</a>" in body, body
+
+
+def test_a_link_out_of_custom_is_shown_without_a_target():
+    """The dashboard reads nothing outside sys42/custom/, so it cannot serve
+    such a link. Left as written, the browser would resolve it against /about
+    and land nowhere. An image keeps its URL: there is nothing to show instead."""
+    configure("about: custom/brand/README.md\n")
+    body = client.get("/about").get_data(as_text=True)
+    assert 'href="../../secret.md"' not in body, body
+    assert "<a>outside</a>" in body, body
+    assert 'src="../../secret.md"' in body, body
+
+
+def test_a_mistyped_file_name_still_shows_as_a_broken_link():
+    """A file that is missing keeps its /about/files/ address and answers 404
+    there, so the static build reports the mistake. Shown as plain text, nobody
+    would notice it."""
+    configure("about: custom/brand/README.md\n")
+    body = client.get("/about").get_data(as_text=True)
+    assert 'href="/about/files/brand/svg/missing.svg"' in body, body
+    assert client.get("/about/files/brand/svg/missing.svg").status_code == 404
+
+
 def test_label_override():
     configure('about: custom/brand/README.md\nabout_label: "About the mark"\n')
     assert "About the mark →" in client.get("/").get_data(as_text=True)
@@ -109,6 +143,9 @@ if __name__ == "__main__":
     test_no_about_key_means_no_link_and_404()
     test_about_renders_page_with_rewritten_relative_urls()
     test_parent_relative_urls_are_resolved_against_the_page()
+    test_a_link_to_a_folder_gets_no_dead_address()
+    test_a_link_out_of_custom_is_shown_without_a_target()
+    test_a_mistyped_file_name_still_shows_as_a_broken_link()
     test_label_override()
     test_paths_outside_docs_are_refused()
     test_symlinks_out_of_docs_are_refused()

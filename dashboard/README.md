@@ -305,6 +305,10 @@ title (default "About <system_name>"). Relative image and link URLs in the page,
 `../` included, are resolved against its folder and served as
 `/about/files/<path under sys42/custom/>`. Paths are resolved before they are
 checked, so neither `..` nor a symlink reaches a file outside `sys42/custom/` (404).
+That route serves files only. A link to a folder in `sys42/custom/`, or to
+anything outside `sys42/custom/`, is shown as text without a target, so the
+page has no dead link. A link to a file that is missing keeps its address and
+answers 404, so the static site build reports a mistyped name.
 
 ## Method page
 
