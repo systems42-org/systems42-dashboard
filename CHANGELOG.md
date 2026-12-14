@@ -15,6 +15,16 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The static site build can fail on a version mismatch.** With
+  `SITE_FAIL_ON_VERSION_MISMATCH=1` (`--fail-on-version-mismatch` for
+  `site/build.py`) the build stops when the dashboard does not support the
+  demo wiki's metamodel version, or is not the release the wiki names in
+  `dashboard_version:`. Without the switch nothing changes: the build goes
+  through and every page carries the notice
+  ([#286](https://github.com/systems42-org/systems42-dashboard/issues/286)).
+
 ### Fixed
 
 - **The About page shows no dead link for a target the dashboard cannot

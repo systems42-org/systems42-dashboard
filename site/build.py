@@ -300,14 +300,43 @@ def transform_demo_html(html: str, demo_name: str) -> str:
     return html
 
 
-def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
-    """Crawl and export the real dashboard app for demo_wiki into out_dir/demo/."""
+def version_mismatches(dash_app) -> list[str]:
+    """What the dashboard's two footer notices report about the wiki it
+    serves, one line each, and none when it reports nothing. The dashboard does
+    not support the wiki's metamodel version, or it is not the release the
+    wiki names. It reads both from where the footer reads them."""
+    identity = dash_app.inject_identity()
+    check = dash_app.inject_metamodel_version()["metamodel_check"]
+    own = identity["dashboard_version_own"]
+    found = []
+    if check["state"] != "supported":
+        declared = "declares no version" if check["state"] == "missing" else f"is version {check['version']}"
+        found.append(f"the wiki's metamodel {declared}, "
+                     f"{f'dashboard {own}' if own else 'this dashboard'} supports {', '.join(check['supported'])}")
+    if identity["dashboard_version_differs"]:
+        found.append(f"the wiki asks for dashboard {identity['dashboard_version']}, "
+                     f"this is {own or 'an unnumbered build'}")
+    return found
+
+
+def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path, fail_on_version_mismatch: bool = False) -> dict:
+    """Crawl and export the real dashboard app for demo_wiki into out_dir/demo/.
+
+    The dashboard only notes a version mismatch in its footer and shows every
+    page (FR-043), so the export carries that notice on every page. With
+    `fail_on_version_mismatch` the export stops instead, before it writes a page."""
     dashboard_dir = repo_dir / "dashboard"
     os.environ["REPO_DIR"] = str(demo_wiki.resolve())
     sys.path.insert(0, str(dashboard_dir))
 
     import app as dash_app  # type: ignore  # imported after setting REPO_DIR
     import settings as dash_settings  # type: ignore
+
+    if fail_on_version_mismatch:
+        mismatches = version_mismatches(dash_app)
+        if mismatches:
+            raise RuntimeError("Version mismatch between the demo wiki and this dashboard:\n"
+                               + "\n".join(f"  {line}" for line in mismatches))
 
     cfg = dash_settings.wiki_config()
     demo_name = cfg.get("system_name") or "Systems42 Demo"
@@ -510,7 +539,7 @@ def verify_output(out_dir: Path) -> None:
         raise RuntimeError(f"Found {len(broken)} broken internal links:\n{sample}")
 
 
-def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
+def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path, fail_on_version_mismatch: bool = False) -> None:
     site_dir = repo_dir / "site"
     version = (repo_dir / "dashboard" / "VERSION").read_text(encoding="utf-8").strip()
     built_date = datetime.date.today().isoformat()
@@ -524,7 +553,7 @@ def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Export the interactive /demo/ showcase first so we have live stats & metadata.
-    demo_info = export_demo(repo_dir, demo_wiki, out_dir)
+    demo_info = export_demo(repo_dir, demo_wiki, out_dir, fail_on_version_mismatch)
 
     # 2. Copy site static assets and brand marks.
     assets_dir = out_dir / "assets"
@@ -634,8 +663,11 @@ def main() -> int:
     parser.add_argument("--repo", type=Path, required=True, help="Path to systems42-dashboard repository")
     parser.add_argument("--demo-wiki", type=Path, required=True, help="Path to Systems42 wiki to export under /demo/")
     parser.add_argument("--out", type=Path, required=True, help="Output directory for generated static site")
+    parser.add_argument("--fail-on-version-mismatch", action="store_true",
+                        help="Stop when the dashboard does not support the demo wiki's metamodel version, "
+                             "or is not the release the wiki names. Without it the pages carry a notice.")
     args = parser.parse_args()
-    build_site(args.repo.resolve(), args.demo_wiki.resolve(), args.out.resolve())
+    build_site(args.repo.resolve(), args.demo_wiki.resolve(), args.out.resolve(), args.fail_on_version_mismatch)
     return 0
 
 
