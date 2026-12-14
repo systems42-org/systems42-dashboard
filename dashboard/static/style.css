@@ -1264,6 +1264,8 @@ html.etsu-disconnected {
 .hero-mark-link:hover .hero-mark, .hero-mark-link:focus-visible .hero-mark { opacity: .85; }
 .hero-about { margin: var(--space-1) 0 0; font-size: var(--step--1); }
 .hero-about a, .about-prose a { color: var(--accent); }
+/* A link the dashboard cannot serve has no target (web/brand.py): plain text. */
+.about-prose a:not([href]) { color: inherit; }
 .about-prose img { max-width: 100%; height: auto; }
 .about-prose table img { max-height: 5rem; }
 .mark-on-light { display: none !important; }
