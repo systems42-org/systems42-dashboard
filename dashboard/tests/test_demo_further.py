@@ -31,6 +31,10 @@ BAD = {
     "custom/about/x.svg": SVG % '<rect onload="alert(1)"/>',
     "custom/about/page.html": "<p></p>",
     "custom/about/broken.svg": "<svg",
+    # pulls in something from outside, or changes where "#..." leads
+    "custom/about/style.svg": '<?xml-stylesheet href="https://example.org/x.css"?>' + SVG % "",
+    "custom/about/dtd.svg": '<!DOCTYPE svg [<!ATTLIST svg onload CDATA "alert(1)">]>' + SVG % "",
+    "custom/about/base.svg": SVG % '<g xml:base="https://example.org/a.svg"><use href="#p"/></g>',
     # not on the list of harmless types, whatever a browser would make of them
     "custom/about/page.xhtml": "<p/>",
     "custom/about/code.js": "alert(1)",
@@ -38,6 +42,7 @@ BAD = {
 }
 GOOD = {
     "custom/brand/mark-light.svg": SVG % '<defs><path id="p" d="M0 0"/></defs><use xlink:href="#p"/>',
+    "custom/about/declared.svg": '<?xml version="1.0" encoding="UTF-8"?>' + SVG % "<rect/>",
     "custom/about/README.md": "# About",
     "custom/about/photo.PNG": "x",
     "custom/about/notes.yaml": "a: 1",

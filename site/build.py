@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree
+from xml.parsers import expat
 
 import jinja2
 import markdown as md
@@ -569,9 +570,19 @@ def check_inert(wiki: Path, brand: Path | None = None) -> None:
 
 def inert_svg(path: Path) -> bool:
     """An SVG without script, event handlers or links out of itself."""
+    data = path.read_bytes()
+
+    def refuse(*_args):
+        raise ValueError("processing instruction or document type")
+
+    # ElementTree drops both without a word: a processing instruction can pull
+    # in a stylesheet, a document type can add attributes.
+    parser = expat.ParserCreate()
+    parser.ProcessingInstructionHandler = parser.StartDoctypeDeclHandler = refuse
     try:
-        root = ElementTree.fromstring(path.read_bytes())
-    except ElementTree.ParseError:
+        parser.Parse(data, True)
+        root = ElementTree.fromstring(data)
+    except (ValueError, expat.ExpatError, ElementTree.ParseError):
         return False
     for element in root.iter():
         if element.tag.rsplit("}", 1)[-1].lower() in {"script", "foreignobject"}:
@@ -579,7 +590,8 @@ def inert_svg(path: Path) -> bool:
         for name, value in element.attrib.items():
             name = name.rsplit("}", 1)[-1].lower()
             value = "".join(value.split()).lower()
-            if name.startswith("on") or "javascript:" in value:
+            # xml:base would move where "#..." points
+            if name.startswith("on") or name == "base" or "javascript:" in value:
                 return False
             if name == "href" and not value.startswith(("#", "data:image/png")):
                 return False
