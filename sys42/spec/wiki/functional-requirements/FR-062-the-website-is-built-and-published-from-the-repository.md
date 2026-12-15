@@ -4,8 +4,8 @@ type: functional-requirement
 title: The website is built and published from the repository
 status: draft
 created: 2026-11-21
-updated: 2026-11-21
-sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]"]
+updated: 2026-12-13
+sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]", "[[SRC-065-further-demos-on-the-public-website]]"]
 related: ["[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[FR-030-numbered-releases]]", "[[FR-058-a-demo-to-try-without-installing]]"]
 tags: ["functional-requirement", "website"]
 stereotype: agile
@@ -25,10 +25,10 @@ As a [[STK-012-maintainers|maintainer]] I want **the site to be built from the r
 
 **PROBLEM / GOAL**
 
-- **One source.** The release number, the launcher, the changelog, the guides and the demo come from their one place in the repository. Nothing is written by hand a second time.
+- **One source.** The release number, the launcher, the changelog, the guides and the demo come from their one place in the repository. A further demo comes from the repository that `site/demos.txt` names ([[FR-076-demos-of-other-wikis-on-the-website]]). Nothing is written by hand a second time.
 - **Nothing changed.** Building the site changes nothing in `wiki/`, `raw/`, `_system/`, `_templates/` or `docs/` ([[CON-002-dashboard-never-writes-to-the-wiki]]).
-- **Published by itself.** A change on `main` publishes the site without a manual step. A maintainer can also publish by hand.
-- **The build checks itself.** It fails when a required page is missing, when a link inside the site leads nowhere, or when a demo page still tries to reach a running dashboard.
+- **Published by itself.** A change on `main` of the dashboard's repository publishes the site without a manual step, and so does a release. A maintainer can also publish by hand. A change in the wiki of a further demo does not publish: it appears with the next build.
+- **The build checks itself.** It fails when a required page is missing, when a link inside the site leads nowhere, when a demo page still tries to reach a running dashboard, when a demo page links into another demo's pages, or when a repository or branch of a further demo cannot be cloned. The published site then stays as it is.
 - **Preview.** A maintainer can build the site and look at it locally before it is published.
 - **Address.** The site is reachable at `dashboard.systems42.org` over HTTPS.
 

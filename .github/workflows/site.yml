@@ -13,6 +13,9 @@
 #   Source: GitHub Actions
 #   Custom domain: dashboard.systems42.org (DNS CNAME -> systems42-org.github.io.)
 #
+# site/demos.txt lists further public wikis, each shown under /demo-*/. A change
+# in one of them appears with the next run here.
+#
 # To switch the /demo/ showcase to another public Systems42 wiki (such as
 # systems42-org/isaqb-atrium), set repository variable SITE_DEMO_WIKI_REPO or
 # pass `demo_wiki_repo` when triggering this workflow manually.

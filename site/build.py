@@ -7,6 +7,7 @@ Outputs a ready-to-publish GitHub Pages directory containing:
   - /docs/          Configuration, branding, workshops, Install guide, Getting Started & brand prompt
   - /imprint/       Imprint (Impressum) & Privacy (Datenschutz)
   - /demo/          Static interactive export of a Systems42 wiki using the real dashboard
+  - /demo-*/        One more export for each wiki listed in site/demos.txt
   - /CNAME          dashboard.systems42.org
   - /.nojekyll      Disables Jekyll processing on GitHub Pages
 
@@ -21,18 +22,59 @@ import hashlib
 import html as html_lib
 import json
 import os
+import posixpath
 import re
 import shutil
+import subprocess
 import sys
 from collections import deque
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from typing import NamedTuple
+from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
+from xml.etree import ElementTree
+from xml.parsers import expat
 
 import jinja2
 import markdown as md
 import yaml
 
 DEMO_PREFIX = "/demo"
+
+# The path of a further demo: beside /demo/, never inside it.
+DEMO_PATH_RE = re.compile(r"demo-[a-z0-9]+(?:-[a-z0-9]+)*")
+
+# The only pages outside its own folder that a demo page may link to, besides
+# the other demos.
+SITE_LINKS = {"/", "/docs/", "/downloads/"}
+
+# The only files a further demo's wiki may bring, besides SVG without script
+# (see check_inert). A list of what is harmless: a list of what is not would
+# miss a type some browser runs.
+INERT_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".md", ".txt", ".yaml", ".yml"}
+
+
+class Demo(NamedTuple):
+    prefix: str
+    label: str
+    note: str = ""
+
+
+MAIN_DEMO = Demo(DEMO_PREFIX, "Dashboard")
+
+
+def read_demos(path: Path | None) -> list[Demo]:
+    """The further demos, one per line of site/demos.txt."""
+    demos: list[Demo] = []
+    if path is None:
+        return demos
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        fields = [f.strip() for f in line.split("|")]
+        if len(fields) != 5 or not DEMO_PATH_RE.fullmatch(fields[0]):
+            raise RuntimeError(f"Not a demo line (path | repository | ref | label | note): {line}")
+        demos.append(Demo(f"/{fields[0]}", fields[3], fields[4]))
+    return demos
 
 # Server-only routes that do not exist in a static snapshot.
 SKIP_PREFIXES = (
@@ -82,14 +124,20 @@ SEED_ROUTES = [
     "/brand/mark-light.svg",
 ]
 
-# Added to the exported issue list, which holds every issue (see site/demo/issue-filters.js).
-DEMO_ISSUE_FILTERS = f'<script src="{DEMO_PREFIX}/static/demo-issue-filters.js"></script>'
+
+def issue_filters_tag(prefix: str) -> str:
+    """Added to the exported issue list, which holds every issue (see site/demo/issue-filters.js)."""
+    return f'<script src="{prefix}/static/demo-issue-filters.js"></script>'
+
 
 # A script that sends the browser to a path from the site root: a string
 # literal in location.assign(), location.replace() or an assignment to location.
 ROOT_NAVIGATION_RE = re.compile(
     r"""location\s*\.\s*(?:assign|replace)\(\s*["'`](/[^"'`]*)|location(?:\s*\.\s*href)?\s*=\s*["'`](/[^"'`]*)"""
 )
+# The target of a Mermaid click directive. The template escapes the diagram's
+# source, so its quotes reach the page as entities.
+MERMAID_CLICK_RE = re.compile(r"""(\bclick\s+[A-Za-z0-9_.-]+\s+)("|&#34;|&quot;)(/.*?)\2""")
 ISSUE_ROW_VALUES = ("status", "open", "category", "severity", "sections", "owner")
 
 DEMO_BANNER_CSS = """
@@ -119,6 +167,41 @@ DEMO_BANNER_CSS = """
   flex-wrap: wrap;
   align-items: center;
   gap: 0.9rem;
+}
+.s42-demo-switch { position: relative; }
+.s42-demo-switch summary {
+  cursor: pointer;
+  padding: 0.14rem 0.6rem;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.s42-demo-switch ul {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.3rem);
+  z-index: 1000;
+  min-width: 100%;
+  margin: 0;
+  padding: 0.3rem 0;
+  list-style: none;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.s42-demo-switch li { margin: 0; }
+.s42-demo-switch li a { display: block; padding: 0.4rem 0.8rem; white-space: nowrap; }
+.s42-demo-switch a[aria-current="true"] { color: #ffffff; background: #1e293b; }
+.s42-demo-note {
+  padding: 0.5rem 1rem;
+  background: #1e293b;
+  color: #e2e8f0;
+  border-bottom: 1px solid #334155;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  text-align: center;
 }
 .s42-demo-bar-tag {
   font-size: 0.78rem;
@@ -172,27 +255,29 @@ def is_asset_path(path: str) -> bool:
     return suffix in ASSET_EXTS
 
 
-def demo_url(raw: str) -> str:
-    """Rewrite a dashboard root-absolute URL to live under /demo/."""
+def demo_url(raw: str, prefix: str = DEMO_PREFIX) -> str:
+    """Rewrite a dashboard root-absolute URL to live under the demo's folder."""
     if not raw.startswith("/") or raw.startswith("//"):
         return raw
-    if raw == DEMO_PREFIX or raw.startswith(DEMO_PREFIX + "/"):
+    if raw == prefix or raw.startswith(prefix + "/"):
         return raw
     parts = urlsplit(raw)
     path = parts.path or "/"
     if any(path == p or path.startswith(p + "/") for p in SKIP_PREFIXES):
         return raw
     if path == "/":
-        new_path = DEMO_PREFIX + "/"
+        new_path = prefix + "/"
     elif is_asset_path(path):
-        new_path = DEMO_PREFIX + path
+        new_path = prefix + path
     else:
-        new_path = DEMO_PREFIX + path.rstrip("/") + "/"
+        new_path = prefix + path.rstrip("/") + "/"
     return urlunsplit((parts.scheme, parts.netloc, new_path, parts.query, parts.fragment))
 
 
-def transform_demo_html(html: str, demo_name: str) -> str:
-    """Convert a live dashboard HTML response into a self-contained /demo/ static page."""
+def transform_demo_html(
+    html: str, demo_name: str, demo: Demo, demos: list[Demo], home: bool = False
+) -> str:
+    """Convert a live dashboard HTML response into a self-contained static demo page."""
     # 1. Remove LAN QR join widget on the home page.
     html = re.sub(
         r'\s*<a class="hero-join"[^>]*>.*?</a>',
@@ -257,31 +342,42 @@ def transform_demo_html(html: str, demo_name: str) -> str:
         flags=re.S,
     )
 
-    # 6. Rewrite HTML href/src/action root-absolute URLs to /demo/...
+    # 6. Rewrite HTML href/src/action root-absolute URLs to the demo's folder
     def _attr_repl(m: re.Match) -> str:
         attr, quote, val = m.group(1), m.group(2), m.group(3)
-        return f"{attr}={quote}{demo_url(val)}{quote}"
+        return f"{attr}={quote}{demo_url(val, demo.prefix)}{quote}"
 
     html = re.sub(r'\b(href|src|action)=(["\'])(/[^"\']*)\2', _attr_repl, html)
 
     # 7. Rewrite embedded JSON "url": "/..." values (search index, Cytoscape graphs).
     def _json_url_repl(m: re.Match) -> str:
         prefix, val = m.group(1), m.group(2)
-        return f'{prefix}"{demo_url(val)}"'
+        return f'{prefix}"{demo_url(val, demo.prefix)}"'
 
     html = re.sub(r'("url"\s*:\s*)"(/[^"]*)"', _json_url_repl, html)
 
     # 8. Rewrite brand intro JS string on the home page (with or without ?v=).
-    html = html.replace('"/brand/intro.html', f'"{DEMO_PREFIX}/brand/intro.html')
+    html = html.replace('"/brand/intro.html', f'"{demo.prefix}/brand/intro.html')
 
     # 9. Rewrite Mermaid click directives: click ID "/path"
-    def _mermaid_click_repl(m: re.Match) -> str:
-        prefix, val = m.group(1), m.group(2)
-        return f'{prefix}"{demo_url(val)}"'
-
-    html = re.sub(r'(\bclick\s+[A-Za-z0-9_.-]+\s+)"(/[^"]*)"', _mermaid_click_repl, html)
+    html = MERMAID_CLICK_RE.sub(
+        lambda m: f"{m.group(1)}{m.group(2)}{demo_url(m.group(3), demo.prefix)}{m.group(2)}", html
+    )
 
     # 10. Inject top navigation bar back to dashboard.systems42.org (AFTER URL rewrite!).
+    switcher = ""
+    if len(demos) > 1:
+        # <details> opens without a script, and its entries stay ordinary links.
+        links = "".join(
+            f'<li><a href="{d.prefix}/"{' aria-current="true"' if d.prefix == demo.prefix else ""}>'
+            f"{html_lib.escape(d.label)}</a></li>"
+            for d in demos
+        )
+        switcher = (
+            '<details class="s42-demo-switch">'
+            f"<summary>Demo: {html_lib.escape(demo.label)}</summary>"
+            f"<ul>{links}</ul></details>"
+        )
     demo_bar = (
         '<div class="s42-demo-bar" role="region" aria-label="Public showcase navigation">'
         '<div class="s42-demo-bar-links">'
@@ -289,9 +385,13 @@ def transform_demo_html(html: str, demo_name: str) -> str:
         '<a href="/docs/">Docs</a>'
         '<a href="/downloads/">Downloads</a>'
         '</div>'
+        f'{switcher}'
         f'<span class="s42-demo-bar-tag">Interactive static demo · {html_lib.escape(demo_name)}</span>'
         '</div>'
     )
+    # The start page of a further demo says what the demo shows (its note in demos.txt).
+    if home and demo.note:
+        demo_bar += f'<div class="s42-demo-note">{html_lib.escape(demo.note)}</div>'
     if "</head>" in html:
         html = html.replace("</head>", DEMO_BANNER_CSS + "</head>", 1)
     if "<body>" in html:
@@ -300,8 +400,16 @@ def transform_demo_html(html: str, demo_name: str) -> str:
     return html
 
 
-def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
-    """Crawl and export the real dashboard app for demo_wiki into out_dir/demo/."""
+def export_demo(
+    repo_dir: Path,
+    demo_wiki: Path,
+    out_dir: Path,
+    demo: Demo = MAIN_DEMO,
+    demos: list[Demo] | None = None,
+) -> dict:
+    """Crawl and export the real dashboard app for demo_wiki into the demo's folder.
+
+    The dashboard reads its wiki when it is imported, so a process exports one demo."""
     dashboard_dir = repo_dir / "dashboard"
     os.environ["REPO_DIR"] = str(demo_wiki.resolve())
     sys.path.insert(0, str(dashboard_dir))
@@ -312,8 +420,14 @@ def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
     cfg = dash_settings.wiki_config()
     demo_name = cfg.get("system_name") or "Systems42 Demo"
     demo_tagline = cfg.get("tagline") or "Interactive Systems42 requirements and architecture wiki"
+    # Two demos of one system carry the same name; their label tells them apart.
+    bar_name = demo_name if demo.prefix == DEMO_PREFIX else demo.label
+    demos = demos or [demo]
+    prefix = demo.prefix
+    if prefix != DEMO_PREFIX:
+        check_inert(demo_wiki, dash_settings.brand_dir(cfg["brand"]))
 
-    demo_out = out_dir / "demo"
+    demo_out = out_dir / prefix.lstrip("/")
     demo_out.mkdir(parents=True, exist_ok=True)
 
     # Copy dashboard static assets and patch search-popup.js for /demo prefix.
@@ -324,9 +438,9 @@ def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
     popup_js = static_dst / "search-popup.js"
     if popup_js.is_file():
         js_text = popup_js.read_text(encoding="utf-8")
-        js_text = js_text.replace('fetch("/search.json")', f'fetch("{DEMO_PREFIX}/search.json")')
-        js_text = js_text.replace('"/search?q=', f'"{DEMO_PREFIX}/search/?q=')
-        js_text = js_text.replace("'/search?q=", f"'{DEMO_PREFIX}/search/?q=")
+        js_text = js_text.replace('fetch("/search.json")', f'fetch("{prefix}/search.json")')
+        js_text = js_text.replace('"/search?q=', f'"{prefix}/search/?q=')
+        js_text = js_text.replace("'/search?q=", f"'{prefix}/search/?q=")
         popup_js.write_text(js_text, encoding="utf-8")
 
     # The demo's own script: it filters the issue list in the browser, because
@@ -364,7 +478,7 @@ def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
             loc = resp.headers.get("Location", "")
             enqueue(loc)
             # Also emit a tiny HTML meta-refresh redirect at this route so links still work.
-            target = demo_url(urlsplit(loc).path or "/")
+            target = demo_url(urlsplit(loc).path or "/", prefix)
             redir_html = (
                 '<!doctype html><html lang="en"><head><meta charset="utf-8">'
                 f'<meta http-equiv="refresh" content="0; url={target}">'
@@ -389,7 +503,7 @@ def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
                 for rec in payload["records"]:
                     if isinstance(rec, dict) and isinstance(rec.get("url"), str):
                         enqueue(rec["url"])
-                        rec["url"] = demo_url(rec["url"])
+                        rec["url"] = demo_url(rec["url"], prefix)
             dest = demo_out / route.lstrip("/")
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -403,9 +517,14 @@ def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
             for m in re.finditer(r'"url"\s*:\s*"(/[^"]*)"', raw_html):
                 enqueue(m.group(1))
 
-            fixed_html = transform_demo_html(raw_html, demo_name)
+            fixed_html = transform_demo_html(raw_html, bar_name, demo, demos, home=route == "/")
+            # The tab title ends with the system's name; two demos of one system need their labels there.
+            if prefix != DEMO_PREFIX:
+                fixed_html = fixed_html.replace(
+                    f"· {html_lib.escape(demo_name)}</title>", f"· {html_lib.escape(demo.label)}</title>", 1
+                )
             if route == "/issues":
-                fixed_html = fixed_html.replace("</body>", DEMO_ISSUE_FILTERS + "\n</body>", 1)
+                fixed_html = fixed_html.replace("</body>", issue_filters_tag(prefix) + "\n</body>", 1)
             if route == "/":
                 dest = demo_out / "index.html"
             else:
@@ -426,33 +545,93 @@ def export_demo(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> dict:
     }
 
 
-def root_navigation(text: str) -> list[str]:
-    """The paths outside /demo/ that a script in this text navigates to."""
+def check_inert(wiki: Path, brand: Path | None = None) -> None:
+    """Fail when a further demo's wiki brings a file that is not known to be harmless.
+
+    The dashboard serves a wiki's own files with a Content-Security-Policy that
+    keeps them inert (web/brand.py). A static host sends none, and the file
+    would run on the site's own address (QR-006). The export takes a wiki's
+    files from sys42/custom/ and from its brand folder, which may lie anywhere
+    under sys42/."""
+    wiki = wiki.resolve()
+    files = set((wiki / "sys42" / "custom").rglob("*"))
+    if brand is not None and wiki in brand.resolve().parents:
+        files |= set(brand.resolve().iterdir())
+    refused: list[str] = []
+    for f in sorted(files):
+        if not f.is_file() or f.name == ".gitkeep":
+            continue
+        suffix = f.suffix.lower()
+        if not (inert_svg(f) if suffix == ".svg" else suffix in INERT_SUFFIXES):
+            refused.append(f.relative_to(wiki).as_posix())
+    if refused:
+        raise RuntimeError(f"A further demo takes only images, text and SVG without script, not: {', '.join(refused)}")
+
+
+def inert_svg(path: Path) -> bool:
+    """An SVG without script, event handlers or links out of itself."""
+    data = path.read_bytes()
+
+    def refuse(*_args):
+        raise ValueError("processing instruction or document type")
+
+    # ElementTree drops both without a word: a processing instruction can pull
+    # in a stylesheet, a document type can add attributes.
+    parser = expat.ParserCreate()
+    parser.ProcessingInstructionHandler = parser.StartDoctypeDeclHandler = refuse
+    try:
+        parser.Parse(data, True)
+        root = ElementTree.fromstring(data)
+    except (ValueError, expat.ExpatError, ElementTree.ParseError):
+        return False
+    for element in root.iter():
+        if element.tag.rsplit("}", 1)[-1].lower() in {"script", "foreignobject"}:
+            return False
+        for name, value in element.attrib.items():
+            name = name.rsplit("}", 1)[-1].lower()
+            value = "".join(value.split()).lower()
+            # xml:base would move where "#..." points
+            if name.startswith("on") or name == "base" or "javascript:" in value:
+                return False
+            if name == "href" and not value.startswith(("#", "data:image/png")):
+                return False
+    return True
+
+
+def link_path(raw: str, page: str = "/") -> str:
+    """The path a browser asks for when it follows this link on that page."""
+    path = unquote(urlsplit(urljoin(page, raw)).path) or "/"
+    clean = posixpath.normpath(path)
+    return clean + "/" if path.endswith("/") and clean != "/" else clean
+
+
+def root_navigation(text: str, prefix: str = DEMO_PREFIX) -> list[str]:
+    """The paths outside the demo's folder that a script in this text navigates to."""
     paths = [m.group(1) or m.group(2) for m in ROOT_NAVIGATION_RE.finditer(text)]
-    return [p for p in paths if p != DEMO_PREFIX and not p.startswith(DEMO_PREFIX + "/")]
+    return [p for p in paths if p != prefix and not p.startswith(prefix + "/")]
 
 
-def verify_demo_filters(out_dir: Path) -> None:
+def verify_demo_filters(out_dir: Path, prefix: str = DEMO_PREFIX) -> None:
     """Fail when a demo script leaves /demo/, or when the exported issue list
     cannot filter in the browser: no filter script, or rows without the values
     it reads. The export holds one response per path, so nothing else filters."""
-    demo = out_dir / "demo"
+    demo = out_dir / prefix.lstrip("/")
     scripts = sorted((demo / "static").glob("*.js"))
     leaving: list[tuple[str, str]] = []
     for f in sorted(demo.rglob("*.html")) + scripts:
-        for path in root_navigation(f.read_text(encoding="utf-8", errors="ignore")):
+        for path in root_navigation(f.read_text(encoding="utf-8", errors="ignore"), prefix):
             leaving.append((f.relative_to(out_dir).as_posix(), path))
     if leaving:
         sample = "\n".join(f"  {src} -> {dst}" for src, dst in leaving[:20])
-        raise RuntimeError(f"Found {len(leaving)} demo scripts that navigate outside {DEMO_PREFIX}/:\n{sample}")
+        raise RuntimeError(f"Found {len(leaving)} demo scripts that navigate outside {prefix}/:\n{sample}")
 
     issues = demo / "issues" / "index.html"
     text = issues.read_text(encoding="utf-8") if issues.is_file() else ""
     if 'class="issue-filters"' not in text:
         return  # a wiki without issues has no filters
-    if DEMO_ISSUE_FILTERS not in text or not (demo / "static" / "demo-issue-filters.js").is_file():
+    if issue_filters_tag(prefix) not in text or not (demo / "static" / "demo-issue-filters.js").is_file():
         raise RuntimeError("The demo's issue list does not load its filter script")
-    if f'action="{DEMO_PREFIX}/issues/"' not in text:
+    if f'action="{prefix}/issues/"' not in text:
         raise RuntimeError("The demo's issue filters do not submit to the demo's issue list")
     for row in re.findall(r'<tr class="issue-row"[^>]*>', text):
         missing = [v for v in ISSUE_ROW_VALUES if f' data-{v}="' not in row]
@@ -460,8 +639,11 @@ def verify_demo_filters(out_dir: Path) -> None:
             raise RuntimeError(f"An issue row of the demo lacks the filter values {missing}: {row}")
 
 
-def verify_output(out_dir: Path) -> None:
-    """Verify required outputs exist and internal links resolve inside out_dir."""
+def verify_output(out_dir: Path, demos: list[Demo]) -> None:
+    """Verify required outputs exist, internal links resolve inside out_dir and
+    no demo links into another demo's pages."""
+    folders = [d.prefix.lstrip("/") for d in demos]
+    allowed_outside = SITE_LINKS | {d.prefix + "/" for d in demos}
     required = [
         "CNAME",
         ".nojekyll",
@@ -472,28 +654,40 @@ def verify_output(out_dir: Path) -> None:
         "docs/getting-started/index.html",
         "docs/install/index.html",
         "imprint/index.html",
-        "demo/index.html",
-        "demo/search/index.html",
-        "demo/search.json",
-    ]
+    ] + [f"{f}/{rel}" for f in folders for rel in ("index.html", "search/index.html", "search.json")]
     missing = [rel for rel in required if not (out_dir / rel).is_file()]
     if missing:
         raise RuntimeError(f"Missing expected site outputs: {missing}")
 
     broken: list[tuple[str, str]] = []
+    strays: list[tuple[str, str]] = []
     live_leaks: list[str] = []
 
     for html_file in sorted(out_dir.rglob("*.html")):
         rel = html_file.relative_to(out_dir).as_posix()
         text = html_file.read_text(encoding="utf-8", errors="ignore")
-        if rel.startswith("demo/") and rel != "demo/brand/intro.html":
+        folder = rel.split("/", 1)[0]
+        own = folder if folder in folders else None
+        if own and rel != f"{own}/brand/intro.html":
             if 'fetch("/ping"' in text or 'fetch("/presence/count"' in text:
                 live_leaks.append(rel)
-        for m in re.finditer(r'\b(?:href|src)=["\'](/[^"\']*)["\']', text):
-            raw = m.group(1)
+        targets = [m.group(1) for m in re.finditer(r'\b(?:href|src)=["\'](/[^"\']*)["\']', text)]
+        targets += [m.group(3) for m in MERMAID_CLICK_RE.finditer(text)]
+        if own:
+            # A relative link can climb out of its demo too.
+            page = "/" + rel.removesuffix("index.html")
+            for m in re.finditer(r"""\b(?:href|src)=["']([^"'/#?{<&][^"'{<]*)["']""", text):
+                raw = m.group(1)
+                if not re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", raw):
+                    path = link_path(raw, page)
+                    if not path.startswith(f"/{own}/") and path not in allowed_outside:
+                        strays.append((rel, raw))
+        for raw in targets:
             if raw.startswith("//") or "&lt;" in raw or "<" in raw or "{" in raw:
                 continue
-            path = urlsplit(raw).path or "/"
+            path = link_path(raw)
+            if own and not path.startswith(f"/{own}/") and path not in allowed_outside:
+                strays.append((rel, raw))
             if path == "/":
                 target_ok = (out_dir / "index.html").is_file()
             else:
@@ -502,7 +696,11 @@ def verify_output(out_dir: Path) -> None:
             if not target_ok:
                 broken.append((rel, raw))
 
-    verify_demo_filters(out_dir)
+    for d in demos:
+        verify_demo_filters(out_dir, d.prefix)
+    if strays:
+        sample = "\n".join(f"  {src} -> {dst}" for src, dst in strays[:20])
+        raise RuntimeError(f"Found {len(strays)} demo links that leave their demo:\n{sample}")
     if live_leaks:
         raise RuntimeError(f"Live heartbeat script leaked into static demo pages: {live_leaks[:5]}")
     if broken:
@@ -510,7 +708,28 @@ def verify_output(out_dir: Path) -> None:
         raise RuntimeError(f"Found {len(broken)} broken internal links:\n{sample}")
 
 
-def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
+def export_further_demo(
+    repo_dir: Path, wiki: Path, out_dir: Path, demos_file: Path, demo: Demo
+) -> dict:
+    """export_demo in a process of its own (see there)."""
+    done = subprocess.run(
+        [
+            sys.executable, __file__,
+            "--repo", str(repo_dir), "--demo-wiki", str(wiki), "--out", str(out_dir),
+            "--demos", str(demos_file), "--export-only", demo.prefix.lstrip("/"),
+        ],
+        check=True, stdout=subprocess.PIPE, text=True,
+    )
+    return json.loads(done.stdout.splitlines()[-1])
+
+
+def build_site(
+    repo_dir: Path,
+    demo_wiki: Path,
+    out_dir: Path,
+    demos_file: Path | None = None,
+    demos_dir: Path | None = None,
+) -> None:
     site_dir = repo_dir / "site"
     version = (repo_dir / "dashboard" / "VERSION").read_text(encoding="utf-8").strip()
     built_date = datetime.date.today().isoformat()
@@ -524,7 +743,15 @@ def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Export the interactive /demo/ showcase first so we have live stats & metadata.
-    demo_info = export_demo(repo_dir, demo_wiki, out_dir)
+    further = read_demos(demos_file)
+    demos = [MAIN_DEMO, *further]
+    demo_info = export_demo(repo_dir, demo_wiki, out_dir, MAIN_DEMO, demos)
+    for demo in further:
+        wiki = demos_dir / demo.prefix.lstrip("/")
+        if not (wiki / "sys42" / "sys42.yaml").is_file():
+            raise RuntimeError(f"No Systems42 wiki for {demo.prefix}/ in {wiki}")
+        info = export_further_demo(repo_dir, wiki, out_dir, demos_file, demo)
+        print(f"✓ {demo.prefix}/ '{info['name']}': {info['pages']} wiki pages, {info['routes']} HTML views")
 
     # 2. Copy site static assets and brand marks.
     assets_dir = out_dir / "assets"
@@ -563,6 +790,7 @@ def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
     common = {
         "version": version,
         "built_date": built_date,
+        "further_demos": further,
         "demo_name": demo_info["name"],
         "demo_tagline": demo_info["tagline"],
         "demo_stats": {
@@ -622,7 +850,7 @@ def build_site(repo_dir: Path, demo_wiki: Path, out_dir: Path) -> None:
             body_html=render_markdown(prompt_path.read_text(encoding="utf-8")),
         )
 
-    verify_output(out_dir)
+    verify_output(out_dir, demos)
     print(
         f"✓ Built dashboard.systems42.org into {out_dir} "
         f"(v{version}, demo '{demo_info['name']}': {demo_info['pages']} wiki pages, {demo_info['routes']} HTML views)"
@@ -634,8 +862,26 @@ def main() -> int:
     parser.add_argument("--repo", type=Path, required=True, help="Path to systems42-dashboard repository")
     parser.add_argument("--demo-wiki", type=Path, required=True, help="Path to Systems42 wiki to export under /demo/")
     parser.add_argument("--out", type=Path, required=True, help="Output directory for generated static site")
+    parser.add_argument("--demos", type=Path, help="List of further demos (site/demos.txt)")
+    parser.add_argument("--demos-dir", type=Path, help="Folder holding their wikis, one subfolder per demo path")
+    parser.add_argument("--export-only", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    build_site(args.repo.resolve(), args.demo_wiki.resolve(), args.out.resolve())
+    demos_file = args.demos.resolve() if args.demos else None
+    if args.export_only:
+        demos = [MAIN_DEMO, *read_demos(demos_file)]
+        demo = next(d for d in demos if d.prefix == f"/{args.export_only}")
+        info = export_demo(args.repo.resolve(), args.demo_wiki.resolve(), args.out.resolve(), demo, demos)
+        print(json.dumps(info))
+        return 0
+    if demos_file and read_demos(demos_file) and not args.demos_dir:
+        parser.error("--demos needs --demos-dir")
+    build_site(
+        args.repo.resolve(),
+        args.demo_wiki.resolve(),
+        args.out.resolve(),
+        demos_file,
+        args.demos_dir.resolve() if args.demos_dir else None,
+    )
     return 0
 
 

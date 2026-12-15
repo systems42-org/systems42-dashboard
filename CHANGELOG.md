@@ -15,8 +15,17 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The website shows further demos beside `/demo/`**, listed in
+  `site/demos.txt`: the Shop Example wiki under `/demo-shop/` and a test run of
+  it with Mistral Large 4 under `/demo-shop-mistral/`. Every demo page switches
+  between them.
+
 ### Fixed
 
+- **The links in the demo's diagrams** led to a page that does not exist: a
+  click on a node of the goal diagrams left the demo.
 - **The About page shows no dead link for a target the dashboard cannot
   serve.** A relative link to a folder in `sys42/custom/`, or to anything
   outside `sys42/custom/`, is shown as text without a target. Before, a link

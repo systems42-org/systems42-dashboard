@@ -140,6 +140,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-073-group-the-story-map-by-roadmap-release]] Group the story map by roadmap release (story, Should, draft, implemented)
 - [[FR-074-see-the-backlog-ranked-by-roadmap-release]] See the backlog ranked by roadmap release (feature, Should, draft)
 - [[FR-075-the-dashboard-follows-the-project-language]] The dashboard follows the project language (story, Should, draft)
+- [[FR-076-demos-of-other-wikis-on-the-website]] Demos of other wikis on the website (feature, Should, draft)
 
 ## Quality requirements
 
@@ -276,3 +277,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-062-resources-teams-and-roadmap-in-the-dashboard]] Resources & Teams and Roadmap in the dashboard (document)
 - [[SRC-063-the-dashboard-follows-the-project-language]] The dashboard follows the project language (document)
 - [[SRC-064-dropping-the-go-and-macos-apps]] Dropping the Go and macOS apps (interview)
+- [[SRC-065-further-demos-on-the-public-website]] Further demos on the public website (document)

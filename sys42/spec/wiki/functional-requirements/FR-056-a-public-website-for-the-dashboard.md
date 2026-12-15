@@ -4,8 +4,8 @@ type: functional-requirement
 title: A public website for the dashboard
 status: draft
 created: 2026-11-21
-updated: 2026-11-21
-sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]"]
+updated: 2026-12-13
+sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]", "[[SRC-065-further-demos-on-the-public-website]]"]
 related: ["[[STK-013-people-learning-or-presenting-systems42]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]", "[[CON-001-proof-of-concept-not-production-ready]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[FR-010-show-the-method]]", "[[FR-029-the-dashboard-as-a-product]]"]
 tags: ["functional-requirement", "website"]
 stereotype: agile
@@ -31,18 +31,18 @@ These rules hold for every feature below:
 
 - **For three groups.** People who consider using Systems42, people who run a dashboard ([[STK-010-operators]]) and the maintainers who publish a release ([[STK-012-maintainers]]).
 - **On every page.** A header with the name, the release number and the navigation: Overview, Docs, Downloads, GitHub, Live Demo. A footer with the release number and the date the site was built.
-- **English.** The site is in English.
+- **English.** The site's own pages and the bar above every demo page are in English. A demo shows its wiki in that wiki's language.
 - **Usable on a phone.** The site meets [[QR-001-usable-on-phone-and-tablet]]. It has no measure of its own for speed or availability.
 - **No tracking.** The site sets no cookies and loads no tracking, analytics or advertising scripts ([[FR-061-legal-and-project-information-on-the-website]]).
 
 **Success metric(s).** A person who has never seen the dashboard opens the site, reads a page of the demo and finds the command that starts the dashboard, without installing anything and without an account.
 
-**Scope.** in: overview, demo, downloads, documentation, legal information, building and publishing · out: publishing any other wiki as a static site (the export is, for now, only the way this site gets its demo), a measure for speed or availability, other languages.
+**Scope.** in: overview, demo, downloads, documentation, legal information, building and publishing · out: publishing a wiki as a static site unless it is listed as a demo ([[FR-076-demos-of-other-wikis-on-the-website]]; the export is, for now, only the way this site gets its demos), a measure for speed or availability, other languages.
 
 ## Hierarchy
 
 - **Parent:** none (epic).
-- **Children:** projected from the `parent:` backlinks: [[FR-057-overview-of-the-dashboard-on-the-website]], [[FR-058-a-demo-to-try-without-installing]], [[FR-059-downloads-on-the-website]], [[FR-060-documentation-on-the-website]], [[FR-061-legal-and-project-information-on-the-website]], [[FR-062-the-website-is-built-and-published-from-the-repository]].
+- **Children:** projected from the `parent:` backlinks: [[FR-057-overview-of-the-dashboard-on-the-website]], [[FR-058-a-demo-to-try-without-installing]], [[FR-059-downloads-on-the-website]], [[FR-060-documentation-on-the-website]], [[FR-061-legal-and-project-information-on-the-website]], [[FR-062-the-website-is-built-and-published-from-the-repository]], [[FR-076-demos-of-other-wikis-on-the-website]].
 
 > [!note] Open points
 > - Three gaps of the existing site are tracked in [issue #86](https://github.com/systems42-org/systems42-dashboard/issues/86): it names Docker as the only way to start, it has no tests in the test suite, and nothing checks that the site, the README and the help page agree.

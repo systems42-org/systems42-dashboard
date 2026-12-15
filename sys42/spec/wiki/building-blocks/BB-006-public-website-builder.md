@@ -4,12 +4,12 @@ type: building-block
 title: Public website builder
 status: draft
 created: 2026-11-22
-updated: 2026-11-22
-sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]"]
+updated: 2026-12-13
+sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]", "[[SRC-065-further-demos-on-the-public-website]]"]
 related: ["[[STK-012-maintainers]]", "[[STK-013-people-learning-or-presenting-systems42]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-dashboard-context]]"
-drivers: ["[[GOAL-002-show-what-systems42-can-do]]", "[[FR-056-a-public-website-for-the-dashboard]]", "[[FR-057-overview-of-the-dashboard-on-the-website]]", "[[FR-058-a-demo-to-try-without-installing]]", "[[FR-059-downloads-on-the-website]]", "[[FR-060-documentation-on-the-website]]", "[[FR-061-legal-and-project-information-on-the-website]]", "[[FR-062-the-website-is-built-and-published-from-the-repository]]", "[[QR-001-usable-on-phone-and-tablet]]"]
+drivers: ["[[GOAL-002-show-what-systems42-can-do]]", "[[FR-056-a-public-website-for-the-dashboard]]", "[[FR-057-overview-of-the-dashboard-on-the-website]]", "[[FR-058-a-demo-to-try-without-installing]]", "[[FR-059-downloads-on-the-website]]", "[[FR-060-documentation-on-the-website]]", "[[FR-061-legal-and-project-information-on-the-website]]", "[[FR-062-the-website-is-built-and-published-from-the-repository]]", "[[FR-076-demos-of-other-wikis-on-the-website]]", "[[QR-001-usable-on-phone-and-tablet]]"]
 decisions: ["[[DR-005-the-dashboard-lives-in-its-own-repository]]", "[[DR-008-public-website-is-built-by-a-custom-python-script-for-github-pages]]", "[[DR-009-pages-are-rendered-on-the-server-from-html-templates]]"]
 uses: ["[[BB-001-python-dashboard]]", "[[EIF-001-systems42-wiki]]"]
 location: site/
@@ -23,12 +23,12 @@ superseded-by:
 
 ## Purpose / Responsibility
 
-Static-site builder (`site/build.py`), Jinja templates and Docker wrapper scripts (`site/build.sh`, `site/serve.sh`) that produce `dashboard.systems42.org` for GitHub Pages ([[FR-056-a-public-website-for-the-dashboard]], [[FR-062-the-website-is-built-and-published-from-the-repository]]). It renders the overview, downloads, documentation and legal pages and imports [[BB-001-python-dashboard]] directly to export a browsable static live demo of this repository's wiki ([[FR-058-a-demo-to-try-without-installing]]).
+Static-site builder (`site/build.py`), Jinja templates and Docker wrapper scripts (`site/build.sh`, `site/serve.sh`) that produce `dashboard.systems42.org` for GitHub Pages ([[FR-056-a-public-website-for-the-dashboard]], [[FR-062-the-website-is-built-and-published-from-the-repository]]). It renders the overview, downloads, documentation and legal pages and imports [[BB-001-python-dashboard]] directly to export a browsable static live demo of this repository's wiki ([[FR-058-a-demo-to-try-without-installing]]) and one of each wiki listed in `site/demos.txt` ([[FR-076-demos-of-other-wikis-on-the-website]]).
 
 ## Interfaces
 
 - **Provides:** Static HTML, CSS and assets in `site/_site/`, built and checked for broken internal links in CI and locally via `make site` and `make site-show`.
-- **Needs:** [[BB-001-python-dashboard]] (imported in-process to render every demo route), [[EIF-001-systems42-wiki]] (this repository's own wiki and `docs/`), and Docker for reproducible local builds.
+- **Needs:** [[BB-001-python-dashboard]] (imported in-process to render every demo route), [[EIF-001-systems42-wiki]] (this repository's own wiki and `docs/`), clones of the listed public repositories (needs network access), and Docker for reproducible local builds.
 
 ## Quality / Performance
 
