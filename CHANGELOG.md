@@ -15,6 +15,13 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- **The website no longer recommends `make site` for publishing a wiki.**
+  The Docs page sent readers to the static export for public read-only
+  publishing. For now that export only builds the demos of the website
+  (FR-058), so the sentence is gone (#86).
+
 ### Fixed
 
 - **An undecided record shows no decision date.** On `/decisions`, a record
