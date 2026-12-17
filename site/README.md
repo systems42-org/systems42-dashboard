@@ -10,7 +10,7 @@ The site has its own build, `site/build.py`. It is a Python script, and it uses 
 2. **Files.** It copies the site's stylesheet, the marks of the `systems42` brand, `dashboard.sh` and `CNAME`, and works out the SHA-256 checksum of `dashboard.sh`.
 3. **Pages.** It renders the pages of the site from the Jinja templates in `site/templates/`: overview, downloads, docs and imprint. The release number comes from `dashboard/VERSION`, the changelog excerpt from `CHANGELOG.md`.
 4. **Guides.** It renders three Markdown files from `docs/` as pages under `/docs/`: `INSTALL.md` and `prompts/brand-mark-and-intro.md`, plus `sys42/method/docs/GETTING-STARTED.md`.
-5. **Checks.** It fails when a required page is missing, when a link inside the site leads nowhere, when a demo page still calls a running dashboard, when a demo script navigates outside its demo's folder, when a demo page links into another demo's pages, when a further demo's wiki brings a file that is not an image or text, or when the demo's issue list cannot filter in the browser.
+5. **Checks.** It fails when a required page is missing, when a link inside the site leads nowhere, when a demo page still calls a running dashboard, when a demo script navigates outside its demo's folder, when a demo page links into another demo's pages, when a further demo's wiki brings a file that is not an image or text, or when the demo's issue list cannot filter in the browser. With `SITE_FAIL_ON_VERSION_MISMATCH=1` it also fails on a version mismatch, before step 1 writes a page (see below).
 
 The result is the folder `site/_site/`. The `site` workflow (`.github/workflows/site.yml`) runs the same `make site` and hands that folder to GitHub Pages as it is. GitHub does no build of its own.
 
@@ -44,6 +44,18 @@ make site DEMO_WIKI=/path/to/isaqb-atrium
 ```
 
 In GitHub Actions (`.github/workflows/site.yml`), set the repository variable `SITE_DEMO_WIKI_REPO` (or pass `demo_wiki_repo` on manual dispatch, for example `systems42-org/isaqb-atrium`) to switch the live demo on `dashboard.systems42.org`.
+
+## Failing on a version mismatch
+
+The dashboard only notes in its footer when it does not support the demo wiki's metamodel version, or when it is not the release the wiki names in `dashboard_version:`. It still shows every page. So the build goes through, and every page under `/demo/` carries that notice.
+
+To stop the build instead, set `SITE_FAIL_ON_VERSION_MISMATCH=1`:
+
+```sh
+make site DEMO_WIKI=/path/to/isaqb-atrium SITE_FAIL_ON_VERSION_MISMATCH=1
+```
+
+The build then stops before it writes a page and names both versions. `site/build.py` takes the same switch as `--fail-on-version-mismatch`. It is off by default.
 
 ## Further demos (`site/demos.txt`)
 

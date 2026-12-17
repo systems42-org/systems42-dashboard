@@ -400,22 +400,51 @@ def transform_demo_html(
     return html
 
 
+def version_mismatches(dash_app) -> list[str]:
+    """What the dashboard's two footer notices report about the wiki it
+    serves, one line each, and none when it reports nothing. The dashboard does
+    not support the wiki's metamodel version, or it is not the release the
+    wiki names. It reads both from where the footer reads them."""
+    identity = dash_app.inject_identity()
+    check = dash_app.inject_metamodel_version()["metamodel_check"]
+    own = identity["dashboard_version_own"]
+    found = []
+    if check["state"] != "supported":
+        declared = "declares no version" if check["state"] == "missing" else f"is version {check['version']}"
+        found.append(f"the wiki's metamodel {declared}, "
+                     f"{f'dashboard {own}' if own else 'this dashboard'} supports {', '.join(check['supported'])}")
+    if identity["dashboard_version_differs"]:
+        found.append(f"the wiki asks for dashboard {identity['dashboard_version']}, "
+                     f"this is {own or 'an unnumbered build'}")
+    return found
+
+
 def export_demo(
     repo_dir: Path,
     demo_wiki: Path,
     out_dir: Path,
     demo: Demo = MAIN_DEMO,
     demos: list[Demo] | None = None,
+    fail_on_version_mismatch: bool = False,
 ) -> dict:
     """Crawl and export the real dashboard app for demo_wiki into the demo's folder.
 
-    The dashboard reads its wiki when it is imported, so a process exports one demo."""
+    The dashboard reads its wiki when it is imported, so a process exports one demo.
+    The dashboard only notes a version mismatch in its footer and shows every
+    page (FR-043), so the export carries that notice on every page. With
+    `fail_on_version_mismatch` the export stops instead, before it writes a page."""
     dashboard_dir = repo_dir / "dashboard"
     os.environ["REPO_DIR"] = str(demo_wiki.resolve())
     sys.path.insert(0, str(dashboard_dir))
 
     import app as dash_app  # type: ignore  # imported after setting REPO_DIR
     import settings as dash_settings  # type: ignore
+
+    if fail_on_version_mismatch:
+        mismatches = version_mismatches(dash_app)
+        if mismatches:
+            raise RuntimeError("Version mismatch between the demo wiki and this dashboard:\n"
+                               + "\n".join(f"  {line}" for line in mismatches))
 
     cfg = dash_settings.wiki_config()
     demo_name = cfg.get("system_name") or "Systems42 Demo"
@@ -709,7 +738,8 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
 
 
 def export_further_demo(
-    repo_dir: Path, wiki: Path, out_dir: Path, demos_file: Path, demo: Demo
+    repo_dir: Path, wiki: Path, out_dir: Path, demos_file: Path, demo: Demo,
+    fail_on_version_mismatch: bool = False,
 ) -> dict:
     """export_demo in a process of its own (see there)."""
     done = subprocess.run(
@@ -717,6 +747,7 @@ def export_further_demo(
             sys.executable, __file__,
             "--repo", str(repo_dir), "--demo-wiki", str(wiki), "--out", str(out_dir),
             "--demos", str(demos_file), "--export-only", demo.prefix.lstrip("/"),
+            *(["--fail-on-version-mismatch"] if fail_on_version_mismatch else []),
         ],
         check=True, stdout=subprocess.PIPE, text=True,
     )
@@ -729,6 +760,7 @@ def build_site(
     out_dir: Path,
     demos_file: Path | None = None,
     demos_dir: Path | None = None,
+    fail_on_version_mismatch: bool = False,
 ) -> None:
     site_dir = repo_dir / "site"
     version = (repo_dir / "dashboard" / "VERSION").read_text(encoding="utf-8").strip()
@@ -745,12 +777,12 @@ def build_site(
     # 1. Export the interactive /demo/ showcase first so we have live stats & metadata.
     further = read_demos(demos_file)
     demos = [MAIN_DEMO, *further]
-    demo_info = export_demo(repo_dir, demo_wiki, out_dir, MAIN_DEMO, demos)
+    demo_info = export_demo(repo_dir, demo_wiki, out_dir, MAIN_DEMO, demos, fail_on_version_mismatch)
     for demo in further:
         wiki = demos_dir / demo.prefix.lstrip("/")
         if not (wiki / "sys42" / "sys42.yaml").is_file():
             raise RuntimeError(f"No Systems42 wiki for {demo.prefix}/ in {wiki}")
-        info = export_further_demo(repo_dir, wiki, out_dir, demos_file, demo)
+        info = export_further_demo(repo_dir, wiki, out_dir, demos_file, demo, fail_on_version_mismatch)
         print(f"✓ {demo.prefix}/ '{info['name']}': {info['pages']} wiki pages, {info['routes']} HTML views")
 
     # 2. Copy site static assets and brand marks.
@@ -862,6 +894,9 @@ def main() -> int:
     parser.add_argument("--repo", type=Path, required=True, help="Path to systems42-dashboard repository")
     parser.add_argument("--demo-wiki", type=Path, required=True, help="Path to Systems42 wiki to export under /demo/")
     parser.add_argument("--out", type=Path, required=True, help="Output directory for generated static site")
+    parser.add_argument("--fail-on-version-mismatch", action="store_true",
+                        help="Stop when the dashboard does not support the demo wiki's metamodel version, "
+                             "or is not the release the wiki names. Without it the pages carry a notice.")
     parser.add_argument("--demos", type=Path, help="List of further demos (site/demos.txt)")
     parser.add_argument("--demos-dir", type=Path, help="Folder holding their wikis, one subfolder per demo path")
     parser.add_argument("--export-only", help=argparse.SUPPRESS)
@@ -870,7 +905,8 @@ def main() -> int:
     if args.export_only:
         demos = [MAIN_DEMO, *read_demos(demos_file)]
         demo = next(d for d in demos if d.prefix == f"/{args.export_only}")
-        info = export_demo(args.repo.resolve(), args.demo_wiki.resolve(), args.out.resolve(), demo, demos)
+        info = export_demo(args.repo.resolve(), args.demo_wiki.resolve(), args.out.resolve(), demo, demos,
+                           args.fail_on_version_mismatch)
         print(json.dumps(info))
         return 0
     if demos_file and read_demos(demos_file) and not args.demos_dir:
@@ -881,6 +917,7 @@ def main() -> int:
         args.out.resolve(),
         demos_file,
         args.demos_dir.resolve() if args.demos_dir else None,
+        args.fail_on_version_mismatch,
     )
     return 0
 

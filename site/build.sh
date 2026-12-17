@@ -7,6 +7,11 @@
 #   make site
 #   make site DEMO_WIKI=/path/to/isaqb-atrium
 #   SITE_DEMOS=/dev/null make site      # without the further demos of demos.txt
+#   SITE_FAIL_ON_VERSION_MISMATCH=1 site/build.sh
+#
+# SITE_FAIL_ON_VERSION_MISMATCH=1 stops the build when the dashboard does not
+# support the demo wiki's metamodel version, or is not the release the wiki
+# names. Without it the build goes through and every page carries a notice.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -14,6 +19,8 @@ ROOT="$(cd "$HERE/.." && pwd)"
 DEMO_WIKI="${DEMO_WIKI:-$ROOT}"
 DEMO_WIKI="$(cd "$DEMO_WIKI" && pwd)"
 OUT="${SITE_OUT:-$HERE/_site}"
+OPTIONS=()
+if [ -n "${SITE_FAIL_ON_VERSION_MISMATCH:-}" ]; then OPTIONS+=(--fail-on-version-mismatch); fi
 DEMOS="${SITE_DEMOS:-$HERE/demos.txt}"
 
 mkdir -p "$OUT"
@@ -48,7 +55,7 @@ done < "$DEMOS"
 
 if [ -n "${SITE_NO_DOCKER:-}" ]; then
   python3 "$HERE/build.py" --repo "$ROOT" --demo-wiki "$DEMO_WIKI" --out "$OUT" \
-    --demos "$DEMOS" --demos-dir "$WIKIS"
+    --demos "$DEMOS" --demos-dir "$WIKIS" ${OPTIONS[@]+"${OPTIONS[@]}"}
   exit
 fi
 
@@ -64,4 +71,4 @@ docker run --rm \
   -v "$DEMOS:/demos.txt:ro" \
   "$IMAGE" \
   python /repo/site/build.py --repo /repo --demo-wiki /demo-wiki --out /out \
-    --demos /demos.txt --demos-dir /demos
+    --demos /demos.txt --demos-dir /demos ${OPTIONS[@]+"${OPTIONS[@]}"}
