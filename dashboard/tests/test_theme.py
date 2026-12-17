@@ -74,6 +74,12 @@ leaked = [
 ]
 check(not leaked, "opaque hex colour outside the palette blocks: " + "; ".join(leaked[:3]))
 
+# Links need a base colour from the palette. Without one, every link no class
+# rule styles keeps the browser default blue/purple, unreadable on dark.
+check(re.search(r"(?m)^a\s*\{[^}]*color:\s*var\(--accent\)", CSS),
+      "no base `a { color: var(--accent) }` rule: unstyled links fall back to "
+      "the browser's blue, unreadable in the dark theme")
+
 # The stamp must run in <head>, before the stylesheet, or a light-theme reload
 # flashes the dark palette.
 head = BASE.split("</head>", 1)[0]

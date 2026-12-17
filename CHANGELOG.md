@@ -15,6 +15,17 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.27.2] - 2026-12-17
+
+### Fixed
+
+- **Every link is readable in dark mode.** Links that no rule of their own
+  styled showed in the browser's default blue, barely visible on the dark
+  background: the neighbours in the context table on `/req42/scope`, the issue
+  IDs on `/issues`, links in page text and quotes, on the home page, on
+  `/help`, `/metamodel` and `/req42/models`. They now take the accent colour,
+  as the footer links did since 0.27.0.
+
 ## [0.27.0] - 2026-12-17
 
 ### Added

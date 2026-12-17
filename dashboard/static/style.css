@@ -161,6 +161,10 @@ body {
   color: var(--ink);
   line-height: 1.55;
 }
+/* The base link colour. Without it every link that no rule below styles
+   keeps the browser's default blue and visited purple, which are invisible on
+   the dark palette. A bare element selector, so any class rule still wins. */
+a { color: var(--accent); }
 /* a long path in running text breaks rather than widen the page (QR-001) */
 code { font-family: var(--font-mono); font-size: max(.85em, .75rem); overflow-wrap: break-word; }
 h2 { letter-spacing: -.01em; }
