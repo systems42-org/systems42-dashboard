@@ -24,6 +24,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Fixed
 
+- **The footer links are readable in dark mode.** They showed in the
+  browser's default blue, which is barely visible on the dark background.
 - **The links in the demo's diagrams** led to a page that does not exist: a
   click on a node of the goal diagrams left the demo.
 - **The About page shows no dead link for a target the dashboard cannot
