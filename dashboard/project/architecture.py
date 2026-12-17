@@ -29,12 +29,14 @@ DECISION_KINDS = ["architecture", "business", "undefined"]
 @wiki._request_cached
 def load_decisions() -> list[dict]:
     """Decision records (wiki/decisions/) as list rows with rendered bodies, in
-    ID order. `kind` outside architecture|business falls back to undefined."""
+    ID order. `kind` outside architecture|business falls back to undefined.
+    `decided` is the decision date only: a record without one shows a dash,
+    never its `created` date (issue #290)."""
     titles = links_module.title_index()
     out = []
     for p in sorted(wiki.load_type("decision-record"), key=lambda p: p.id):
         kind = str(p.meta.get("kind") or "").strip().lower()
-        decided = p.meta.get("decided") or p.meta.get("created") or ""
+        decided = p.meta.get("decided") or ""
         out.append({
             "id": p.id,
             "stem": p.stem,

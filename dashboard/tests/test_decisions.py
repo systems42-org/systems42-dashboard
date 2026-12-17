@@ -54,9 +54,12 @@ def test_every_decision_has_a_known_status_and_kind():
     assert not bad, f"decisions with an unknown status or kind: {bad}"
 
 
-def test_every_decision_has_a_decided_date():
-    bad = [d["id"] for d in _project_decisions() if d["decided"] in ("", "—")]
-    assert not bad, f"decisions without a decided date: {bad}"
+def test_every_decided_record_has_a_decided_date():
+    """Only accepted and deprecated records were decided; a draft or a record
+    in review may lack the date and then shows a dash (issue #290)."""
+    bad = [d["id"] for d in _project_decisions()
+           if d["status"] in ("accepted", "deprecated") and d["decided"] in ("", "—")]
+    assert not bad, f"decided records without a decided date: {bad}"
 
 
 def test_no_decision_title_shows_raw_markdown():
@@ -106,7 +109,7 @@ def test_decision_detail_page_renders():
 
 if __name__ == "__main__":
     test_every_decision_has_a_known_status_and_kind()
-    test_every_decision_has_a_decided_date()
+    test_every_decided_record_has_a_decided_date()
     test_no_decision_title_shows_raw_markdown()
     test_a_former_adr_alias_matches_the_decision_number()
     test_fixture_title_is_plain_text()

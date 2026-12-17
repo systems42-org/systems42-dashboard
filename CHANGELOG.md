@@ -15,6 +15,14 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Fixed
+
+- **An undecided record shows no decision date.** On `/decisions`, a record
+  without `decided:`, such as one still in review, showed its `created:` date
+  in the Decided column and sorted as if decided on that day. Its cell now
+  shows a dash and sorts with the undated records. A record with a real
+  `decided:` date keeps it (#290).
+
 ## [0.27.2] - 2026-12-17
 
 ### Fixed
