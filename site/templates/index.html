@@ -63,6 +63,26 @@
   </div>
 </section>
 
+{% if further_demos %}
+<section class="section section-alt" id="more-demos">
+  <div class="container">
+    <div class="section-head">
+      <h2>More demos</h2>
+      <p>The same dashboard on other Systems42 wikis.</p>
+    </div>
+    <div class="card-grid-2">
+      {% for demo in further_demos %}
+      <article class="card">
+        <h3>{{ demo.label }}</h3>
+        <p>{{ demo.note }}</p>
+        <a class="card-link" href="{{ demo.prefix }}/">Open {{ demo.label }} →</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <section class="section section-mint">
   <div class="container">
     <div class="section-head">

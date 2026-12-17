@@ -853,6 +853,10 @@ pre.mermaid:not([data-processed]) { color: transparent; min-height: 2rem; }
 .foot-sub { margin-top: .3rem; display: flex; align-items: center;
   justify-content: center; flex-wrap: wrap; gap: 0 .35rem; }
 .foot a { display: inline-block; padding: .2rem 0; }
+/* no global link colour: without this the footer links fall back to the
+   browser's #0000ee, unreadable on the dark ground */
+.foot a:link, .foot a:visited { color: var(--accent); text-decoration: none; }
+.foot a:hover, .foot a:focus-visible { text-decoration: underline; }
 /* shown only when wiki.yaml names a dashboard_version other than this one */
 .version-mismatch, .metamodel-mismatch { margin-top: .25rem; color: var(--warn); }
 
