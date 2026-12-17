@@ -22,7 +22,7 @@ priority: Must
 lane: backbone
 order: 72
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
-delivery: implemented
+delivery: outdated
 delivery-checked: 2026-12-06T21:53:16+01:00
 ---
 

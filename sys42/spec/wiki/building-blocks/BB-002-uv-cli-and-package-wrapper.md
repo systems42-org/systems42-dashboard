@@ -27,7 +27,7 @@ Packages [[BB-001-python-dashboard]] as a standard Python wheel (`systems42-dash
 
 ## Interfaces
 
-- **Provides:** The `systems42-dashboard [WIKI] | --version` command inside the release wheel, started in the foreground by [[BB-005-wiki-launcher-and-make-facade]] (`./dashboard.sh uv`) or directly via `uv tool run`.
+- **Provides:** The `systems42-dashboard [WIKI] | --version` command inside the release wheel, started in the foreground by [[BB-005-wiki-launcher]] (`./dashboard.sh uv`) or directly via `uv tool run`.
 - **Needs:** [[BB-001-python-dashboard]] modules, templates, static assets, brands and `requirements.txt` (bundled verbatim into the wheel via `pyproject.toml`), plus `uv` on the host.
 
 ## Quality / Performance
