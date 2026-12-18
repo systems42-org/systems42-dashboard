@@ -5,7 +5,7 @@ title: Wiki launcher
 aliases: ["Wiki launcher and Make facade"]
 status: draft
 created: 2026-11-22
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]"]
 related: ["[[SOL-002-three-ways-to-run-the-dashboard]]", "[[STK-010-operators]]", "[[FR-063-manage-development-with-make]]"]
 tags: [building-block]
@@ -39,4 +39,4 @@ Runs alike on Linux and macOS, including macOS Bash 3.2 ([[QR-002-runs-alike-on-
 
 ## Open issues
 
-- Other pages still describe the layout before `sys42/` and `make dev` in every wiki: [[ISS-013-pages-describe-the-wiki-layout-before-sys42]].
+None.

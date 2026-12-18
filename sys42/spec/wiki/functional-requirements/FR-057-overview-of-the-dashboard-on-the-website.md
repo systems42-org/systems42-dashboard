@@ -4,7 +4,7 @@ type: functional-requirement
 title: Overview of the dashboard on the website
 status: draft
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-18
 sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]"]
 related: ["[[FR-058-a-demo-to-try-without-installing]]", "[[FR-059-downloads-on-the-website]]", "[[FR-060-documentation-on-the-website]]"]
 tags: ["functional-requirement", "website"]
@@ -29,7 +29,7 @@ As a [[STK-013-people-learning-or-presenting-systems42|person who considers usin
 - **What a reader can do with it.** Search that forgives typos, tracing from goals to requirements and building blocks, one shared view in a workshop.
 - **Next steps.** From the first screen the visitor reaches the demo ([[FR-058-a-demo-to-try-without-installing]]), the downloads ([[FR-059-downloads-on-the-website]]) and the documentation ([[FR-060-documentation-on-the-website]]) with one click each.
 - **Release.** It shows the current release number.
-- **Two steps to start.** Get the launcher and name a release in `_system/wiki.yaml`, then start it.
+- **Two steps to start.** Get the launcher and name a release in `sys42/sys42.yaml`, then start it.
 
 **Success metric(s).** The first screen names the dashboard in one sentence and holds three links: demo, downloads, documentation. The release number equals the newest release.
 

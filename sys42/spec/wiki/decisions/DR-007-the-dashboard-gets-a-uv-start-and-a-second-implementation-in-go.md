@@ -4,7 +4,7 @@ type: decision-record
 title: The dashboard gets a uv start and implementations in Go and Swift
 status: draft
 created: 2026-11-20
-updated: 2026-12-10
+updated: 2026-12-18
 sources: ["[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-049-grilling-session-on-the-mac-native-app]]", "[[SRC-059-dropping-the-mac-native-app]]", "[[SRC-064-dropping-the-go-and-macos-apps]]"]
 related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[DR-005-the-dashboard-lives-in-its-own-repository]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]", "[[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]"]
 tags: [decision-record]
@@ -61,7 +61,7 @@ Chosen options: **4** and **C**. Gernot Starke wants the Go implementation as a 
 
 The decision has three parts:
 
-- **uv.** Every release carries a Python package (a wheel) on its GitHub release, next to the container image. `./dashboard.sh uv` runs the package of the release the wiki names. This amends [[DR-004-releases-are-container-images-pinned-per-wiki]], which set a Python package aside because it needs Python on every machine: uv fetches Python itself.
+- **uv.** Every release carries a Python package (a wheel) on its GitHub release, next to the container image. `./sys42/dashboard.sh uv` runs the package of the release the wiki names. This amends [[DR-004-releases-are-container-images-pinned-per-wiki]], which set a Python package aside because it needs Python on every machine: uv fetches Python itself.
 - **Go.** A second implementation of the dashboard in Go is delivered as an installable app, for macOS first. It lives in the dashboard's repository ([[DR-005-the-dashboard-lives-in-its-own-repository]]) and shares the release number of the Python dashboard.
 - **Swift.** A third implementation in Swift is a Mac-native app. It ships next to the Go app, lives in the same repository and shares the release number ([[SRC-049-grilling-session-on-the-mac-native-app]]).
 

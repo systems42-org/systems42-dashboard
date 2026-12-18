@@ -4,7 +4,7 @@ type: functional-requirement
 title: Explain the five loops
 status: draft
 created: 2026-11-11
-updated: 2026-12-01
+updated: 2026-12-18
 sources: ["[[SRC-007-show-the-method]]", "[[SRC-008-grilling-session-on-showing-the-method]]", "[[SRC-055-recovery-report-systems42-dashboard]]", "[[SRC-056-closing-round-on-recovery-report]]"]
 related: ["[[ISS-002-define-the-clarify-loop]]", "[[STK-001-readers]]"]
 tags: ["functional-requirement", "method"]
@@ -29,9 +29,9 @@ The dashboard explains the five current Systems42 loops by their principles, not
 
 - **Capture.** A human drops a raw source into the inbox. The AI grills it against the wiki, turns it into typed, linked pages and records where each page came from.
 - **Inspect.** The wiki is checked against fixed rules, after each capture, at intervals or on request. Findings such as contradictions, broken links or untestable requirements become questions.
-- **Resolve.** A human decides an open Issue with the AI, and the AI applies the decision to the affected pages ([[resolve]]).
-- **Implement.** Implement a human-selected functional requirement and record delivery evidence ([[implement]]).
-- **Recover.** Read existing code at a fixed revision and write a report of abstractions, evidence and gaps for capture ([[recover]]).
+- **Resolve.** A human decides an open Issue with the AI, and the AI applies the decision to the affected pages.
+- **Implement.** Implement a human-selected functional requirement and record delivery evidence.
+- **Recover.** Read existing code at a fixed revision and write a report of abstractions, evidence and gaps for capture.
 
 Capture and Recover add knowledge to the wiki. Inspect finds questions for Resolve. Resolve updates the requirements, which Implement uses to change the software.
 
@@ -52,4 +52,4 @@ Capture and Recover add knowledge to the wiki. Inspect finds questions for Resol
 
 ## History
 
-> Gernot Starke asked on 2026-11-11 to add the loops to the explanation. The five-loop scope was confirmed during the recovery report capture ([[SRC-056-closing-round-on-recovery-report]]). The current workflow definitions are [[capture]], [[inspect]], [[resolve]], [[implement]] and [[recover]]. On 2026-12-01 the Clarify loop was renamed Resolve ([meta#75](https://github.com/systems42-org/meta/issues/75)).
+> Gernot Starke asked on 2026-11-11 to add the loops to the explanation. The five-loop scope was confirmed during the recovery report capture ([[SRC-056-closing-round-on-recovery-report]]). The loops are defined in the `sys42-` skills in `.agents/skills/`. On 2026-12-01 the Clarify loop was renamed Resolve ([meta#75](https://github.com/systems42-org/meta/issues/75)).
