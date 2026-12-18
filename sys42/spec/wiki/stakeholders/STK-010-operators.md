@@ -4,7 +4,7 @@ type: stakeholder
 title: Operators
 status: draft
 created: 2026-11-10
-updated: 2026-12-10
+updated: 2026-12-18
 sources: ["[[SRC-001-stakeholders-of-the-systems42-dashboard]]", "[[SRC-002-grilling-session-on-stakeholders]]", "[[SRC-036-grilling-session-on-running-without-a-container-engine]]"]
 related: ["[[STK-023-keyholder]]", "[[STK-012-maintainers]]", "[[ISS-001-who-holds-the-keys-in-parallel-work]]", "[[FR-054-a-start-without-a-container-engine]]"]
 tags: ["stakeholder"]
@@ -20,7 +20,7 @@ context-role: Operator
 
 # Operators
 
-**Snapshot.** Operators set up a project wiki and give it its name, tagline and About page. They start, stop and clean up the dashboard (`dashboard.sh`, `make dev`, `make clean`). Whoever starts it is usually the [[STK-023-keyholder|Keyholder]].
+**Snapshot.** Operators set up a project wiki and give it its name, tagline and About page. They start, stop and clean up the dashboard (`./sys42/dashboard.sh`, with `down` and `clean`). Whoever starts it is usually the [[STK-023-keyholder|Keyholder]].
 
 **Goals.**
 - Start and stop the dashboard reliably, with or without Docker.

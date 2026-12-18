@@ -4,7 +4,7 @@ type: functional-requirement
 title: Branding is configuration
 status: draft
 created: 2026-11-13
-updated: 2026-11-19
+updated: 2026-12-18
 sources: ["[[SRC-019-the-dashboard-as-a-product]]", "[[SRC-020-grilling-session-on-the-dashboard-as-a-product]]", "[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]", "[[SRC-030-default-brand-and-instance-brands]]", "[[SRC-031-grilling-session-on-the-default-brand]]"]
 related: ["[[FR-032-example-brands-to-try]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-001-proof-of-concept-not-production-ready]]", "[[FR-045-a-prompt-template-for-a-brand]]"]
 tags: ["functional-requirement", "product"]
@@ -25,12 +25,12 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **to give th
 
 **PROBLEM / GOAL**
 
-- `brand:` in `_system/wiki.yaml` names the shipped brand ([[FR-032-example-brands-to-try]]) or a brand folder in the wiki's repository, such as `brand/`. Without it, the dashboard shows its default brand.
+- `brand:` in `sys42/sys42.yaml` names the shipped brand ([[FR-032-example-brands-to-try]]) or a brand folder under `sys42/`, such as `custom/brand/`. Without it, the dashboard shows its default brand.
 - A brand holds two marks (dark and light theme), a favicon and, optionally, an intro animation.
 - `intro: on | off` switches the intro. When on, it shows at most once per browser tab, nothing under reduced motion, is done within about two seconds, ends on any click or key, and fetches nothing from the network.
-- The dashboard only reads the brand folder ([[CON-002-dashboard-never-writes-to-the-wiki]]). A folder outside the repository, missing or incomplete shows the default brand, never an error page.
+- The dashboard only reads the brand folder ([[CON-002-dashboard-never-writes-to-the-wiki]]). A folder outside `sys42/`, missing or incomplete shows the default brand, never an error page.
 - The intro runs isolated from the dashboard. It cannot read the wiki's pages or change settings.
-- The name and the tagline stay in `_system/wiki.yaml`.
+- The name and the tagline stay in `sys42/sys42.yaml`.
 
 **Success metric(s).** Turning the intro off takes one changed setting and a reload. The home page then opens without it. A wiki's own brand folder shows its marks after one changed setting.
 

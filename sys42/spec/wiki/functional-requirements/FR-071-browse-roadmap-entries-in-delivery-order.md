@@ -20,7 +20,7 @@ lane: backbone
 order: 71
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
 delivery: implemented
-delivery-checked: 2026-12-07T17:21:24+01:00
+delivery-checked: 2026-12-18T16:00:04+01:00
 ---
 
 # Browse roadmap entries in delivery order

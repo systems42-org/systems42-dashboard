@@ -4,7 +4,7 @@ type: functional-requirement
 title: The dashboard as a product
 status: draft
 created: 2026-11-13
-updated: 2026-12-10
+updated: 2026-12-18
 sources: ["[[SRC-019-the-dashboard-as-a-product]]", "[[SRC-020-grilling-session-on-the-dashboard-as-a-product]]", "[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]", "[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-059-dropping-the-mac-native-app]]", "[[SRC-063-the-dashboard-follows-the-project-language]]"]
 related: ["[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[CON-001-proof-of-concept-not-production-ready]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[STK-012-maintainers]]", "[[DR-005-the-dashboard-lives-in-its-own-repository]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]"]
 tags: ["functional-requirement", "product"]
@@ -29,13 +29,13 @@ The dashboard is a product of its own, with numbered releases. Any Systems42 wik
 
 These rules hold for every feature below:
 
-- **One home for the code.** The dashboard code lives only in the dashboard's own repository ([[DR-005-the-dashboard-lives-in-its-own-repository]]). Other wikis (isaqb-atrium, the starter kit, project wikis) hold no dashboard code except the launcher, currently `dashboard.sh`, which a Makefile may call ([[DR-004-releases-are-container-images-pinned-per-wiki]], [[FR-042-start-a-pinned-release-with-one-command]]).
-- **Configuration in one file.** A wiki sets its dashboard in `_system/wiki.yaml`: `dashboard_version:`, `brand:` and `intro:`, next to the name and tagline.
+- **One home for the code.** The dashboard code lives only in the dashboard's own repository ([[DR-005-the-dashboard-lives-in-its-own-repository]]). Other wikis (isaqb-atrium, the starter kit, project wikis) hold no dashboard code except the launcher, currently `sys42/dashboard.sh` ([[DR-004-releases-are-container-images-pinned-per-wiki]], [[FR-042-start-a-pinned-release-with-one-command]]).
+- **Configuration in one file.** A wiki sets its dashboard in `sys42/sys42.yaml`: `dashboard_version:`, `brand:` and `intro:`, next to the name and tagline.
 - **Docker or uv.** Docker is the supported way to run it, and uv where no container engine runs ([[CON-003-docker-is-the-supported-way-to-run-it]], [[FR-054-a-start-without-a-container-engine]]). It runs alike on Linux and macOS ([[QR-002-runs-alike-on-linux-and-macos]]).
-- **Start and stop.** `make dev` starts it, `make down` stops it, `make clean` removes what can be rebuilt. The Makefile calls `dashboard.sh`.
+- **Start and stop.** `./sys42/dashboard.sh` starts it. With `down` it stops it, and with `clean` it removes what can be rebuilt.
 - **Read only and offline.** The dashboard reads the configuration and the brand folder, never writes them ([[CON-002-dashboard-never-writes-to-the-wiki]]). After the first start it runs without network.
 
-**Success metric(s).** A fresh starter kit on a clean Linux or macOS machine with Docker shows its dashboard after `make dev`, with no other step.
+**Success metric(s).** A fresh starter kit on a clean Linux or macOS machine with Docker shows its dashboard after `./sys42/dashboard.sh`, with no other step.
 
 **Scope.** in: releases, the launcher, the metamodel version check, branding by configuration · out: Windows (for now), hosting for many users ([[CON-001-proof-of-concept-not-production-ready]]), assembling the Systems42 starter kit (moved to `meta#54`, [[FR-033-runnable-dashboard-in-the-starter-kit]] deprecated).
 

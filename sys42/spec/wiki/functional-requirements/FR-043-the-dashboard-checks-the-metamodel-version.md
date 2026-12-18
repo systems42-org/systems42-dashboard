@@ -4,7 +4,7 @@ type: functional-requirement
 title: The dashboard checks the metamodel version
 status: draft
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-18
 sources: ["[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]"]
 related: ["[[CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse]]", "[[FR-030-numbered-releases]]", "[[ISS-004-where-the-metamodel-declares-its-version]]", "[[CON-001-proof-of-concept-not-production-ready]]"]
 tags: ["functional-requirement", "product"]
@@ -26,7 +26,7 @@ As a [[STK-010-operators|person who runs the dashboard]] I want **to be told whe
 **PROBLEM / GOAL**
 
 - Every dashboard release states the range of metamodel versions it supports, in its release notes and on the Metamodel page.
-- The dashboard reads the version that the metamodel of its repository declares.
+- The dashboard reads the version that the metamodel of its repository declares in `sys42/method/metamodel/metamodel-version.md`.
 - On a mismatch every page shows a notice in the footer, next to the dashboard version. The notice links to an explanation: the metamodel version of the repository, the versions this release supports, and what to do (name another `dashboard_version:`, or update the method in the repository).
 - A metamodel that declares no version counts as a mismatch, with its own wording.
 - The dashboard keeps showing the wiki. It never refuses to start over a mismatch.
@@ -41,7 +41,7 @@ As a [[STK-010-operators|person who runs the dashboard]] I want **to be told whe
 - **Children:** none.
 
 > [!note] Open points
-> Until [[ISS-004-where-the-metamodel-declares-its-version]] is answered, the dashboard reads `version:` from `_system/metamodel/meta-metamodel.md`.
+> None.
 
 ## History
 

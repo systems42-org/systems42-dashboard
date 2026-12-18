@@ -4,7 +4,7 @@ type: functional-requirement
 title: The dashboard follows the project language
 status: draft
 created: 2026-12-08
-updated: 2026-12-10
+updated: 2026-12-18
 sources: ["[[SRC-063-the-dashboard-follows-the-project-language]]", "[[SRC-064-dropping-the-go-and-macos-apps]]"]
 related: ["[[FR-068-read-the-metamodel-as-a-reference]]", "[[FR-031-branding-is-configuration]]", "[[QR-007-the-interface-can-be-translated]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[DR-001-english-brief-plain-writing]]"]
 tags: [functional-requirement, product]
@@ -17,7 +17,7 @@ lane: backbone
 order: 75
 goal: ["[[GOAL-008-one-way-into-every-systems42-wiki]]"]
 delivery: implemented
-delivery-checked: 2026-12-08T14:33:46+01:00
+delivery-checked: 2026-12-18T16:00:04+01:00
 ---
 
 # The dashboard follows the project language
@@ -28,7 +28,7 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **the dashbo
 
 > follows [[user-story-format]]
 
-The dashboard used to show each metamodel type's title with its German translation, whatever language the project uses. The metamodel carries titles in other languages as `translations:`, and the dashboard shows the title in the project language, else English (meta [DR-045](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-045-the-product-is-multilingual-the-project-language-selects.md), [closing round 1](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)). The project language is `language:` in `_system/wiki.yaml`, a two-letter ISO 639-1 code.
+The dashboard used to show each metamodel type's title with its German translation, whatever language the project uses. The metamodel carries titles in other languages as `translations:`, and the dashboard shows the title in the project language, else English (meta [DR-045](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-045-the-product-is-multilingual-the-project-language-selects.md), [closing round 1](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)). The project language is `language:` in `sys42/sys42.yaml`, a two-letter ISO 639-1 code.
 
 **Acceptance criteria.** A title is a metamodel type's or framework section's title, wherever it appears: navigation, home tiles, page titles and breadcrumbs, the metamodel page, its graph and the help ([closing round 4](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)).
 
