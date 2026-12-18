@@ -29,6 +29,10 @@ Unreleased changes sit at the top until the next dashboard release:
   in the Decided column and sorted as if decided on that day. Its cell now
   shows a dash and sorts with the undated records. A record with a real
   `decided:` date keeps it (#290).
+- **`/metamodel` no longer says that a missing `related:` back-link is
+  repaired.** A `related:` link may be one-sided
+  ([systems42#217](https://github.com/systems42-org/systems42/issues/217)).
+  The page now shows its reverse side as projected, like that of `parent:`.
 
 ## [0.27.2] - 2026-12-17
 

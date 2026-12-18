@@ -150,9 +150,9 @@ that type in this wiki ({{ n_examples }} of {{ types|length }} types have one so
 <h2 class="mm-h2">Relations <span class="count-pill">{{ relations|length }}</span></h2>
 <p class="mm-lead">A relation is a frontmatter field that carries wikilinks. Its direction
 and meaning are declared per relation. The reverse side is <em>stored</em> when the
-relation's inverse names a declared relation, else only <em>projected</em>, and
-only a symmetric relation has its reciprocity enforced. That is why the relations
-linter repairs a missing <code>related:</code> back-link and never touches a directed field.</p>
+relation's inverse names another declared relation, else only <em>projected</em>.
+A <code>related:</code> link may therefore be one-sided: the other page shows it
+under “Linked from”.</p>
 <div class="table-card mm-table mm-table-relations">
 <table>
   <thead><tr>
@@ -179,7 +179,7 @@ linter repairs a missing <code>related:</code> back-link and never touches a dir
     </td>
     <td class="mm-c-meaning"><span class="badge mm-sem">{{ r.semantics }}</span> {{ r.summary_html | safe }}</td>
     <td class="mm-c-inverse"><em>{{ r.inverse }}</em>
-      <span class="aliases">{% if r.inverse_stored %}stored as <code>{{ r.inverse_field }}</code>{% else %}projected, not stored{% endif %}{% if r.reciprocity == 'enforced' %} · reciprocity enforced{% endif %}</span></td>
+      <span class="aliases">{% if r.inverse_stored %}stored as <code>{{ r.inverse_field }}</code>{% else %}projected, not stored{% endif %}</span></td>
   </tr>
   {% endfor %}
   </tbody>
