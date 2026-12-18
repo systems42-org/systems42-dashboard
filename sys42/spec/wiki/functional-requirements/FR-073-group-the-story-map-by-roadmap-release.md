@@ -20,8 +20,8 @@ priority: Should
 lane: backbone
 order: 73
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
-delivery: outdated
-delivery-checked: 2026-12-07T17:21:24+01:00
+delivery: implemented
+delivery-checked: 2026-12-18T16:00:04+01:00
 ---
 
 # Group the story map by roadmap release
