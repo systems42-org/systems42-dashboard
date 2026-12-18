@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Concept-cluster audit — deterministic implementation of relations.md Tiers 1-2.
+"""Concept-cluster audit — deterministic implementation of relations.md Tier 1.
 
 A single domain concept (e.g. "Entity E") legitimately appears across several content
 types as different lenses: a domain term describes it and a building block implements it. That is *projection*, not
@@ -8,7 +8,7 @@ redundancy — the right handling is to LINK the lenses, never to merge them.
 This script finds those multi-lens clusters by grouping pages on normalized
 `title` + `aliases`, then reports two things:
 
-  1. RECIPROCAL-LINK GAPS (Tier 1/2, ~certain → auto-fixable): cluster members that
+  1. RECIPROCAL-LINK GAPS (Tier 1, ~certain → auto-fixable): cluster members that
      do not reciprocally reference each other in `related:` / body wikilinks.
   2. DEFINITION LEADS per cluster (for the human drift review): the lead sentence of
      each lens side by side, so a reviewer can spot definitional drift — conflicting
@@ -115,7 +115,7 @@ def main():
                 print(f"      ~ {m['id']}: {l}")
         print()
 
-    print("=== TIER-1/2 RECIPROCAL-LINK GAPS (auto-fix candidates) ===")
+    print("=== TIER-1 RECIPROCAL-LINK GAPS (auto-fix candidates) ===")
     if not gaps:
         print("  none — every cluster is fully reciprocally linked.")
     for src, missing in gaps:

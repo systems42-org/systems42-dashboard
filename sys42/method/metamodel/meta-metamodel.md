@@ -83,8 +83,9 @@ Prose wikilinks in the body are untyped edges and are not declared.
 | `inverse` | the name of the reverse reading (e.g. `children`). When it names another declared relation (`sources` ↔ `captured-pages`), the reverse is stored in that field on the target; otherwise it is a **projection** |
 | `edges` | `{from, to, cardinality, note?}` — the type pairs this field may connect; `to: any` allowed. The lint checks the links on every page against them |
 
-The rule from the relations check (`.agents/skills/sys42-inspect/relations.md`) follows from `direction`: only a
-`symmetric` relation gets its reverse side repaired; a `directed` one never does.
+`symmetric` says that the relation reads the same from both ends. It does not
+require both pages to carry the link. Only [[rule.same-slug-same-concept]]
+does, for pages about the same concept.
 
 ## 3. `framework` — a cabinet of sections
 A method's drawers (req42, arc42, or the commons they share). Each section names the

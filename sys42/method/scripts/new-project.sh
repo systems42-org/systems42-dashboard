@@ -25,7 +25,8 @@
 #        It stops when sys42.yaml names no `language:`, and at a project in
 #        the old root layout: move that with migrate-layout.py first.
 #        It replaces sys42/dashboard.sh with the launcher of the dashboard
-#        release the project pins (meta#132).
+#        release the project pins (meta#132), and ends with a hint when that
+#        release is not the one this repository names.
 #        It overwrites (and in sys42/method/ deletes) the project's copies of
 #        the method, so it refuses when a file it would change has
 #        uncommitted changes or is ignored by git (inside a submodule too), or
@@ -75,6 +76,13 @@ PRODUCT_DIRS_MIRROR=(sys42/method)
 # in .agents/skills; .claude/skills holds one symlink per skill for Claude
 # Code (DR-037).
 PRODUCT_DIRS_MERGE=(.agents/skills .claude/skills sys42/.obsidian)
+# Skills the product shipped under names it no longer uses: sync removes them
+# from .agents/skills and .claude/skills, since today's sys42-* skills replace
+# them and an agent would otherwise find two skills for the same loop.
+RETIRED_SKILLS=(1-new-project 2-capture 3-inspect 4-resolve 5-implement 6-recover
+                7-operate 7-requirements-wiki capture grill-me grill-requirements
+                grill-with-docs grilling implement inspect new-project operate
+                recover requirements-wiki resolve)
 # Decision records are wiki content (DR-034): a new project inherits none and
 # starts at DR-001; the product states its rules in place.
 DR_DIR=sys42/spec/wiki/decisions
@@ -130,12 +138,12 @@ fetch_launcher() {  # fetch_launcher <version> <out>
   chmod +x "$out"
 }
 
-pinned_version() {  # pinned_version <wiki.yaml>
+pinned_version() {  # pinned_version <sys42.yaml>
   sed -n 's/^dashboard_version:[[:space:]]*"\{0,1\}\([^"#[:space:]]*\).*/\1/p' "$1" | head -n 1
 }
 
-language_problem() {  # language_problem <code> | language_problem --file <wiki.yaml>
-  # Prints why the code (or wiki.yaml's language:) is no ISO 639-1 code; empty if it is one.
+language_problem() {  # language_problem <code> | language_problem --file <sys42.yaml>
+  # Prints why the code (or sys42.yaml's language:) is no ISO 639-1 code; empty if it is one.
   # Apply the same language check as metamodel-lint.py.
   python3 - "$HERE" "$@" <<'PY'
 import sys
@@ -333,6 +341,9 @@ changed_paths() {  # changed_paths <target>
       [ -e "$SRC_ROOT/$p/$f" ] || [ -L "$SRC_ROOT/$p/$f" ] || printf '%s\n' "$p/$f"
     done
   done
+  retired_skills "$target" | while IFS= read -r f; do       # retired skills go
+    if [ -d "$target/$f" ] && [ ! -L "$target/$f" ]; then list_files "$target/$f" | sed "s#^#$f/#"; else printf '%s\n' "$f"; fi
+  done
   for s in "$SRC_ROOT"/.claude/skills/*; do                # real skill folders become links
     [ -L "$s" ] || continue
     name="$(basename "$s")"
@@ -340,6 +351,15 @@ changed_paths() {  # changed_paths <target>
     if [ -d "$f" ] && [ ! -L "$f" ]; then
       list_files "$f" | sed "s#^#.claude/skills/$name/#"
     fi
+  done
+}
+
+retired_skills() {  # retired_skills <target>: the retired skill folders and links there
+  local target="$1" d name
+  for d in .agents/skills .claude/skills; do
+    for name in "${RETIRED_SKILLS[@]}"; do
+      if [ -e "$target/$d/$name" ] || [ -L "$target/$d/$name" ]; then printf '%s\n' "$d/$name"; fi
+    done
   done
 }
 
@@ -587,6 +607,11 @@ or run again with --force to overwrite them."
 
   echo "Syncing product files from $SRC_ROOT into $target"
   copy_product "$target" mirror
+  local gone
+  retired_skills "$target" | while IFS= read -r gone; do
+    rm -rf "${target:?}/$gone"
+    echo "  removed $gone: the product no longer ships it (its sys42-* skill replaces it)"
+  done
   ensure_type_folders "$target"
   ensure_starter_files "$target"
   ensure_agents_block "$target"
@@ -601,6 +626,24 @@ or run again with --force to overwrite them."
   fi
   echo
   echo "Done. Review with: git -C \"$target\" status"
+  dashboard_hint "$version"
+}
+
+# The synced method can need a newer dashboard than the project names. Only the
+# release this repository names is known to fit, so a newer one is named too,
+# but without advice to go back. `local` is a checkout: there is no release to compare.
+dashboard_hint() {  # dashboard_hint <the project's version>
+  local pinned="$1" used
+  used="$(pinned_version "$SRC_ROOT/$CONFIG")"
+  case "$used" in ""|local|"$pinned") return 0 ;; esac
+  [ "$pinned" != local ] || return 0
+  {
+    echo
+    echo "This method is used with dashboard $used. The project names ${pinned:-none}."
+    if [ "$(printf '%s\n' "$pinned" "$used" | sort -V | tail -n 1)" = "$used" ]; then
+      echo "Set dashboard_version: \"$used\" in $CONFIG and commit, then sync again to get that release's launcher."
+    fi
+  } >&2
 }
 
 ensure_type_folders() {  # <target>: every content type's wiki folder exists (a new type added since)
