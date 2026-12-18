@@ -172,11 +172,13 @@ def test_what_metamodel_0_6_leaves_to_the_dashboard():
     bb = _row(body, "type-building-block")
     assert 'Read by: <a class="wl" href="#proj-addressed-by">addressed-by</a>' in bb, bb
     assert 'href="#proj-concepts-applied"' not in bb and 'href="#proj-sequence-diagram"' in bb, bb
-    # relations: stored when `inverse` names a relation, enforced when symmetric
+    # relations: stored when `inverse` names another relation. A symmetric one is
+    # its own inverse, so its reverse side is projected (meta#217)
     assert "stored as <code>captured-pages</code>" in _row(body, "rel-sources")
-    assert "stored as <code>related</code> · reciprocity enforced" in _row(body, "rel-related")
-    parent = _row(body, "rel-parent")
-    assert "projected, not stored" in parent and "reciprocity" not in parent, parent
+    for name in ("rel-related", "rel-parent"):
+        row = _row(body, name)
+        assert "projected, not stored" in row and "stored as" not in row, row
+    assert "reciprocity" not in body and "repairs a missing" not in body
     # projections: the dashboard's own table
     assert '<a class="wl" href="/req42/functional-requirements">' in _row(body, "proj-story-map")
     assert "Concepts applied" in _row(body, "proj-concepts-applied")

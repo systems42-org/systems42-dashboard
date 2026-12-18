@@ -325,17 +325,16 @@ def metamodel_view():
         })
 
     # derived, not declared (meta#140): the reverse side is stored when
-    # `inverse` names a declared relation, and reciprocity is enforced on a
-    # symmetric one
+    # `inverse` names another declared relation. A symmetric relation is its own
+    # inverse: one page may name the other, the reverse is projected (meta#217)
     field_of = {r["name"]: r.get("field") or r["name"] for r in mm["relations"]}
     relations = []
     for r in mm["relations"]:
         relations.append({
             "name": r["name"], "anchor": f"rel-{r['name']}", "field": r.get("field") or r["name"],
             "direction": r.get("direction") or "", "semantics": r.get("semantics") or "",
-            "inverse": r.get("inverse") or "", "inverse_stored": str(r.get("inverse") or "") in field_of,
+            "inverse": r.get("inverse") or "", "inverse_stored": r.get("inverse") != r["name"] and str(r.get("inverse") or "") in field_of,
             "inverse_field": field_of.get(str(r.get("inverse") or ""), ""),
-            "reciprocity": "enforced" if r.get("direction") == "symmetric" else "none",
             "edges": [{"from": _mm_type_label(e.get("from"), by_name), "to": _mm_type_label(e.get("to"), by_name),
                        "from_anchor": anchors.get(str(e.get("from")), ""), "to_anchor": anchors.get(str(e.get("to")), ""),
                        "cardinality": str(e.get("cardinality") or ""),

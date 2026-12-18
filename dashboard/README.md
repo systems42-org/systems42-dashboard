@@ -325,8 +325,7 @@ visual language as the term network), then tables — types with their section
 (the one whose `types:` lists them), definition, fields, stereotypes, the
 projections that read them and a live example page of the vault; relations
 with direction, cardinality and whether the reverse side is stored (when
-`inverse` names a declared relation; reciprocity is enforced on a symmetric
-one); projections with the fields they read and where the dashboard shows
+`inverse` names another declared relation); projections with the fields they read and where the dashboard shows
 them (its own table, `PROJECTION_PLACES` in `web/help.py`); the stereotypes
 (meta DR-044), grouped by the type they extend, with their levels, own fields
 and the level-marked sections of their template, read from
