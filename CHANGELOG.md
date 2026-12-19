@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-19
+
 ### Added
 
 - **The dashboard starts with Docker or Podman, without any setting.** The
