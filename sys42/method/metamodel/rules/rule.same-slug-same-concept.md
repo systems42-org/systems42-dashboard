@@ -13,4 +13,5 @@ derived-from: ".agents/skills/sys42-inspect/relations.md tier 1"
 # Rule: same slug, same concept
 
 A domain term and the building block that implements it can share a name.
-Capture links the two views of that concept.
+Capture links the two views of that concept. Any other `related:` link may be
+one-sided ([[relation.related]]).

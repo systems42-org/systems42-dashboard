@@ -1,15 +1,14 @@
 ---
 name: sys42-capture
 description: >
-  Run the Capture loop on one source from the `sys42/spec/raw/` inbox: an opening round of
-  questions, then typed, interlinked wiki pages, a closing round, the index and
-  one commit. Use when the user runs `/sys42-capture`, says "capture <file>",
-  "capture the new file in sys42/spec/raw/", or otherwise asks to turn a source in the
-  `sys42/spec/raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
-  definition, recovery report) into wiki pages. Also use when a source has been
-  dropped into `sys42/spec/raw/` and nobody has captured it yet. Not for inspecting the
-  wiki, reporting, or bootstrapping an empty vault.
-argument-hint: "[source file in the sys42/spec/raw/ inbox, or empty to pick one]"
+  Use it to turn a source into wiki pages: when the user runs `/sys42-capture`, has
+  put a new file into the inbox `sys42/spec/raw/`, or asks to capture something, such
+  as a GitHub issue or pull request, a URL, pasted text or what was just discussed.
+  Load it too before you write a file into that inbox that is only to be captured
+  later ("put X into raw/", "save this in raw/ for later"): the human approves its
+  text first (Recover reports are exempt). Not for inspecting, reporting or
+  bootstrapping.
+argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
 ---
 
 # Capture
@@ -27,6 +26,8 @@ it against the top level of `sys42/spec/raw/` (the inbox — not `sys42/spec/raw
 
 | Argument | Do |
 |---|---|
+| names a GitHub issue or pull request, a URL, pasted text or the conversation | follow [outside-the-inbox.md](outside-the-inbox.md) first: show the text in the chat, create the file only once the human approves it |
+| asks only for a file in the inbox, to capture later | follow [outside-the-inbox.md](outside-the-inbox.md) and stop once the file is committed |
 | matches exactly one inbox file | capture it |
 | matches several | list the matches, ask which one |
 | matches none / empty | list the inbox, ask which one — or, if there is exactly one file, propose it |
@@ -59,7 +60,7 @@ the steps below do both. Only once it has settled the shared understanding do
 you proceed. Do not skip this gate, even for sources that look obvious.
 
 **Two passes, and they are not the same one.** The **opening round** (this
-gate) asks one question at a time before you write anything. The **closing
+gate) asks one question at a time before you write any wiki page. The **closing
 round** (step 6) asks the questions that survive the writing, as one numbered
 batch. The first gates starting a capture; the second gates filing an Issue.
 
@@ -115,7 +116,7 @@ guidance at the step it concerns.
    as an existing page of another type (same slug/title — e.g. a building block that implements an
    existing domain term), add the reciprocal `related:` link on **both** pages now
    (Tier 1 of the relations check in the `sys42-inspect` skill, so the relationship inspection stays cleanup). Link the source
-   in `sources:` and add the page to the source's `ingested-pages:`. Apply the relevant
+   in `sources:` and add the page to the source's `captured-pages:`. Apply the relevant
    `sys42/method/anchors/` standard (goal frame, story format/quality, priority) and
    cite it; flag conformance gaps as Issues per step 6.
    **Diagrams follow their pages.** For every page you change, find the
@@ -212,15 +213,14 @@ guidance at the step it concerns.
    `drivers:` with the goals, use cases, FRs, QRs or constraints named — linked,
    not restated. Building blocks follow [[arc42]] section 5: one page per block,
    `parent:` for the level, `uses:` for dependencies.
-8. **Commit.** One commit for the capture, subject
-   `Capture: <source title> (<SRC-NNN>, <main IDs>)`. The body, if any, lists the
-   pages created or updated and the Issues raised.
-9. **Archive the source.** Move the captured original from the `sys42/spec/raw/` inbox
+8. **Archive the source.** Move the captured original from the `sys42/spec/raw/` inbox
    to **`sys42/spec/raw/captured/`** and update the `SRC-NNN` `origin:` to its new path. This keeps
    the inbox to *un-captured* sources only; the file's content (and thus its sha256) is
    unchanged, so drift detection still resolves it via `origin:`. Sources with no file
-   (e.g. a verbal interview) skip this. The folder keeps its historical name
-   `ingested/` on purpose.
+   (e.g. a verbal interview) skip this.
+9. **Commit.** One commit for the capture, the archiving included, subject
+   `Capture: <source title> (<SRC-NNN>, <main IDs>)`. The body, if any, lists the
+   pages created or updated and the Issues raised.
 
 ## Quality bar
 A single capture commonly touches 8–15 pages. If it touched only the source record,

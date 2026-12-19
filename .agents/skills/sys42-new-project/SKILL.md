@@ -96,6 +96,8 @@ If it is unclear, ask. Don't guess from the presence of a directory.
 3. **Run** `sys42/method/scripts/new-project.sh sync <target-dir>`.
 4. **Tell the user to review and commit in the target**:
    `git -C <target-dir> status`. Do not commit there on their behalf.
+   If the output ends with a hint about the dashboard release, pass it on:
+   the release the target names may not support the synced method.
 5. **Suggest the commit message** for the target:
    `Sync: method from Systems42 <commit>`.
 

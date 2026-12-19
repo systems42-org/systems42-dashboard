@@ -77,7 +77,7 @@ _OLD = {
                          "raised-by", "realizes", "related", "relationships",
                          "scope-building-block", "shaped-by", "shows", "sources", "steps",
                          "superseded-by", "uses"]),
-    "rule": ("rule", ["fr-traces-to-goal", "one-term-per-meaning", "related-reciprocal",
+    "rule": ("rule", ["fr-traces-to-goal", "one-term-per-meaning",
                       "runtime-matches-uses", "same-slug-same-concept",
                       "structure-needs-stereotype"]),
     "type": ("type", ["building-block", "constraint", "context", "crosscutting-concept",
@@ -89,6 +89,8 @@ _OLD = {
 OLD_NAMES: dict[str, str] = {
     f"{old}-{name}": f"{new}.{name}" for old, (new, names) in _OLD.items() for name in names
 }
+# Renamed again since: metamodel 0.8 calls ingested-pages captured-pages (DR-049).
+OLD_NAMES["rel-ingested-pages"] = "relation.captured-pages"
 OLD_FOLDERS = {"notations": "stereotypes"}  # _system/metamodel/notations/ → stereotypes/
 
 
@@ -242,12 +244,12 @@ class Metamodel:
         return values
 
     def project_default_stereotype(self, type_name: str) -> str:
-        """The project's default from `default_stereotypes` in wiki.yaml."""
+        """The project's default from `default_stereotypes` in sys42.yaml."""
         project = self.config.get("default_stereotypes") or {}
         return str(project.get(type_name) or "") if isinstance(project, dict) else ""
 
     def default_stereotype(self, type_name: str) -> str:
-        """An explicit project default from wiki.yaml, else the type's."""
+        """An explicit project default from sys42.yaml, else the type's."""
         return self.project_default_stereotype(type_name) or \
             str((self.types.get(type_name) or {}).get("default-stereotype") or "")
 

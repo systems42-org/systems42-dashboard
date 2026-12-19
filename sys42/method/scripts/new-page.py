@@ -23,17 +23,17 @@ instead of writing it.
 A functional requirement takes `--parent` (repeatable) and writes the
 parents to `parent:` (FR-019). Its stereotype is the one given with
 `--stereotype`, else its parents' shared stereotype, else `default_stereotypes`
-in wiki.yaml, else the type's `default-stereotype`. Its level is the one given
+in sys42.yaml, else the type's `default-stereotype`. Its level is the one given
 with `--level`, else the level directly below its deepest parent in that
 stereotype. The script stops and asks instead of guessing when the parents'
 stereotypes differ, when `--stereotype` differs from every parent's and no
 `--level` is given, and when a parent is already at the lowest level. A use
 case sits strictly below each use-case parent; it may skip a level. Without a
-parent, the stereotype defaults to `default_stereotypes` in wiki.yaml, then,
+parent, the stereotype defaults to `default_stereotypes` in sys42.yaml, then,
 where the type requires a stereotype, the type's `default-stereotype`; the
 level to the stereotype's first level. `--id` must be of the form `<PREFIX>-NNN` and
 unused.
-The language comes from `language:` in wiki.yaml, else `en`.
+The language comes from `language:` in sys42.yaml, else `en`.
 Requires PyYAML.
 """
 from __future__ import annotations

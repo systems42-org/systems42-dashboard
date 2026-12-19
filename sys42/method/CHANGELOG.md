@@ -12,6 +12,27 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+### Changed
+- **A `related:` link may be one-sided.** Inspect no longer adds the missing
+  back-link, and the metamodel rule `related-reciprocal` is gone. Only pages
+  about the same concept, such as a domain term and the building block of the
+  same name, still link each other (`same-slug-same-concept`). The dashboard
+  shows the reverse side under "Linked from". Back-links already in a
+  wiki can stay
+  ([#217](https://github.com/systems42-org/systems42/issues/217)).
+- **New projects start on dashboard 0.27.2.** This wiki, and so every project
+  created or synced from it, names `dashboard_version: "0.27.2"` instead of
+  0.26.0. The newer releases make every link readable in dark mode and leave
+  no dead link on the About page. Run
+  `./sys42/dashboard.sh update` in an existing project to move to it.
+- **Capture takes a source from outside the inbox.** "Capture GitHub issue #1",
+  a pull request, a URL, pasted text or a conversation is shown to you in the
+  chat as the raw file it would be. Only once you approve it is the file
+  created, committed as `Source: <title>`, before the opening round. For
+  comments Capture asks whether they go in. You can also ask only for the file
+  ("put a proposal for X into `raw/`") and capture it later. The Systems42
+  block in a project's root `AGENTS.md` now states the approval rule too.
+
 ### Removed
 - **The migrations from before metamodel 0.7.** `new-project.sh` no longer
   has `migrate-decisions`, `migrate-requirements`, `migrate-domain-terms`,
@@ -25,6 +46,27 @@ Unreleased changes sit at the top until the next Starter Kit release.
   the log, and the loops are skills. `migrate-layout.py` deletes them.
 
 ### Added
+- **Sync says when the project names another dashboard release.** At its end
+  `new-project.sh sync` compares the project's `dashboard_version:` with the
+  one of the repository it syncs from. If the project's is older or missing,
+  it says which one to set.
+- **Implement starts from a roadmap entry or a building block.** It proposes
+  the open requirements behind it, from the new script `candidates.py`, and
+  builds what you confirm in one pull request.
+- **`migrate-layout.py` lists files that still name old paths.** Among the
+  steps left to do by hand it names the tracked files outside the method and
+  the raw sources that still mention `_system/`, `raw/ingested/` or
+  `./dashboard.sh`, with line numbers: a project README, a Makefile, a page.
+  Changelogs and links pinned to a commit stay out; they tell history. It
+  also points the `dashboard_version:` comment in `sys42/sys42.yaml` at
+  `./sys42/dashboard.sh`.
+- **Sync removes skills the product no longer ships.** Folders and links in
+  `.agents/skills/` and `.claude/skills/` under a retired name (`capture`,
+  `implement`, `requirements-wiki` and the other names before `sys42-*`) go;
+  the project's own skills stay.
+- **GETTING-STARTED names the uv start and the way from before 0.7.** Without
+  Docker, `./sys42/dashboard.sh uv` starts the dashboard. A project older than
+  metamodel 0.7 first syncs from commit `38a597f`, then moves.
 - **A new functional requirement inherits from its parent.**
   `new-page.py --parent FR-NNN` (repeatable) writes `parent:` and takes the
   parents' stereotype and the level directly below the deepest parent, unless
@@ -59,13 +101,15 @@ Unreleased changes sit at the top until the next Starter Kit release.
   schema. To move a project, run `sys42/method/scripts/migrate-layout.py
   <project>` twice from a method checkout and commit after each run: the
   first run only moves files, so Git keeps their history; the second
-  rewrites paths, index links and source fields. Then sync.
+  rewrites paths, index links and source fields. It also lists what is left
+  to do by hand, such as naming dashboard 0.26.0 or newer in
+  `dashboard_version:`, the first release that reads `sys42/`. Then sync.
 - **Metamodel 0.8: a captured source is `captured`.** Source records say
   `status: captured` and `captured-pages:` instead of `ingested` and
   `ingested-pages:`, and the archived originals sit in
   `sys42/spec/raw/captured/` instead of `raw/ingested/`. `migrate-layout.py`
-  rewrites existing records. The dashboard reads 0.8 from the release that
-  supports the new layout on.
+  rewrites existing records. The dashboard reads 0.8 from release 0.26.0 on;
+  this wiki uses 0.26.0.
 - **Pages state the capability, not their history.** The
   functional-requirement templates and stereotypes no longer have a History
   section, and `_system/writing-style.md` says that who said what and when

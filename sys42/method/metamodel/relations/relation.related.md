@@ -13,6 +13,6 @@ edges:
 
 # Relation: related
 
-The one **symmetric** relation. Because it is symmetric, the relations linter may
-repair a missing back-link on its own (tiers 1–2 of `relations.md`); every other
-relation is directed and its reverse is projected or capture-maintained.
+The one **symmetric** relation: "see also", with no further meaning. One page
+naming the other is enough, the reverse is projected. Only pages about the same
+concept link each other ([[rule.same-slug-same-concept]]).

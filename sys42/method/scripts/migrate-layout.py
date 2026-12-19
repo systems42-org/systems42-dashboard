@@ -98,6 +98,8 @@ BLOCK = f"""{BLOCK_BEGIN}
 This repository holds a Systems42 specification wiki in `sys42/`. Before you
 work on it, read `sys42/method/AGENTS.md`, the schema, and follow it. The
 `sys42-` skills in `.agents/skills/` run its loops.
+Never write a file into `sys42/spec/raw/` before the human has approved its
+text (Recover reports are exempt).
 {BLOCK_END}
 """
 
@@ -245,6 +247,34 @@ def _release(version: str) -> tuple[int, ...] | None:
     return tuple(int(p) for p in m.groups()) if m else None
 
 
+# Paths of the old layout that a page, README or Makefile may still name in
+# running text. The script rewrites only links, index, config and source
+# fields; these need judgement (the path may be gone, or named as history).
+PINNED_LINK = re.compile(r"/(?:blob|tree)/[0-9a-f]{7,40}/\S*")  # history: keeps its path
+OLD_PATH = re.compile(r"_system/|raw/ingested/|ingested-pages|(?<![\w/.])\./dashboard\.sh")
+
+
+def old_path_mentions(root: Path) -> list[str]:
+    """Tracked text files outside the method and the raw sources that still
+    name a path of the old layout, with their line numbers. Changelogs are
+    history and stay out."""
+    found = []
+    for rel in git(root, "ls-files").splitlines():
+        if rel == "sys42/dashboard.sh" or rel.startswith(("sys42/method/", "sys42/spec/raw/", "sys42/.obsidian/", ".agents/", ".claude/")):
+            continue
+        path = root / rel
+        if Path(rel).name == "CHANGELOG.md" or path.is_symlink() or not path.is_file():
+            continue
+        if path.suffix not in TEXT_SUFFIXES and path.name != "Makefile":
+            continue
+        lines = [str(n) for n, line in enumerate(
+            path.read_text(encoding="utf-8", errors="surrogateescape").splitlines(), 1)
+            if OLD_PATH.search(PINNED_LINK.sub("", line))]
+        if lines:
+            found.append(f"{rel} (line {', '.join(lines[:5])}{', …' if len(lines) > 5 else ''})")
+    return found
+
+
 def hand_moves(root: Path) -> list[str]:
     """What the script leaves to the human or their agent: paths in sys42.yaml
     are relative to sys42/, and the dashboard reads nothing outside it, so a
@@ -252,7 +282,9 @@ def hand_moves(root: Path) -> list[str]:
     sys42/custom/. Moving it needs judgement (names, linked files), so the
     script only says what to do. The same goes for the dashboard release the
     project names: one from before the sys42/ layout cannot start the moved
-    project, and choosing a release is the project's decision."""
+    project, and choosing a release is the project's decision. Paths of the
+    old layout in running text are listed too: whether one is to change,
+    to go or to stay as history needs reading it."""
     cfg = root / "sys42" / "sys42.yaml"
     if not cfg.exists():
         return []
@@ -281,6 +313,12 @@ def hand_moves(root: Path) -> list[str]:
         todo.append(f"about: names {about}. Move that page, with the images and pages it "
                     "links to, into a folder in sys42/custom/ (e.g. sys42/custom/about/) and "
                     "set about: to its path relative to sys42/, e.g. custom/about/README.md.")
+    mentions = old_path_mentions(root)
+    if mentions:
+        listed = "; ".join(mentions[:20]) + (f"; and {len(mentions) - 20} more" if len(mentions) > 20 else "")
+        todo.append("These files still name paths of the old layout (_system/, raw/ingested/, "
+                    "./dashboard.sh). Change each to its new place or drop it where the thing "
+                    f"is gone; leave a mention that tells history: {listed}.")
     return todo
 
 
@@ -291,6 +329,7 @@ def rewrite_config(run: Run) -> None:
         return
     text = path.read_text(encoding="utf-8")
     new = text.replace("_system/templates/", "method/templates/")
+    new = new.replace("`./dashboard.sh", "`./sys42/dashboard.sh")
     run.write(rel, new)
 
 

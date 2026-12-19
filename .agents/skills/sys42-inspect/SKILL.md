@@ -111,8 +111,9 @@ and skip the checks below.
   diagram check
   ([systems42-dashboard#250](https://github.com/systems42-org/systems42-dashboard/issues/250))
   for syntax errors. A stale diagram is a finding, never a silent redraw.
-- **Relationship / graph edges** — reciprocal `related:`, concept-identity links across
-  types (e.g. domain term ⇄ building block of the same slug), entity ⇄ import-format. This
+- **Relationship / graph edges** — concept-identity links across types (e.g. domain
+  term ⇄ building block of the same slug), entity ⇄ import-format. Any other
+  one-sided `related:` link is valid, not a finding. This
   is a structural check over the edge graph; run the dedicated [relations.md](relations.md) (the
   graph linter) for it rather than inlining it here.
 

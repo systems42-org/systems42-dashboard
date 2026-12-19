@@ -55,8 +55,10 @@ Open `sys42/spec/index.md` for the catalog, or use the **graph view** to see how
 connects. Follow the links. If something's off, just tell the agent. Prefer a browser
 to Obsidian? Run `./sys42/dashboard.sh` for a live, read-only view of the wiki —
 handy for a quick check or for showing someone else without installing anything.
-(That path needs Docker. It runs the dashboard release that `dashboard_version:`
-in `sys42/sys42.yaml` names; `./sys42/dashboard.sh update` names the newest.) In the dashboard, <kbd>⌘K</kbd>
+(That path needs Docker. Without Docker, run `./sys42/dashboard.sh uv`: it needs
+only [uv](https://docs.astral.sh/uv/), which fetches Python itself. Both run the
+dashboard release that `dashboard_version:` in `sys42/sys42.yaml` names;
+`./sys42/dashboard.sh update` names the newest.) In the dashboard, <kbd>⌘K</kbd>
 (<kbd>Ctrl K</kbd> on Windows/Linux) jumps to search from any page. The dashboard follows the Systems42 sections
 model: Requirements and Architecture as two areas, plus the Commons they share.
 The ≡ menu holds Configure, Theme, Who's here, Help, Reload and Disconnect all;
@@ -191,13 +193,18 @@ Sync requires PyYAML in the environment used by `python3`. Install it in that
 environment with `python3 -m pip install PyYAML`.
 
 A project from before metamodel 0.8 still has `_system/`, `wiki/` and `raw/`
-at its top level, so sync refuses it. Run
+at its top level, so sync refuses it. If its metamodel is older than 0.7
+(`_system/metamodel/metamodel-version.md`), bring it to 0.7 first: in a checkout
+of this repository at commit `38a597f`, the last method in the old layout, run
+`_system/scripts/new-project.sh sync ../foo-shop`, run each migration it names,
+commit, and sync again until it goes through. Then run
 `sys42/method/scripts/migrate-layout.py ../foo-shop` twice: the first run
 moves the files into `sys42/`, the second rewrites paths and fields and lists
-what is left to do by hand, such as moving a brand folder into `sys42/custom/`
-and naming a dashboard release that reads `sys42/` (0.26.0 or newer) in
-`dashboard_version:`. Commit in the project after each run and after those
-steps, then sync: the sync installs the launcher of that release.
+what is left to do by hand, such as moving a brand folder into `sys42/custom/`,
+naming a dashboard release that reads `sys42/` (0.26.0 or newer) in
+`dashboard_version:`, and the files that still name old paths. Commit in the
+project after each run and after those steps, then sync: the sync installs the
+launcher of that release.
 
 **Bringing method changes back.** Sometimes the method has to grow inside a
 project, because only real content shows what a new type or template should
