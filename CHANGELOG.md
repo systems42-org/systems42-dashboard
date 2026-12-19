@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-19
+
 ### Added
 
 - **The dashboard reads a wiki on metamodel 0.9.** Systems42 0.9 moves
