@@ -33,6 +33,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[DT-027-uv]] uv (Technology, draft)
 - [[DT-028-flask]] Flask (Technology, draft)
 - [[DT-029-yoda]] Yoda (Systems42 dashboard, draft)
+- [[DT-030-container-engine]] Container engine (Technology, draft)
 
 
 ## Goals
@@ -141,11 +142,13 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-074-see-the-backlog-ranked-by-roadmap-release]] See the backlog ranked by roadmap release (feature, Should, draft)
 - [[FR-075-the-dashboard-follows-the-project-language]] The dashboard follows the project language (story, Should, draft)
 - [[FR-076-demos-of-other-wikis-on-the-website]] Demos of other wikis on the website (feature, Should, draft)
+- [[FR-077-start-the-dashboard-with-docker-or-podman]] Start the dashboard with Docker or Podman (feature, Must, draft)
+- [[FR-078-start-the-dashboard-on-windows]] Start the dashboard on Windows (feature, Must, draft)
 
 ## Quality requirements
 
 - [[QR-001-usable-on-phone-and-tablet]] Usable on phone and tablet (usable, flexible, should, draft)
-- [[QR-002-runs-alike-on-linux-and-macos]] Runs alike on Linux and macOS (flexible, operable, should, draft)
+- [[QR-002-runs-alike-on-linux-and-macos]] Runs alike on macOS, Windows and Linux (flexible, operable, must, draft)
 - [[QR-003-works-in-every-current-browser]] Works in every current browser (flexible, reliable, should, draft)
 - [[QR-004-the-wikis-content-stays-on-the-machine]] The wiki's content stays on the machine (secure, reliable, must, draft)
 - [[QR-005-the-dashboard-supports-learning]] The dashboard supports learning (usable, should, draft)
@@ -156,7 +159,7 @@ every capture (the `sys42-capture` skill, step 7).
 
 - [[CON-001-proof-of-concept-not-production-ready]] The dashboard is a proof of concept, not production-ready for every environment (draft)
 - [[CON-002-dashboard-never-writes-to-the-wiki]] The dashboard never writes to the wiki (draft)
-- [[CON-003-docker-is-the-supported-way-to-run-it]] The dashboard runs in Docker or with uv (draft)
+- [[CON-003-docker-is-the-supported-way-to-run-it]] The dashboard runs with Docker, Podman or uv (draft)
 - [[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]] The dashboard shows the metamodel, it does not define it (draft)
 - [[CON-005-the-dashboard-works-on-systems42-derivatives-only]] The dashboard works on Systems42 derivatives only (draft)
 - [[CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse]] The dashboard depends on the metamodel, never the reverse (draft)
@@ -278,3 +281,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-063-the-dashboard-follows-the-project-language]] The dashboard follows the project language (document)
 - [[SRC-064-dropping-the-go-and-macos-apps]] Dropping the Go and macOS apps (interview)
 - [[SRC-065-further-demos-on-the-public-website]] Further demos on the public website (document)
+- [[SRC-066-podman-next-to-docker-and-windows-from-day-1]] Podman next to Docker, and Windows from day 1 (document)

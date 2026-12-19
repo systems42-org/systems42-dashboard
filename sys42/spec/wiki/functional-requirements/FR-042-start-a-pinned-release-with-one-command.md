@@ -4,9 +4,9 @@ type: functional-requirement
 title: Start a pinned release with one command
 status: draft
 created: 2026-11-17
-updated: 2026-12-18
-sources: ["[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]", "[[SRC-036-grilling-session-on-running-without-a-container-engine]]"]
-related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[FR-030-numbered-releases]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[FR-054-a-start-without-a-container-engine]]"]
+updated: 2026-12-19
+sources: ["[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]", "[[SRC-036-grilling-session-on-running-without-a-container-engine]]", "[[SRC-066-podman-next-to-docker-and-windows-from-day-1]]"]
+related: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[FR-030-numbered-releases]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[FR-054-a-start-without-a-container-engine]]", "[[FR-077-start-the-dashboard-with-docker-or-podman]]"]
 tags: ["functional-requirement", "product"]
 stereotype: agile
 level: feature
@@ -33,7 +33,7 @@ As a [[STK-010-operators|person who runs the dashboard]] I want **one small laun
 
 **Success metric(s).** In a Systems42 derivative that holds no dashboard code except the launcher, `./sys42/dashboard.sh` shows the dashboard in the release the wiki names. After `./sys42/dashboard.sh update` and a restart, the footer shows the newest release.
 
-**Scope.** in: the launcher, the mount, the update command · out: updates without being asked ([[FR-030-numbered-releases]]), running without Docker ([[FR-054-a-start-without-a-container-engine]]).
+**Scope.** in: the launcher, the mount, the update command · out: updates without being asked ([[FR-030-numbered-releases]]), running without a container engine ([[FR-054-a-start-without-a-container-engine]]), finding the container engine ([[FR-077-start-the-dashboard-with-docker-or-podman]]).
 
 ## Hierarchy
 

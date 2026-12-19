@@ -4,16 +4,16 @@ type: issue
 title: Should the dashboard run with other container engines than Docker
 status: resolved
 created: 2026-11-17
-updated: 2026-12-02
-sources: ["[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]"]
-related: ["[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[FR-042-start-a-pinned-release-with-one-command]]"]
+updated: 2026-12-19
+sources: ["[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]", "[[SRC-066-podman-next-to-docker-and-windows-from-day-1]]"]
+related: ["[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-077-start-the-dashboard-with-docker-or-podman]]", "[[QR-002-runs-alike-on-linux-and-macos]]"]
 tags: [issue]
 severity: minor
 kind: question
 category: requirements
 raised-by: "[[STK-012-maintainers]]"
 owner: "[[STK-012-maintainers]]"
-resolved: 2026-12-02
+resolved: 2026-12-19
 ---
 
 # Should the dashboard run with other container engines than Docker
@@ -32,9 +32,10 @@ resolved: 2026-12-02
 2. Other engines work without a promise, like `./dashboard.sh local`.
 3. Podman is tested and supported.
 
-**Resolution.** Option 2, decided by the human on 2026-12-02: other engines work
-without a promise. `dashboard.sh` runs every container command through
-`DASH_ENGINE` (default `docker`), and `docs/INSTALL.md` says an engine with
-the same commands, such as Podman, should work but is not tested. PlantUML
-renders only in the image, which makes an engine more valuable to people
-without Docker.
+**Resolution.** Option 3, decided by the human on 2026-12-19: Podman is tested
+and supported next to Docker ([[SRC-066-podman-next-to-docker-and-windows-from-day-1]]).
+[[FR-077-start-the-dashboard-with-docker-or-podman]] holds the requirement and
+[[QR-002-runs-alike-on-linux-and-macos]] says what "supported" means. This
+replaces option 2, decided on 2026-12-02, under which other engines worked
+without a promise. PlantUML renders only in the image, which makes an engine
+more valuable to people without Docker.
