@@ -181,7 +181,7 @@ every capture (the `sys42-capture` skill, step 7).
 
 - [[BB-001-python-dashboard]] Python dashboard (level 1, current, draft)
 - [[BB-002-uv-cli-and-package-wrapper]] uv CLI and package wrapper (level 1, current, draft)
-- [[BB-005-wiki-launcher-and-make-facade]] Wiki launcher and Make facade (level 1, current, draft)
+- [[BB-005-wiki-launcher]] Wiki launcher (level 1, current, draft)
 - [[BB-006-public-website-builder]] Public website builder (level 1, current, draft)
 
 ## Crosscutting concepts

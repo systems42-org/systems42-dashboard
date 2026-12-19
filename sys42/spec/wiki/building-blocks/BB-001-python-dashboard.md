@@ -4,8 +4,8 @@ type: building-block
 title: Python dashboard
 status: draft
 created: 2026-11-22
-updated: 2026-12-18
-sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]", "[[SRC-064-dropping-the-go-and-macos-apps]]"]
+updated: 2026-12-19
+sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]", "[[SRC-064-dropping-the-go-and-macos-apps]]", "[[SRC-066-podman-next-to-docker-and-windows-from-day-1]]"]
 related: ["[[SOL-002-three-ways-to-run-the-dashboard]]", "[[SOL-003-read-only-projections-over-markdown-files]]", "[[SOL-004-the-metamodel-drives-the-dashboard]]", "[[SOL-005-local-and-offline-execution]]", "[[CC-001-tests-of-the-python-dashboard-are-plain-scripts]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-dashboard-context]]"
@@ -23,13 +23,13 @@ superseded-by:
 
 ## Purpose / Responsibility
 
-Reference Flask web application served with Gunicorn inside the primary Docker container image ([[DR-004-releases-are-container-images-pinned-per-wiki]], [[CON-003-docker-is-the-supported-way-to-run-it]]). It reads a Systems42 wiki and its metamodel, projects all lists, matrices, story maps and diagrams on demand, indexes full-text search, manages in-memory workshop sessions and serves HTML and JSON to the browser. Every new feature is implemented here first ([[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]).
+Reference Flask web application served with Gunicorn inside the primary container image, which Docker or Podman runs ([[DR-004-releases-are-container-images-pinned-per-wiki]], [[CON-003-docker-is-the-supported-way-to-run-it]]). It reads a Systems42 wiki and its metamodel, projects all lists, matrices, story maps and diagrams on demand, indexes full-text search, manages in-memory workshop sessions and serves HTML and JSON to the browser. Every new feature is implemented here first ([[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]).
 
 ## Interfaces
 
 - **Provides:** HTTP web UI and JSON endpoints (search, session presence, interactive graph data) on port 8000 inside the container (mapped to `DASH_PORT`, default 8080, on the host), plus the shared Flask application imported by [[BB-002-uv-cli-and-package-wrapper]] and [[BB-006-public-website-builder]].
-- **Needs:** Read-only filesystem access to [[EIF-001-systems42-wiki]] (`sys42/`, mounted read-only at `/repo/sys42` in Docker or configured via `REPO_DIR`).
+- **Needs:** Read-only filesystem access to [[EIF-001-systems42-wiki]] (`sys42/`, mounted read-only at `/repo/sys42` in the container or configured via `REPO_DIR`).
 
 ## Quality / Performance
 
-Runs identically on Linux and macOS inside the pinned container image ([[QR-002-runs-alike-on-linux-and-macos]]), ships all JavaScript libraries locally so no wiki content leaves the machine ([[QR-004-the-wikis-content-stays-on-the-machine]]), and provides a text equivalent beside every diagram ([[QR-001-usable-on-phone-and-tablet]]). Tested by standalone Python scripts run in Docker ([[CC-001-tests-of-the-python-dashboard-are-plain-scripts]]).
+Runs identically on Linux and macOS inside the pinned container image ([[QR-002-runs-alike-on-linux-and-macos]]), ships all JavaScript libraries locally so no wiki content leaves the machine ([[QR-004-the-wikis-content-stays-on-the-machine]]), and provides a text equivalent beside every diagram ([[QR-001-usable-on-phone-and-tablet]]). Tested by standalone Python scripts run in a container ([[CC-001-tests-of-the-python-dashboard-are-plain-scripts]]).
