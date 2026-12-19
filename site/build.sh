@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the static dashboard.systems42.org site into site/_site/ using Docker.
+# Builds the static dashboard.systems42.org site into site/_site/ in a container,
+# with Docker or Podman: the launcher finds the engine (FR-077).
 #
 # Usage:
 #   site/build.sh
@@ -24,7 +25,7 @@ if [ -n "${SITE_FAIL_ON_VERSION_MISMATCH:-}" ]; then OPTIONS+=(--fail-on-version
 DEMOS="${SITE_DEMOS:-$HERE/demos.txt}"
 
 mkdir -p "$OUT"
-# Docker takes a bare file name for a named volume: mount an absolute path.
+# The engine takes a bare file name for a named volume: mount an absolute path.
 DEMOS="$(cd "$(dirname "$DEMOS")" && pwd)/$(basename "$DEMOS")"
 
 # Fetch the wiki of every further demo: path | repository | ref | label | note.
@@ -59,10 +60,11 @@ if [ -n "${SITE_NO_DOCKER:-}" ]; then
   exit
 fi
 
+engine() { "$ROOT/sys42/dashboard.sh" engine "$@"; }
 IMAGE="systems42-dashboard-site"
-docker build -q --target base -t "$IMAGE" "$ROOT/dashboard" >/dev/null
+engine build -q --target base -t "$IMAGE" "$ROOT/dashboard" >/dev/null
 
-docker run --rm \
+engine run --rm \
   --user "$(id -u):$(id -g)" \
   -v "$ROOT:/repo:ro" \
   -v "$DEMO_WIKI:/demo-wiki:ro" \

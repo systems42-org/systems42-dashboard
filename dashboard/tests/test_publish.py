@@ -38,6 +38,8 @@ def repo(tmp: Path, version="1.2.0", changelog="## [Unreleased]\n\n## [1.2.0] - 
     dash = work / "dashboard"
     dash.mkdir(parents=True)
     shutil.copy(HERE / "dev.sh", dash / "dev.sh")
+    (work / "sys42").mkdir()
+    shutil.copy(HERE.parent / "sys42" / "dashboard.sh", work / "sys42" / "dashboard.sh")  # finds the engine
     (dash / "VERSION").write_text(version + "\n", encoding="utf-8")
     (work / "CHANGELOG.md").write_text(changelog + "\n", encoding="utf-8")
     git(work, "add", "-A")

@@ -8,12 +8,14 @@
 #   ./sys42/dashboard.sh logs     follow the container's log
 #   ./sys42/dashboard.sh update   name the newest release in sys42/sys42.yaml
 #   ./sys42/dashboard.sh clean    remove what can be rebuilt: container, caches
-#   ./sys42/dashboard.sh uv       start the same release with uv instead of Docker,
-#                                 in the foreground. Ctrl+C stops it.
+#   ./sys42/dashboard.sh uv       start the same release with uv, without a container
+#                                 engine, in the foreground. Ctrl+C stops it.
 #   ./sys42/dashboard.sh check-diagrams
 #                           check that every PlantUML diagram in sys42/spec/wiki/ renders,
 #                           with the release's own PlantUML. Exit 1 if one
 #                           does not. Agents run it before a commit.
+#   ./sys42/dashboard.sh engine   print the container engine the launcher uses. With
+#                           arguments, run it with them. Other scripts call it.
 #
 # The release is `dashboard_version:` in sys42/sys42.yaml, e.g. "0.9.0".
 # `local` builds the image from dashboard/, which only the dashboard's own
@@ -25,16 +27,19 @@
 # keeps the dashboard running after the last browser tab has closed. DASH_WHEEL names
 # the wheel `uv` runs, as a file or an address, for a machine that cannot reach
 # GitHub. uv still needs Python 3.12 and the libraries, from its cache or an index.
-# DASH_ENGINE names the container engine (docker). Another engine that takes
-# the same commands, such as podman, should work but is not tested (ISS-006).
+# The container engine is Docker or Podman (FR-077). The launcher uses the one that
+# is installed. If both are, it uses the one that runs, Docker first. DASH_ENGINE
+# names one and skips the search.
 #
 set -euo pipefail
 
 # This file sits in sys42/; ROOT is the repository around it.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG="$ROOT/sys42/sys42.yaml"
-# The container engine: Docker, or one that takes the same commands (DASH_ENGINE).
-ENGINE="${DASH_ENGINE:-docker}"
+# The container engine, set by find_engine. OTHER_ENGINE is the second one when
+# both are installed: it may still hold a container from an earlier start.
+ENGINE=""
+OTHER_ENGINE=""
 DEV_DIR="$ROOT/dashboard"
 IMAGE_REPO="ghcr.io/systems42-org/dashboard"
 RELEASE_FILES="https://github.com/systems42-org/systems42-dashboard/releases/download"
@@ -50,6 +55,68 @@ URL="http://localhost:$PORT"
 
 die() { echo "✗ $*" >&2; exit 1; }
 
+# Sets ENGINE: DASH_ENGINE, else the installed one of Docker and Podman. With
+# both installed, the one that answers, Docker first. Fails when there is none.
+find_engine() {
+  if [ -n "${DASH_ENGINE:-}" ]; then
+    ENGINE="$DASH_ENGINE"
+    command -v "$ENGINE" >/dev/null 2>&1
+    return
+  fi
+  if ! command -v docker >/dev/null 2>&1; then
+    ENGINE=podman
+    command -v podman >/dev/null 2>&1
+    return
+  fi
+  ENGINE=docker
+  command -v podman >/dev/null 2>&1 || return 0
+  OTHER_ENGINE=podman
+  if ! docker ps >/dev/null 2>&1 && podman ps >/dev/null 2>&1; then
+    ENGINE=podman
+    OTHER_ENGINE=docker
+  fi
+}
+
+# Stops with a message when no engine is installed, or when it does not answer.
+need_engine() {
+  local said
+  if ! find_engine; then
+    [ -z "${DASH_ENGINE:-}" ] || die "DASH_ENGINE names $ENGINE, which is not installed or not on PATH."
+    die "Neither Docker nor Podman is installed or on PATH. You need one of three:
+  Docker  https://docs.docker.com/get-docker/
+  Podman  https://podman.io/docs/installation
+  uv      https://docs.astral.sh/uv/ and then start with ./sys42/dashboard.sh uv"
+  fi
+  said="$("$ENGINE" ps 2>&1 >/dev/null)" && return 0
+  [ -z "$said" ] || echo "$said" >&2
+  if [ -n "$OTHER_ENGINE" ]; then
+    die "Docker and Podman are installed, but neither answers. Start one of them. Podman on macOS: podman machine start"
+  elif is_podman; then
+    die "Podman does not answer. On macOS, start its machine: podman machine start"
+  fi
+  die "$ENGINE does not answer. Is it running?"
+}
+
+# Asks the program, not its name: podman-docker installs Podman as `docker`.
+is_podman() {
+  case "$("$ENGINE" --version 2>/dev/null)" in *[Pp]odman*) return 0 ;; esac
+  return 1
+}
+
+# Runs the engine. `run` gets what Podman needs on Linux to read the mounted
+# folders, and what changes nothing elsewhere:
+# - keep-id: the calling user keeps its number in a container without root
+# - label=disable: SELinux (Fedora, RHEL) otherwise denies the mount. The other
+#   way, the :z option, would relabel the files of the wiki.
+engine() {
+  if [ "${1:-}" = run ] && is_podman; then
+    shift
+    PODMAN_USERNS="${PODMAN_USERNS:-keep-id}" "$ENGINE" run --security-opt label=disable "$@"
+  else
+    "$ENGINE" "$@"
+  fi
+}
+
 # Launchers before the checksum named the container after the folder only.
 # A container under that name is this wiki's only if it mounts this wiki:
 # another wiki in a folder of the same name may own it.
@@ -62,11 +129,8 @@ legacy_is_ours() {
 # Remove this wiki's container, and its container under the old name.
 remove_container() {
   if legacy_is_ours; then "$ENGINE" rm -f "$LEGACY_NAME" >/dev/null 2>&1 || true; fi
+  if [ -n "$OTHER_ENGINE" ]; then "$OTHER_ENGINE" rm -f "$NAME" >/dev/null 2>&1 || true; fi
   "$ENGINE" rm -f "$NAME" >/dev/null 2>&1
-}
-
-need_docker() {
-  command -v "$ENGINE" >/dev/null 2>&1 || die "$ENGINE is not installed or not on PATH. DASH_ENGINE names another engine, for example podman."
 }
 
 # The release this wiki names: the value of `dashboard_version:`, without quotes.
@@ -112,6 +176,13 @@ release_image() {
 }
 
 cmd="${1:-up}"
+# Needs no wiki: the scripts of the dashboard's repository ask for the engine.
+if [ "$cmd" = engine ]; then
+  shift
+  need_engine
+  if [ $# -eq 0 ]; then echo "$ENGINE"; else engine "$@"; fi
+  exit
+fi
 if [ ! -f "$CONFIG" ] && [ -f "$ROOT/_system/wiki.yaml" ]; then
   die "This wiki still has the layout from before Systems42 0.8 (_system/, wiki/, raw/), and this launcher reads sys42/.
   Move it with sys42/method/scripts/migrate-layout.py from a current Systems42 checkout."
@@ -120,7 +191,7 @@ fi
 
 case "$cmd" in
   up)
-    need_docker
+    need_engine
     version="$(wiki_version)"
     [ -n "$version" ] || die "sys42/sys42.yaml names no dashboard release. Run ./sys42/dashboard.sh update, or set dashboard_version: yourself."
     if [ "$version" = "local" ]; then
@@ -141,7 +212,7 @@ case "$cmd" in
     # One mount: sys42/, read-only, at the place it has in the repository.
     # The dashboard reads nothing else and writes nothing (FR-046, meta DR-049).
     # The container runs as the calling user, not as root.
-    "$ENGINE" run -d --name "$NAME" -p "$PORT:8000" \
+    engine run -d --name "$NAME" -p "$PORT:8000" \
       --user "$(id -u):$(id -g)" \
       -e TZ="${TZ:-UTC}" -e DASH_PUBLIC_URL="$public" \
       ${DASH_NO_SHUTDOWN:+-e DASH_NO_SHUTDOWN="$DASH_NO_SHUTDOWN"} \
@@ -161,20 +232,25 @@ case "$cmd" in
     fi
     ;;
   check-diagrams)
-    need_docker
+    need_engine
     image="$(release_image)"
     # The repository read-only, as for the dashboard. PlantUML runs in its
     # sandbox, without network (#250).
-    exec "$ENGINE" run --rm --network none --user "$(id -u):$(id -g)" \
+    engine run --rm --network none --user "$(id -u):$(id -g)" \
       -v "$ROOT/sys42:/repo/sys42:ro" "$image" python check_diagrams.py /repo
     ;;
   down)
-    need_docker
+    need_engine
     remove_container || true
     echo "✓ Dashboard stopped."
     ;;
   logs)
-    need_docker
+    need_engine
+    # The container may run in the second engine, started while this one was off.
+    if [ -n "$OTHER_ENGINE" ] && ! "$ENGINE" inspect "$NAME" >/dev/null 2>&1 \
+        && "$OTHER_ENGINE" inspect "$NAME" >/dev/null 2>&1; then
+      ENGINE="$OTHER_ENGINE"
+    fi
     if ! "$ENGINE" inspect "$NAME" >/dev/null 2>&1 && legacy_is_ours; then
       "$ENGINE" logs -f "$LEGACY_NAME"
     else
@@ -205,11 +281,11 @@ case "$cmd" in
   clean)
     # Only what a start rebuilds. A pulled release image stays: other wikis
     # on this machine may use it. No volumes: the mounts are the content.
-    if command -v "$ENGINE" >/dev/null 2>&1 && remove_container; then
+    if find_engine && remove_container; then
       "$ENGINE" rmi "$LOCAL_IMAGE" >/dev/null 2>&1 || true
       echo "✓ Container removed."
     else
-      echo "… Docker not reachable: container left in place." >&2
+      echo "… No container engine reachable: container left in place." >&2
     fi
     rm -rf "$DEV_DIR/.venv"
     # Human-owned content and git's own files are not searched at all.
@@ -242,7 +318,7 @@ case "$cmd" in
     # Without this check the wait below would get its answer from a dashboard
     # that runs already, and report a start that failed.
     if command -v curl >/dev/null 2>&1 && curl -s --max-time 1 -o /dev/null "$URL/"; then
-      die "Port $PORT is already in use. Is a dashboard still running? Stop it: Ctrl+C in the terminal of a uv start, ./sys42/dashboard.sh down for a Docker start, or close its browser tabs. Or set DASH_PORT."
+      die "Port $PORT is already in use. Is a dashboard still running? Stop it: Ctrl+C in the terminal of a uv start, ./sys42/dashboard.sh down for a start with Docker or Podman, or close its browser tabs. Or set DASH_PORT."
     fi
     ip="$(lan_ip 2>/dev/null || true)"
     public="${DASH_PUBLIC_URL:-http://${ip:-localhost}:$PORT}"
@@ -256,7 +332,7 @@ case "$cmd" in
       while [ "$tries" -gt 0 ]; do
         kill -0 "$server" 2>/dev/null || exit 0
         if curl -sf --max-time 1 -o /dev/null "$URL/"; then
-          echo "✓ Dashboard $version running at $URL (uv, no Docker). Ctrl+C stops it."
+          echo "✓ Dashboard $version running at $URL (uv, no container). Ctrl+C stops it."
           echo "✓ Others in the room: $public (QR on the home page, /join to project it)"
           if [ -z "${DASH_NO_BROWSER:-}" ]; then
             if command -v open >/dev/null 2>&1; then open "$URL"
@@ -277,7 +353,7 @@ case "$cmd" in
       exec "$DEV_DIR/dev.sh" "$@"
     fi
     echo "Unknown command: $cmd" >&2
-    echo "Usage: ./sys42/dashboard.sh [up|down|logs|update|clean|uv|check-diagrams]" >&2
+    echo "Usage: ./sys42/dashboard.sh [up|down|logs|update|clean|uv|check-diagrams|engine]" >&2
     exit 2
     ;;
 esac

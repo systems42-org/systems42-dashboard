@@ -1,12 +1,12 @@
 {% extends "layout.html" %}
 {% block title %}Downloads{% endblock %}
-{% block description %}Download dashboard.sh for Docker or uv, or pull the Systems42 Dashboard image from GHCR.{% endblock %}
+{% block description %}Download dashboard.sh for Docker, Podman or uv, or pull the Systems42 Dashboard image from GHCR.{% endblock %}
 {% block content %}
 <section class="page-hero">
   <div class="container">
     <div class="crumbs"><a href="/">Home</a> › Downloads</div>
     <h1>Downloads</h1>
-    <p>Current release: <strong>v{{ version }}</strong>. Run the dashboard with Docker or with uv.</p>
+    <p>Current release: <strong>v{{ version }}</strong>. Run the dashboard with Docker, Podman or uv.</p>
   </div>
 </section>
 
@@ -15,7 +15,7 @@
     <div class="card-grid">
       <article class="card">
         <h2>Launcher script (<code>dashboard.sh</code>)</h2>
-        <p>The only dashboard file a wiki repository needs, in its <code>sys42/</code> folder. Reads <code>dashboard_version:</code> from <code>sys42/sys42.yaml</code> and starts the pinned release with Docker (<code>./sys42/dashboard.sh up</code>) or uv (<code>./sys42/dashboard.sh uv</code>).</p>
+        <p>The only dashboard file a wiki repository needs, in its <code>sys42/</code> folder. Reads <code>dashboard_version:</code> from <code>sys42/sys42.yaml</code> and starts the pinned release with Docker or Podman (<code>./sys42/dashboard.sh up</code>) or uv (<code>./sys42/dashboard.sh uv</code>).</p>
         <p class="checksum">SHA-256: {{ launcher_sha256 }}</p>
         <div class="cta-row" style="margin-top: auto;">
           <a class="btn btn-primary" href="/downloads/dashboard.sh" download="dashboard.sh">Download dashboard.sh</a>
@@ -23,7 +23,7 @@
       </article>
 
       <article class="card">
-        <h2>Container image (Docker)</h2>
+        <h2>Container image (Docker or Podman)</h2>
         <p>Multi-architecture image (<code>linux/amd64</code> and <code>linux/arm64</code>) published publicly on GitHub Container Registry. No registry login required.</p>
         <pre><code>docker pull ghcr.io/systems42-org/dashboard:{{ version }}</code></pre>
         <a class="card-link" href="https://github.com/systems42-org/systems42-dashboard/pkgs/container/dashboard" rel="noopener">View on GHCR →</a>
@@ -43,14 +43,14 @@
   <div class="container">
     <div class="section-head">
       <h2>Quick installation snippets</h2>
-      <p>Choose the option that fits your machine: Docker or uv. Every step is in the <a href="/docs/install/">install guide</a>.</p>
+      <p>Choose the option that fits your machine: Docker, Podman or uv. Every step is in the <a href="/docs/install/">install guide</a>.</p>
     </div>
     <div class="card-grid-2">
       <div class="card">
-        <h3>Install launcher via curl (Docker or uv)</h3>
+        <h3>Install launcher via curl (Docker, Podman or uv)</h3>
         <pre><code>curl -fsSL -o sys42/dashboard.sh https://dashboard.systems42.org/downloads/dashboard.sh
 chmod +x sys42/dashboard.sh
-./sys42/dashboard.sh up   # Docker, or ./sys42/dashboard.sh uv without Docker</code></pre>
+./sys42/dashboard.sh up   # Docker or Podman, or ./sys42/dashboard.sh uv without either</code></pre>
         <p>Update to the newest published release later with <code>./sys42/dashboard.sh update</code>.</p>
       </div>
       <div class="card">
@@ -66,7 +66,7 @@ dashboard_version: "{{ version }}"</code></pre>
 
     <div class="callout">
       <strong>Supported platforms &amp; scope</strong>
-      <p>Run with Docker or uv on Linux and macOS. Both read your wiki strictly read-only and run offline after the first start.</p>
+      <p>Run with Docker, Podman or uv on Linux and macOS. All three read your wiki strictly read-only and run offline after the first start.</p>
     </div>
   </div>
 </section>

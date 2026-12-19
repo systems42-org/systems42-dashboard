@@ -7,6 +7,7 @@ Run from the dashboard dir:
     .venv/bin/python tests/test_launcher.py
 """
 import os
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -135,6 +136,97 @@ def test_local_needs_the_dashboard_code():
         called = log.read_text(encoding="utf-8")
         assert "build -q -t systems42-dashboard:local" in called, called
         assert "ghcr.io" not in called, called
+
+
+def _engines_run(*args, dash_engine=None, **engines):
+    """Run the launcher with stubs for the given engines, e.g. docker="off",
+    podman="on". "off" is installed but does not answer. Returns the run and
+    the lines the engines logged, each starting with the engine's name."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _wiki(tmp, 'dashboard_version: "0.9.0"\n')
+        bin_dir, _ = _stubs(tmp)
+        (bin_dir / "docker").unlink()
+        log = Path(tmp) / "engines.log"
+        for name, state in engines.items():
+            f = bin_dir / name
+            version = "podman version 6.2.0" if state.endswith("podman") or name == "podman" else "Docker version 29"
+            off = f'case "$1" in --version) ;; *) echo "{name}: cannot connect" >&2; exit 125;; esac\n'
+            f.write_text(f'#!/bin/sh\n[ "$1" = --version ] && echo "{version}"\n'
+                         + (off if state == "off" else "")
+                         + f'echo "{name} $@ userns=$PODMAN_USERNS" >> "{log}"\n'
+                         'case "$1" in inspect) echo true;; esac\nexit 0\n', encoding="utf-8")
+            f.chmod(f.stat().st_mode | stat.S_IXUSR)
+        # only what the launcher needs: the real /usr/bin may hold a docker or podman
+        tools = Path(tmp) / "tools"
+        tools.mkdir()
+        for tool in ("bash", "sh", "sed", "awk", "head", "tail", "cut", "tr", "cksum", "basename", "dirname",
+                     "id", "readlink", "sleep", "cat", "grep", "find", "rm"):
+            found = shutil.which(tool, path="/usr/bin:/bin")
+            if found:
+                (tools / tool).symlink_to(found)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("DASH_", "PODMAN_"))}
+        env.update(PATH=f"{bin_dir}{os.pathsep}{tools}", DASH_NO_BROWSER="1")
+        if dash_engine:
+            env["DASH_ENGINE"] = dash_engine
+        run = subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), *args], env=env, capture_output=True, text=True)
+        return run, log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+
+
+def test_it_finds_the_engine():
+    """FR-077: the installed one. With both, the one that answers, Docker first."""
+    for engines, named, expected in (
+        ({"docker": "on"}, None, "docker"),
+        ({"podman": "on"}, None, "podman"),
+        ({"docker": "on", "podman": "on"}, None, "docker"),
+        ({"docker": "off", "podman": "on"}, None, "podman"),
+        ({"docker": "on", "podman": "off"}, None, "docker"),
+        ({"docker": "on", "podman": "on"}, "podman", "podman"),
+    ):
+        run, _ = _engines_run("engine", dash_engine=named, **engines)
+        assert (run.returncode, run.stdout.strip()) == (0, expected), (engines, named, run.stdout, run.stderr)
+        run, called = _engines_run("up", dash_engine=named, **engines)
+        assert run.returncode == 0, (engines, run.stderr)
+        starts = [l.split()[0] for l in called if l.split()[1] == "run"]
+        assert starts == [expected], (engines, named, called)
+
+
+def test_without_a_running_engine_it_says_what_to_do():
+    run, _ = _engines_run("up")
+    assert run.returncode == 1
+    for word in ("Docker", "Podman", "uv"):
+        assert word in run.stderr, run.stderr
+    run, called = _engines_run("up", docker="off", podman="off")
+    assert run.returncode == 1 and "neither answers" in run.stderr, run.stderr
+    assert not [l for l in called if " run " in l], called
+    run, _ = _engines_run("up", podman="off")
+    assert run.returncode == 1 and "podman machine start" in run.stderr, run.stderr
+    assert "podman: cannot connect" in run.stderr, "the engine's own message must show"
+    run, _ = _engines_run("up", dash_engine="nosuch", docker="on")
+    assert run.returncode == 1 and "DASH_ENGINE names nosuch" in run.stderr, run.stderr
+
+
+def test_podman_gets_what_it_needs_on_linux_and_docker_does_not():
+    """Also under the name `docker`, as podman-docker installs it."""
+    for engines, podman in (({"podman": "on"}, True), ({"docker": "podman"}, True), ({"docker": "on"}, False)):
+        for command in ("up", "check-diagrams"):
+            run, called = _engines_run(command, **engines)
+            start = [l for l in called if l.split()[1] == "run"]
+            assert run.returncode == 0 and len(start) == 1, (engines, command, run.stderr, called)
+            assert ("--security-opt label=disable" in start[0]) is podman, start
+            assert ("userns=keep-id" in start[0]) is podman, start
+
+
+def test_down_also_removes_a_container_the_other_engine_holds():
+    """Started with Podman while Docker was off, stopped while Docker runs."""
+    run, called = _engines_run("down", docker="on", podman="on")
+    assert run.returncode == 0, run.stderr
+    assert {l.split()[0] for l in called if " rm -f systems42-dashboard-mywiki-" in l} == {"docker", "podman"}, called
+
+
+def test_the_engine_command_hands_its_arguments_on():
+    run, called = _engines_run("engine", "build", "-t", "x", "a b", podman="on")
+    assert run.returncode == 0, run.stderr
+    assert any(l.startswith("podman build -t x a b") for l in called), called
 
 
 def _uv_run(yaml, uv_script='#!/bin/sh\necho "$@" >> "$UV_LOG"\nexit 0\n',

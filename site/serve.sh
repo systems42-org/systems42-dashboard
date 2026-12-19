@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Manages the local Docker preview server for site/_site/.
+# Manages the local preview server for site/_site/, in a container.
+# Docker or Podman: the launcher finds the engine (FR-077).
 # Zero local Python required.
 #
 # Usage:
@@ -18,10 +19,13 @@ IMAGE="systems42-dashboard-site"
 CONTAINER="systems42-dashboard-site-preview"
 CMD="${1:-up}"
 
+engine() { "$ROOT/sys42/dashboard.sh" engine "$@"; }
+engine >/dev/null   # stops here, with a message, when there is none
+
 case "$CMD" in
   down)
-    if docker ps -aq -f "name=^/${CONTAINER}$" | grep -q .; then
-      docker rm -f "$CONTAINER" >/dev/null
+    if engine ps -aq -f "name=^/${CONTAINER}$" | grep -q .; then
+      engine rm -f "$CONTAINER" >/dev/null
       echo "✓ Stopped site preview server ($CONTAINER)"
     else
       echo "Site preview server is not running."
@@ -34,12 +38,12 @@ case "$CMD" in
     fi
 
     # Ensure the lightweight base image exists (cached after `make site`).
-    docker build -q --target base -t "$IMAGE" "$ROOT/dashboard" >/dev/null
+    engine build -q --target base -t "$IMAGE" "$ROOT/dashboard" >/dev/null
 
     # Replace any previous preview container cleanly.
-    docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+    engine rm -f "$CONTAINER" >/dev/null 2>&1 || true
 
-    docker run -d --rm --init --name "$CONTAINER" \
+    engine run -d --rm --init --name "$CONTAINER" \
       -p "127.0.0.1:${PORT}:8090" \
       -v "$OUT:/site:ro" \
       "$IMAGE" \
@@ -47,7 +51,7 @@ case "$CMD" in
 
     tries=40
     while :; do
-      docker ps -q -f "name=^/${CONTAINER}$" | grep -q . || {
+      engine ps -q -f "name=^/${CONTAINER}$" | grep -q . || {
         echo "✗ Could not start the site preview container (is port ${PORT} busy?)." >&2
         exit 1
       }
@@ -65,7 +69,7 @@ case "$CMD" in
       sleep 0.25
     done
 
-    echo "✓ Serving dashboard.systems42.org preview at ${URL} (Docker; stop with \`make site-down\`)"
+    echo "✓ Serving dashboard.systems42.org preview at ${URL} (stop with \`make site-down\`)"
 
     if [ -z "${SITE_NO_BROWSER:-}" ]; then
       if command -v open >/dev/null 2>&1; then

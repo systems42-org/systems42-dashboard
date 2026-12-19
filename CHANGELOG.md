@@ -15,6 +15,15 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The dashboard starts with Docker or Podman, without any setting.** The
+  launcher `sys42/dashboard.sh` finds the installed one. With both installed,
+  it uses the one that runs, Docker first. `DASH_ENGINE` still names one
+  yourself. The make targets follow the launcher. Without either, or when
+  neither runs, the launcher says what to install or start. The new command
+  `./sys42/dashboard.sh engine` shows which one it uses (FR-077, #297).
+
 ### Changed
 
 - **The website no longer recommends `make site` for publishing a wiki.**

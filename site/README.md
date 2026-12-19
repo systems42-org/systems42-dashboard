@@ -4,7 +4,7 @@ Static showcase, documentation, downloads and interactive `/demo/` and `/demo-*/
 
 ## How the site is built
 
-The site has its own build, `site/build.py`. It is a Python script, and it uses no site generator. `make site` runs it in the dashboard's Docker image (`site/build.sh`), so it needs Docker and no local Python. The script does five things, in this order:
+The site has its own build, `site/build.py`. It is a Python script, and it uses no site generator. `make site` runs it in the dashboard's container image (`site/build.sh`), so it needs Docker or Podman and no local Python. The script does five things, in this order:
 
 1. **Demos.** It loads the dashboard's own code (`dashboard/app.py`) on the demo wiki and asks it for every page, starting from a list of routes and following the links it finds. Each page is saved as a file under `/demo/`, with its links rewritten and everything removed that needs a running dashboard (joining, connected tabs, View dialog, Reload). The dashboard filters its issue list on the server, so the exported list holds every issue and `site/demo/issue-filters.js` filters it in the browser from the address. The same then happens for each further wiki in `site/demos.txt`, each in its own process and folder.
 2. **Files.** It copies the site's stylesheet, the marks of the `systems42` brand, `dashboard.sh` and `CNAME`, and works out the SHA-256 checksum of `dashboard.sh`.
@@ -20,13 +20,13 @@ To put a new guide on the site, add its Markdown file to `docs/`, add one `write
 
 ## Build and preview locally
 
-Build into `site/_site/` (gitignored, runs in Docker):
+Build into `site/_site/` (gitignored, runs in a container):
 
 ```sh
 make site
 ```
 
-Preview locally in Docker (no local Python required; builds first if needed and opens your browser):
+Preview locally in a container (no local Python required; builds first if needed and opens your browser):
 
 ```sh
 make site-show
