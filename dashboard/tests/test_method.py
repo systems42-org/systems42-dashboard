@@ -1,7 +1,8 @@
-"""/method explains the three loops on one screen (FR-011). No pytest.
+"""/method explains the five loops on one screen (FR-011). No pytest.
 
-Capture, inspect and resolve each get a headed part, and one part says how
-they feed each other. Every page's footer links /method.
+Capture, inspect, resolve, implement and recover each get a headed part that
+names the loop's command, and one part says how they feed each other. Every
+page's footer links /method.
 
 Run from the dashboard dir:
     .venv/bin/python tests/test_method.py
@@ -27,23 +28,35 @@ import app  # noqa: E402
 import wiki  # noqa: E402
 
 
+LOOPS = ("Capture", "Inspect", "Resolve", "Implement", "Recover")
+
+
 def _method():
     wiki._PARSE_CACHE.clear()
     r = app.app.test_client().get("/method")
     assert r.status_code == 200, r.status_code
     body = r.get_data(as_text=True)
-    return body[body.index('<article class="help-prose">'):body.index("</article>")]
+    return body[body.index('<article class="help-prose method-loops">'):body.index("</article>")]
 
 
-def test_three_loops_on_one_screen():
+def test_five_loops_on_one_screen():
     text = _method()
-    heads = re.findall(r"<h2>(.*?)</h2>", text)
-    assert heads == ["Capture", "Inspect", "Resolve", "How they feed each other"], heads
+    assert "<h1>Five loops</h1>" in text, text
+    heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<h2>(.*?)</h2>", text)]
+    assert heads == [f"{loop} /sys42-{loop.lower()}" for loop in LOOPS] + ["How they feed each other"], heads
     plain = " ".join(re.sub(r"<[^>]+>", " ", text).split())
-    assert "Capture and inspect feed resolve" in plain and "Resolve feeds the pages" in plain, plain
-    assert "clarif" not in plain.lower() and "Being defined" not in plain, plain
+    feed = plain[plain.index("How they feed each other"):]
+    for loop in LOOPS:
+        assert loop in feed, f"{loop} missing from: {feed}"
+    assert "three" not in plain.lower() and "clarif" not in plain.lower(), plain
     words = len(plain.split())
     assert words <= 250, f"{words} words do not fit one screen"
+
+
+def test_every_named_command_is_a_shipped_skill():
+    skills = Path(__file__).resolve().parents[2] / ".agents" / "skills"
+    for name in re.findall(r"<code>/(sys42-[a-z]+)</code>", _method()):
+        assert (skills / name / "SKILL.md").is_file(), name
 
 
 def test_every_footer_links_method_next_to_metamodel_and_help():
@@ -56,6 +69,7 @@ def test_every_footer_links_method_next_to_metamodel_and_help():
 
 
 if __name__ == "__main__":
-    test_three_loops_on_one_screen()
+    test_five_loops_on_one_screen()
+    test_every_named_command_is_a_shipped_skill()
     test_every_footer_links_method_next_to_metamodel_and_help()
-    print("OK: /method explains the three loops and every footer links it")
+    print("OK: /method explains the five loops and every footer links it")

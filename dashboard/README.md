@@ -312,8 +312,8 @@ answers 404, so the static site build reports a mistyped name.
 
 ## Method page
 
-`/method` (footer) explains the three loops capture, inspect and resolve on one
-screen (FR-011).
+`/method` (footer) explains the five loops capture, inspect, resolve, implement
+and recover on one screen, each with the command that runs it (FR-011).
 
 ## Metamodel page
 

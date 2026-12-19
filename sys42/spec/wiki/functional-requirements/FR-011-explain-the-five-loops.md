@@ -4,7 +4,7 @@ type: functional-requirement
 title: Explain the five loops
 status: draft
 created: 2026-11-11
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["[[SRC-007-show-the-method]]", "[[SRC-008-grilling-session-on-showing-the-method]]", "[[SRC-055-recovery-report-systems42-dashboard]]", "[[SRC-056-closing-round-on-recovery-report]]"]
 related: ["[[ISS-002-define-the-clarify-loop]]", "[[STK-001-readers]]"]
 tags: ["functional-requirement", "method"]
@@ -48,7 +48,7 @@ Capture and Recover add knowledge to the wiki. Inspect finds questions for Resol
 - **Children:** none.
 
 > [!note] Open points
-> The current dashboard page still explains only three loops; its content needs to catch up with this requirement.
+> None.
 
 ## History
 

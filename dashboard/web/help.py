@@ -1,6 +1,6 @@
 """The pages that explain: help, the method and the metamodel.
 
-Owns the help page, the method page with the three loops, and the
+Owns the help page, the method page with the five loops, and the
 /metamodel page with the builders of its graph, tables and examples.
 
 May import Flask and every module below `web/`, never `app`
@@ -28,8 +28,8 @@ bp = Blueprint("help", __name__)
 
 @bp.route("/method")
 def method_view():
-    """The three loops, capture, inspect and resolve, by their principles
-    (FR-011)."""
+    """The five loops, capture, inspect, resolve, implement and recover, by
+    their principles (FR-011)."""
     return render_template("method.html")
 
 

@@ -21,6 +21,9 @@ Unreleased changes sit at the top until the next dashboard release:
   The Docs page sent readers to the static export for public read-only
   publishing. For now that export only builds the demos of the website
   (FR-058), so the sentence is gone (#86).
+- **`/method` explains all five loops.** Implement and Recover join Capture,
+  Inspect and Resolve, and each loop names the command that runs it, such as
+  `/sys42-capture` (FR-011, #63).
 
 ### Fixed
 
