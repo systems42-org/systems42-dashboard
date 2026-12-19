@@ -15,6 +15,12 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation and method files are under CC BY 4.0 instead of CC BY-SA
+  4.0.** Material adapted from req42 and arc42 stays CC BY-SA 4.0; `LICENSE`
+  names the files. The dashboard's code stays MIT.
+
 ## [0.28.0] - 2026-12-19
 
 ### Added
