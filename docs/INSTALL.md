@@ -41,7 +41,7 @@ The last command writes one line to `sys42/sys42.yaml`, for example `dashboard_v
 
 **Which one it uses.** The launcher finds the engine itself. If both are installed, it takes the one that runs, and Docker if both run. `./sys42/dashboard.sh engine` shows which one. To choose yourself, set `DASH_ENGINE`, for example `DASH_ENGINE=podman ./sys42/dashboard.sh`.
 
-**Podman on Linux** needs no settings. The launcher starts it so that it can read your wiki without root (`--userns=keep-id`) and with SELinux switched on (`--security-opt label=disable`, for this container only). Set `PODMAN_USERNS` to use another user mapping.
+**Podman on Linux** needs no settings. The launcher starts it so that it can read your wiki without root (`--userns=keep-id`), with SELinux switched on (`--security-opt label=disable`, for this container only), and over IPv4 only (`--network pasta:-4`). Set `PODMAN_USERNS` to use another user mapping.
 
 ### Start and stop
 
