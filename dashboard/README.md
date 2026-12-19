@@ -46,12 +46,13 @@ wheel. With `dashboard_version: local` it runs the code in this repository.
 **One mount.** The launcher mounts the wiki's `sys42/` folder read-only at
 `/repo/sys42`: the dashboard reads nothing outside `sys42/` (meta DR-049) and
 writes nothing there (see View). The image sets `REPO_DIR=/repo`, and the
-dashboard finds `sys42/spec/wiki/`, `sys42/spec/raw/sources/`, `sys42/custom/`,
+dashboard finds `sys42/spec/wiki/`, `sys42/spec/archive/sources/` (on metamodel 0.8
+`sys42/spec/raw/sources/`), `sys42/custom/`,
 `sys42/method/metamodel/`, `sys42/method/anchors/` and `sys42/sys42.yaml` below it. So the dashboard always shows the current state
 of the wiki: refresh the browser after editing.
 
 **Systems42 wikis only** (CON-005). Before it starts, the dashboard checks
-that the repository holds `sys42/spec/wiki/`, `sys42/spec/raw/`, `sys42/sys42.yaml`,
+that the repository holds `sys42/spec/wiki/`, `sys42/sys42.yaml`,
 `sys42/method/metamodel/` and `sys42/method/anchors/` (`preflight.py`). If one is
 missing, it names it and stops, and the launcher shows that message. A wiki
 still in the layout from before Systems42 0.8 (`_system/`, `wiki/`, `raw/`) is
@@ -274,11 +275,11 @@ step, rather than a placeholder — a fresh vault is the normal day-one state.
 
 The relation count is
 the number of distinct other wiki pages a page links to (frontmatter `related:`
-plus body `[[wikilinks]]`), excluding self-references and `raw/` provenance
-links. An issue counts as **closed** when its status is `resolved` or `wontfix`.
+plus body `[[wikilinks]]`), excluding self-references and links to source
+records. An issue counts as **closed** when its status is `resolved` or `wontfix`.
 "Latest changes" and "last change" read the files' modification times, so a
 freshly regenerated vault shows up on the next page refresh. The status strip's
-source count comes from `raw/sources/`.
+source count comes from the source records' folder.
 
 ## View
 
@@ -404,9 +405,10 @@ chips right under the page header (`provenance_chips()` in
 `templates/_provenance.html`) — one chip per source, linking to `/source/<stem>`,
 or a dashed "unresolved" chip if the record is missing; a page with no
 `sources:` at all shows an amber "unsourced" chip instead. `/source/<stem>`
-renders one `sys42/spec/raw/sources/` provenance record (type, origin, captured date,
+renders one provenance record (type, origin, captured date,
 checksum) plus the wiki pages it fed (`captured-pages:`, resolved to real
-links). The records themselves come from `sys42/spec/raw/sources/`, the same folder the home page's
+links). The records themselves come from `sys42/spec/archive/sources/`, or on metamodel 0.8
+from `sys42/spec/raw/sources/`, the same folder the home page's
 status-strip source count already reads.
 
 ## Layout

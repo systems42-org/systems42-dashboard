@@ -144,8 +144,10 @@ def _parse(path: Path) -> dict | None:
 # removed or renamed type, field, relation, section or projection (ISS-004,
 # meta's `metamodel-version.md`). 0.8 is a hard cut: the sys42/ layout and
 # captured-pages (meta DR-049). A wiki on 0.7 or older keeps its older release
-# until it has moved with migrate-layout.py.
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8",)
+# until it has moved with migrate-layout.py. 0.9 moves sys42/spec/raw/ to
+# sys42/spec/inbox/ and sys42/spec/archive/ (meta DR-054). Dropping 0.8 drops
+# the raw/ fallbacks too: wiki.sources_dir() and inbox_folder().
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8", "0.9")
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
@@ -208,6 +210,14 @@ def _older(version: str) -> bool:
     k = _version_key(version)
     keys = [x for x in (_version_key(s) for s in SUPPORTED_VERSIONS) if x is not None]
     return k is not None and bool(keys) and k < min(keys)
+
+
+def inbox_folder() -> str:
+    """Where a new source goes, for the hints that name it: `sys42/spec/inbox/`
+    from metamodel 0.9 on, else `sys42/spec/raw/`. Read from the declared
+    version, not from the folder, because Git keeps no empty inbox."""
+    k = _version_key(version_check()["version"])
+    return "sys42/spec/inbox/" if k is not None and k >= (0, 9) else "sys42/spec/raw/"
 
 
 def summary_of(body: str) -> str:

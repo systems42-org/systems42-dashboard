@@ -43,8 +43,10 @@ from `brand:` in `sys42/sys42.yaml`: `systems42` or a folder in
 The wiki behind this dashboard is written by an AI agent and curated by
 humans. It has three layers:
 
-- **`sys42/spec/raw/`** holds the sources: interview notes, transcripts, specs, tickets.
-  Humans own them and the agent never edits them.
+- **`sys42/spec/inbox/`** and **`sys42/spec/archive/`** hold the sources: interview notes,
+  transcripts, specs, tickets. New ones wait in the inbox; once captured, the original
+  and its short record go to the archive. Humans own them and the agent never edits
+  them. A wiki on metamodel 0.8 keeps all of this in `sys42/spec/raw/`.
 - **`sys42/spec/wiki/`** holds the typed, interlinked pages the agent writes from those
   sources. Every page names its sources and carries a status.
 - **The schema** (templates, anchors, the [metamodel](/metamodel)) tells the

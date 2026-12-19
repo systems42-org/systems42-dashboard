@@ -15,7 +15,22 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The dashboard reads a wiki on metamodel 0.9.** Systems42 0.9 moves
+  `sys42/spec/raw/` to `sys42/spec/inbox/` for new sources and
+  `sys42/spec/archive/` for captured originals and source records (meta
+  DR-054). The dashboard reads the source records from
+  `sys42/spec/archive/sources/`, and on a wiki on 0.8 still from
+  `sys42/spec/raw/sources/`. Links to a source record work with or without a
+  `raw/` or `archive/` path in front. This release supports metamodel 0.8
+  and 0.9 (FR-079, FR-043, #305).
+
 ### Changed
+
+- **The start check no longer asks for `sys42/spec/raw/`.** The dashboard
+  reads no source folder other than the source records, and Git keeps no
+  empty inbox, so a wiki starts without either folder (CON-005).
 
 - **Documentation and method files are under CC BY 4.0 instead of CC BY-SA
   4.0.** Material adapted from req42 and arc42 stays CC BY-SA 4.0; `LICENSE`

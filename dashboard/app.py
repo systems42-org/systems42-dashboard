@@ -219,6 +219,8 @@ def create_app() -> Flask:
     app.jinja_env.globals["list_spec"] = web.common.list_spec
     # the folder a type's pages live in, for the hints that name it (CON-006)
     app.jinja_env.globals["type_folder"] = catalog.folder
+    # where a new source goes, for the empty-state hints (inbox/ or raw/)
+    app.jinja_env.globals["inbox_folder"] = metamodel.inbox_folder
 
     # The route groups, one blueprint each. None has a URL prefix.
     for group in (web.pages, web.projections, web.search_session, web.help, web.brand):

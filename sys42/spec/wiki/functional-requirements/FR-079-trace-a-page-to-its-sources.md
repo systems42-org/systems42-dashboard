@@ -16,8 +16,8 @@ priority: Must
 lane: backbone
 order: 79
 goal: ["[[GOAL-006-source-and-status-on-every-statement]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-19T20:34:20+01:00
 ---
 
 # Trace a page to its sources

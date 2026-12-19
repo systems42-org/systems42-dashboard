@@ -43,7 +43,7 @@ def test_every_folder_is_found_below_the_repository():
                         "WIKI_CONFIG")}
     env["REPO_DIR"] = str(tmp)
     code = ("import app, metamodel, settings, wiki\n"
-            "for p in (wiki.WIKI_DIR, wiki.SOURCES_DIR, settings.CUSTOM_DIR, wiki.CONFIG_PATH,"
+            "for p in (wiki.WIKI_DIR, wiki.sources_dir(), settings.CUSTOM_DIR, wiki.CONFIG_PATH,"
             " metamodel.METAMODEL_DIR, metamodel.ANCHORS_DIR): print(p)")
     out = subprocess.run([sys.executable, "-c", code], cwd=HERE, env=env, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr

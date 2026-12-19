@@ -11,7 +11,10 @@ _PERIOD = re.compile(r"([0-9]{4})(?:-(?:Q([1-4])|([0-9]{2})(?:-([0-9]{2}))?))?")
 
 
 def enabled() -> bool:
-    return metamodel.version_check()["version"] in ("0.7", "0.8")   # the roadmap came with 0.7
+    """The roadmap came with metamodel 0.7 and is in every version since that
+    this release supports."""
+    version = metamodel.version_check()["version"]
+    return version == "0.7" or version in metamodel.SUPPORTED_VERSIONS
 
 
 def target_date(page: wiki.Page) -> str:

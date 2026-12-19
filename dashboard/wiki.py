@@ -1,6 +1,6 @@
 """The wiki as files: paths, pages, the parse cache and the loaders.
 
-Owns the repository paths (REPO_DIR, WIKI_DIR, SOURCES_DIR, CONFIG_PATH), the
+Owns the repository paths (REPO_DIR, WIKI_DIR, sources_dir(), CONFIG_PATH), the
 Page class, parsing and containment, the parse cache, the folder loaders, the
 reading of `sys42/sys42.yaml` and the per-request memo decorator. Other
 modules read these as `wiki.NAME` at call time, because tests reassign them.
@@ -65,9 +65,41 @@ def _request_cached(func):
 _env_wiki = os.environ.get("WIKI_DIR")
 WIKI_DIR = Path(_env_wiki) if _env_wiki else SYS42_DIR / "spec" / "wiki"
 
-# Provenance records (sys42/spec/raw/sources/, Source type, DR-006). Only ever read.
+# Provenance records (Source type, DR-006). Only ever read. RAW_SOURCES_DIR
+# names the folder outright (tests, local runs); else sources_dir() finds it.
 _env_src = os.environ.get("RAW_SOURCES_DIR")
-SOURCES_DIR = Path(_env_src) if _env_src else SYS42_DIR / "spec" / "raw" / "sources"
+SOURCES_DIR: Path | None = Path(_env_src) if _env_src else None
+
+
+def sources_dir() -> Path:
+    """The folder of the source records: `sys42/spec/archive/sources/` from
+    metamodel 0.9 on, else `sys42/spec/raw/sources/`. The raw/ fallback serves
+    wikis on metamodel 0.8 and goes when 0.8 leaves
+    metamodel.SUPPORTED_VERSIONS (FR-043). Asked per call, so a running
+    dashboard follows a wiki that moves."""
+    if SOURCES_DIR is not None:
+        return SOURCES_DIR
+    archive = SYS42_DIR / "spec" / "archive" / "sources"
+    return archive if archive.is_dir() else SYS42_DIR / "spec" / "raw" / "sources"
+
+
+def _sources_dir_trusted(src: Path) -> bool:
+    """Whether the dashboard may read `src`: a folder it found itself must
+    stay inside sys42/ once every symlink is resolved, as wiki pages do
+    (`_resolves_inside`). A folder RAW_SOURCES_DIR names is taken as given."""
+    return SOURCES_DIR is not None or _resolves_inside(SYS42_DIR, src)
+
+
+# Path spellings of a link to a source record, besides its file name (FR-079).
+_SOURCE_LINK_PREFIXES = ("raw/", "archive/", "sys42/spec/raw/", "sys42/spec/archive/")
+
+
+def is_source_link(target: str) -> bool:
+    """Whether a wikilink target names a source record rather than a wiki
+    page: a file name starting with `SRC-`, with or without a path in front,
+    or any target under the archive or raw folder (FR-079)."""
+    t = target.strip()
+    return t.startswith(_SOURCE_LINK_PREFIXES) or t.split("/")[-1].startswith("SRC-")
 
 # Project identity. Everything the original demo vault hardcoded (page title,
 # footer, hero, goal-tree root, context-diagram centre) reads from here so a
@@ -163,8 +195,8 @@ class Page:
         haystack = yaml.safe_dump(self.meta, allow_unicode=True) + "\n" + self.body
         for m in WIKILINK_RE.finditer(haystack):
             tgt = m.group(1).strip()
-            base = tgt.split("/")[-1]              # drop raw/ path prefix
-            if tgt.startswith("raw/") or base.startswith("SRC-"):
+            base = tgt.split("/")[-1]              # drop a path prefix
+            if is_source_link(tgt):
                 continue                            # provenance, not a relation
             if base == self.stem or base == self.id:
                 continue                            # self-reference
@@ -230,9 +262,10 @@ def _resolves_inside(root: Path, path: Path) -> bool:
 
 
 def _page_root(path: Path) -> Path:
-    """The folder a page must stay inside: raw/sources/ for a provenance
-    record, the wiki for everything else."""
-    return SOURCES_DIR if _inside(SOURCES_DIR.absolute(), path.absolute()) else WIKI_DIR
+    """The folder a page must stay inside: the source records' folder for a
+    provenance record, the wiki for everything else."""
+    src = sources_dir()
+    return src if _inside(src.absolute(), path.absolute()) else WIKI_DIR
 
 
 def _parse(path: Path, folder: str) -> Page | None:
@@ -298,11 +331,12 @@ def _is(folder: str, *type_names: str) -> bool:
 
 @_request_cached
 def load_sources() -> list[Page]:
-    """Provenance records from raw/sources/ — counted on the home page's status
+    """Provenance records from sources_dir() — counted on the home page's status
     strip so the room can see how much material the wiki actually rests on.
     Not a wiki folder: it lives outside WIKI_DIR and is never rendered."""
-    paths = sorted(SOURCES_DIR.glob("*.md")) if SOURCES_DIR.is_dir() else []
-    _forget_missing(SOURCES_DIR, paths)
+    src = sources_dir()
+    paths = sorted(src.glob("*.md")) if src.is_dir() and _sources_dir_trusted(src) else []
+    _forget_missing(src, paths)
     pages = [_parse(p, "sources") for p in paths]
     return [p for p in pages if p is not None]
 

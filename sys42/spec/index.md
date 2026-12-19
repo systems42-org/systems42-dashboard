@@ -144,7 +144,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-076-demos-of-other-wikis-on-the-website]] Demos of other wikis on the website (feature, Should, draft)
 - [[FR-077-start-the-dashboard-with-docker-or-podman]] Start the dashboard with Docker or Podman (feature, Must, draft)
 - [[FR-078-start-the-dashboard-on-windows]] Start the dashboard on Windows (feature, Must, draft)
-- [[FR-079-trace-a-page-to-its-sources]] Trace a page to its sources (story, Must, draft)
+- [[FR-079-trace-a-page-to-its-sources]] Trace a page to its sources (story, Must, draft, implemented)
 
 ## Quality requirements
 

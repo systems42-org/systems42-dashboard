@@ -18,6 +18,7 @@ from markupsafe import escape
 import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
 import metamodel  # reader for sys42/method/metamodel/ (meta DR-035)
+import project.roadmap  # whether the metamodel has the roadmap views
 import render  # sanitizer, wikilinks and Markdown
 import settings  # sys42.yaml, the brand, the about page and what the view hides
 import wiki  # paths, pages, parse cache and loaders
@@ -164,7 +165,7 @@ def _mm_example(t: dict) -> dict:
     """A live example page for a type: `{count}` plus, when the folder has
     pages, the id / title / url / status of the one that represents it best."""
     folder = str(t.get("folder") or "")
-    if folder.startswith("raw/"):
+    if folder.startswith(("raw/", "archive/")):       # the source records (FR-079)
         pages = wiki.load_sources()
         url = lambda p: f"/source/{p.stem}"             # noqa: E731
     else:
@@ -347,7 +348,7 @@ def metamodel_view():
     roadmap_views = {
         "story-map": "/req42/story-map-by-release",
         "backlog-ranking": "/req42/backlog-ranking",
-    } if metamodel.version_check()["version"] in ("0.7", "0.8") else {}
+    } if project.roadmap.enabled() else {}
     for pr in mm["projections"]:
         places = list(PROJECTION_PLACES.get(pr["name"], []))
         if href := roadmap_views.get(pr["name"]):

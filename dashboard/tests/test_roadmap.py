@@ -85,7 +85,7 @@ def test_legacy_and_unknown_version_keep_frontmatter():
             folder = Path(work) / "metamodel"
             shutil.copytree(original, folder)
             metamodel.METAMODEL_DIR = folder
-            for version in ("0.6", "0.9"):           # older than the roadmap, and unknown
+            for version in ("0.6", "1.0"):           # older than the roadmap, and unknown
                 (folder / "metamodel-version.md").write_text(f'---\nversion: "{version}"\n---\n')
                 body = get("/req42/functional-requirements")
                 assert 'data-sort="text" data-key="release"' in body
@@ -95,6 +95,24 @@ def test_legacy_and_unknown_version_keep_frontmatter():
                 for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
                     assert path not in area
                     assert client.get(path).status_code == 404
+    finally:
+        metamodel.METAMODEL_DIR = original
+
+
+def test_every_supported_version_keeps_the_roadmap():
+    original = metamodel.METAMODEL_DIR
+    try:
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work) / "metamodel"
+            shutil.copytree(original, folder)
+            metamodel.METAMODEL_DIR = folder
+            for version in metamodel.SUPPORTED_VERSIONS:
+                (folder / "metamodel-version.md").write_text(f'---\nversion: "{version}"\n---\n')
+                area = get("/req42")
+                for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
+                    assert path in area, (version, path)
+                    assert client.get(path).status_code == 200, (version, path)
+                assert "/req42/story-map-by-release" in get("/metamodel"), version
     finally:
         metamodel.METAMODEL_DIR = original
 
@@ -136,6 +154,7 @@ if __name__ == "__main__":
     test_navigation_and_roadmap_order()
     test_release_labels_and_numeric_order()
     test_legacy_and_unknown_version_keep_frontmatter()
+    test_every_supported_version_keeps_the_roadmap()
     test_yaml_timestamp_preserves_its_calendar_day()
     test_grouped_views_preserve_slice_scope_and_backlog_rank()
     print("OK: roadmap sections and release lookup")
