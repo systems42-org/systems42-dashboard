@@ -154,7 +154,8 @@ def _engines_run(*args, dash_engine=None, **engines):
             f.write_text(f'#!/bin/sh\n[ "$1" = --version ] && echo "{version}"\n'
                          + (off if state == "off" else "")
                          + f'echo "{name} $@ userns=$PODMAN_USERNS" >> "{log}"\n'
-                         'case "$1" in inspect) echo true;; esac\nexit 0\n', encoding="utf-8")
+                         + ('[ "$1" = info ] && echo "true pasta false"\n' if state == "rootless" else "")
+                         + 'case "$1" in inspect) echo true;; esac\nexit 0\n', encoding="utf-8")
             f.chmod(f.stat().st_mode | stat.S_IXUSR)
         # only what the launcher needs: the real /usr/bin may hold a docker or podman
         tools = Path(tmp) / "tools"
@@ -197,6 +198,7 @@ def test_without_a_running_engine_it_says_what_to_do():
         assert word in run.stderr, run.stderr
     run, called = _engines_run("up", docker="off", podman="off")
     assert run.returncode == 1 and "neither answers" in run.stderr, run.stderr
+    assert "docker: cannot connect" in run.stderr and "podman: cannot connect" in run.stderr, run.stderr
     assert not [l for l in called if " run " in l], called
     run, _ = _engines_run("up", podman="off")
     assert run.returncode == 1 and "podman machine start" in run.stderr, run.stderr
@@ -216,6 +218,19 @@ def test_podman_gets_what_it_needs_on_linux_and_docker_does_not():
             assert ("userns=keep-id" in start[0]) is podman, start
 
 
+def test_podman_without_root_on_linux_takes_ipv4_only():
+    """Its network program resets IPv6 connections, and `localhost` is IPv6
+    first on Linux. Elsewhere, as in the machine on macOS, nothing is set."""
+    for state, expected in (("rootless", True), ("on", False)):
+        run, called = _engines_run("up", podman=state)
+        start = [l for l in called if l.split()[1] == "run"]
+        assert run.returncode == 0 and len(start) == 1, (run.stderr, called)
+        assert ("--network pasta:-4" in start[0]) is expected, start
+    _, called = _engines_run("check-diagrams", podman="rootless")
+    start = [l for l in called if l.split()[1] == "run"]
+    assert "pasta" not in start[0] and "--network none" in start[0], start
+
+
 def test_down_also_removes_a_container_the_other_engine_holds():
     """Started with Podman while Docker was off, stopped while Docker runs."""
     run, called = _engines_run("down", docker="on", podman="on")
@@ -227,6 +242,9 @@ def test_the_engine_command_hands_its_arguments_on():
     run, called = _engines_run("engine", "build", "-t", "x", "a b", podman="on")
     assert run.returncode == 0, run.stderr
     assert any(l.startswith("podman build -t x a b") for l in called), called
+    # make test runs as root in its container: keep-id would take that away
+    run, called = _engines_run("engine", "run", "--rm", "x", podman="on")
+    assert [l for l in called if " run " in l] == ["podman run --security-opt label=disable --rm x userns="], called
 
 
 def _uv_run(yaml, uv_script='#!/bin/sh\necho "$@" >> "$UV_LOG"\nexit 0\n',

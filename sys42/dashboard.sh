@@ -90,6 +90,7 @@ need_engine() {
   said="$("$ENGINE" ps 2>&1 >/dev/null)" && return 0
   [ -z "$said" ] || echo "$said" >&2
   if [ -n "$OTHER_ENGINE" ]; then
+    "$OTHER_ENGINE" ps 2>&1 >/dev/null | cat >&2 || true
     die "Docker and Podman are installed, but neither answers. Start one of them. Podman on macOS: podman machine start"
   elif is_podman; then
     die "Podman does not answer. On macOS, start its machine: podman machine start"
@@ -105,13 +106,25 @@ is_podman() {
 
 # Runs the engine. `run` gets what Podman needs on Linux to read the mounted
 # folders, and what changes nothing elsewhere:
-# - keep-id: the calling user keeps its number in a container without root
+# - keep-id: with --user, the calling user keeps its number in a container
+#   without root. Without --user it would take root away inside the container.
 # - label=disable: SELinux (Fedora, RHEL) otherwise denies the mount. The other
 #   way, the :z option, would relabel the files of the wiki.
 engine() {
   if [ "${1:-}" = run ] && is_podman; then
     shift
-    PODMAN_USERNS="${PODMAN_USERNS:-keep-id}" "$ENGINE" run --security-opt label=disable "$@"
+    # - pasta:-4: Podman without root on Linux otherwise accepts IPv6 connections,
+    #   where the dashboard does not listen, and resets them. `localhost` is
+    #   IPv6 first there. The answer "true pasta false" means: no root, the network
+    #   program pasta, and not a virtual machine as on macOS.
+    case " $* " in
+      *" -p "*)
+        if [ "$("$ENGINE" info -f '{{.Host.Security.Rootless}} {{.Host.RootlessNetworkCmd}} {{.Host.ServiceIsRemote}}' 2>/dev/null)" = "true pasta false" ]; then
+          set -- --network pasta:-4 "$@"
+        fi ;;
+    esac
+    case " $* " in *" --user "*) export PODMAN_USERNS="${PODMAN_USERNS:-keep-id}" ;; esac
+    "$ENGINE" run --security-opt label=disable "$@"
   else
     "$ENGINE" "$@"
   fi
