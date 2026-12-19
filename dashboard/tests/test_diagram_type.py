@@ -198,7 +198,7 @@ def test_a_plantuml_block_without_plantuml_shows_its_source_and_a_note():
         body = _get("/page/diagrams/ACT-001-capture")
     finally:
         del os.environ["DASH_PLANTUML"]
-    assert '<pre><code class="language-plantuml">' in body and "PlantUML diagrams render in the Docker version" in body
+    assert '<pre><code class="language-plantuml">' in body and "PlantUML diagrams render when the dashboard runs with Docker or Podman" in body
 
 
 def test_only_a_diagram_page_draws_plantuml():
@@ -224,7 +224,7 @@ def _shown_in(body):
 def test_a_page_draws_the_diagrams_that_show_it():
     """Decision 13 of meta#102: the FR draws both diagrams whose `shows:`
     names it, in ID order, each under its linked title. PlantUML is drawn in
-    the Docker version, else its source shows with the note. The relations
+    the container image, else its source shows with the note. The relations
     panel no longer lists them."""
     import plantuml  # noqa: E402
     body = _get("/functional-requirements/FR-001-order")

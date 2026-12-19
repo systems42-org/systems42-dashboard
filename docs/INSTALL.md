@@ -1,13 +1,14 @@
 # Install, start and update the dashboard
 
-The Systems42 dashboard shows a Systems42 wiki in the browser, read-only. It comes in two forms. Pick one. Both show the same pages.
+The Systems42 dashboard shows a Systems42 wiki in the browser, read-only. You need one of three programs: Docker, Podman or uv. All three show the same pages.
 
-| Form | You need | Runs on | Take it when |
-|------|----------|---------|--------------|
-| **Docker** | Docker | Linux, macOS | you have Docker anyway |
-| **uv** | [uv](https://docs.astral.sh/uv/) | Linux, macOS | Docker cannot run, for example in a virtual machine |
+| You need one of | Runs on | Take it when |
+|-----------------|---------|--------------|
+| **[Docker](https://docs.docker.com/get-docker/)** | Linux, macOS | you have Docker anyway |
+| **[Podman](https://podman.io/docs/installation)** | Linux, macOS | you have Podman, or cannot use Docker |
+| **[uv](https://docs.astral.sh/uv/)** | Linux, macOS | no container engine can run, for example in a virtual machine |
 
-Both start through the launcher script `sys42/dashboard.sh` and run exactly the release your wiki names.
+All three start through the launcher script `sys42/dashboard.sh` and run exactly the release your wiki names.
 
 The uv form exists from release 0.13.0 on. All downloads are on <https://dashboard.systems42.org/downloads/>.
 
@@ -19,11 +20,11 @@ The dashboard reads nothing outside `sys42/`.
 
 The dashboard never changes your wiki. After the first start it needs no network.
 
-## Docker
+## Docker or Podman
 
 ### Install
 
-1. Install [Docker](https://docs.docker.com/get-docker/) and start it.
+1. Install [Docker](https://docs.docker.com/get-docker/) or [Podman](https://podman.io/docs/installation) and start it. On macOS, Podman runs in a small virtual machine: `podman machine init` once, then `podman machine start`.
 2. In a terminal, go to the folder of your wiki.
 3. Get the launcher, unless your wiki already has a `sys42/dashboard.sh`.
 4. Name the newest release in your wiki.
@@ -38,7 +39,9 @@ chmod +x sys42/dashboard.sh
 
 The last command writes one line to `sys42/sys42.yaml`, for example `dashboard_version: "0.26.0"`. Commit that file, so that everybody on the team runs the same release.
 
-**Another container engine.** `DASH_ENGINE` names an engine that takes the same commands as Docker, for example `DASH_ENGINE=podman ./sys42/dashboard.sh`. This should work, but it is not tested.
+**Which one it uses.** The launcher finds the engine itself. If both are installed, it takes the one that runs, and Docker if both run. `./sys42/dashboard.sh engine` shows which one. To choose yourself, set `DASH_ENGINE`, for example `DASH_ENGINE=podman ./sys42/dashboard.sh`.
+
+**Podman on Linux** needs no settings. The launcher starts it so that it can read your wiki without root (`--userns=keep-id`) and with SELinux switched on (`--security-opt label=disable`, for this container only). Set `PODMAN_USERNS` to use another user mapping.
 
 ### Start and stop
 
@@ -60,14 +63,14 @@ Commit `sys42/sys42.yaml` again. To go back to an older release, set `dashboard_
 
 ### Remove
 
-`./sys42/dashboard.sh down` stops and removes the container. The fetched release stays on the machine for other wikis. Remove it with `docker rmi ghcr.io/systems42-org/dashboard:<release>`.
+`./sys42/dashboard.sh down` stops and removes the container. The fetched release stays on the machine for other wikis. Remove it with `./sys42/dashboard.sh engine rmi ghcr.io/systems42-org/dashboard:<release>`.
 
 ## uv
 
 ### Install
 
 1. Install uv, see <https://docs.astral.sh/uv/getting-started/installation/>. You do not need to install Python: uv fetches it.
-2. Get the launcher and name a release, as in steps 2 to 4 for Docker. The release must be 0.26.0 or newer.
+2. Get the launcher and name a release, as in steps 2 to 4 above. The release must be 0.26.0 or newer.
 
 ### Start and stop
 
@@ -105,7 +108,9 @@ grep dashboard_version sys42/sys42.yaml   # the release your wiki names
 | "This is not a Systems42 wiki" | Start the launcher that sits in the wiki's `sys42/` folder, next to `sys42.yaml`. |
 | "the layout from before Systems42 0.8" | Move the wiki with `migrate-layout.py`, as the message says. |
 | "names no dashboard release" | Run `./sys42/dashboard.sh update`. |
-| "docker is not installed or not on PATH" | Start Docker, set `DASH_ENGINE` to the engine you have, or use uv. |
+| "Neither Docker nor Podman is installed or on PATH" | Install one of them, or use uv. If you have just installed Podman, open a new terminal. |
+| "does not answer", "neither answers" | Start Docker or Podman. Podman on macOS: `podman machine start`. |
+| "unable to connect to Podman socket: knownhosts" | `~/.ssh/known_hosts` has a malformed line, which Podman does not accept. Correct the line that the message names. |
 | "Port 8080 is already in use" | Another dashboard is running. Stop it, or choose a port: `DASH_PORT=8081 ./sys42/dashboard.sh`. |
 | "uv could not fetch dashboard" | The first start of a release needs network. Releases before 0.13.0 have no uv form: run `./sys42/dashboard.sh update`. |
 | A phone in the room cannot open the QR code's address | Phone and computer must be in the same network. Set the address yourself: `DASH_PUBLIC_URL=http://<your-address>:8080 ./sys42/dashboard.sh`. |

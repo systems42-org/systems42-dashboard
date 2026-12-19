@@ -470,7 +470,7 @@ def render_markdown(body: str, titles: dict[str, str]) -> str:
 # sanitizer. Where PlantUML does not run (plantuml.enabled()), it stays as
 # source and gets PLANTUML_NOTE.
 _PLANTUML_BLOCK_RE = re.compile(r'<pre><code class="language-plantuml">(.*?)</code></pre>', re.S)
-PLANTUML_NOTE = '<p class="diagram-note">PlantUML diagrams render in the Docker version of the dashboard.</p>'
+PLANTUML_NOTE = '<p class="diagram-note">PlantUML diagrams render when the dashboard runs with Docker or Podman.</p>'
 
 
 def _svg_image(svg: bytes, theme: str) -> str:

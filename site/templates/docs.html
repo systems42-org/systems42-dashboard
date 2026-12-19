@@ -15,7 +15,7 @@
     <div class="card-grid-2">
       <article class="card">
         <h2>Install, Start and Update</h2>
-        <p>Step by step for all three forms of the dashboard, Docker, uv and the app: install, start, stop, update and remove.</p>
+        <p>Step by step for Docker, Podman and uv: install, start, stop, update and remove.</p>
         <a class="card-link" href="/docs/install/">Read the Install Guide →</a>
       </article>
       <article class="card">
@@ -108,11 +108,11 @@
           <td><strong>uv</strong> (<code>./sys42/dashboard.sh uv</code>)</td>
           <td><code>uv</code></td>
           <td>Runs the exact Python wheel named in <code>dashboard_version:</code></td>
-          <td>Linux/macOS machines and VMs without Docker</td>
+          <td>Linux/macOS machines and VMs without a container engine</td>
         </tr>
         <tr>
-          <td><strong>Docker</strong> (<code>./sys42/dashboard.sh up</code>)</td>
-          <td>Docker</td>
+          <td><strong>Docker or Podman</strong> (<code>./sys42/dashboard.sh up</code>)</td>
+          <td>Docker or Podman; the launcher finds the one you have</td>
           <td>Pulls the exact GHCR image named in <code>dashboard_version:</code></td>
           <td>Standard developer and CI workflow</td>
         </tr>
@@ -121,7 +121,7 @@
 
     <h2 id="workshops">Workshops &amp; shared sessions</h2>
     <ul>
-      <li>Start the dashboard on the facilitator's laptop with <code>./sys42/dashboard.sh up</code> (Docker) or <code>./sys42/dashboard.sh uv</code> (uv).</li>
+      <li>Start the dashboard on the facilitator's laptop with <code>./sys42/dashboard.sh up</code> (Docker or Podman) or <code>./sys42/dashboard.sh uv</code> (uv).</li>
       <li>Participants scan the QR code on the home page (or project <code>/join</code>) to open the same wiki on their phones or laptops with zero installation.</li>
       <li>The first browser tab to connect becomes the <strong>Keyholder</strong> ("Yoda") and controls the temporary <strong>View</strong> dialog and <strong>Disconnect all</strong>.</li>
       <li>Closing the last open tab stops the server or container automatically.</li>

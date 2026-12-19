@@ -87,19 +87,19 @@
   <div class="container">
     <div class="section-head">
       <h2>Start on your own Systems42 wiki in two minutes</h2>
-      <p>Use the thin launcher <code>dashboard.sh</code> with Docker, or with uv where Docker cannot run.</p>
+      <p>Use the thin launcher <code>dashboard.sh</code> with Docker or Podman, or with uv where neither can run.</p>
     </div>
     <div class="card-grid-2">
       <div class="card">
-        <h3>Pinned launcher (<code>dashboard.sh</code> for Docker or uv)</h3>
+        <h3>Pinned launcher (<code>dashboard.sh</code> for Docker, Podman or uv)</h3>
         <pre><code>curl -fsSL -o sys42/dashboard.sh https://dashboard.systems42.org/downloads/dashboard.sh
 chmod +x sys42/dashboard.sh
-./sys42/dashboard.sh up   # Docker, or ./sys42/dashboard.sh uv without Docker</code></pre>
+./sys42/dashboard.sh up   # Docker or Podman, or ./sys42/dashboard.sh uv without either</code></pre>
         <p>Reads <code>dashboard_version: "{{ version }}"</code> from <code>sys42/sys42.yaml</code> and runs offline after the first pull.</p>
         <a class="card-link" href="/docs/#running">Compare all ways to run →</a>
       </div>
       <div class="card">
-        <h3>Without Docker (<code>uv</code>)</h3>
+        <h3>Without a container (<code>uv</code>)</h3>
         <pre><code>./sys42/dashboard.sh uv</code></pre>
         <p>uv fetches Python and the Python wheel of the pinned release, then runs the same dashboard in the foreground. Ctrl+C stops it.</p>
         <a class="card-link" href="/downloads/">Downloads →</a>

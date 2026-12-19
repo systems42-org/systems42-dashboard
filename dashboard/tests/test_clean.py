@@ -124,7 +124,7 @@ def test_other_commands_still_need_docker():
         run = subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), "down"],
                              env={**os.environ, "PATH": path}, capture_output=True, text=True)
         assert run.returncode == 1, run.returncode
-        assert "not installed" in run.stderr, run.stderr
+        assert "Neither Docker nor Podman is installed" in run.stderr, run.stderr
 
 
 def test_clean_twice_is_fine():

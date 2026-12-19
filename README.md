@@ -20,12 +20,12 @@ content types and conventions.
 
 ## Quick start
 
-1. Start the dashboard in one of two ways:
-   - **Docker:** `./sys42/dashboard.sh` (or `make dev`) starts the release that
+1. Start the dashboard with one of three programs:
+   - **Docker or Podman:** `./sys42/dashboard.sh` (or `make dev`) starts the release that
      `dashboard_version:` in `sys42/sys42.yaml` names at
      `http://localhost:8080`. Set `local` there to build from the code in
      this repository.
-   - **uv (no Docker):** `./sys42/dashboard.sh uv` (or `make uv`) starts the same
+   - **uv (no container):** `./sys42/dashboard.sh uv` (or `make uv`) starts the same
      pinned release with [uv](https://docs.astral.sh/uv/).
 2. Open `sys42/` in Obsidian with **Open folder as vault**.
 3. Point your agent at this folder. `AGENTS.md` leads to the rules in `sys42/method/AGENTS.md`; Claude Code reads
@@ -41,6 +41,6 @@ What changed in the method: [`CHANGELOG.md`](CHANGELOG.md).
 
 `site/` holds the public showcase, docs, downloads and static `/demo/` export, deployed from `site/_site/` by [`.github/workflows/site.yml`](.github/workflows/site.yml) using GitHub Actions Pages.
 
-- `make site` builds the static site into `site/_site/` in Docker.
-- `make site-show` / `make site-down` start and stop a local Docker preview server at `http://localhost:8090`.
+- `make site` builds the static site into `site/_site/` with Docker or Podman.
+- `make site-show` / `make site-down` start and stop a local preview server in a container at `http://localhost:8090`.
 - See [`site/README.md`](site/README.md) for switching the demo wiki (for example to `isaqb-atrium`).

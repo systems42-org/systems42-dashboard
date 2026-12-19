@@ -20,3 +20,37 @@ jobs:
       - name: Tests
         run: ./sys42/dashboard.sh test
 
+  # The launcher and the scripts behind the make targets with Podman (FR-077).
+  # The runner has both engines, and Docker would win: DASH_ENGINE names Podman.
+  podman:
+    runs-on: ubuntu-latest
+    env:
+      DASH_ENGINE: podman
+      DASH_NO_BROWSER: "1"
+      DASH_NO_SHUTDOWN: "1"
+      SITE_NO_BROWSER: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start, diagram check, log, stop, clean
+        run: |
+          podman --version
+          test "$(./sys42/dashboard.sh engine)" = podman
+          chmod -R go-rwx sys42   # rootless Podman must read a wiki only its owner may read
+          make dev
+          curl -sf http://localhost:8080/ | grep -q '<html'
+          ./sys42/dashboard.sh check-diagrams
+          timeout 3 ./sys42/dashboard.sh logs || test $? -eq 124
+          make down
+          test -z "$(podman ps -aq)"
+          make clean
+
+      - name: Tests
+        run: make test
+
+      - name: Website and its preview
+        run: |
+          make site site-show
+          curl -sf http://localhost:8090/ >/dev/null
+          make site-down
+

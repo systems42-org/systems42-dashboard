@@ -5,9 +5,9 @@
 # command it does not know to this script, so these work:
 #
 #   ./sys42/dashboard.sh rebuild    build the local image from scratch, then start
-#   ./sys42/dashboard.sh local      run Flask directly, without Docker, on port 8000;
+#   ./sys42/dashboard.sh local      run Flask directly, without a container, on port 8000;
 #                                   Ctrl+C stops it
-#   ./sys42/dashboard.sh test       run the test scripts in Docker
+#   ./sys42/dashboard.sh test       run the test scripts in a container
 #   ./sys42/dashboard.sh version X.Y.Z   raise VERSION, as a pull request
 #   ./sys42/dashboard.sh publish  publish the release that VERSION names
 #
@@ -19,6 +19,9 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 LOCAL_URL="http://localhost:8000"
+
+# Docker or Podman, as the launcher finds it (FR-077).
+engine() { "$ROOT/sys42/dashboard.sh" engine "$@"; }
 
 stop() { echo "✗ $1" >&2; exit 1; }
 
@@ -100,11 +103,11 @@ case "${1:-}" in
     ;;
   rebuild)
     # Needs `dashboard_version: local` in sys42/sys42.yaml to be started.
-    "${DASH_ENGINE:-docker}" build --no-cache -t systems42-dashboard:local "$HERE"
+    engine build --no-cache -t systems42-dashboard:local "$HERE"
     exec "$ROOT/sys42/dashboard.sh" up
     ;;
   local)
-    # A fallback for machines where Docker will not start, without any promise
+    # A fallback for machines where no container engine starts, without any promise
     # that it works (CON-003).
     cd "$HERE"
     fresh_venv=0
@@ -153,7 +156,7 @@ case "${1:-}" in
       if [ "$tries" -le 0 ]; then echo "… server did not answer yet; reload if the page fails."; break; fi
       sleep 0.5
     done
-    echo "✓ Dashboard (local, no Docker) on $LOCAL_URL"
+    echo "✓ Dashboard (local, no container) on $LOCAL_URL"
     if [ -z "${DASH_NO_BROWSER:-}" ]; then
       if command -v open >/dev/null 2>&1; then open "$LOCAL_URL"
       elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$LOCAL_URL"
@@ -167,8 +170,8 @@ case "${1:-}" in
     # is mounted read-only and copied inside the container, so the tests run
     # against the code as it is here and cannot change a file on the host
     # (one script touches a metamodel file).
-    "${DASH_ENGINE:-docker}" build -q --target test -t systems42-dashboard-test "$HERE" >/dev/null
-    "${DASH_ENGINE:-docker}" run --rm -v "$ROOT:/repo:ro" systems42-dashboard-test sh -c '
+    engine build -q --target test -t systems42-dashboard-test "$HERE" >/dev/null
+    engine run --rm -v "$ROOT:/repo:ro" systems42-dashboard-test sh -c '
       mkdir /work &&
       tar -C /repo --exclude=./.git --exclude=.venv --exclude=__pycache__ -cf - . | tar -C /work -xf - &&
       sh /work/dashboard/tests/run-all.sh'

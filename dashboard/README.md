@@ -23,9 +23,16 @@ It reads `dashboard_version:` from `sys42/sys42.yaml` and starts the image
 `update` asks GitHub for the newest release and writes that one line. A wiki
 that names no release is told to run `update`.
 
-**Without Docker.** `./sys42/dashboard.sh uv` (also `make uv`) starts the same
-release with [uv](https://docs.astral.sh/uv/), for machines where Docker
-cannot run, such as a virtual machine (FR-054). uv is then the one thing to
+**Docker or Podman** (FR-077). The launcher finds the engine: the installed one,
+or with both installed the one that runs, Docker first. `DASH_ENGINE` names one
+and skips the search. `./sys42/dashboard.sh engine` prints the engine, and with
+arguments runs it with them. `dev.sh` and the scripts in `site/` call it that way,
+so the search and the options Podman needs on Linux are written once. CI runs
+the launcher, the tests and the site build with Podman on Linux as well.
+
+**Without a container.** `./sys42/dashboard.sh uv` (also `make uv`) starts the same
+release with [uv](https://docs.astral.sh/uv/), for machines where no container engine
+can run, such as a virtual machine (FR-054). uv is then the one thing to
 install. It fetches Python 3.12 and the release's wheel from the GitHub
 release, and a release fetched once starts without network. The dashboard
 runs in the foreground at the same address: Ctrl+C stops it, and so does
@@ -53,7 +60,7 @@ told to move with `migrate-layout.py`, or to pin an older release.
 `clean` (also `make clean`) never touches `sys42/spec/`, `sys42/custom/`,
 `docs/`, `sandbox/` or `harvest-*.patch`. It leaves a pulled release image in
 place, because other wikis on the machine may use it. Without a reachable
-Docker it says so and still removes the local files.
+engine it says so and still removes the local files.
 
 ### In this repository
 
@@ -65,11 +72,11 @@ command it does not know to `dev.sh` here:
 
 ```sh
 ./sys42/dashboard.sh rebuild    # with `local`: build the image from scratch, then start
-./sys42/dashboard.sh local      # no Docker: run Flask directly on http://localhost:8000
-./sys42/dashboard.sh test       # run the test scripts in Docker (also `make test`)
+./sys42/dashboard.sh local      # no container: run Flask directly on http://localhost:8000
+./sys42/dashboard.sh test       # run the test scripts in a container (also `make test`)
 ```
 
-`local` is the older way to run without Docker and promises nothing. Use
+`local` is the older way to run without a container and promises nothing. Use
 `./sys42/dashboard.sh uv` instead, which runs the server of the image. `local`
 builds a `.venv/` here on first run (~20 s), installs the requirements again
 whenever `requirements.txt` has changed, and serves the same app until you
@@ -126,7 +133,7 @@ The hero on the home page carries a QR code plus its plain-text address —
 scan it (or type it) to open the dashboard on your own device. `/join`
 renders the same code full-size for projecting, linked from "Who's here?".
 The address defaults to the host's LAN IP (`dashboard.sh`'s `lan_ip()`,
-port 8080 in Docker / 8000 for `local`); set `DASH_PUBLIC_URL` to override it
+port 8080 in a container / 8000 for `local`); set `DASH_PUBLIC_URL` to override it
 when the room has DNS or a tunnel, e.g. `DASH_PUBLIC_URL=http://name.local:8080
 ./sys42/dashboard.sh`. The QR is generated offline (`segno`, pure Python, no
 network at runtime) and rendered inline as SVG so it follows the theme.
@@ -379,7 +386,7 @@ diagram therefore do not work. A rendered diagram stays in memory, keyed by its
 source, theme and the PlantUML jar, up to 32 MB. A diagram that does not render
 shows the error, its line in the diagram, and the source.
 
-PlantUML needs Java, so it renders in the Docker version only. On a machine
+PlantUML needs Java, so it renders in the container image only. On a machine
 without Java or without the jar (`PLANTUML_JAR`, default
 `/opt/plantuml/plantuml.jar`), the dashboard shows the source with a note.
 `DASH_PLANTUML=off` turns rendering off.
@@ -506,7 +513,7 @@ Plain Python scripts with bare `assert`s, no pytest. From the repository root:
 make test
 ```
 
-It runs every script in Docker and lists the ones that failed, with their
+It runs every script in a container and lists the ones that failed, with their
 output. It exits 1 if any failed. The scripts run in the `test` stage of the
 `Dockerfile`: the Python and the libraries of the shipped image, plus `make`,
 `node` and Playwright with Chromium, which some scripts call. The repository is mounted read-only and
