@@ -2,38 +2,38 @@
 {% block title %}Method{% endblock %}
 {% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> Method</nav>{% endblock %}
 {% block content %}
-{# FR-011: the three loops by their principles, not their steps, on one
-   screen. They follow the sys42-capture, sys42-inspect and
-   sys42-resolve skills. #}
-<article class="help-prose">
-<h1>Three loops</h1>
-<p>Three loops write and maintain the pages of this wiki: capture, inspect and
-resolve. The AI does the bookkeeping. Humans supply the sources and decide.</p>
+{# FR-011: the five loops by their principles, not their steps, on one
+   screen. Each follows the skill its heading names. #}
+<article class="help-prose method-loops">
+<h1>Five loops</h1>
+<p>Five loops keep this wiki alive. The AI does the bookkeeping. Humans supply
+the sources and decide. Each loop has a command for your AI agent.</p>
 
-<h2>Capture</h2>
-<p>A human drops a raw source into the inbox, such as interview notes, a
-transcript or a ticket. The AI grills it against the wiki, turns it into typed,
-linked pages and records where each page came from.</p>
-<p><strong>In:</strong> a raw source. <strong>Out:</strong> new or updated
-pages, and the questions the source leaves open.</p>
+<h2>Capture <code>/sys42-capture</code></h2>
+<p>A human drops a raw source into the inbox, such as interview notes or a
+ticket. The AI grills it against the wiki, turns it into typed, linked pages
+and records where each page came from.</p>
 
-<h2>Inspect</h2>
+<h2>Inspect <code>/sys42-inspect</code></h2>
 <p>The wiki is checked against fixed rules, after each capture, at intervals or
 on request. Findings such as contradictions, broken links or untestable
 requirements become questions.</p>
-<p><strong>In:</strong> the pages as they stand. <strong>Out:</strong>
-findings, as questions.</p>
 
-<h2>Resolve</h2>
-<p>A human picks an open Issue, discusses it with the AI and decides it. The AI
-applies the decision to the pages or their rules. The Issue ends resolved, or
-wontfix when the human decides not to act on it.</p>
-<p><strong>In:</strong> an open Issue. <strong>Out:</strong> the decision,
-applied to the pages, and the Issue closed.</p>
+<h2>Resolve <code>/sys42-resolve</code></h2>
+<p>A human decides an open Issue with the AI. The AI applies the decision to
+the affected pages.</p>
+
+<h2>Implement <code>/sys42-implement</code></h2>
+<p>A human selects a functional requirement and approves the plan. The AI
+builds it and records the evidence that it is delivered.</p>
+
+<h2>Recover <code>/sys42-recover</code></h2>
+<p>The AI reads existing code at a fixed revision. It writes a report for
+Capture: the abstractions it found, the evidence and the gaps.</p>
 
 <h2>How they feed each other</h2>
-<p>Capture and inspect feed resolve with the questions they raise. Resolve
-feeds the pages, and the next capture and inspection start from those
-pages.</p>
+<p>Capture and Recover add knowledge to the wiki. Inspect finds questions for
+Resolve. Resolve updates the requirements, which Implement uses to change the
+software.</p>
 </article>
 {% endblock %}

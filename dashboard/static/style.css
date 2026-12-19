@@ -1344,6 +1344,10 @@ html.etsu-disconnected {
 
 /* Help page (rendered from help.md) */
 .help-prose { max-width: 46rem; }
+/* /method: the five loops fit one screen (FR-011) */
+.method-loops h2 { font-size: 1.1rem; margin: var(--space-4) 0 .2rem; }
+.method-loops h2 code { font-size: .85em; font-weight: 400; color: var(--ink-soft); margin-left: .35rem; }
+.method-loops p { margin: 0; }
 .help-diagram { margin: var(--space-3) 0; padding: var(--space-3); background: var(--plate); border-radius: var(--radius); }
 .help-diagram img { display: block; width: 100%; height: auto; max-width: 820px; }
 
