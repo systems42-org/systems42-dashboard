@@ -208,11 +208,15 @@ case "$cmd" in
     fi
     ip="$(lan_ip 2>/dev/null || true)"
     public="${DASH_PUBLIC_URL:-http://${ip:-localhost}:$PORT}"
+    # Podman without root takes connections on IPv6 too, where nothing in the
+    # container listens, and resets them. `localhost` is IPv6 first on Linux.
+    publish="$PORT:8000"
+    if is_podman; then publish="0.0.0.0:$publish"; fi
     remove_container || true
     # One mount: sys42/, read-only, at the place it has in the repository.
     # The dashboard reads nothing else and writes nothing (FR-046, meta DR-049).
     # The container runs as the calling user, not as root.
-    engine run -d --name "$NAME" -p "$PORT:8000" \
+    engine run -d --name "$NAME" -p "$publish" \
       --user "$(id -u):$(id -g)" \
       -e TZ="${TZ:-UTC}" -e DASH_PUBLIC_URL="$public" \
       ${DASH_NO_SHUTDOWN:+-e DASH_NO_SHUTDOWN="$DASH_NO_SHUTDOWN"} \

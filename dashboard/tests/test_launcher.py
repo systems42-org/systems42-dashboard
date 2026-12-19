@@ -214,6 +214,8 @@ def test_podman_gets_what_it_needs_on_linux_and_docker_does_not():
             assert run.returncode == 0 and len(start) == 1, (engines, command, run.stderr, called)
             assert ("--security-opt label=disable" in start[0]) is podman, start
             assert ("userns=keep-id" in start[0]) is podman, start
+            if command == "up":   # IPv4 only, or `localhost` fails on Linux
+                assert ("-p 0.0.0.0:8080:8000" if podman else "-p 8080:8000") in start[0], start
 
 
 def test_down_also_removes_a_container_the_other_engine_holds():
