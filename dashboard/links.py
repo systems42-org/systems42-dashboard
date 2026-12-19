@@ -95,7 +95,7 @@ def links_to(page: wiki.Page, target: wiki.Page) -> bool:
 
 @wiki._request_cached
 def source_index() -> dict[str, wiki.Page]:
-    """Map each raw/sources/ record's stem and id -> its Page, so a page's
+    """Map each source record's stem and id -> its Page, so a page's
     `sources:` wikilinks (and the /source/<stem> route) can resolve either
     form."""
     idx: dict[str, wiki.Page] = {}

@@ -138,7 +138,7 @@ def render_wikilinks(text: str, titles: dict[str, str],
         target, alias = m.group(1).strip(), m.group(2)
         base = target.split("/")[-1]
         label = escape(alias.strip() if alias else titles.get(base, base))
-        if links is not None and (target.startswith("raw/") or base.startswith("SRC-")):
+        if links is not None and wiki.is_source_link(target):
             # a source cited in the text leads to its record (FR-034)
             if src := links_module.source_index().get(base):
                 return (f'<a class="wl" href="{escape("/source/" + src.stem)}">'

@@ -144,6 +144,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-076-demos-of-other-wikis-on-the-website]] Demos of other wikis on the website (feature, Should, draft)
 - [[FR-077-start-the-dashboard-with-docker-or-podman]] Start the dashboard with Docker or Podman (feature, Must, draft)
 - [[FR-078-start-the-dashboard-on-windows]] Start the dashboard on Windows (feature, Must, draft)
+- [[FR-079-trace-a-page-to-its-sources]] Trace a page to its sources (story, Must, draft, implemented)
 
 ## Quality requirements
 
@@ -282,3 +283,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-064-dropping-the-go-and-macos-apps]] Dropping the Go and macOS apps (interview)
 - [[SRC-065-further-demos-on-the-public-website]] Further demos on the public website (document)
 - [[SRC-066-podman-next-to-docker-and-windows-from-day-1]] Podman next to Docker, and Windows from day 1 (document)
+- [[SRC-067-github-issue-305-read-both-spec-layouts]] GitHub issue #305: read both spec layouts (ticket)

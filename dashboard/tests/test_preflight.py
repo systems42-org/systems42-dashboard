@@ -35,15 +35,28 @@ def test_a_complete_wiki_lacks_nothing():
 
 def test_every_missing_part_is_named():
     with tempfile.TemporaryDirectory() as tmp:
-        root = _wiki(tmp, leave_out=("sys42/spec/raw/", "sys42/method/metamodel/"))
-        assert preflight.missing(root) == ["sys42/spec/raw/", "sys42/method/metamodel/"]
+        root = _wiki(tmp, leave_out=("sys42/sys42.yaml", "sys42/method/metamodel/"))
+        assert preflight.missing(root) == ["sys42/sys42.yaml", "sys42/method/metamodel/"]
         text = preflight.message(root, preflight.missing(root))
-        assert "sys42/spec/raw/, sys42/method/metamodel/" in text and "not a Systems42 wiki" in text, text
+        assert "sys42/sys42.yaml, sys42/method/metamodel/" in text and "not a Systems42 wiki" in text, text
+
+
+def test_no_source_folder_is_required():
+    """The dashboard reads neither the inbox nor raw/, and Git keeps no empty
+    inbox, so a wiki on metamodel 0.8 or 0.9 starts without either (CON-005)."""
+    assert not any(r.startswith(("sys42/spec/raw", "sys42/spec/inbox", "sys42/spec/archive"))
+                   for r in preflight.REQUIRED), preflight.REQUIRED
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _wiki(tmp)
+        for name in ("raw", "inbox", "archive"):
+            assert not (root / "sys42" / "spec" / name).exists(), name
+        assert preflight.missing(root) == []
 
 
 def test_a_file_where_a_folder_belongs_counts_as_missing():
     with tempfile.TemporaryDirectory() as tmp:
         root = _wiki(tmp, leave_out=("sys42/spec/wiki/",))
+        (root / "sys42" / "spec").mkdir(parents=True, exist_ok=True)
         (root / "sys42" / "spec" / "wiki").write_text("x", encoding="utf-8")
         assert preflight.missing(root) == ["sys42/spec/wiki/"]
 

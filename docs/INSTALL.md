@@ -14,7 +14,7 @@ The uv form exists from release 0.13.0 on. All downloads are on <https://dashboa
 
 ## Before you start
 
-The dashboard opens a Systems42 wiki only. That is a repository with a `sys42/` folder that holds `spec/wiki/`, `spec/raw/`, `sys42.yaml`, `method/metamodel/` and `method/anchors/`. It refuses any other folder and names what is missing. A wiki in the layout from before Systems42 0.8 (`_system/`, `wiki/`, `raw/` in the repository root) moves with `migrate-layout.py`; the launcher says how.
+The dashboard opens a Systems42 wiki only. That is a repository with a `sys42/` folder that holds `spec/wiki/`, `sys42.yaml`, `method/metamodel/` and `method/anchors/`. It refuses any other folder and names what is missing. A wiki in the layout from before Systems42 0.8 (`_system/`, `wiki/`, `raw/` in the repository root) moves with `migrate-layout.py`; the launcher says how.
 
 The dashboard reads nothing outside `sys42/`.
 

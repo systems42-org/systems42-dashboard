@@ -42,7 +42,7 @@ def search_plain(page: wiki.Page, titles: dict[str, str]) -> str:
     prose is joined. One line per paragraph or list item, so the ranker can
     cut passages. Headings and labels go (`_HEADING_LINE_RE`), and so do the
     "follows" notes the page shows as head labels (`drop_follows`).
-    An unlabelled provenance link to raw/sources becomes the source's ID
+    An unlabelled link to a source record becomes the source's ID
     (`SRC-006`): its file name or title would match words such as
     "grilling" on most pages, and dropping it leaves "came from ." holes."""
     def link_text(m: re.Match) -> str:
@@ -50,7 +50,7 @@ def search_plain(page: wiki.Page, titles: dict[str, str]) -> str:
         base = target.split("/")[-1]
         if label:
             return label.strip()
-        if target.startswith("raw/") or base.startswith("SRC-"):
+        if wiki.is_source_link(target):
             src = links_module.source_index().get(base)
             return src.id if src else _SOURCE_ID_RE.match(base).group(0) if _SOURCE_ID_RE.match(base) else ""
         return titles.get(base, target)

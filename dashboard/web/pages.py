@@ -277,7 +277,7 @@ def page_detail(folder, stem):
 
 @bp.route("/source/<stem>")
 def source_detail(stem):
-    """Detail page for one raw/sources/ provenance record: what it is, where it
+    """Detail page for one source record: what it is, where it
     came from, and which wiki pages it fed (`captured-pages:`). Reached from a
     provenance chip on any sourced page; no standalone sources list exists yet,
     so its path is Home › source (FR-020)."""

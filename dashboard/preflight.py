@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 # What a Systems42 derivative holds, relative to the repository root.
-REQUIRED = ("sys42/spec/wiki/", "sys42/spec/raw/", "sys42/sys42.yaml",
+REQUIRED = ("sys42/spec/wiki/", "sys42/sys42.yaml",
             "sys42/method/metamodel/", "sys42/method/anchors/")
 
 
