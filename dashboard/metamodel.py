@@ -145,9 +145,11 @@ def _parse(path: Path) -> dict | None:
 # meta's `metamodel-version.md`). 0.8 is a hard cut: the sys42/ layout and
 # captured-pages (meta DR-049). A wiki on 0.7 or older keeps its older release
 # until it has moved with migrate-layout.py. 0.9 moves sys42/spec/raw/ to
-# sys42/spec/inbox/ and sys42/spec/archive/ (meta DR-054). Dropping 0.8 drops
+# sys42/spec/inbox/ and sys42/spec/archive/ (meta DR-054). From 9 on the
+# version is a whole number (meta DR-055): 9 is 0.9 renumbered, and 0.9 stays
+# until no wiki synced from Systems42 main still declares it. Dropping 0.8 drops
 # the raw/ fallbacks too: wiki.sources_dir() and inbox_folder().
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8", "0.9")
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8", "0.9", "9")
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.

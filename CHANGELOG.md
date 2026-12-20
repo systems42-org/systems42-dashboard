@@ -17,6 +17,10 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Changed
 
+- **The dashboard supports metamodel 9.** Systems42 numbers its metamodel
+  with whole numbers from 9 on (meta DR-055); 9 is the former 0.9, so a wiki
+  on 9 reads exactly like one on 0.9. 0.9 stays supported for wikis synced
+  from Systems42 before the renumbering.
 - **This wiki uses the inbox and the archive instead of `raw/`.** Its method
   files are synced from Systems42 (metamodel 0.9, meta DR-054) and it runs on
   dashboard 0.29.0. New sources go into `sys42/spec/inbox/`; captured

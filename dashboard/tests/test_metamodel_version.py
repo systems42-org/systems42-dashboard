@@ -68,20 +68,21 @@ def version_section(page: str) -> str:
     return page.split('id="version"', 1)[1].split("</section>", 1)[0]
 
 
-def test_release_supports_0_8_and_0_9():
+def test_release_supports_0_8_0_9_and_9():
     # 0.8 brought the sys42/ layout (meta DR-049), 0.9 the inbox and the
-    # archive instead of raw/ (meta DR-054); the release reads both
-    assert metamodel.SUPPORTED_VERSIONS == ("0.8", "0.9")
-    use_metamodel("version: 0.9")
-    assert metamodel.version_check()["state"] == "supported"
-    assert notice(get("/")) == ""
+    # archive instead of raw/ (meta DR-054), renumbered 9 (meta DR-055)
+    assert metamodel.SUPPORTED_VERSIONS == ("0.8", "0.9", "9")
+    for version in ("0.9", "9"):
+        use_metamodel(f"version: {version}")
+        assert metamodel.version_check()["state"] == "supported"
+        assert notice(get("/")) == ""
 
 
 def test_supported_version_shows_no_notice():
     use_metamodel("version: 0.8")
     check = metamodel.version_check()
     assert check == {"version": "0.8", "file": "meta-metamodel.md",
-                     "supported": ["0.8", "0.9"], "state": "supported", "older": False}, check
+                     "supported": ["0.8", "0.9", "9"], "state": "supported", "older": False}, check
     assert notice(get("/")) == ""
     section = version_section(get("/metamodel"))
     assert "<code>0.8</code>, from <code>sys42/method/metamodel/meta-metamodel.md</code>" in section, section
@@ -167,7 +168,7 @@ def test_version_is_read_as_text():
 
 if __name__ == "__main__":
     try:
-        test_release_supports_0_8_and_0_9()
+        test_release_supports_0_8_0_9_and_9()
         test_supported_version_shows_no_notice()
         test_version_outside_the_set_shows_a_notice_on_every_page()
         test_metamodel_page_names_both_versions_and_the_next_step()

@@ -73,7 +73,7 @@ def make_repo(version: str, folders: dict[str, list[str]]) -> Path:
     vfile = mm / "metamodel-version.md"
     vfile.write_text(re.sub(r'^version: .*$', f'version: "{version}"', vfile.read_text(encoding="utf-8"),
                             count=1, flags=re.M), encoding="utf-8")
-    if version == "0.9":                       # the Source type moved with the layout
+    if version in ("0.9", "9"):                # the Source type moved with the layout
         tfile = mm / "types" / "type.source.md"
         tfile.write_text(tfile.read_text(encoding="utf-8").replace("folder: raw/sources", "folder: archive/sources"),
                          encoding="utf-8")
