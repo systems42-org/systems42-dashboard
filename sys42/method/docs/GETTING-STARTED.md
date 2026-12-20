@@ -25,7 +25,7 @@ is compiled once and kept current as you add more. You browse it in Obsidian:
    follows the open conventions reads `AGENTS.md` and finds the skills in
    `.agents/skills/` — OpenCode, Codex and GitHub Copilot do this directly.
    Claude Code gets the same files through `CLAUDE.md` (which imports
-   `AGENTS.md`) and the links in `.claude/skills/`.
+   `AGENTS.md`) and the generated copies in `.claude/skills/`.
 
 4. **Run the bootstrap workflow once.** Tell the agent: **"Run the bootstrap
    workflow."** It names the vault (the shipped name is `Systems42`, the starter's
@@ -39,13 +39,13 @@ to configure — the AI creates and maintains every page itself.
 ## Your daily loop
 
 ### 1. Capture a source
-Save anything worth keeping into the `sys42/spec/raw/` folder: a meeting transcript, a
+Save anything worth keeping into the `sys42/spec/inbox/` folder: a meeting transcript, a
 stakeholder email, a draft spec, a screenshot. (The Obsidian **Web Clipper**
 extension saves web pages straight there.) These files are never edited — they're
 your source of truth.
 
 ### 2. Capture it
-Tell the agent: **"Capture the new file in sys42/spec/raw/."**
+Tell the agent: **"Capture the new file in sys42/spec/inbox/."**
 It will read the source, talk through the key takeaways with you, then write or
 update pages across the wiki — typically 8–15 of them — and raise Issues for
 anything unclear. Watch it happen live in Obsidian's file list and graph view.
@@ -55,7 +55,7 @@ Open `sys42/spec/index.md` for the catalog, or use the **graph view** to see how
 connects. Follow the links. If something's off, just tell the agent. Prefer a browser
 to Obsidian? Run `./sys42/dashboard.sh` for a live, read-only view of the wiki —
 handy for a quick check or for showing someone else without installing anything.
-(That path needs Docker. Without Docker, run `./sys42/dashboard.sh uv`: it needs
+(That path needs Docker or Podman. Without either, run `./sys42/dashboard.sh uv`: it needs
 only [uv](https://docs.astral.sh/uv/), which fetches Python itself. Both run the
 dashboard release that `dashboard_version:` in `sys42/sys42.yaml` names;
 `./sys42/dashboard.sh update` names the newest.) In the dashboard, <kbd>⌘K</kbd>
@@ -73,7 +73,7 @@ down?" view. **The AI never silently resolves an ambiguity — it asks you.** (Y
 also just browse the `sys42/spec/wiki/issues/` folder directly.)
 
 ### 5. When you're unsure, write it down and capture it
-A half-formed idea goes into `sys42/spec/raw/` like any other source: a few lines are enough.
+A half-formed idea goes into `sys42/spec/inbox/` like any other source: a few lines are enough.
 Capture starts with an **opening round**: a focused interview, one question at a
 time, each with its recommended answer, that challenges your wording against the
 agreed vocabulary, pokes at edge cases, and pushes every goal toward a measurable
@@ -127,25 +127,26 @@ Ask for what you need, e.g.:
 ├── sys42/              ← everything Systems42 adds; open this folder in Obsidian (the vault)
 │   ├── spec/           ← the specification: what this project knows
 │   │   ├── wiki/       ← the AI-maintained requirements (one folder per type)
-│   │   ├── raw/        ← you drop sources here (AI never edits these)
+│   │   ├── inbox/      ← you drop sources here (AI never edits these)
+│   │   ├── archive/    ← captured originals and the AI's source records
 │   │   └── index.md    ← catalog of every page, grouped by type
 │   ├── method/         ← the method: schema (AGENTS.md), metamodel, templates, anchors,
 │   │                     scripts, this guide; replaced as a whole on every sync
 │   ├── custom/         ← your own stereotypes, templates and conventions; never synced
 │   ├── sys42.yaml      ← project identity (system name, tagline, language, dashboard release)
-│   └── dashboard.sh    ← starts the live, browsable dashboard release (Docker)
+│   └── dashboard.sh    ← starts the live, browsable dashboard release (Docker or Podman)
 ├── .agents/skills/     ← the AI skills, one per loop: sys42-capture, sys42-inspect,
 │                         sys42-resolve, … (hidden in Obsidian)
-├── .claude/skills/     ← links to the same skills, for Claude Code
+├── .claude/skills/     ← generated copies of the same skills, for Claude Code
 ├── AGENTS.md           ← your repository's agent file; a marked block points to sys42/method/AGENTS.md
 ├── CLAUDE.md           ← one line: imports AGENTS.md for Claude Code
 └── README.md           ← the project's own
 ```
 
 Most of these are de-emphasized in Obsidian (see "Keeping the vault clean" below), so
-day to day you mostly see `spec/wiki/` and `spec/raw/`.
+day to day you mostly see `spec/wiki/` and `spec/inbox/`.
 
-You only ever *touch* `sys42/spec/raw/`. Everything in `sys42/spec/wiki/` is the AI's job.
+You only ever *touch* `sys42/spec/inbox/`. Everything in `sys42/spec/wiki/` is the AI's job.
 
 ## Keeping the vault clean
 
@@ -164,30 +165,33 @@ To adjust what's excluded: Settings → Files and links → Excluded files.
 
 ## Starting another project (or starting over)
 
-Don't wipe a vault to reuse it — spawn a fresh one next to it:
+To create an empty wiki from this Systems42 checkout, run this from the
+repository root. The target directory must be new or empty.
 
+**macOS and Linux:**
+
+```bash
+python3 sys42/method/scripts/install.py install --source . --target "../foo-shop" --init
 ```
-sys42/method/scripts/new-project.sh new ../foo-shop --name "Foo Shop" --tagline "Buy foo, fast."
+
+**Windows (PowerShell):**
+
+```powershell
+py -3 sys42/method/scripts/install.py install --source . --target "../foo-shop" --init
 ```
 
-(or tell the agent: *"start a new project"*). Run this and the `sync` and
-`harvest` commands below in the Systems42 meta repository, the source of the
-method. The new folder gets every method file — the schema, templates,
-anchors, skills, the dashboard launcher, this guide — and an empty
-`sys42/spec/wiki/` and `sys42/spec/raw/`, with its own name and language in
-`sys42/sys42.yaml` (`--language de` for German; default `en`) and an initial
-git commit. It inherits no decision records: decisions are content, so
-`sys42/spec/wiki/decisions/` starts empty and the project's own decisions start at
-`DR-001`. The method files state their rules themselves; the reasons behind
-them stay with the vault you spawned from. Open it in Obsidian and in your
-agentic harness and run the bootstrap workflow there. The vault you spawned it from is
-untouched.
+Alternatively, open this checkout in your agent and ask it to start a new
+Systems42 project. The new folder is a Git repository with the method, skills,
+dashboard launcher, and an empty wiki. Open the **target** in your agent and
+start Bootstrap there to name the project, choose its language, and create
+the first pages. For requirements and other installation options, see
+[Installing a Starter Kit release](#installing-a-starter-kit-release).
 
-When you later fix a template or skill in the original, push the fix into
-the spawned project with `sys42/method/scripts/new-project.sh sync ../foo-shop`.
-Sync refreshes method files only; it never touches the project's pages
-(decision records included), sources, identity or `sys42/custom/`. Treat
-method files in a spawned project as read-only: fix at the source, then sync.
+**Legacy sync.** For projects managed by the old Bash workflow, use
+`sys42/method/scripts/new-project.sh sync ../foo-shop` to send method fixes
+from the source checkout. Sync leaves the project's pages, sources, identity,
+and custom settings intact. Starter Kit projects keep a release manifest and
+are refused by legacy sync.
 
 Sync requires PyYAML in the environment used by `python3`. Install it in that
 environment with `python3 -m pip install PyYAML`.
@@ -203,8 +207,23 @@ moves the files into `sys42/`, the second rewrites paths and fields and lists
 what is left to do by hand, such as moving a brand folder into `sys42/custom/`,
 naming a dashboard release that reads `sys42/` (0.26.0 or newer) in
 `dashboard_version:`, and the files that still name old paths. Commit in the
-project after each run and after those steps, then sync: the sync installs the
-launcher of that release.
+project after each run and after those steps, then sync from a checkout at
+metamodel 0.8, such as the tag `v0.1.0-rc.3`: the sync installs the launcher of
+that release. Then continue with the next paragraph.
+
+A project at metamodel 0.8 still has `sys42/spec/raw/`, so sync refuses it.
+Metamodel 0.9 replaced it with the inbox `sys42/spec/inbox/` and the archive
+`sys42/spec/archive/`. Move the project from this checkout:
+
+```
+python3 sys42/method/scripts/install.py migrate --target ../foo-shop
+```
+
+It needs a clean working tree, commits the moves and then the rewritten links,
+and lists what it leaves to you, such as `raw/` in running text and in
+`sys42/custom/`. If anything fails, it resets the project to where it started.
+Set `dashboard_version:` in `sys42/sys42.yaml` to 0.29.0 or newer, the first
+dashboard release that reads `inbox/` and `archive/`, work through the list, commit, and sync.
 
 **Bringing method changes back.** Sometimes the method has to grow inside a
 project, because only real content shows what a new type or template should
@@ -222,8 +241,89 @@ and the project's decision records with the next free `DR-` number here.
 Review the patch, `git apply --3way` it, add the folders, re-record any method
 decision as a decision record here with its project origin, open a PR, and after the merge
 sync the project so both sides match again. Project pages never travel
-this way; lessons that are not files go into the original's `sys42/spec/raw/` inbox as a
+this way; lessons that are not files go into the original's inbox `sys42/spec/inbox/` as a
 source.
 
 For a *partial* undo — one bad page rather than the whole vault — use
 `git checkout -- <path>`.
+
+## Installing a Starter Kit release
+
+Have Git and Python 3.12 or newer available. Install PyYAML into that Python
+environment for Bootstrap (`python -m pip install PyYAML`, or use `py -3`
+on Windows and `python3` on macOS and Linux). The installer itself uses
+only the Python standard library.
+
+Until the first Starter Kit release is published, use the checkout route.
+
+- **From a checkout:** open the checkout in your agent and use
+  `sys42-new-project`. It can install into an existing repository or
+  initialize a new one.
+- **From the ZIP:** extract `systems42-starter-kit.zip` into a new folder.
+  In that folder run `git init`, then open the project in your agent.
+- **From a setup skill:** extract `sys42-install.zip` from GitHub Releases.
+  Place its `sys42-install/` folder under `.agents/skills/` for Codex or
+  `.claude/skills/` for Claude Code. For user-wide use, place it under the same
+  relative directory in your user home directory. Invoke `sys42-install`
+  and specify the target repository. The skill verifies both release downloads
+  before running the installer.
+- **From the terminal:** download `install.py` from GitHub Releases. Run the
+  command below from the root of your Git repository. It defaults to the latest
+  stable kit. Add `--release vX.Y.Z` for a release tag, or
+  `--zip /path/to/systems42-starter-kit.zip` for a local ZIP.
+
+  ```text
+  python3 /path/to/install.py install
+  ```
+
+  On Windows use `py -3` or `python` in place of `python3`.
+
+The target must be the root of a Git repository (run `git init` first), or a
+new or empty folder with `--init`. If the target path is a shortened form of
+an existing sibling folder, such as `C:\work\my` next to `C:\work\my
+project` (an unquoted path with spaces), the installer stops and lists both.
+
+`install` only installs. Running it again in a project that has not changed
+does nothing. Once Bootstrap has filled in `sys42/sys42.yaml`, a second run
+stops with `Installation conflict: sys42/sys42.yaml` and writes nothing.
+
+To move an installed kit to another release, run `update` from the root of
+the repository. It takes the same `--release`, `--zip` and `--source` options:
+
+```text
+python3 /path/to/install.py update --release vX.Y.Z
+```
+
+`update` compares three states for every file: what the installed manifest
+(`sys42/method/install-manifest.json`) recorded, what is in your repository
+now, and what the new release ships. It replaces Systems42 files you have not
+edited, adds new ones and removes retired ones. It leaves your spec
+(`sys42/spec/`), your conventions (`sys42/custom/`), `sys42/sys42.yaml`,
+`.gitignore` and `CLAUDE.md` alone, and in `AGENTS.md` changes only the
+Systems42 block. Two exceptions, both described below: migration steps, and
+`dashboard_version`. A Systems42 file you edited stays as it is when the
+release leaves it alone.
+
+If you edited a file that the release also changes, `update` lists every such
+conflict, changes nothing and stops. Move your change to `sys42/custom/` or
+undo it, then run `update` again.
+
+`update` needs a clean working tree: commit or stash your work first. Then
+`git diff` shows what the update of the Systems42 files changed, and if the
+update fails, Git returns the project to the commit it started from. For the
+same reason it refuses to change a Systems42 file that Git ignores.
+
+`dashboard_version` in `sys42/sys42.yaml` moves to the dashboard the new
+release was tested with. If you set another version yourself, `update` keeps
+it and says so; add `--reset-dashboard` to switch to the tested one.
+
+When the release raises the metamodel version and project files have to move
+or change, `update` first runs the release's migration steps. Each step
+commits its moves and its rewrites on its own, so Git keeps every file's
+history. Anything a step cannot decide alone is listed in the output and in
+the commit message. The update of the Systems42 files afterwards stays
+uncommitted, as without migrations.
+
+Start Bootstrap in the installed repository. The installer preserves existing
+agent instructions. If your repository already has a `CLAUDE.md`, ensure it
+directs Claude Code to the Systems42 instructions in `AGENTS.md`.

@@ -18,10 +18,10 @@ judgment call (same stance as the other Inspect checks).
    linked in `related:`. Add the missing back-link on whichever side omits it.
 2. **Entity ⇄ import-format / boundary-owner (medium — candidate).** A data entity marked
    *configuration* (loaded from a file — body says "loaded via CSV/file", or a
-   `sys42/spec/raw/drafts/*-format-proposal.md` shares its slug) should link the boundary node that
+   `sys42/spec/inbox/drafts/*-format-proposal.md` shares its slug) should link the boundary node that
    owns its format: `FR-006` for config bootstrap, the relevant `EIF-` for an external
    feed — and that node should list the entities it governs. Suggest; let the
-   human confirm. Also flag a **raw-path string** (e.g. `` `sys42/spec/raw/drafts/…-format-vorschlag.md` ``)
+   human confirm. Also flag a **raw-path string** (e.g. `` `sys42/spec/inbox/drafts/…-format-vorschlag.md` ``)
    used where a wikilink to a boundary owner belongs.
 3. **Unlinked mentions (low–medium — candidate).** Prose names a *defined* domain term
    (its `title:` or an `aliases:` entry) without wrapping it in a wikilink. Inverse of

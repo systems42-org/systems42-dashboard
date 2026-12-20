@@ -2,10 +2,10 @@
 name: sys42-capture
 description: >
   Use it to turn a source into wiki pages: when the user runs `/sys42-capture`, has
-  put a new file into the inbox `sys42/spec/raw/`, or asks to capture something, such
+  put a new file into the inbox `sys42/spec/inbox/`, or asks to capture something, such
   as a GitHub issue or pull request, a URL, pasted text or what was just discussed.
   Load it too before you write a file into that inbox that is only to be captured
-  later ("put X into raw/", "save this in raw/ for later"): the human approves its
+  later ("put X into the inbox", "save this in raw/ for later"): the human approves its
   text first (Recover reports are exempt). Not for inspecting, reporting or
   bootstrapping.
 argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
@@ -21,8 +21,11 @@ loop (see [[DT-003-capture]] and [[ACT-001-capture]]).
 
 The argument the user gave (`$ARGUMENTS` in Claude Code) names the source.
 Accept a path, a bare filename, or a distinctive fragment of the filename; match
-it against the top level of `sys42/spec/raw/` (the inbox — not `sys42/spec/raw/captured/`,
-`sys42/spec/raw/sources/`, `sys42/spec/raw/assets/`, `sys42/spec/raw/examples/`).
+it against the files in the inbox, `sys42/spec/inbox/`, not against the
+archive (`sys42/spec/archive/captured/`, `sys42/spec/archive/sources/`). A human
+who says "raw" or `raw/` means the inbox: that was its name before metamodel
+0.9, and the word stays understood until the second Starter Kit release
+([systems42#231](https://github.com/systems42-org/systems42/issues/231)).
 
 | Argument | Do |
 |---|---|
@@ -31,7 +34,7 @@ it against the top level of `sys42/spec/raw/` (the inbox — not `sys42/spec/raw
 | matches exactly one inbox file | capture it |
 | matches several | list the matches, ask which one |
 | matches none / empty | list the inbox, ask which one — or, if there is exactly one file, propose it |
-| names a file in `sys42/spec/raw/captured/` | stop: already captured; point at its `SRC-NNN` record |
+| names a file in `sys42/spec/archive/captured/` | stop: already captured; point at its `SRC-NNN` record |
 
 Capture one source per run. If the human names several, run the loop once per
 source, in the order given, with one commit each.
@@ -75,9 +78,9 @@ guidance at the step it concerns.
 
 ## Steps
 
-1. **Capture provenance.** Confirm the human's source file is in the `sys42/spec/raw/` **inbox**
+1. **Capture provenance.** Confirm the human's source file is in the **inbox** `sys42/spec/inbox/`
    (top level). Create a **slim** `SRC-NNN` provenance record with
-   `python3 sys42/method/scripts/new-page.py source --title "…"` — only frontmatter plus a one-line summary — in **`sys42/spec/raw/sources/`**. Compute
+   `python3 sys42/method/scripts/new-page.py source --title "…"` — only frontmatter plus a one-line summary — in **`sys42/spec/archive/sources/`**. Compute
    a body sha256 for drift detection (`shasum -a 256 <file>`); record it in frontmatter.
    The record holds no narrative. Step 6 adds the closing round and the
    opening-round decisions to it.
@@ -213,8 +216,8 @@ guidance at the step it concerns.
    `drivers:` with the goals, use cases, FRs, QRs or constraints named — linked,
    not restated. Building blocks follow [[arc42]] section 5: one page per block,
    `parent:` for the level, `uses:` for dependencies.
-8. **Archive the source.** Move the captured original from the `sys42/spec/raw/` inbox
-   to **`sys42/spec/raw/captured/`** and update the `SRC-NNN` `origin:` to its new path. This keeps
+8. **Archive the source.** Move the captured original from the inbox `sys42/spec/inbox/`
+   to **`sys42/spec/archive/captured/`** and update the `SRC-NNN` `origin:` to its new path. This keeps
    the inbox to *un-captured* sources only; the file's content (and thus its sha256) is
    unchanged, so drift detection still resolves it via `origin:`. Sources with no file
    (e.g. a verbal interview) skip this.
@@ -229,8 +232,8 @@ question became an Issue without the human ever being asked, you skipped step 6.
 
 ## Done means
 
-The source has a `SRC-NNN` in `sys42/spec/raw/sources/` with a sha256, the original is moved to
-`sys42/spec/raw/captured/` with `origin:` updated, every page created or touched is in
+The source has a `SRC-NNN` in `sys42/spec/archive/sources/` with a sha256, the original is moved to
+`sys42/spec/archive/captured/` with `origin:` updated, every page created or touched is in
 `sys42/spec/index.md`, the source record holds the closing round and the opening-round
 decisions, and one commit `Capture: <title> (…)` holds the run.
 
@@ -241,7 +244,7 @@ Then report to the human, keeping these apart — never lump them under "still o
   They are recorded; what is missing is the decision. Name who decides.
 - **Parked follow-ups** — work deliberately deferred (e.g. schema changes waiting
   for an Issue), and the page where it is noted.
-- **Not yet captured** — other sources still in the `sys42/spec/raw/` inbox. Nothing about
+- **Not yet captured** — other sources still in the inbox `sys42/spec/inbox/`. Nothing about
   them is recorded yet; each needs its own capture run.
 
 Say explicitly when the human answered every closing-round question, so no

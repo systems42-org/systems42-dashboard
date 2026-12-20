@@ -26,6 +26,9 @@ from the first real capture onward.
 
 ## Steps
 
+Use Python 3.12 or newer with PyYAML. In the commands below, use `py -3`
+or `python` on Windows if that is how the installed Python is invoked.
+
 1. **Name the system.** The vault ships named `Systems42` — this starter's own name.
    Ask the group for a working name for *their* system and a one-line tagline,
    then **replace** `system_name:` and fill in `tagline:` in `sys42/sys42.yaml`.

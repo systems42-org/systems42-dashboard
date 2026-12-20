@@ -12,6 +12,6 @@ License. Systems42 builds on req42 (https://req42.de) and arc42
 `anchors/arc42.md` and `metamodel/frameworks/`, stays under CC BY-SA 4.0
 (https://creativecommons.org/licenses/by-sa/4.0/).
 
-The project's own requirements in `sys42/spec/wiki/` and `sys42/spec/raw/` belong to the project.
+The project's own requirements and sources in `sys42/spec/` (wiki, inbox and archive) belong to the project.
 So does everything else you create with Systems42, including templates you fill
 in. The licences above put no conditions on it.
