@@ -10,52 +10,48 @@ description: >
   docs) but none of this project's own requirements, or refreshes those product
   files in an existing one. Not for bootstrapping (naming, vision, first terms)
   — that happens inside the new project afterwards.
-argument-hint: "[new <target-dir> --name \"<System>\" | sync <target-dir>]"
+argument-hint: "[new <target-dir> | sync <target-dir>]"
 ---
 
 # /sys42-new-project — spawn or refresh a Systems42 wiki
 
-The product and the project content live in one repository. This
-skill is the boundary between them: it drives
-`sys42/method/scripts/new-project.sh`, which copies only the product allow-list and
-never a wiki page, a raw source, or this project's identity.
-
 ## Which mode
 
-- **`new`** — the user wants a fresh wiki for another system (a validation
-  project, a client project, a workshop vault).
-- **`sync`** — the user wants method fixes made *here* to reach a wiki that
-  was created from here earlier.
+- **`new`** installs a fresh Starter Kit from the current checkout.
+- **`sync`** and **`harvest`** are maintainer workflows using the Bash script
+  described below.
 
-If it is unclear, ask. Don't guess from the presence of a directory.
+## `new` — install from this checkout
 
-## `new` — create a fresh project
+1. **Confirm the full target path before writing.** If the user gave a path
+   inline in a sentence without quotes or backticks, ask them to send the
+   complete path in backticks. Do this even if part of the text looks like an
+   existing repository. For example, in “install into ../target project”,
+   do not interpret `../target` as the destination or try installing there.
+   Ask for the full path and end the turn. Do not initialize a directory or
+   run the installer while waiting.
 
-1. **Collect four things**, asking only for what the user has not said:
-   - **System name** — the system whose requirements the new wiki will hold
-     (not the client, not the team). Goes into `sys42/sys42.yaml`.
-   - **Tagline** — optional, one line under the name on the dashboard. Empty
-     is fine; bootstrap can fill it later.
-   - **Language** — the project language pages are captured in, as a
-     two-letter code (ISO 639-1). Default `en`; bootstrap confirms it.
-   - **Target directory** — must not exist or must be empty. If the user has no
-     preference, propose a sibling of this repository named after the system in
-     kebab-case, e.g. `../foo-shop`, and confirm before creating anything.
-2. **Run the script** from this repository's root:
+   Once confirmed, keep the full path, quote it in every command, and check
+   it read-only. If the user described an existing directory or repository
+   and that exact path does not exist, ask instead of creating it. For an
+   existing repository, use the Git root.
+2. Run the Python installer from the checkout root. On Windows use
+   `py -3` or `python` in place of `python3`.
+
+   ```text
+   python3 sys42/method/scripts/install.py install --source . --target "<target-dir>"
    ```
-   sys42/method/scripts/new-project.sh new <target-dir> --name "<System>" [--tagline "<line>"] [--language <code>]
-   ```
-   It makes an initial git commit in the target. Pass `--no-git` only if the
-   user says the target will live inside another repository.
-3. **Read the script's output back** to the user: where the project is, that
-   no decision records were taken over — decisions are content, the project
-   numbers its own from DR-001 — and that `sys42/spec/wiki/` and `sys42/spec/raw/` are empty.
-4. **Hand off.** Do **not** run Bootstrap from here: the new
-   folder's own `AGENTS.md` and `sys42-bootstrap` skill must drive it. Tell the user to open the new
-   directory in Obsidian and in their agentic harness (Claude Code, OpenCode,
-   Codex, …) and say "Bootstrap this wiki" (or run `/sys42-bootstrap`).
-5. **Nothing to record here.** The new project's first commit names the
-   commit it was created from. No index change — nothing in `sys42/spec/wiki/` changed.
+
+   Add `--init` only after confirming the exact target and its intended Git
+   initialization. For a nonexistent directory, the user must have asked to
+   create a new directory at that exact path.
+   If the installer reports an ambiguous checkout target, ask for the full
+   path and stop. Do not retry with another candidate while waiting.
+   Read any conflicts back to the user. Do not copy around conflicts or run the
+   old Bash creation path as a fallback.
+3. On success, tell the user to open the target repository and start
+   `sys42-bootstrap` there. Bootstrap confirms the system name and project
+   language and creates the first pages.
 
 ## `sync` — refresh method files in an existing project
 
@@ -78,12 +74,13 @@ If it is unclear, ask. Don't guess from the presence of a directory.
    If a write fails, correct the reported problem and rerun the same command.
    It resumes the saved plan and checks for intervening edits before applying
    each remaining change.
-2. **Warn once** that `sync` overwrites `CLAUDE.md`, the whole of
-   `sys42/method/` and the product's skills (turning old real
-   `.claude/skills/` folders into links) in the target. It replaces `sys42/dashboard.sh` with the
+2. **Warn once** that legacy `sync` overwrites `CLAUDE.md`, the whole of
+   `sys42/method/` and the product's skills, including generated Claude
+   skill copies. Use it only with projects managed by the legacy workflow.
+   It replaces `sys42/dashboard.sh` with the
    launcher of the dashboard release the target pins (meta#132). Of `sys42/custom/stereotypes/` and `sys42/custom/templates/`
    only the READMEs are refreshed; the project's own stereotypes and templates there are never touched. Skills and docs the project added are
-   kept; its `sys42/spec/wiki/` (decision records included), `sys42/spec/raw/`, `sys42/sys42.yaml`,
+   kept; its `sys42/spec/wiki/` (decision records included), `sys42/spec/inbox/`, `sys42/sys42.yaml`,
    `sys42/spec/index.md`, `README.md`, `CHANGELOG.md`, `.gitignore`, the root
    `AGENTS.md` outside its Systems42 block and `sys42/custom/conventions.md` are never touched. If the user edited any of the overwritten
    files in the target, those edits are lost — the fix belongs here, then sync.
@@ -117,7 +114,8 @@ a new template or content type should look like. `harvest` is the way back.
    repository's next free `DR-` number. It changes nothing else.
 3. **Review the patch with the user** — a project README or changelog line
    that is project-specific does not belong here; drop those hunks. Then
-   `git apply --3way <patch>`.
+   `git apply --3way <patch>`. Regenerate Claude skill copies with
+   `python3 maintainer/sync-claude-skills.py` after applying canonical skill changes.
 4. **Complete what a patch cannot carry**: `mkdir -p sys42/spec/wiki/<type> && touch
    sys42/spec/wiki/<type>/.gitkeep` for each new content type, its row in the
    `AGENTS.md` type table, its type page and template
@@ -139,7 +137,7 @@ a new template or content type should look like. `harvest` is the way back.
   `harvest`; anything else drifts, and the Starter Kit never learns.
 - **Findings about the method travel back as sources.** Friction met in a
   spawned project is raw material for *this* wiki: a notes file dropped into
-  this repository's `sys42/spec/raw/` inbox and captured like any other source.
+  this repository's inbox `sys42/spec/inbox/` and captured like any other source.
   `harvest` carries files; sources carry the reasoning.
 - **A project's own rules for agents stay local.** They go in
   `sys42/custom/conventions.md`, which `AGENTS.md` tells agents to read and which

@@ -17,7 +17,7 @@ this for a whole scope, top-down to a limited depth, and writes the report.
 1. **Pick one feature,** not the whole system.
 2. **Let the agent describe it from the code,** in the words of a user: what it
    shows, what it does, what it refuses. Name the release or commit it read.
-3. **Put the description into `sys42/spec/raw/`.**
+3. **Put the description into `sys42/spec/inbox/`.**
 4. **Capture it.** In the opening round, for each point the human decides: is this wanted, or did it just
    happen? What is wanted becomes a requirement. What is not wanted is settled by
    that answer: it stays out of the wiki, or becomes a requirement to change the
@@ -26,7 +26,7 @@ this for a whole scope, top-down to a limited depth, and writes the report.
 5. **Capture.** Mark what is built and what is only wanted, so nobody mistakes one for
    the other.
 
-## What lands in `sys42/spec/raw/`
+## What lands in `sys42/spec/inbox/`
 
 A description of the feature as it is, with the release or commit it was read from,
 split into "today" and, if any, "planned".

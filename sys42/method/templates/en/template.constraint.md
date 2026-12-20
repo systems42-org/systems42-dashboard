@@ -15,6 +15,6 @@ category: technical
 
 **Constraint.** {The fixed limit. State it as a non-negotiable.}
 
-**Rationale / origin.** {Why it exists; who imposes it — [[STK-...]] or [[sys42/spec/raw/sources/SRC-...]].}
+**Rationale / origin.** {Why it exists; who imposes it — [[STK-...]] or [[SRC-...]].}
 
 **Impact.** {What it rules out or forces; affected [[FR-...]] / [[QR-...]].}

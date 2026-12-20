@@ -220,9 +220,9 @@ class Metamodel:
 
     def rel(self, path: Path) -> str:
         try:
-            return str(Path(path).relative_to(self.root))
+            return Path(path).relative_to(self.root).as_posix()
         except ValueError:
-            return str(path)
+            return Path(path).as_posix()
 
     # --- questions -------------------------------------------------------
     @property

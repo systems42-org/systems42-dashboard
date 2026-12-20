@@ -6,22 +6,24 @@ wiki is, how it is structured, and the conventions you must follow. The detailed
 `.agents/skills/sys42-<loop>/` (see *Harnesses and skills*). Load the loop's
 skill before running it.
 
-You own the `sys42/spec/wiki/` layer entirely. The human owns `sys42/spec/raw/`. You write; they curate.
+You own the `sys42/spec/wiki/` layer and the source records entirely. The human owns
+the inbox `sys42/spec/inbox/` and the captured originals. You write; they curate.
 You add a file to the inbox only when the human asks for it, and only after
 they have approved its text in the chat. If they ask only for the file, commit it
 and stop; Capture runs later. Never put an unapproved file there (the
 `sys42-capture` skill). For now the report of
 a Recover run is an exception: Recover writes it into the inbox itself.
 
-## The three layers (Karpathy LLM-wiki pattern)
+## Inbox, archive, wiki and schema (Karpathy LLM-wiki pattern)
 
-1. **`sys42/spec/raw/`** — immutable sources: interview notes, transcripts, specs, emails,
-   tickets, diagrams. You read these; you never edit them. Source of truth. Layout
-   `sys42/spec/raw/`'s **top level is the inbox** for *new, not-yet-captured*
-   sources; once a source is captured its original is archived under
-   **`sys42/spec/raw/captured/`**; the provenance records *you* author live in **`sys42/spec/raw/sources/`**
-   (Source type). All three hold human-owned originals or agent provenance —
-   never silently edit a source file.
+1. **`sys42/spec/inbox/`** — the **inbox**: sources that await Capture, such as
+   interview notes, transcripts, specs, emails, tickets, diagrams and logos.
+   You read these; you never edit them. Source of truth.
+   **`sys42/spec/archive/`** — the **archive** of what Capture has processed:
+   the unchanged originals in **`archive/captured/`**, and the provenance records
+   *you* author in **`archive/sources/`** (Source type). Never silently edit a
+   source file. Before metamodel 0.9 the inbox was `sys42/spec/raw/` and the
+   archive sat inside it; a human may still say "raw".
 2. **`sys42/spec/wiki/`** — the structured, interlinked specification knowledge you generate
    and maintain. Every page is a typed content unit (see below).
 3. **schema** — this file + `sys42/method/templates/` + `sys42/method/anchors/` + **`sys42/method/metamodel/`**
@@ -58,7 +60,7 @@ or a projection built on it (see *Decisions* below). The nineteen types:
 | Crosscutting concept | `sys42/spec/wiki/crosscutting-concepts/` | arc42 section 8 (A5): a practice applied across blocks; `category:`, `applies-to:` (blocks and nodes; empty = all), `drivers:`, `decisions:`. Never just "concept" (that is a domain term); choices stay decision records, limits constraints. |
 | Decision record | `sys42/spec/wiki/decisions/` | A choice among named alternatives that is cross-cutting and expensive to reverse; `kind: architecture \| business \| undefined`, shape per [[MADR]]; `drivers:` links the requirements it rests on. Not a home for standing rules (see *Decisions* below). |
 | Issue (meta) | `sys42/spec/wiki/issues/` | Open question / contradiction / gap. Cross-cuts every other type. |
-| Source | `sys42/spec/raw/sources/` | Slim provenance record (frontmatter + one summary line) for a captured source. |
+| Source | `sys42/spec/archive/sources/` | Slim provenance record (frontmatter + one summary line) for a captured source. |
 
 ## Semantic anchors
 
@@ -197,8 +199,8 @@ commit message is the review trail. There is no operations log.
 | Promoting a page to `accepted`, or demoting to `deprecated` | **PR** — only the human promotes; you never merge your own promotion |
 | Substantive edit to an `accepted` page | Set it back to `review` and commit to `main`, or open a PR |
 | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `sys42/method/` (templates, metamodel, anchors, scripts, apps) | **PR** |
-| A raw file you created from a text the human approved | Commit to `main` on its own, subject `Source: <title>` |
-| Anything else in `sys42/spec/raw/` | Outside this policy — human-owned |
+| An inbox file you created from a text the human approved | Commit to `main` on its own, subject `Source: <title>` |
+| Anything else in `sys42/spec/inbox/` | Outside this policy — human-owned |
 
 Review of `draft` content happens in Capture's opening and closing rounds and by status promotion,
 not in a PR. Anything that reads `main` (reports, exports) must filter on `status`.
@@ -207,9 +209,12 @@ not in a PR. Anything that reads `main` (reports, exports) must filter on `statu
 
 This wiki runs in any agentic harness that reads the open conventions. This
 file, `AGENTS.md`, is the schema; `CLAUDE.md` only imports it, for Claude Code.
-Skills live once, in `.agents/skills/<name>/SKILL.md`; `.claude/skills/<name>`
-is a symlink to each, because Claude Code reads only that folder. A new skill
-gets both. Each loop has its own skill: `sys42-bootstrap`, `sys42-capture`,
+Author skills in `.agents/skills/<name>/SKILL.md`. Claude Code reads the generated
+copies in `.claude/skills/<name>/`. Regenerate the copies after changing a
+canonical skill. On Windows, use `py -3` or `python` for `python3` commands when
+that is the available Python 3 interpreter.
+
+Each loop has its own skill: `sys42-bootstrap`, `sys42-capture`,
 `sys42-implement`, `sys42-inspect`, `sys42-recover`, `sys42-report`,
 `sys42-resolve`, plus `sys42-new-project`. A long procedure keeps parts in
 reference files in its skill folder, which the `SKILL.md` links. When a task

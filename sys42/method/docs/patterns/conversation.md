@@ -1,7 +1,7 @@
 # Conversation
 
 The decisions come up while you talk to the agent, mostly during Capture's opening round. There is
-no file to put into `sys42/spec/raw/`; the chat itself is the source.
+no file to put into `sys42/spec/inbox/`; the chat itself is the source.
 
 ## When it fits
 
@@ -24,9 +24,9 @@ no file to put into `sys42/spec/raw/`; the chat itself is the source.
 4. **Record the decisions.** Each answer goes into the source record, under
    **Closing round** or **Decisions in the opening round**, one line per question.
 
-## What lands in `sys42/spec/raw/`
+## What lands in `sys42/spec/inbox/`
 
-Only the source record in `sys42/spec/raw/sources/`, with no file behind it. It holds the
+Only the source record in `sys42/spec/archive/sources/`, with no file behind it. It holds the
 decisions. The history of each page shows what they changed.
 
 ## Who decides, and where it is recorded

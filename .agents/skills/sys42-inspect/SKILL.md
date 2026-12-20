@@ -68,8 +68,8 @@ and skip the checks below.
   adding it; for an open point on an `accepted` page, propose an Issue or
   `review`.
 - **Source drift** — recompute sha256 for each `SRC-NNN` against the file at its
-  `origin:` path (archived sources live in `sys42/spec/raw/captured/`); mismatch means
-  the raw file changed after capture → re-capture. A missing file at `origin:` is itself
+  `origin:` path (archived sources live in `sys42/spec/archive/captured/`); mismatch means
+  the captured original changed after capture → re-capture. A missing file at `origin:` is itself
   an Issue.
 - **Requirement delivery drift** — run `python3 sys42/method/scripts/delivery.py`.
   For pages with `delivery: implemented` or `partial`, compare the current FR

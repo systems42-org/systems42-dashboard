@@ -11,8 +11,9 @@ and the viewer for them.
 
 ## The pattern
 
-Everything Systems42 sits in `sys42/`. `sys42/spec/raw/` holds the sources: notes,
-drafts, transcripts. They are dropped in and never edited. `sys42/spec/wiki/` holds
+Everything Systems42 sits in `sys42/`. New sources (notes, drafts, transcripts) go
+into the inbox, `sys42/spec/inbox/`. Once captured, they move unchanged to the
+archive, `sys42/spec/archive/`. `sys42/spec/wiki/` holds
 the structured, interlinked requirements (glossary, stakeholders, goals,
 requirements, decisions, issues and more), written from those sources.
 `sys42/method/` (its `AGENTS.md`, templates, anchors and metamodel) defines the
@@ -30,7 +31,7 @@ content types and conventions.
 2. Open `sys42/` in Obsidian with **Open folder as vault**.
 3. Point your agent at this folder. `AGENTS.md` leads to the rules in `sys42/method/AGENTS.md`; Claude Code reads
    it through `CLAUDE.md` and finds the skills in `.claude/skills/`.
-4. To turn a file in `sys42/spec/raw/` into wiki pages, ask for a capture
+4. To turn a file in `sys42/spec/inbox/` into wiki pages, ask for a capture
    (the `sys42-capture` skill).
 
 Every step to install, start and update both: [`docs/INSTALL.md`](docs/INSTALL.md).

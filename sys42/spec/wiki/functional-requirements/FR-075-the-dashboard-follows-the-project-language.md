@@ -16,7 +16,7 @@ priority: Should
 lane: backbone
 order: 75
 goal: ["[[GOAL-008-one-way-into-every-systems42-wiki]]"]
-delivery: implemented
+delivery: outdated
 delivery-checked: 2026-12-18T16:00:04+01:00
 ---
 
@@ -28,9 +28,9 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **the dashbo
 
 > follows [[user-story-format]]
 
-The dashboard used to show each metamodel type's title with its German translation, whatever language the project uses. The metamodel carries titles in other languages as `translations:`, and the dashboard shows the title in the project language, else English (meta [DR-045](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-045-the-product-is-multilingual-the-project-language-selects.md), [closing round 1](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)). The project language is `language:` in `sys42/sys42.yaml`, a two-letter ISO 639-1 code.
+The dashboard used to show each metamodel type's title with its German translation, whatever language the project uses. The metamodel carries titles in other languages as `translations:`, and the dashboard shows the title in the project language, else English (meta [DR-045](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-045-the-product-is-multilingual-the-project-language-selects.md), [closing round 1](../../archive/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)). The project language is `language:` in `sys42/sys42.yaml`, a two-letter ISO 639-1 code.
 
-**Acceptance criteria.** A title is a metamodel type's or framework section's title, wherever it appears: navigation, home tiles, page titles and breadcrumbs, the metamodel page, its graph and the help ([closing round 4](../../raw/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)).
+**Acceptance criteria.** A title is a metamodel type's or framework section's title, wherever it appears: navigation, home tiles, page titles and breadcrumbs, the metamodel page, its graph and the help ([closing round 4](../../archive/sources/SRC-063-the-dashboard-follows-the-project-language.md#closing-round)).
 
 - **Given** a wiki without `language:`, or with `language: en`, **when** any page is shown **then** every title is in English, no translation shows, and the page has `<html lang="en">`.
 - **Given** `language: de` and a title the metamodel translates into German **when** a page shows it **then** only the German title shows.

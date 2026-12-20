@@ -16,7 +16,7 @@ the decisions down. Afterwards one person captures the minutes alone, with the a
    for the agenda.
 2. **Meet and decide.** For each point, record the decision, who owns it, and its
    priority in the group's own words.
-3. **Write the minutes into `sys42/spec/raw/`,** as they were taken. Do not tidy them into
+3. **Write the minutes into `sys42/spec/inbox/`,** as they were taken. Do not tidy them into
    requirements yet; that is the agent's job.
 4. **Capture alone.** One person runs the capture. The agent questions the minutes
    against the wiki in its opening round and asks its closing round.
@@ -24,7 +24,7 @@ the decisions down. Afterwards one person captures the minutes alone, with the a
    to you in its closing round first. If you defer one to the group, it becomes an
    Issue and goes on the next agenda, or into an issue thread.
 
-## What lands in `sys42/spec/raw/`
+## What lands in `sys42/spec/inbox/`
 
 The minutes: who was there, the date, each decision, its owner and its priority.
 A table per topic works well.
@@ -52,7 +52,7 @@ says so in the closing round; anything else goes back to the group.
 
 The Systems42 team met on 2026-10-12 and recorded its decisions as a table of
 topics, priorities and status
-([Systems42 SRC-007](https://github.com/systems42-org/systems42/blob/main/sys42/spec/raw/sources/SRC-007-team-meeting-2026-10-12.md)).
+([Systems42 SRC-007](https://github.com/systems42-org/systems42/blob/main/sys42/spec/archive/sources/SRC-007-team-meeting-2026-10-12.md)).
 One person captured it alone the next day. The grilling had nine questions, all
 answered, and mapped the minutes' scale to MoSCoW: "Hoch" became Should, "Mittel"
 became Could, and every Must was set explicitly. A month later, the minutes were still the

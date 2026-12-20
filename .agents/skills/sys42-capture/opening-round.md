@@ -8,7 +8,7 @@ Walk down each branch of the source's decision tree, resolving dependencies
 between decisions one by one. Ask the questions **one at a time**, and wait for
 the answer before the next. Give your recommended answer with every question.
 
-If the wiki, the `sys42/spec/raw/` sources or the repository can answer a question, look
+If the wiki, the `sys42/spec/inbox/` sources or the repository can answer a question, look
 it up instead of asking.
 
 ## What this round does not do
@@ -56,7 +56,7 @@ flows or a data model's invariants must cover.
 
 ### Cross-reference against the wiki
 When the human states how something works, check whether existing pages or
-`sys42/spec/raw/` sources agree. On a contradiction, put both sides to the human as a
+`sys42/spec/inbox/` sources agree. On a contradiction, put both sides to the human as a
 question and do not pick a winner. "UC-007 says partial cancellation is
 allowed, but you just said all-or-nothing — which is right?"
 

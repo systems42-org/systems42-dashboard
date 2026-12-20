@@ -24,7 +24,7 @@ Read:
   meet. It is binding. `brands/systems42/` is a worked example.
 - `dashboard/static/style.css`: the colour tokens at the top, first
   for the dark theme, then for the light theme (`:root[data-theme="light"]`).
-- `sys42/spec/raw/captured/02-vision.md` and `sys42/spec/raw/captured/01-stakeholders.md`: what the product is for and who
+- `sys42/spec/archive/captured/02-vision.md` and `sys42/spec/archive/captured/01-stakeholders.md`: what the product is for and who
   uses it.
 - `dashboard/README.md`, sections "Home, areas and tiles" and "Visual
   identity".

@@ -15,6 +15,15 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- **This wiki uses the inbox and the archive instead of `raw/`.** Its method
+  files are synced from Systems42 (metamodel 0.9, meta DR-054) and it runs on
+  dashboard 0.29.0. New sources go into `sys42/spec/inbox/`; captured
+  originals and source records are in `sys42/spec/archive/`.
+  `.claude/skills/` now holds generated copies of the skills in
+  `.agents/skills/` instead of links.
+
 ## [0.29.0] - 2026-12-19
 
 ### Added

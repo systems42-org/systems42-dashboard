@@ -88,7 +88,7 @@ writes no wiki pages. Alias: archeology. See [[DT-025-recover-loop]],
    criterion by criterion. Recover never sets a delivery state: a *read*
    finding is not a checked criterion. If the wiki's metamodel has no
    delivery fields, say so.
-10. **Write the report** to the `sys42/spec/raw/` inbox of the wiki the scope belongs
+10. **Write the report** to the inbox `sys42/spec/inbox/` of the wiki the scope belongs
     to, as `recovery-<repository>-<short-commit>.md`, using the skeleton
     below. No wiki page changes in a Recover run.
 11. **Closing round, one gap at a time.** Unlike Capture's closing round,

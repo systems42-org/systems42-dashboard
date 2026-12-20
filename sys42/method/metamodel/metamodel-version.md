@@ -1,5 +1,5 @@
 ---
-version: "0.8"
+version: "0.9"
 ---
 
 # Metamodel version
@@ -11,9 +11,18 @@ supports and warns when the wiki's version is not among them.
 project has to react: a type, field, relation, framework section or projection
 is added, removed or renamed. Wording, examples and documentation do not
 change the version. Each step gets an entry in `CHANGELOG.md` that names what
-changed.
+changed. A change that has to rebuild project files, such as moving a type's
+`folder:`, raises the version and ships a frozen migration step that `update`
+runs in order.
 
 **History.**
+- 0.9 (2026-12-19): the inbox and the archive replace `raw/`.
+  Pending sources sit in `spec/inbox/`, captured originals in
+  `spec/archive/captured/`, source records in `spec/archive/sources/` (the
+  Source type's folder). `raw/assets/` is gone. Links to a source record name
+  the file alone. **Breaking:** migrate with the step `0.8-to-0.9`, through
+  `install.py update` or, for a project without an installed kit,
+  `install.py migrate`.
 - 0.8 (2026-12-11): the `sys42/` layout. Paths are relative to the
   vault: the metamodel and templates in `method/`, page folders in `spec/`,
   the config in `sys42.yaml`. **Breaking:** the source relation

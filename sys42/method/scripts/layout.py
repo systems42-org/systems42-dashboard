@@ -5,7 +5,7 @@ A vault is the `sys42/` folder of a repository:
     sys42/
     ├── sys42.yaml      config()
     ├── method/         method()   schema, anchors, metamodel, templates, scripts
-    ├── spec/           spec()     index.md, raw/, wiki/
+    ├── spec/           spec()     index.md, inbox/, archive/, wiki/
     └── custom/         custom()   the project's own rules and variants
 
 Page folders in the metamodel (`folder: wiki/goals`) are relative to spec().
@@ -38,8 +38,16 @@ def wiki(vault: Path = VAULT) -> Path:
     return spec(vault) / "wiki"
 
 
+def inbox(vault: Path = VAULT) -> Path:
+    return spec(vault) / "inbox"
+
+
+def archive(vault: Path = VAULT) -> Path:
+    return spec(vault) / "archive"
+
+
 def sources(vault: Path = VAULT) -> Path:
-    return spec(vault) / "raw" / "sources"
+    return archive(vault) / "sources"
 
 
 def index(vault: Path = VAULT) -> Path:

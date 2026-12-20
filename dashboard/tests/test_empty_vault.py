@@ -31,6 +31,7 @@ os.environ["DASH_HEARTBEAT_GRACE"] = "3600"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # import app.py
 
 import app  # noqa: E402
+import metamodel  # noqa: E402
 import project.terms  # noqa: E402
 
 # /leaving is deliberately NOT exercised: it arms the self-shutdown watchdog,
@@ -87,9 +88,10 @@ CTA_ROUTES = ["/", "/domain-terms", "/stakeholders", "/goals", "/req42/functiona
 
 def test_empty_views_offer_a_next_step():
     client = app.app.test_client()
+    inbox = metamodel.inbox_folder()  # raw/ or inbox/, after this repository's metamodel version
     for route in CTA_ROUTES:
         body = client.get(route).get_data(as_text=True)
-        assert "raw/" in body, \
+        assert inbox in body, \
             f"{route} empty state does not tell the reader to add a source"
 
 

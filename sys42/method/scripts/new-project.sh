@@ -22,6 +22,7 @@
 #        project's own files in sys42/custom/, README.md, CHANGELOG.md or the
 #        root AGENTS.md outside its Systems42 block (decision records are
 #        wiki content, so they never travel either way).
+#        It refuses Starter Kit projects, which use an install manifest.
 #        It stops when sys42.yaml names no `language:`, and at a project in
 #        the old root layout: move that with migrate-layout.py first.
 #        It replaces sys42/dashboard.sh with the launcher of the dashboard
@@ -66,6 +67,7 @@ PROJECT_STARTER_FILES=(.gitignore)
 # the version (the tests use file://).
 LAUNCHER_URL="${DASH_LAUNCHER_URL:-https://raw.githubusercontent.com/systems42-org/systems42-dashboard/v%s/sys42/dashboard.sh}"
 CONFIG=sys42/sys42.yaml
+MANIFEST=sys42/method/install-manifest.json
 LAUNCHER=sys42/dashboard.sh
 SPEC=sys42/spec
 # Directories owned entirely by the product: mirrored, stale files removed on sync.
@@ -73,8 +75,7 @@ PRODUCT_DIRS_MIRROR=(sys42/method)
 # Directories the product ships but a project may add to: merged, nothing removed.
 # sys42/.obsidian carries the vault settings the guide relies on (excluded
 # files, themes); workspace.json is gitignored and never travels. Skills live
-# in .agents/skills; .claude/skills holds one symlink per skill for Claude
-# Code (DR-037).
+# in .agents/skills; .claude/skills holds generated copies for Claude Code.
 PRODUCT_DIRS_MERGE=(.agents/skills .claude/skills sys42/.obsidian)
 # Skills the product shipped under names it no longer uses: sync removes them
 # from .agents/skills and .claude/skills, since today's sys42-* skills replace
@@ -86,10 +87,11 @@ RETIRED_SKILLS=(1-new-project 2-capture 3-inspect 4-resolve 5-implement 6-recove
 # Decision records are wiki content (DR-034): a new project inherits none and
 # starts at DR-001; the product states its rules in place.
 DR_DIR=sys42/spec/wiki/decisions
-# Never shipped, never deleted: a .git file or folder marks a submodule the
-# project keeps inside the method, which a mirror must not tear out.
+# Never copied or deleted: a project's install baseline and local files such
+# as .git markers for submodules the project keeps inside the method.
 RSYNC_EXCLUDES=(--exclude '.git' --exclude '.venv/' --exclude '__pycache__/'
                 --exclude '*.pyc' --exclude '.pytest_cache/' --exclude '.DS_Store'
+                --exclude "/${MANIFEST##*/}"
                 --exclude 'workspace.json' --exclude 'workspace-mobile.json')
 
 usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
@@ -110,9 +112,8 @@ copy_product() {  # copy_product <target> <mirror|merge-only>
       rsync -a "${RSYNC_EXCLUDES[@]}" "$SRC_ROOT/$p/" "$target/$p/"
     fi
   done
-  # A project from before DR-037 has real skill folders in .claude/skills where
-  # the product now ships links; rsync cannot turn a folder into a link, so the
-  # product's own copies go first. Skills the project added stay untouched.
+  # A legacy source can still have links in .claude/skills. rsync cannot turn
+  # a destination folder into a link, so remove that folder before copying.
   local s
   for s in "$SRC_ROOT"/.claude/skills/*; do
     [ -L "$s" ] || continue
@@ -123,6 +124,12 @@ copy_product() {  # copy_product <target> <mirror|merge-only>
     [ -d "$SRC_ROOT/$p" ] || continue
     mkdir -p "$target/$p"
     rsync -a "${RSYNC_EXCLUDES[@]}" "$SRC_ROOT/$p/" "$target/$p/"
+  done
+  # Generated adapters must match their source. Only mirror known product
+  # adapters, leaving project-specific skills alone.
+  for s in "$SRC_ROOT"/.claude/skills/*; do
+    [ -d "$s" ] && [ ! -L "$s" ] || continue
+    rsync -a --delete "${RSYNC_EXCLUDES[@]}" "$s/" "$target/.claude/skills/$(basename "$s")/"
   done
 }
 
@@ -209,6 +216,7 @@ PY
 # such files are neither copied nor deleted. Keep the two lists together.
 is_excluded() {  # is_excluded <path relative to the copied folder>
   local rel="$1" part n i=0 IFS=/
+  [ "$rel" != "${MANIFEST##*/}" ] || return 0
   set -f; set -- $rel; set +f
   n=$#
   for part; do
@@ -344,12 +352,16 @@ changed_paths() {  # changed_paths <target>
   retired_skills "$target" | while IFS= read -r f; do       # retired skills go
     if [ -d "$target/$f" ] && [ ! -L "$target/$f" ]; then list_files "$target/$f" | sed "s#^#$f/#"; else printf '%s\n' "$f"; fi
   done
-  for s in "$SRC_ROOT"/.claude/skills/*; do                # real skill folders become links
-    [ -L "$s" ] || continue
+  for s in "$SRC_ROOT"/.claude/skills/*; do
     name="$(basename "$s")"
     f="$target/.claude/skills/$name"
-    if [ -d "$f" ] && [ ! -L "$f" ]; then
+    [ -d "$f" ] && [ ! -L "$f" ] || continue
+    if [ -L "$s" ]; then
       list_files "$f" | sed "s#^#.claude/skills/$name/#"
+    elif [ -d "$s" ]; then
+      list_files "$f" | while IFS= read -r p; do
+        [ -e "$s/$p" ] || [ -L "$s/$p" ] || printf '%s\n' ".claude/skills/$name/$p"
+      done
     fi
   done
 }
@@ -474,7 +486,7 @@ cmd_new() {
   for d in "$SRC_ROOT/$SPEC"/wiki/*/; do
     mkdir -p "$target/$SPEC/wiki/$(basename "$d")"; touch "$target/$SPEC/wiki/$(basename "$d")/.gitkeep"
   done
-  for d in raw raw/captured raw/sources raw/assets; do
+  for d in inbox archive/captured archive/sources; do
     mkdir -p "$target/$SPEC/$d"; touch "$target/$SPEC/$d/.gitkeep"
   done
 
@@ -549,6 +561,18 @@ cmd_sync() {  # sync <target-dir> [--force]
   [ -f "$target/$CONFIG" ] || die "sync: $target is not a Systems42 project (no $CONFIG)"
   target="$(cd "$target" && pwd)"
   [ "$target" != "$SRC_ROOT" ] || die "sync: target is this project"
+  if [ -e "$target/$MANIFEST" ] || [ -L "$target/$MANIFEST" ]; then
+    die "sync: $target is managed by a Starter Kit manifest ($MANIFEST). Legacy sync cannot update Starter Kit projects."
+  fi
+  # Metamodel 0.9 replaced raw/ with inbox/ and archive/ (DR-054). The layout
+  # tells whether a project has moved: its version file stays 0.8 until this sync.
+  if [ -d "$target/$SPEC/raw" ]; then
+    if [ -e "$target/$SPEC/inbox" ] || [ -e "$target/$SPEC/archive" ]; then
+      die "sync: $target/$SPEC has raw/ and also inbox/ or archive/. Merge them by hand into one layout first."
+    fi
+    die "sync: $target still has $SPEC/raw/. Move it to inbox/ and archive/ first (DR-054), then sync again:
+  python3 $HERE/install.py migrate --target \"$target\""
+  fi
   local problem
   problem="$(language_problem --file "$target/$CONFIG")" || return 1
   if [ -n "$problem" ]; then
@@ -681,9 +705,9 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
   # Stage the product paths of both sides in a scratch dir — `a` this repository,
   # `b` the project — with the same excludes `new` and `sync` use, then let git
   # diff them, so the patch carries a/ and b/ prefixes and `git apply` (-p1)
-  # applies it here. rsync and git both keep a symlink a symlink: the
-  # .claude/skills links (DR-037) show up as links, never as a second copy of
-  # the skill they point to, which `git apply` would refuse.
+  # applies it here. Harvest canonical skills once and regenerate their
+  # Claude copies after applying the patch. Standalone Claude skills still
+  # travel as project additions.
   local work; work="$(mktemp -d)"
   # set -e can stop the script anywhere below (a failing rsync); the scratch
   # copy of both sides must not be left behind in $TMPDIR when it does.
@@ -700,6 +724,11 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
       [ -d "$src/$p" ] || continue
       mkdir -p "$work/$side/$p"
       rsync -a "${RSYNC_EXCLUDES[@]}" "$src/$p/" "$work/$side/$p/"
+    done
+    local skill
+    for skill in "$src"/.agents/skills/*/SKILL.md; do
+      [ -f "$skill" ] || continue
+      rm -rf "$work/$side/.claude/skills/$(basename "$(dirname "$skill")")"
     done
   done
   # Diff into the scratch dir first: `git diff` exits 1 for "there are

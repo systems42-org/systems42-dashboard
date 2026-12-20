@@ -12,7 +12,50 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+### Added
+- **`install.py migrate` moves a project without an installed kit to the
+  current layout.** It runs the migration step from the Systems42 checkout it
+  is started from, with the same commits and rollback as `update`, and leaves
+  the Systems42 files to `make sync`. `sync` refuses a project that still has
+  `sys42/spec/raw/` and names this command.
+- **`update` runs migration steps when the metamodel version rises** (FR-066).
+  A release ships one frozen step per version step in
+  `sys42/method/migrations/`; `update` runs them in order before it updates
+  the Systems42 files, commits moves and rewrites separately, lists what needs
+  a human decision, and resets the project if a step fails.
+- **`install.py update` moves an installed kit to another release** (FR-064).
+  It uses the installed manifest as its baseline, replaces Systems42 files you
+  have not edited, adds new ones and removes retired ones, and never touches
+  your spec, `sys42/custom/` or project settings. If an edited file is also
+  changed by the release, it lists every conflict and writes nothing. A
+  dashboard version you set yourself is kept unless you add
+  `--reset-dashboard`. It needs a clean working tree, so Git undoes a
+  failed update.
+
 ### Changed
+- **The inbox and the archive replace `raw/`** (metamodel 0.9, DR-054).
+  Sources that await Capture go into `sys42/spec/inbox/`. Captured originals
+  sit in `sys42/spec/archive/captured/`, source records in
+  `sys42/spec/archive/sources/`. `raw/assets/` is gone: a logo or other file
+  is captured like any source. Links to a source record name the file alone.
+  The step `0.8-to-0.9` moves an existing project and lists what it leaves to
+  you, such as `raw/` in running text and in `sys42/custom/`. It needs a
+  dashboard release that reads the new layout. The capture skill still
+  understands "raw" as the inbox until the second Starter Kit release.
+- **The method is under CC BY 4.0 instead of CC BY-SA 4.0.** You may publish a
+  changed version under a licence of your choice, as long as you give credit.
+  Material adapted from req42 and arc42 stays CC BY-SA 4.0; `LICENSE` and
+  `ABOUT-SYSTEMS42.md` name the files. What you create with Systems42,
+  including templates you fill in, belongs to you. Scripts stay MIT.
+- **`SHA256SUMS` lists the setup skill too.** A release's checksum file now
+  covers `sys42-install.zip` next to `install.py` and the Starter Kit ZIP, so
+  all three downloads can be checked.
+- **The installer explains a bad target.** A truncated path is now refused for
+  every route (`--zip` and `--release` too, not only `--source`), and a target
+  that is not a Git repository says to run `git init` or add `--init` instead
+  of showing a raw `git rev-parse` error. The Getting Started guide now says
+  that `install` only installs, so a second `install` after Bootstrap stops
+  with `Installation conflict: sys42/sys42.yaml`; use `update` instead.
 - **A `related:` link may be one-sided.** Inspect no longer adds the missing
   back-link, and the metamodel rule `related-reciprocal` is gone. Only pages
   about the same concept, such as a domain term and the building block of the
@@ -20,11 +63,14 @@ Unreleased changes sit at the top until the next Starter Kit release.
   shows the reverse side under "Linked from". Back-links already in a
   wiki can stay
   ([#217](https://github.com/systems42-org/systems42/issues/217)).
-- **New projects start on dashboard 0.27.2.** This wiki, and so every project
-  created or synced from it, names `dashboard_version: "0.27.2"` instead of
-  0.26.0. The newer releases make every link readable in dark mode and leave
-  no dead link on the About page. Run
-  `./sys42/dashboard.sh update` in an existing project to move to it.
+- **New projects start on dashboard 0.29.0.** This wiki, and so every project
+  created or synced from it, names `dashboard_version: "0.29.0"` instead of
+  0.26.0. The dashboard now starts with Docker or Podman, without any setting,
+  and reads a wiki in the `raw/` layout as well as in `inbox/` and `archive/`.
+  The newer releases also make every link readable in dark mode and leave no
+  dead link on the About page. In an existing project, run
+  `./sys42/dashboard.sh update` and commit, then sync: the sync brings the
+  launcher `sys42/dashboard.sh` that finds Podman.
 - **Capture takes a source from outside the inbox.** "Capture GitHub issue #1",
   a pull request, a URL, pasted text or a conversation is shown to you in the
   chat as the raw file it would be. Only once you approve it is the file
@@ -46,6 +92,12 @@ Unreleased changes sit at the top until the next Starter Kit release.
   the log, and the loops are skills. `migrate-layout.py` deletes them.
 
 ### Added
+- **Install Systems42 as a Starter Kit on Windows, macOS and Linux.** Use a
+  source checkout, a release ZIP, the `sys42-install` setup skill, or the Python
+  installer. Each route installs the same method for a given release, including
+  generated Claude skill copies and an install manifest. New projects start
+  with an empty wiki. Legacy sync refuses projects with that manifest. See
+  [Getting Started](docs/GETTING-STARTED.md#installing-a-starter-kit-release).
 - **Sync says when the project names another dashboard release.** At its end
   `new-project.sh sync` compares the project's `dashboard_version:` with the
   one of the repository it syncs from. If the project's is older or missing,
@@ -417,6 +469,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
   report (meta#59).
 
 ### Fixed
+- `metamodel-lint` prints its paths with forward slashes on Windows too, as
+  on macOS and Linux (`sys42/method/...`, not `sys42\method\...`).
 - `sync` distinguishes failed legacy migration checks from pending migrations.
   The domain term and stereotype checks recognize quoted YAML keys.
 - `metamodel-lint` fails when two pages in `wiki/` or `raw/sources/` share an
