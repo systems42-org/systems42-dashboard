@@ -7,7 +7,7 @@ created: 2026-12-19
 updated: 2026-12-19
 tags: [source]
 source-type: ticket
-origin: raw/captured/read-both-spec-layouts.md
+origin: archive/captured/read-both-spec-layouts.md
 captured: 2026-12-19
 sha256: 206f94c91bb21b934e13071d980a6b9af9764f056484ff82d924c602698014de
 captured-pages: ["[[FR-079-trace-a-page-to-its-sources]]", "[[FR-034-read-a-page-with-its-links]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[DT-002-systems42-wiki]]"]

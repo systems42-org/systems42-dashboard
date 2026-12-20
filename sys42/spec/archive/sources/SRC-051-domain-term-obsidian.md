@@ -7,7 +7,7 @@ created: 2026-11-22
 updated: 2026-11-22
 tags: [source]
 source-type: document
-origin: raw/captured/domain-term-obsidian.md
+origin: archive/captured/domain-term-obsidian.md
 captured: 2026-11-22
 sha256: a63f3e14a9e55c1372f1147496b3b293f306269f865367f2fad810a8c2d1d8d1
 captured-pages: ["[[DT-024-obsidian]]"]

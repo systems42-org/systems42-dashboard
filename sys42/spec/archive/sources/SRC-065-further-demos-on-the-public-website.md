@@ -7,7 +7,7 @@ created: 2026-12-13
 updated: 2026-12-13
 tags: [source]
 source-type: document
-origin: raw/captured/further-demos-on-the-public-website.md
+origin: archive/captured/further-demos-on-the-public-website.md
 captured: 2026-12-13
 sha256: da863745ce3fc3ac11a4c7c7cf34100502cf933cbd473d0423d37b87127f2b38
 captured-pages: ["[[FR-056-a-public-website-for-the-dashboard]]", "[[FR-058-a-demo-to-try-without-installing]]", "[[FR-062-the-website-is-built-and-published-from-the-repository]]", "[[FR-076-demos-of-other-wikis-on-the-website]]", "[[BB-006-public-website-builder]]"]

@@ -8,7 +8,7 @@ updated: 2026-12-06
 tags:
 - source
 source-type: document
-origin: raw/captured/resources-and-teams-dashboard.md
+origin: archive/captured/resources-and-teams-dashboard.md
 captured: 2026-12-06
 sha256: 4fbbd24f16177fa6978bbd291f0b18734a73655479c18e54b418e16aba4921c5
 captured-pages:

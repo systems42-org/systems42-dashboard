@@ -7,7 +7,7 @@ created: 2026-11-22
 updated: 2026-11-22
 tags: [source]
 source-type: document
-origin: raw/captured/context.md
+origin: archive/captured/context.md
 captured: 2026-11-22
 sha256: 43ad24bebf86b8eab9da91ada83af77fc987a7a7ac31041a621535f6ec089e52
 captured-pages: ["[[CTX-001-systems42-dashboard-context]]", "[[EIF-001-systems42-wiki]]"]
