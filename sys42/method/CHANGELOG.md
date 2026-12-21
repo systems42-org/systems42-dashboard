@@ -12,6 +12,36 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+### Changed
+- **Bootstrap asks and waits.** It addresses the user rather than a workshop
+  group, reads no source from the inbox, marks its own additions and asks for
+  the requirements notation.
+- **Capture checks more before it commits.** It walks each use case's main
+  flow for extensions, marks its own additions, stays in the user's language
+  and runs `metamodel-lint.py` until its pages are clean.
+- **The lint reports a `sources:` entry that is no wikilink,** such as a bare
+  `SRC-001`.
+- **The lint reports a template placeholder left on a wiki page:** a
+  placeholder link such as `[[FR-...]]` or `[[STK-…]]`, and a `{…}` text in
+  the body. The Bootstrap quality bar names placeholder links too. Code spans
+  and fenced blocks stay literal text, and the templates keep theirs.
+- **Template citations stand on their own line** in the quality requirement
+  and agile story templates.
+- **Installed scripts stay executable.** The Starter Kit keeps the
+  executable bit Git records, so `metamodel-lint.py` and `new-page.py` are
+  executable after an install or update, as in a synced project.
+- **After installing, start a new agent session.** The installer, the
+  `sys42-install` and `sys42-new-project` skills and Getting Started say so,
+  so that the agent finds the new skills.
+
+### Fixed
+- **A migration no longer stops on `.DS_Store` or `Thumbs.db`** under
+  `sys42/spec/`. `update` and `migrate` delete these files first when Git
+  ignores them. Finder and Explorer create them again; a folder's view
+  settings may reset.
+
+## [0.8.0] - 2026-12-20
+
 ### Added
 - **`install.py migrate` moves a project without an installed kit to the
   current layout.** It runs the migration step from the Systems42 checkout it
@@ -33,12 +63,20 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
-- **The inbox and the archive replace `raw/`** (metamodel 0.9, DR-054).
+- **Getting Started says that the dashboard is not yet supported on
+  Windows.** `uv` cannot start it there, and Docker Desktop is untested.
+  Installing and updating Systems42 work on Windows.
+- **The metamodel version is a whole number from 9 on** (DR-055). It counts
+  revisions, as a database counts its schema versions: 8, 9, 10. Every
+  revision ships a migration step, which may be empty. After 0.8 comes 9,
+  with the step `0.8-to-9`. Systems42 itself follows semantic versioning, and
+  the release notes name the metamodel version.
+- **The inbox and the archive replace `raw/`** (metamodel 9, DR-054).
   Sources that await Capture go into `sys42/spec/inbox/`. Captured originals
   sit in `sys42/spec/archive/captured/`, source records in
   `sys42/spec/archive/sources/`. `raw/assets/` is gone: a logo or other file
   is captured like any source. Links to a source record name the file alone.
-  The step `0.8-to-0.9` moves an existing project and lists what it leaves to
+  The step `0.8-to-9` moves an existing project and lists what it leaves to
   you, such as `raw/` in running text and in `sys42/custom/`. It needs a
   dashboard release that reads the new layout. The capture skill still
   understands "raw" as the inbox until the second Starter Kit release.
@@ -63,10 +101,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
   shows the reverse side under "Linked from". Back-links already in a
   wiki can stay
   ([#217](https://github.com/systems42-org/systems42/issues/217)).
-- **New projects start on dashboard 0.29.0.** This wiki, and so every project
-  created or synced from it, names `dashboard_version: "0.29.0"` instead of
+- **New projects start on dashboard 0.30.0.** This wiki, and so every project
+  created from it, names `dashboard_version: "0.30.0"` instead of
   0.26.0. The dashboard now starts with Docker or Podman, without any setting,
-  and reads a wiki in the `raw/` layout as well as in `inbox/` and `archive/`.
+  reads a wiki in the `raw/` layout as well as in `inbox/` and `archive/`, and
+  supports metamodel 9.
   The newer releases also make every link readable in dark mode and leave no
   dead link on the About page. In an existing project, run
   `./sys42/dashboard.sh update` and commit, then sync: the sync brings the

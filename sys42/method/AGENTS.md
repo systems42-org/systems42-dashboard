@@ -22,7 +22,7 @@ a Recover run is an exception: Recover writes it into the inbox itself.
    **`sys42/spec/archive/`** — the **archive** of what Capture has processed:
    the unchanged originals in **`archive/captured/`**, and the provenance records
    *you* author in **`archive/sources/`** (Source type). Never silently edit a
-   source file. Before metamodel 0.9 the inbox was `sys42/spec/raw/` and the
+   source file. Before metamodel 9 the inbox was `sys42/spec/raw/` and the
    archive sat inside it; a human may still say "raw".
 2. **`sys42/spec/wiki/`** — the structured, interlinked specification knowledge you generate
    and maintain. Every page is a typed content unit (see below).
@@ -94,7 +94,7 @@ never block or silently rewrite. The human decides.
   features, quality requirements, constraints, decision records, issues — is
   written in it, starting from the templates in
   `sys42/method/templates/<language>/` (the English one where that language has
-  none). If `language:` is missing, ask the human; never assume English. You
+  none). If `language:` is missing, ask the human; never assume English. Converse in the language the human writes in, and in no other. You
   may converse and ask clarifying questions in **any language** the human
   prefers. `sys42/method/` machinery and `sys42/method/anchors/` (method, not domain)
   stay English.

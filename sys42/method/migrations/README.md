@@ -1,7 +1,8 @@
 # Migration steps
 
 A release that changes the metamodel ships one migration step per version
-step: `<from>-to-<to>.py`, for example `0.8-to-0.9.py`. `install.py update`
+step: `<from>-to-<to>.py`, for example `8-to-9.py`. The metamodel version is a
+whole number from 9 on; the step from the last decimal version is `0.8-to-9.py`. `install.py update`
 runs every step between the project's metamodel version and the release's, in
 order, before it updates the Systems42 files. Every version step has a file,
 also one that changes no project file; such a step returns an empty plan.

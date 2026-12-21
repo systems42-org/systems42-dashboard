@@ -118,6 +118,12 @@ def tracked(root):
     return [os.fsdecode(n) for n in git(root, "ls-files", "-z").split(b"\0") if n]
 
 
+def executables(root):
+    """The tracked files Git records as executable (mode 100755)."""
+    entries = git(root, "ls-files", "-s", "-z").split(b"\0")
+    return {os.fsdecode(e.split(b"\t", 1)[1]) for e in entries if e.startswith(b"100755 ")}
+
+
 def managed_block(data):
     lines = data.splitlines(keepends=True)
     starts = [i for i, line in enumerate(lines) if line.startswith(b"<!-- sys42:begin")]
@@ -138,6 +144,7 @@ def checkout_payload(root, version):
     if not match or match[1] != pin["version"] or sha(launcher) != pin["launcher_sha256"]:
         raise ValueError("The checked-in dashboard launcher does not match the recorded release pin")
     files = {}
+    executable_files = executables(root)
     for name in paths:
         path = root / name
         if (name.startswith((".claude/skills/", ".agents/skills/sys42-install/"))
@@ -150,7 +157,7 @@ def checkout_payload(root, version):
         check_name(name)
         if is_link(path) or any(is_link(p) for p in path.parents if root in p.parents):
             raise ValueError(f"Linked product file: {name}")
-        files[name] = (path.read_bytes(), 0o755 if name.endswith(".sh") else 0o644)
+        files[name] = (path.read_bytes(), 0o755 if name in executable_files or name.endswith(".sh") else 0o644)
         if name.startswith(".agents/skills/"):
             files[".claude/skills/" + name.removeprefix(".agents/skills/")] = files[name]
     block = managed_block((root / AGENTS).read_bytes())
@@ -688,10 +695,21 @@ def tree_changed(root):
     return bool(git(root, "status", "--porcelain", "--untracked-files=all").strip())
 
 
+OS_FILES = {".DS_Store", "Thumbs.db"}  # folder files Finder and Explorer create again
+
+
 def check_ignored_spec(root):
-    """A step rewrites files under sys42/spec/; Git cannot restore ignored ones after a failure."""
+    """A step rewrites files under sys42/spec/; Git cannot restore ignored ones after a failure.
+
+    The folder files of Finder and Explorer are deleted first; they create them again,
+    with a folder's view settings reset."""
     ignored = git(root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", "sys42/spec")
-    names = [os.fsdecode(n) for n in ignored.split(b"\0") if n]
+    names = []
+    for name in (os.fsdecode(n) for n in ignored.split(b"\0") if n):
+        if PurePosixPath(name).name in OS_FILES and not linked(root, name):
+            (root / name).unlink()
+        else:
+            names.append(name)
     if names:
         raise MigrationFailed("ignored files under sys42/spec/ (" + ", ".join(names[:5])
                               + (", ..." if len(names) > 5 else "") + "); move or delete them first")
@@ -779,11 +797,11 @@ def update(root, files, reset_dashboard=False):
 DIRTY_TREE = "the working tree has uncommitted or untracked changes; commit or stash them first"
 INBOX_ASIDE = (", or move uncommitted files in sys42/spec/raw/ to a folder outside the"
                " project until the migration is done")
-LAYOUT_STEP = ("0.8", "0.9", MIGRATIONS + "0.8-to-0.9.py")
+LAYOUT_STEP = ("0.8", "9", MIGRATIONS + "0.8-to-9.py")
 
 
 def spec_layout(root):
-    """'0.8' (raw/), '0.9' (inbox/ and archive/), 'mixed', 'old' (before sys42/) or None."""
+    """'0.8' (raw/), '9' (inbox/ and archive/), 'mixed', 'old' (before sys42/) or None."""
     spec = root / "sys42/spec"
     raw, moved = (spec / "raw").exists(), (spec / "inbox").exists() or (spec / "archive").exists()
     if not spec.is_dir():
@@ -793,7 +811,7 @@ def spec_layout(root):
     if raw:
         return "0.8"
     if (spec / "inbox").is_dir() and (spec / "archive").is_dir():
-        return "0.9"
+        return "9"
     return None
 
 
@@ -801,7 +819,7 @@ def migrate(root, source):
     """Move a project without an installed kit from the raw/ layout to inbox/ and archive/ (DR-054)."""
     git_root(root)
     layout = spec_layout(root)
-    if layout == "0.9":
+    if layout == "9":
         return "This project already uses inbox/ and archive/; nothing to migrate. Run make sync next.", []
     if layout == "old":
         raise ValueError("This project has the layout from before sys42/ (metamodel 0.7). Run "
@@ -921,7 +939,8 @@ def main():
         if needs_claude_import:
             print("Kept the existing CLAUDE.md. To load the Systems42 instructions in Claude Code, "
                   "make sure it imports AGENTS.md with @AGENTS.md.", file=sys.stderr)
-        print(f"Systems42 is installed in {args.target.resolve()}. Start Bootstrap in that repository.")
+        print(f"Systems42 is installed in {args.target.resolve()}. "
+              "Start a new agent session there and run Bootstrap (sys42-bootstrap).")
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         if isinstance(exc, HTTPError) and exc.code == 404:
             release = f"release {args.release!r}" if args.release else "the latest stable release"

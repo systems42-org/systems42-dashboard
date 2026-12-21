@@ -55,10 +55,13 @@ Open `sys42/spec/index.md` for the catalog, or use the **graph view** to see how
 connects. Follow the links. If something's off, just tell the agent. Prefer a browser
 to Obsidian? Run `./sys42/dashboard.sh` for a live, read-only view of the wiki —
 handy for a quick check or for showing someone else without installing anything.
-(That path needs Docker or Podman. Without either, run `./sys42/dashboard.sh uv`: it needs
+(That path needs Docker or Podman. Without either, on macOS and Linux, run `./sys42/dashboard.sh uv`: it needs
 only [uv](https://docs.astral.sh/uv/), which fetches Python itself. Both run the
 dashboard release that `dashboard_version:` in `sys42/sys42.yaml` names;
-`./sys42/dashboard.sh update` names the newest.) In the dashboard, <kbd>⌘K</kbd>
+`./sys42/dashboard.sh update` names the newest.) The dashboard is not yet
+supported on Windows: `uv` cannot start it there, and Docker Desktop is untested
+([systems42-dashboard#314](https://github.com/systems42-org/systems42-dashboard/issues/314)).
+In the dashboard, <kbd>⌘K</kbd>
 (<kbd>Ctrl K</kbd> on Windows/Linux) jumps to search from any page. The dashboard follows the Systems42 sections
 model: Requirements and Architecture as two areas, plus the Commons they share.
 The ≡ menu holds Configure, Theme, Who's here, Help, Reload and Disconnect all;
@@ -212,7 +215,7 @@ metamodel 0.8, such as the tag `v0.1.0-rc.3`: the sync installs the launcher of
 that release. Then continue with the next paragraph.
 
 A project at metamodel 0.8 still has `sys42/spec/raw/`, so sync refuses it.
-Metamodel 0.9 replaced it with the inbox `sys42/spec/inbox/` and the archive
+Metamodel 9 replaced it with the inbox `sys42/spec/inbox/` and the archive
 `sys42/spec/archive/`. Move the project from this checkout:
 
 ```
@@ -222,8 +225,8 @@ python3 sys42/method/scripts/install.py migrate --target ../foo-shop
 It needs a clean working tree, commits the moves and then the rewritten links,
 and lists what it leaves to you, such as `raw/` in running text and in
 `sys42/custom/`. If anything fails, it resets the project to where it started.
-Set `dashboard_version:` in `sys42/sys42.yaml` to 0.29.0 or newer, the first
-dashboard release that reads `inbox/` and `archive/`, work through the list, commit, and sync.
+Set `dashboard_version:` in `sys42/sys42.yaml` to 0.30.0 or newer, the first
+dashboard release that supports metamodel 9, work through the list, commit, and sync.
 
 **Bringing method changes back.** Sometimes the method has to grow inside a
 project, because only real content shows what a new type or template should
@@ -253,8 +256,6 @@ Have Git and Python 3.12 or newer available. Install PyYAML into that Python
 environment for Bootstrap (`python -m pip install PyYAML`, or use `py -3`
 on Windows and `python3` on macOS and Linux). The installer itself uses
 only the Python standard library.
-
-Until the first Starter Kit release is published, use the checkout route.
 
 - **From a checkout:** open the checkout in your agent and use
   `sys42-new-project`. It can install into an existing repository or
@@ -324,6 +325,7 @@ history. Anything a step cannot decide alone is listed in the output and in
 the commit message. The update of the Systems42 files afterwards stays
 uncommitted, as without migrations.
 
-Start Bootstrap in the installed repository. The installer preserves existing
+Start a new agent session in the installed repository and run Bootstrap
+(`sys42-bootstrap`) there. The installer preserves existing
 agent instructions. If your repository already has a `CLAUDE.md`, ensure it
 directs Claude Code to the Systems42 instructions in `AGENTS.md`.

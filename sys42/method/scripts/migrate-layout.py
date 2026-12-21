@@ -94,6 +94,9 @@ KNOWN_SYSTEM = {"anchors", "metamodel", "templates", "scripts", "writing-style.m
 SCHEMA_HEADINGS = ("# Specification Wiki — Agent Schema", "# Requirements Wiki — Agent Schema")
 BLOCK_BEGIN = "<!-- sys42:begin (managed by Systems42; do not edit inside) -->"
 BLOCK_END = "<!-- sys42:end -->"
+# The block this script writes: a project it moves lands at metamodel 0.8, whose
+# inbox is still sys42/spec/raw/. A sync writes the block of its source
+# repository's AGENTS.md instead (new-project.sh, ensure_agents_block).
 BLOCK = f"""{BLOCK_BEGIN}
 This repository holds a Systems42 specification wiki in `sys42/`. Before you
 work on it, read `sys42/method/AGENTS.md`, the schema, and follow it. The
@@ -389,14 +392,34 @@ def rewrite_github_links(run: Run, repos: list[str], method_source: bool) -> Non
             run.write(rel, new)
 
 
-def with_agents_block(text: str) -> str:
+BLOCK_RE = re.escape(BLOCK_BEGIN) + r".*?" + re.escape(BLOCK_END) + r"\n?"
+
+
+def agents_block(text: str) -> str | None:
+    """The Systems42 block of an AGENTS.md, ending in a newline. None when it
+    has none, or when its markers are not one begin before one end (as
+    install.py's managed_block rules). The begin line must be BLOCK_BEGIN
+    exactly, the marker with_agents_block replaces, or a later sync would add
+    a second block."""
+    lines = text.splitlines(keepends=True)
+    starts = [i for i, line in enumerate(lines) if line.startswith("<!-- sys42:begin")]
+    if any(lines[i].rstrip("\r\n") != BLOCK_BEGIN for i in starts):
+        return None
+    ends = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == BLOCK_END]
+    if len(starts) != 1 or len(ends) != 1 or starts[0] >= ends[0]:
+        return None
+    return "".join(lines[starts[0]:ends[0] + 1]).replace("\r\n", "\n").rstrip("\n") + "\n"
+
+
+def with_agents_block(text: str, block: str = BLOCK) -> str:
     """The root AGENTS.md with the Systems42 block added or brought up to date.
-    Also used by new-project.sh; everything outside the block stays as it is."""
+    Also used by new-project.sh, with the block of its source repository;
+    everything outside the block stays as it is."""
     if BLOCK_BEGIN in text:
-        return re.sub(re.escape(BLOCK_BEGIN) + r".*?" + re.escape(BLOCK_END) + r"\n?", lambda _: BLOCK, text, flags=re.S)
+        return re.sub(BLOCK_RE, lambda _: block, text, count=1, flags=re.S)
     if text.strip():
-        return text.rstrip("\n") + "\n\n" + BLOCK
-    return "# Agent instructions\n\n" + BLOCK
+        return text.rstrip("\n") + "\n\n" + block
+    return "# Agent instructions\n\n" + block
 
 
 def write_agents_block(run: Run) -> None:
