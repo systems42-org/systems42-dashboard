@@ -24,7 +24,7 @@ Accept a path, a bare filename, or a distinctive fragment of the filename; match
 it against the files in the inbox, `sys42/spec/inbox/`, not against the
 archive (`sys42/spec/archive/captured/`, `sys42/spec/archive/sources/`). A human
 who says "raw" or `raw/` means the inbox: that was its name before metamodel
-0.9, and the word stays understood until the second Starter Kit release
+9, and the word stays understood until the second Starter Kit release
 ([systems42#231](https://github.com/systems42-org/systems42/issues/231)).
 
 | Argument | Do |
@@ -67,8 +67,8 @@ gate) asks one question at a time before you write any wiki page. The **closing
 round** (step 6) asks the questions that survive the writing, as one numbered
 batch. The first gates starting a capture; the second gates filing an Issue.
 
-**Language:** You may ask in any language, but every page you
-write below is captured **in the project language**, `language:` in
+**Language:** Ask and narrate in the user's language, and in no other, also
+between tool calls. Every page you write below is captured **in the project language**, `language:` in
 `sys42/sys42.yaml` (see the **Language** convention in `AGENTS.md`).
 
 When a content type or stereotype becomes relevant, read its type page in
@@ -149,6 +149,15 @@ guidance at the step it concerns.
    `building-blocks:` to the blocks the requirement concerns (FR-005).
    Before changing an FR with `delivery: implemented` or `partial`, follow the
    **Delivery drift** convention in `AGENTS.md`.
+   **Mark your own additions.** A statement that neither the source nor an
+   answer supports goes into a `> [!assumption]` block, or is left out.
+   **Walk the main flow for extensions.** For every use case you write or
+   change, go through its main flow step by step and ask what can go wrong at
+   that step: rejected, missing, empty, too late, no response, abandoned. Also
+   ask which data must survive a failure. Write the cases the source or an
+   answer settles into the extensions. Put every other one to the human in the
+   closing round, naming the use case and the step. Do not write "none" for a
+   use case whose steps you have not asked about.
 6. **Ask first, then flag.** Every contradiction with existing content, gap,
    ambiguity, untestable quality goal or missing stakeholder is a **question
    before it is an Issue.** Collect them all and put them to the human in a
@@ -221,7 +230,10 @@ guidance at the step it concerns.
    the inbox to *un-captured* sources only; the file's content (and thus its sha256) is
    unchanged, so drift detection still resolves it via `origin:`. Sources with no file
    (e.g. a verbal interview) skip this.
-9. **Commit.** One commit for the capture, the archiving included, subject
+9. **Lint, then commit.** Run `python3 sys42/method/scripts/metamodel-lint.py`
+   and fix every finding on the pages of this run. Run it again until none is
+   left, and tell the user about any finding you cannot fix. Then make one
+   commit for the capture, the archiving included, subject
    `Capture: <source title> (<SRC-NNN>, <main IDs>)`. The body, if any, lists the
    pages created or updated and the Issues raised.
 

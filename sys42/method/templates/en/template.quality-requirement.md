@@ -17,7 +17,9 @@ testable: false
 
 **Q42 dimensions.** {e.g. Usable, flexible. Every dimension the requirement touches, see https://quality.arc42.org/dimensions/}
 
-**Scenario (Q42 quality scenario).** > follows [[Q42]]
+**Scenario (Q42 quality scenario).**
+
+> follows [[Q42]]
 
 - **Source.** {who/what generates the stimulus}
 - **Stimulus.** {the event}

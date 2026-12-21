@@ -44,7 +44,8 @@ raises when they drift, so this script diffs them:
     a type the relation's edges allow for the type of the linking page
     (meta#154); `--no-targets` skips this check;
   * no link to a metamodel file under its name from before DR-044, and no
-    template variable left on a wiki page.
+    template variable (`{{id}}`), placeholder (`{…}`) or placeholder link
+    (`[[FR-...]]`) left on a wiki page.
 
 Run from the repo root:  python3 sys42/method/scripts/metamodel-lint.py [--no-targets]
 Exit status 1 on any finding. Requires PyYAML.
@@ -582,6 +583,11 @@ def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", u
             allowed = [str(e.get("to")) for e in rel.get("edges", []) if e.get("from") in (tn, "any")]
             if not allowed or "any" in allowed:  # no edge from this type: the type check reports it
                 continue
+            if rel["name"] == "sources":
+                value = data.get(f["name"])
+                for entry in value if isinstance(value, list) else [value]:
+                    if entry and not _LINK.fullmatch(str(entry).strip()):
+                        fail(f"{path.relative_to(REPO)}: {f['name']} entry {entry} is not a wikilink")
             for stem in linked_pages(data.get(f["name"])):
                 target = type_of.get(stem)
                 if target and target not in allowed:
@@ -639,6 +645,25 @@ def lint_old_names() -> None:
                 fail(f"{repo_path(path)}: links {old}, now {new} "
                      "(a name from before metamodel 0.5, DR-044; point the link at the file in sys42/method/)")
                 break
+
+
+# A template's placeholder link, `[[FR-...]]`: an ID prefix and no number.
+_PLACEHOLDER_LINK = re.compile(r"\[\[[A-Z][A-Z0-9]*-(?:\.\.\.|…)[^\]]*\]\]")
+
+
+def lint_placeholders(path: Path) -> None:
+    """A page made from a template keeps none of its placeholders: no
+    placeholder link such as `[[FR-...]]`, anywhere on the page, and no
+    `{…}` placeholder in the body. Code spans and fenced blocks hold literal
+    text; the frontmatter may hold YAML flow maps such as `{de: …}`."""
+    text = path.read_text(encoding="utf-8")
+    for link in dict.fromkeys(_PLACEHOLDER_LINK.findall(strip_code(text))):
+        fail(f"{repo_path(path)}: template placeholder link {link} left on the page; "
+             "link a real page or drop the line")
+    m = _PLACEHOLDER.search(strip_code(mmodel.split(text)[1]))
+    if m:
+        fail(f"{repo_path(path)}: template placeholder {m[0][:50]} left on the page; "
+             "replace it with content or drop it")
 
 
 def lint_page_stereotypes(spec: dict, stereotypes: dict, model: "mmodel.Metamodel") -> None:
@@ -1094,6 +1119,7 @@ def main() -> int:
         text = _CODE_SPAN.sub("", re.sub(r"^(`{3,}|~{3,}).*?^\1", "", path.read_text(encoding="utf-8"), flags=re.M | re.S))
         if re.search(r"\{\{(id|title|date)\}\}", text):
             fail(f"{repo_path(path)}: template variable left on the page")
+        lint_placeholders(path)
 
     if findings:
         print(f"metamodel-lint: {len(findings)} finding(s)")

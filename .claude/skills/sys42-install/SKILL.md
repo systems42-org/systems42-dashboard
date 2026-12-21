@@ -22,5 +22,6 @@ argument-hint: "[target repository] [release tag]"
    resolves one release and verifies both downloads against its SHA-256
    checksums before it runs the installer. If it reports a checksum failure
    or installation conflict, show the error and stop.
-3. After successful installation, tell the user to open the target project
-   and run `sys42-bootstrap` there. Bootstrap uses PyYAML.
+3. After successful installation, tell the user to start a new agent
+   session in the target project and run `sys42-bootstrap` there. Bootstrap
+   uses PyYAML.

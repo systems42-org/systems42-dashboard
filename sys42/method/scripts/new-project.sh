@@ -189,15 +189,32 @@ ensure_starter_files() {  # ensure_starter_files <target>: add a missing .gitign
 
 # The root AGENTS.md belongs to the project; Systems42 keeps only its block in
 # it, pointing to the schema in sys42/method/AGENTS.md (DR-049).
-ensure_agents_block() {  # ensure_agents_block <target>
-  python3 - "$HERE/migrate-layout.py" "$1/AGENTS.md" <<'PY'
+# The block's text comes from this repository's own AGENTS.md, as install.py
+# takes it, so the two cannot drift apart. new and sync check it before they
+# change anything.
+check_source_agents_block() {
+  python3 - "$HERE/migrate-layout.py" "$SRC_ROOT/AGENTS.md" <<'PY' || die "$SRC_ROOT/AGENTS.md has no valid Systems42 block (one sys42:begin line before one sys42:end line)"
 import importlib.util, sys
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("migrate_layout", sys.argv[1])
 layout = importlib.util.module_from_spec(spec); spec.loader.exec_module(layout)
 path = Path(sys.argv[2])
+sys.exit(0 if path.is_file() and layout.agents_block(path.read_text(encoding="utf-8")) else 1)
+PY
+}
+
+ensure_agents_block() {  # ensure_agents_block <target>
+  python3 - "$HERE/migrate-layout.py" "$1/AGENTS.md" "$SRC_ROOT/AGENTS.md" <<'PY' || die "no valid Systems42 block in $SRC_ROOT/AGENTS.md"
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("migrate_layout", sys.argv[1])
+layout = importlib.util.module_from_spec(spec); spec.loader.exec_module(layout)
+block = layout.agents_block(Path(sys.argv[3]).read_text(encoding="utf-8"))
+if block is None:
+    sys.exit(1)
+path = Path(sys.argv[2])
 old = path.read_text(encoding="utf-8") if path.exists() else ""
-new = layout.with_agents_block(old)
+new = layout.with_agents_block(old, block)
 if new != old:
     path.write_text(new, encoding="utf-8")
     print("  AGENTS.md: " + ("updated the Systems42 block" if old else "created with the Systems42 block"))
@@ -457,6 +474,7 @@ EOF
 
 cmd_new() {
   local target="" name="" tagline="" language="en" do_git=1
+  check_source_agents_block
   while [ $# -gt 0 ]; do
     case "$1" in
       --name)    name="${2:-}"; shift 2 ;;
@@ -547,6 +565,7 @@ dirty_paths() {  # dirty_paths <target>
 cmd_sync() {  # sync <target-dir> [--force]
   local target="${1:-}" force=0
   [ -n "$target" ] || die "sync: missing <target-dir>"
+  check_source_agents_block
   shift
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -564,7 +583,7 @@ cmd_sync() {  # sync <target-dir> [--force]
   if [ -e "$target/$MANIFEST" ] || [ -L "$target/$MANIFEST" ]; then
     die "sync: $target is managed by a Starter Kit manifest ($MANIFEST). Legacy sync cannot update Starter Kit projects."
   fi
-  # Metamodel 0.9 replaced raw/ with inbox/ and archive/ (DR-054). The layout
+  # Metamodel 9 replaced raw/ with inbox/ and archive/ (DR-054). The layout
   # tells whether a project has moved: its version file stays 0.8 until this sync.
   if [ -d "$target/$SPEC/raw" ]; then
     if [ -e "$target/$SPEC/inbox" ] || [ -e "$target/$SPEC/archive" ]; then

@@ -1,4 +1,4 @@
-"""Metamodel 0.8 to 0.9: the inbox and the archive replace raw/ (DR-054).
+"""Metamodel 0.8 to 9: the inbox and the archive replace raw/ (DR-054).
 
     sys42/spec/raw/            ->  sys42/spec/inbox/
     sys42/spec/raw/captured/   ->  sys42/spec/archive/captured/

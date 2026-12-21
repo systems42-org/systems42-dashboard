@@ -1,26 +1,27 @@
 ---
-version: "0.9"
+version: "9"
 ---
 
 # Metamodel version
 
-The version of this metamodel. A dashboard release lists the versions it
-supports and warns when the wiki's version is not among them.
+The version of this metamodel: a whole number that counts revisions, as a
+database counts its schema versions. Versions up to 0.8 had a decimal point.
+The next one is 9. A dashboard release lists the versions it supports
+and warns when the wiki's version is not among them.
 
 **When the version goes up.** One step whenever a dashboard or a synced
 project has to react: a type, field, relation, framework section or projection
 is added, removed or renamed. Wording, examples and documentation do not
 change the version. Each step gets an entry in `CHANGELOG.md` that names what
-changed. A change that has to rebuild project files, such as moving a type's
-`folder:`, raises the version and ships a frozen migration step that `update`
-runs in order.
+changed, and a frozen migration step that `update` runs in order. A step that
+has no project files to rebuild, such as an added type, is empty.
 
 **History.**
-- 0.9 (2026-12-19): the inbox and the archive replace `raw/`.
+- 9 (2026-12-19): the inbox and the archive replace `raw/`.
   Pending sources sit in `spec/inbox/`, captured originals in
   `spec/archive/captured/`, source records in `spec/archive/sources/` (the
   Source type's folder). `raw/assets/` is gone. Links to a source record name
-  the file alone. **Breaking:** migrate with the step `0.8-to-0.9`, through
+  the file alone. **Breaking:** migrate with the step `0.8-to-9`, through
   `install.py update` or, for a project without an installed kit,
   `install.py migrate`.
 - 0.8 (2026-12-11): the `sys42/` layout. Paths are relative to the

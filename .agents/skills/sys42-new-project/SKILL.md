@@ -49,8 +49,8 @@ argument-hint: "[new <target-dir> | sync <target-dir>]"
    path and stop. Do not retry with another candidate while waiting.
    Read any conflicts back to the user. Do not copy around conflicts or run the
    old Bash creation path as a fallback.
-3. On success, tell the user to open the target repository and start
-   `sys42-bootstrap` there. Bootstrap confirms the system name and project
+3. On success, tell the user to start a new agent session in the target
+   repository and run `sys42-bootstrap` there. Bootstrap confirms the system name and project
    language and creates the first pages.
 
 ## `sync` — refresh method files in an existing project

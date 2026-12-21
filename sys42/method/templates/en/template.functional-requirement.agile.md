@@ -6,7 +6,9 @@
 As a {[[STK-...]]} **{role}** I want **{goal}**, so that **{benefit}**.
 
 <!-- levels: story -->
-**Acceptance criteria.** > follows [[acceptance-criteria]]
+**Acceptance criteria.**
+
+> follows [[acceptance-criteria]]
 
 - **Given** {context} **when** {action} **then** {observable outcome}.
 
