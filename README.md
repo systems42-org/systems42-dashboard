@@ -54,4 +54,4 @@ Code is under the MIT License, the method, the documentation and this wiki under
 2. **Change the method inside your organisation as you like.** Nothing has to be published.
 3. **If you pass a changed method on to others**, name Systems42 and use the same license.
 
-[LICENSE](LICENSE) states the conditions in full. Third-party files retain their own licenses.
+[LICENSE](LICENSE) says what to do when you pass files on. Third-party files retain their own licenses.

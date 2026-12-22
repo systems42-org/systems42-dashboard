@@ -29,14 +29,19 @@ copies in dashboard/tests/fixtures/.
 A project that uses Systems42 owns its sys42/spec/ and sys42/custom/. Our
 licences put no conditions on them.
 
-The conditions in full
+What to do when you pass files on
+
+This is a summary. The licence texts decide.
 
 Whoever passes method files on to others, changed or not:
-- names Systems42 (https://systems42.org) and keeps the copyright notice,
+- names Systems42 (https://systems42.org) and keeps the notices in the files:
+  copyright, credits such as those to req42 and arc42, and notes on earlier
+  changes,
 - names the licence, CC BY-SA 4.0, and links to it.
 Whoever passes changed method files on also:
 - says that they were changed,
-- puts the changed files under CC BY-SA 4.0.
+- puts them under CC BY-SA 4.0, a later version of it, or a licence that
+  Creative Commons lists as compatible.
 Whoever passes the code on includes the MIT text in LICENSE-MIT.
 
 In sys42/custom/ the origin decides, not the folder. Conventions, stereotypes
