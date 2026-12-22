@@ -17,7 +17,7 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Changed
 
-- **Documentation, wiki and method files are under CC BY-SA 4.0 again.** What
+- **Documentation, wiki and method files are under CC BY-SA 4.0.** What
   you write in your own wiki carries no conditions, and you may change the
   method inside your organisation without publishing anything. `LICENSE` states
   the rule (meta DR-056). The dashboard's code stays MIT.
