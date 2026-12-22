@@ -45,3 +45,13 @@ What changed in the method: [`CHANGELOG.md`](CHANGELOG.md).
 - `make site` builds the static site into `site/_site/` with Docker or Podman.
 - `make site-show` / `make site-down` start and stop a local preview server in a container at `http://localhost:8090`.
 - See [`site/README.md`](site/README.md) for switching the demo wiki (for example to `isaqb-atrium`).
+
+## License
+
+Code is under the MIT License, the method, the documentation and this wiki under CC BY-SA 4.0.
+
+1. **Your content is yours**, also when it is written from our templates. We do not treat it as an adaptation.
+2. **Change the method inside your organisation as you like.** Nothing has to be published.
+3. **If you pass a changed method on to others**, name Systems42 and use the same license.
+
+[LICENSE](LICENSE) states the conditions in full. Third-party files retain their own licenses.
