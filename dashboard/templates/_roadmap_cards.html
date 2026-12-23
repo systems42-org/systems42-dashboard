@@ -1,0 +1,41 @@
+{# The Roadmap page's cards (systems42#257). `cards` comes from
+   project/roadmap_cards.py; each requirement row carries its delivery badge. #}
+{% from "_macros.html" import noun, delivery_badge %}
+{% macro target_row(t) %}
+<li>{% if t.page %}<code class="ml-id">{{ t.page.id }}</code> <a href="{{ t.href }}">{{ t.page.title }}</a>{% else %}<span>{{ t.name }}</span> <span class="badge badge-assume">page not found</span>{% endif %}
+  {% for s in t.slices %}<span class="badge">{{ s }}</span>{% endfor %}
+  {% if t.counted %}{% if t.delivery.value %}{{ delivery_badge(t.delivery) }}{% else %}<span class="delivery">No delivery record</span>{% endif %}{% endif %}
+</li>
+{% endmacro %}
+{% macro roadmap_cards(cards) %}
+<div class="roadmap-cards">
+  {% for card in cards %}
+  <section class="fr-card roadmap-card" id="card-{{ card.stem }}">
+    <header class="fr-card-head">
+      <code class="ml-id">{{ card.id }}</code>
+      <h2><a href="{{ card.href }}">{{ card.title }}</a></h2>
+    </header>
+    <p class="roadmap-facts">
+      {% if card.kind %}<span class="badge kind-badge">{{ card.kind }}</span>{% endif %}
+      <span>Target date: {{ card.target_date or "Open" }}</span>
+      {% if card.responsible %}<span>Responsible: {% if card.responsible.href %}<a href="{{ card.responsible.href }}">{{ card.responsible.title }}</a>{% else %}{{ card.responsible.title }}{% endif %}</span>{% endif %}
+    </p>
+    {% if card.counted %}
+    {% set label = card.done | length ~ " of " ~ card.counted ~ " " ~ noun(card.counted, "requirement") ~ " implemented" %}
+    <div class="roadmap-progress">
+      <progress max="{{ card.counted }}" value="{{ card.done | length }}" aria-label="{{ label }}"></progress>
+      <span>{{ label }}</span>
+    </div>
+    {% endif %}
+    {% if card.remaining %}<ul class="fr-stories">{% for t in card.remaining %}{{ target_row(t) }}{% endfor %}</ul>{% endif %}
+    {% if card.done %}
+    <details class="roadmap-done">
+      <summary>{{ card.done | length }} implemented</summary>
+      <ul class="fr-stories">{% for t in card.done %}{{ target_row(t) }}{% endfor %}</ul>
+    </details>
+    {% endif %}
+    {% if not card.remaining and not card.done %}<p class="fr-empty">No targets yet.</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endmacro %}
