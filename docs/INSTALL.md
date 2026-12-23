@@ -111,6 +111,6 @@ grep dashboard_version sys42/sys42.yaml   # the release your wiki names
 | "Neither Docker nor Podman is installed or on PATH" | Install one of them, or use uv. If you have just installed Podman, open a new terminal. |
 | "does not answer", "neither answers" | Start Docker or Podman. Podman on macOS: `podman machine start`. |
 | "unable to connect to Podman socket: knownhosts" | `~/.ssh/known_hosts` has a malformed line, which Podman does not accept. Correct the line that the message names. |
-| "Port 8080 is already in use" | Another dashboard is running. Stop it, or choose a port: `DASH_PORT=8081 ./sys42/dashboard.sh`. |
+| "Port 8080 is already in use" | Usually another dashboard is running, perhaps that of another wiki. Stop it with `./sys42/dashboard.sh down` in its own wiki. If another program uses the port, choose a port: `DASH_PORT=8081 ./sys42/dashboard.sh`. |
 | "uv could not fetch dashboard" | The first start of a release needs network. Releases before 0.13.0 have no uv form: run `./sys42/dashboard.sh update`. |
 | A phone in the room cannot open the QR code's address | Phone and computer must be in the same network. Set the address yourself: `DASH_PUBLIC_URL=http://<your-address>:8080 ./sys42/dashboard.sh`. |

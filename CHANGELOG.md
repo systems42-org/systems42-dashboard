@@ -15,6 +15,17 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Fixed
+
+- **The launcher explains a port that is in use.** A start with Docker or
+  Podman showed the engine's raw error. Now it says what to do and names
+  `DASH_PORT`. If the dashboard of another wiki holds the port, it names that
+  container. With Podman on macOS, such a start no longer cuts off the
+  dashboard that holds the port ([#324](https://github.com/systems42-org/systems42-dashboard/issues/324)).
+- **`./sys42/dashboard.sh down` no longer reports a stop that did not
+  happen.** It says when no dashboard was running for this wiki
+  ([#324](https://github.com/systems42-org/systems42-dashboard/issues/324)).
+
 ## [0.31.0] - 2026-12-23
 
 ### Added
