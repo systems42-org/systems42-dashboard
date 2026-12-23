@@ -60,8 +60,6 @@ Not covered by these licences:
 - sys42/.obsidian/plugins/terminal/: the Obsidian Terminal plugin by polyipseity
   (https://github.com/polyipseity/obsidian-terminal), under the licence its
   repository states.
-- sys42/.obsidian/themes/: Obsidian themes by the authors their manifest.json
-  files name, under the licences these authors state.
 
 dashboard/static/yoda.jpg is own work of Gernot Starke, under CC BY-SA 4.0 like
 the other content.
