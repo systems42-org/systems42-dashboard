@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-23
+
 ### Added
 
 - **The Roadmap page shows a card per entry.** Each card has the target
