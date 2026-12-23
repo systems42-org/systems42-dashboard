@@ -4,8 +4,8 @@ type: functional-requirement
 title: Example brands to try
 status: draft
 created: 2026-11-13
-updated: 2026-11-23
-sources: ["[[SRC-019-the-dashboard-as-a-product]]", "[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]", "[[SRC-030-default-brand-and-instance-brands]]", "[[SRC-031-grilling-session-on-the-default-brand]]", "[[SRC-053-the-chart-mark]]", "[[SRC-054-grilling-session-on-the-chart-mark]]"]
+updated: 2026-12-23
+sources: ["[[SRC-019-the-dashboard-as-a-product]]", "[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]", "[[SRC-030-default-brand-and-instance-brands]]", "[[SRC-031-grilling-session-on-the-default-brand]]", "[[SRC-053-the-chart-mark]]", "[[SRC-054-grilling-session-on-the-chart-mark]]", "[[SRC-069-the-helix-replaces-the-chart-mark]]"]
 related: ["[[FR-031-branding-is-configuration]]", "[[STK-013-people-learning-or-presenting-systems42]]", "[[FR-045-a-prompt-template-for-a-brand]]", "[[STK-012-maintainers]]"]
 tags: ["functional-requirement", "product"]
 stereotype: agile
@@ -25,12 +25,13 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **worked exa
 
 **PROBLEM / GOAL**
 
-- The dashboard ships one brand with marks, favicon and intro: **systems42**, the Chart mark and its intro. It is the default brand and the model for others.
-- The Chart mark is an axis with six columns, each a Requirements block and an Architecture block, coloured by the theme tokens of these two areas. The favicon reduces it to three solid columns. The intro draws the axis, then grows the columns from left to right.
-- Outside the dashboard, the brand page `docs/brand/` holds a lockup: the mark with the wordmark "systems42 DASHBOARD". The dashboard never shows it.
+- The dashboard ships one brand with marks, favicon and intro: **systems42**, the helix and its intro. It is the default brand and the model for others.
+- The helix is the systems42 logo, a green req42 strand and a blue arc42 strand wound into one. Marks and favicon come unchanged from Systems42.
+- The Chart mark, the shipped brand before the helix, stays in the dashboard's repository as a complete brand folder (`sys42/custom/about/archive/chart/`). It is not shipped. A wiki can copy it and use it as its own brand.
+- Outside the dashboard, the brand page `sys42/custom/about/` holds a lockup: the mark with "systems42" over "dashboard". The dashboard never shows it.
 - The look of one wiki goes into that wiki's brand folder, never into the shipped brand. The shipped brand changes only when the [[STK-012-maintainers|maintainers]] want a new default for all wikis.
 - A wiki with no brand folder shows the shipped default brand without extra setup ([[FR-031-branding-is-configuration]]).
-- External repositories serve as reference examples outside this product: **atrium** lives in `isaqb-atrium` and **meta** lives in `systems42-org/meta`, each configured via `brand:` ([[FR-031-branding-is-configuration]]).
+- External repositories serve as reference examples outside this product: **atrium** lives in `isaqb-atrium` and **meta** lives in `systems42-org/systems42`, each configured via `brand:` ([[FR-031-branding-is-configuration]]).
 
 **Success metric(s).** A dashboard release ships the `systems42` brand with dark/light marks, favicon and intro, holds no instance-specific brand files, and loads an external repository's `brand/` folder cleanly.
 
