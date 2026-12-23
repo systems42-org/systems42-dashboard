@@ -31,7 +31,7 @@ Reduced motion skips it, and any click or key ends it.
 **Lockup:** for use outside the dashboard (website, README, slides), the helix
 with "systems42" over "dashboard" in Bricolage Grotesque 700, text as
 outlines. The dashboard itself never shows it. Its header writes
-`system_name` from `_system/wiki.yaml`.
+`system_name` from `sys42/sys42.yaml`.
 
 <div style="display:flex;gap:1rem;flex-wrap:wrap">
 <div style="background:#0e1726;padding:1rem;border-radius:8px"><img src="lockup-dark.png" height="48" alt="Lockup, dark theme"></div>
@@ -39,7 +39,7 @@ outlines. The dashboard itself never shows it. Its header writes
 </div>
 
 **Files:** the dashboard's shipped brand `systems42`,
-`_system/apps/dashboard/brands/systems42/`, holds `mark-dark.svg`,
+`dashboard/brands/systems42/`, holds `mark-dark.svg`,
 `mark-light.svg`, `favicon.svg` and the intro, `intro.html`. This folder holds
 the PNGs (`mark-dark.png`, `mark-light.png`, `favicon.png`) and the lockups
 (`lockup-dark.svg`, `lockup-light.svg` and their PNGs).
