@@ -25,6 +25,13 @@ Unreleased changes sit at the top until the next dashboard release:
   cards list the targets only. The table stays, below the cards
   ([systems42#257](https://github.com/systems42-org/systems42/issues/257)).
 
+### Changed
+
+- **Documentation, wiki and method files are under CC BY-SA 4.0.** What
+  you write in your own wiki carries no conditions, and you may change the
+  method inside your organisation without publishing anything. `LICENSE` states
+  the rule (meta DR-056). The dashboard's code stays MIT.
+
 ## [0.30.0] - 2026-12-20
 
 ### Changed

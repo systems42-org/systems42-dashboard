@@ -1,29 +1,54 @@
 Copyright (c) 2026 systems42 contributors
 
 This repository holds the Systems42 dashboard and its own requirements wiki.
-It is licensed in parts.
+
+1. Your content is yours, also when it is written from our templates. You
+   never have to publish it. We do not treat it as an adaptation, and our
+   licences put no conditions on it.
+2. Change the method inside your organisation as you like. Nothing has to be
+   published.
+3. If you pass a changed method on to others, name Systems42 and use the same
+   licence.
+
+What is under which licence
 
 Code, under the MIT License (LICENSE-MIT):
-- dashboard/ (the dashboard), sys42/method/scripts/
+- dashboard/ (the dashboard)
 - site/ (the website generator, its templates, styles and scripts)
+- the Python and shell scripts in sys42/method/ and .agents/skills/, with their
+  copies in .claude/skills/
 - sys42/dashboard.sh, Makefile, .github/
 
-Everything else, under the Creative Commons Attribution 4.0 International
-License (LICENSE-CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/): the requirements wiki
-(sys42/spec/), the documentation (docs/, the Markdown files at the top level)
-and the Systems42 method files (AGENTS.md, sys42/method/ apart from scripts/,
-sys42/custom/, .agents/).
+Everything else, under the Creative Commons Attribution-ShareAlike 4.0
+International License (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/,
+LICENSE-CC-BY-SA-4.0): the requirements wiki (sys42/spec/), the documentation
+(docs/, the Markdown files at the top level) and the Systems42 method files
+(AGENTS.md, CLAUDE.md, sys42/method/, sys42/custom/ and the skills), with their
+copies in dashboard/tests/fixtures/.
 
-Exception: material adapted from req42 and arc42 stays under their licence, the
-Creative Commons Attribution-ShareAlike 4.0 International License
-(LICENSE-CC-BY-SA-4.0, https://creativecommons.org/licenses/by-sa/4.0/). That is:
-- docs/req42/
-- sys42/method/anchors/req42.md and sys42/method/anchors/arc42.md
-- sys42/method/metamodel/frameworks/
-- the copies of these files in dashboard/tests/fixtures/
+A project that uses Systems42 owns its sys42/spec/ and sys42/custom/. Our
+licences put no conditions on them.
 
-Your content is yours. What you create with Systems42, including templates you
-fill in, belongs to you. These licences put no conditions on it.
+What to do when you pass files on
+
+This is a summary. The licence texts decide.
+
+Whoever passes method files on to others, changed or not:
+- names Systems42 (https://systems42.org) and keeps the notices in the files:
+  copyright, credits such as those to req42 and arc42, and notes on earlier
+  changes,
+- names the licence, CC BY-SA 4.0, and links to it.
+Whoever passes changed method files on also:
+- says that they were changed,
+- puts them under CC BY-SA 4.0, a later version of it, or a licence that
+  Creative Commons lists as compatible.
+Whoever passes the code on includes the MIT text in LICENSE-MIT.
+
+In sys42/custom/ the origin decides, not the folder. Conventions, stereotypes
+and templates that a project writes itself are its own. A copy of a method file
+stays under CC BY-SA 4.0 wherever it sits, and so do the READMEs that Systems42
+ships there.
 
 Not covered by these licences:
 - dashboard/static/vendor/: mermaid, DOMPurify, Cytoscape.js and
@@ -32,5 +57,11 @@ Not covered by these licences:
   and licence.
 - dashboard/static/python-logo.svg and req42-logo-white.png:
   the logos of Python and req42, trademarks of their owners.
-- dashboard/static/yoda.jpg: own work of Gernot Starke, under
-  CC BY 4.0 like the other content.
+- sys42/.obsidian/plugins/terminal/: the Obsidian Terminal plugin by polyipseity
+  (https://github.com/polyipseity/obsidian-terminal), under the licence its
+  repository states.
+- sys42/.obsidian/themes/: Obsidian themes by the authors their manifest.json
+  files name, under the licences these authors state.
+
+dashboard/static/yoda.jpg is own work of Gernot Starke, under CC BY-SA 4.0 like
+the other content.
