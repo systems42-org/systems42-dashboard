@@ -27,6 +27,7 @@ import project.architecture  # decisions, building blocks, runtime, deployment, 
 import project.common  # what several projections share
 import project.context  # the context diagram and its flows
 import project.roadmap
+import project.roadmap_cards
 import project.goals  # vision, objectives and goal coverage
 import project.requirements  # requirement hierarchy, its Mermaid trees, quality scenarios
 import project.terms  # term network, relations and entity diagram
@@ -383,6 +384,16 @@ def _diagram_row(page: wiki.Page) -> dict:
             "shows": len(links_module.links_of(page, "shows"))}
 
 
+def _roadmap_cards() -> list[dict]:
+    """The Roadmap page's cards, with the delivery badge of each requirement."""
+    cards = project.roadmap_cards.cards()
+    for card in cards:
+        for target in card["remaining"] + card["done"]:
+            if target["counted"]:
+                target["delivery"] = web.common.delivery_badge(target["page"])
+    return cards
+
+
 def _block_list(block: dict, slug: str | None):
     titles, links = links_module.title_index(), links_module.link_index()
     pages = project.common._block_pages(block)
@@ -408,7 +419,7 @@ def _block_list(block: dict, slug: str | None):
     roadmap_view_links = _ROADMAP_VIEW_LINKS if roadmap and "functional-requirements" in catalog.SECTION_BY_SLUG else []
     return render_template(
         "req42_block.html", block=block, rows=rows, total=len(rows), roadmap=roadmap,
-        roadmap_view_links=roadmap_view_links,
+        roadmap_view_links=roadmap_view_links, roadmap_cards=_roadmap_cards() if roadmap else [],
         list_type=catalog.type_of(block["folders"][0]) if block["folders"] else "page",
         context_diagram=context_diagram, context_flows=context_flows, diagram_links=diagram_links,
         entity_diagram=entity_diagram, needs_mermaid=bool(context_diagram or entity_diagram),

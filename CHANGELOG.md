@@ -15,6 +15,16 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The Roadmap page shows a card per entry.** Each card has the target
+  date, who is responsible, and how many of the entry's requirements are
+  implemented. It lists what is left first and folds away what is
+  implemented. Building blocks and requirements above the implementable
+  level are listed without counting. In a wiki without delivery records the
+  cards list the targets only. The table stays, below the cards
+  ([systems42#257](https://github.com/systems42-org/systems42/issues/257)).
+
 ### Changed
 
 - **Documentation, wiki and method files are under CC BY-SA 4.0.** What
