@@ -164,19 +164,30 @@ stop_container() {
   fi
 }
 
-# Stops with a message when a container of a dashboard, in either engine, or
-# anything else holds the port. Without an engine (uv) it names no container.
-port_in_use() {
-  local candidate holder
-  for candidate in "$ENGINE" "$OTHER_ENGINE"; do
+# Stops with a message when a container in one of the given engines holds the port.
+refuse_held_port() {
+  local candidate holder owner
+  for candidate in "$@"; do
     [ -n "$candidate" ] || continue
-    # Ports reads "0.0.0.0:8080->8000/tcp" in both engines. Podman's `ps` has
-    # no filter for a published port.
+    # Ports reads "0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp". Podman's `ps`
+    # has no filter for a published port.
     holder="$("$candidate" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
-      | awk -v port=":$PORT->" '/^systems42-dashboard-/ && index($0, port) { print $1; exit }')" || true
-    [ -z "$holder" ] || die "Port $PORT is already in use by the dashboard of another wiki, container $holder.
-  Stop it: ./sys42/dashboard.sh down in that wiki, or $candidate stop $holder. Or set DASH_PORT to another port."
+      | awk -v port=":$PORT->" '{ for (i = 2; i <= NF; i++) if (!found && index($i, port) && $i ~ /\/tcp/) found = $1 } END { print found }')" || true
+    case "$holder" in
+      "") continue ;;
+      systems42-dashboard-*) owner="the dashboard of another wiki, container $holder.
+  Stop it: ./sys42/dashboard.sh down in that wiki, or $candidate stop $holder." ;;
+      *) owner="the container $holder.
+  Stop it: $candidate stop $holder." ;;
+    esac
+    die "Port $PORT is already in use by $owner Or set DASH_PORT to another port."
   done
+}
+
+# Stops with a message: the port is in use, by a container or anything else.
+# Without an engine (uv) it names no container.
+port_in_use() {
+  refuse_held_port "$ENGINE" "$OTHER_ENGINE"
   die "Port $PORT is already in use. Is a dashboard still running? Stop it: Ctrl+C in the terminal of a uv start, ./sys42/dashboard.sh down in its own wiki for a start with Docker or Podman, or close its browser tabs. Or set DASH_PORT to another port."
 }
 
@@ -256,6 +267,10 @@ case "$cmd" in
     ip="$(lan_ip 2>/dev/null || true)"
     public="${DASH_PUBLIC_URL:-http://${ip:-localhost}:$PORT}"
     remove_container || true
+    # Before the start, not only after it failed: on macOS a `podman run` with
+    # keep-id that fails on the port cuts off the container that holds it.
+    # Only this engine: the other one may run on another host.
+    refuse_held_port "$ENGINE"
     # One mount: sys42/, read-only, at the place it has in the repository.
     # The dashboard reads nothing else and writes nothing (FR-046, meta DR-049).
     # The container runs as the calling user, not as root.

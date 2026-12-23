@@ -268,7 +268,9 @@ _BUSY = (
     "Error: rootlessport listen tcp :8080: bind: address already in use",
     "Error: pasta failed with exit code 1: Failed to bind port 8080 (Address already in use)",
     "docker: Error response from daemon: Bind for 0.0.0.0:8080 failed: port is already allocated.",
-    "Error: something went wrong with the request: proxy already running",
+    "Error: something went wrong with the request: proxy already running for tcp on :8080",
+    "docker: Error response from daemon: ports are not available: exposing port TCP 0.0.0.0:8080 -> 127.0.0.1:0: "
+    "listen tcp 0.0.0.0:8080: bind: address already in use",
 )
 
 
@@ -284,7 +286,7 @@ def test_a_busy_port_is_explained():
 
 
 def test_a_busy_port_names_the_dashboard_that_holds_it():
-    ps = ("other 0.0.0.0:8080->80/tcp\nsystems42-dashboard-far-1 0.0.0.0:18080->8000/tcp\n"
+    ps = ("other 0.0.0.0:8080->53/udp\nsystems42-dashboard-far-1 0.0.0.0:18080->8000/tcp\n"
           "systems42-dashboard-shop-2 0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp")
     fail = f'[ "$1" = run ] && {{ echo "{_BUSY[0]}" >&2; exit 126; }}\n'
     run, _ = _engines_run("up", podman="on", extra=fail + f'[ "$1" = ps ] && echo "{ps}"')
@@ -295,7 +297,24 @@ def test_a_busy_port_names_the_dashboard_that_holds_it():
     assert "podman stop systems42-dashboard-shop-2" in run.stderr, run.stderr
     # a container that is no dashboard is not called one
     run, _ = _engines_run("up", podman="on", extra=fail + '[ "$1" = ps ] && echo "other 0.0.0.0:8080->80/tcp"')
-    assert "already in use" in run.stderr and "container other" not in run.stderr, run.stderr
+    assert "already in use by the container other." in run.stderr and "wiki" not in run.stderr, run.stderr
+
+
+def test_a_port_that_a_container_holds_is_not_tried():
+    """On macOS a `podman run` with keep-id that fails on the port takes the port
+    forward of the container that holds it: the other dashboard is cut off."""
+    for name in ("systems42-dashboard-shop-2", "other"):
+        run, called = _engines_run("up", podman="on", extra=f'[ "$1" = ps ] && echo "{name} 0.0.0.0:8080->8000/tcp"')
+        assert run.returncode == 1 and name in run.stderr, (run.returncode, run.stderr)
+        assert not [l for l in called if l.split()[1] == "run"], called
+    # another port, and UDP on the same one, are no conflict
+    for ports in ("0.0.0.0:18080->8000/tcp", "0.0.0.0:8080->53/udp, 0.0.0.0:9090->80/tcp", ""):
+        run, _ = _engines_run("up", podman="on", extra=f'[ "$1" = ps ] && echo "other {ports}"')
+        assert run.returncode == 0, (ports, run.stderr)
+    # the second engine may run on another host: only a start that fails tells
+    held = '[ "$me $1" = "podman ps" ] && echo "systems42-dashboard-shop-2 0.0.0.0:8080->8000/tcp"'
+    run, _ = _engines_run("up", docker="on", podman="on", extra=held)
+    assert run.returncode == 0, run.stderr
 
 
 def test_a_start_that_lost_a_race_leaves_the_other_container_alone():
