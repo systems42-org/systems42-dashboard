@@ -15,6 +15,8 @@ priority: Could
 lane: backbone
 order: 48
 goal: ["[[GOAL-006-source-and-status-on-every-statement]]"]
+delivery: implemented
+delivery-checked: 2026-12-23T17:24:22+01:00
 ---
 
 # Show the delivery status of a requirement

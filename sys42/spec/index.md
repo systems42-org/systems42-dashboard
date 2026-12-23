@@ -116,7 +116,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-045-a-prompt-template-for-a-brand]] A prompt template for a brand (feature, Could, draft)
 - [[FR-046-shared-session-in-a-workshop]] Shared session in a workshop (feature, Should, draft)
 - [[FR-047-see-the-requirements-as-a-story-map]] See the requirements as a story map (feature, Should, draft)
-- [[FR-048-show-the-delivery-status-of-a-requirement]] Show the delivery status of a requirement (story, Could, draft)
+- [[FR-048-show-the-delivery-status-of-a-requirement]] Show the delivery status of a requirement (story, Could, draft, implemented)
 - [[FR-049-read-the-page-text-without-links-and-metadata]] Read the page text without links and metadata (story, Should, draft)
 - [[FR-050-stop-the-dashboard-when-nobody-is-watching]] Stop the dashboard when nobody is watching (story, Should, draft)
 - [[FR-051-reveal-related-page-types-layer-by-layer]] Reveal related page types layer by layer (story, Should, draft)
@@ -145,7 +145,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-077-start-the-dashboard-with-docker-or-podman]] Start the dashboard with Docker or Podman (feature, Must, draft)
 - [[FR-078-start-the-dashboard-on-windows]] Start the dashboard on Windows (feature, Must, draft)
 - [[FR-079-trace-a-page-to-its-sources]] Trace a page to its sources (story, Must, draft, implemented)
-- [[FR-080-see-the-progress-of-each-roadmap-entry]] See the progress of each roadmap entry (story, Should, draft)
+- [[FR-080-see-the-progress-of-each-roadmap-entry]] See the progress of each roadmap entry (story, Should, draft, implemented)
 
 ## Quality requirements
 

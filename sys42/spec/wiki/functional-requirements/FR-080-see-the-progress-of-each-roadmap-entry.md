@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order: 80
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-23T17:24:22+01:00
 ---
 
 # See the progress of each roadmap entry
