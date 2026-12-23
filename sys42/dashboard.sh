@@ -146,6 +146,40 @@ remove_container() {
   "$ENGINE" rm -f "$NAME" >/dev/null 2>&1
 }
 
+# Whether the container $2 runs in the engine $1.
+is_running() {
+  [ "$("$1" inspect -f '{{.State.Running}}' "$2" 2>/dev/null)" = "true" ]
+}
+
+# Removes the container $2 of the engine $1, also one that stopped by itself.
+# Sets STOPPED if it was running. The engine's answer to `rm` decides: one that
+# no longer answers says nothing about the container.
+stop_container() {
+  local said running=""
+  if is_running "$1" "$2"; then running=1; fi
+  if said="$("$1" rm -f "$2" 2>&1 >/dev/null)"; then
+    [ -z "$running" ] || STOPPED=1
+  elif [ -n "$running" ]; then
+    die "The dashboard could not be stopped, container $2: $said"
+  fi
+}
+
+# Stops with a message when a container of a dashboard, in either engine, or
+# anything else holds the port. Without an engine (uv) it names no container.
+port_in_use() {
+  local candidate holder
+  for candidate in "$ENGINE" "$OTHER_ENGINE"; do
+    [ -n "$candidate" ] || continue
+    # Ports reads "0.0.0.0:8080->8000/tcp" in both engines. Podman's `ps` has
+    # no filter for a published port.
+    holder="$("$candidate" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
+      | awk -v port=":$PORT->" '/^systems42-dashboard-/ && index($0, port) { print $1; exit }')" || true
+    [ -z "$holder" ] || die "Port $PORT is already in use by the dashboard of another wiki, container $holder.
+  Stop it: ./sys42/dashboard.sh down in that wiki, or $candidate stop $holder. Or set DASH_PORT to another port."
+  done
+  die "Port $PORT is already in use. Is a dashboard still running? Stop it: Ctrl+C in the terminal of a uv start, ./sys42/dashboard.sh down in its own wiki for a start with Docker or Podman, or close its browser tabs. Or set DASH_PORT to another port."
+}
+
 # The release this wiki names: the value of `dashboard_version:`, without quotes.
 wiki_version() {
   sed -n 's/^dashboard_version:[[:space:]]*"\{0,1\}\([^"#[:space:]]*\).*/\1/p' "$CONFIG" | head -n 1
@@ -166,7 +200,7 @@ wait_for_dashboard() {
   command -v curl >/dev/null 2>&1 || return 0
   while [ "$tries" -gt 0 ]; do
     curl -sf --max-time 1 -o /dev/null "$URL/" && return 0
-    [ "$("$ENGINE" inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = "true" ] || return 1
+    is_running "$ENGINE" "$NAME" || return 1
     tries=$((tries - 1))
     sleep 0.5
   done
@@ -225,12 +259,24 @@ case "$cmd" in
     # One mount: sys42/, read-only, at the place it has in the repository.
     # The dashboard reads nothing else and writes nothing (FR-046, meta DR-049).
     # The container runs as the calling user, not as root.
-    engine run -d --name "$NAME" -p "$PORT:8000" \
+    failed=0
+    said="$(engine run -d --name "$NAME" -p "$PORT:8000" \
       --user "$(id -u):$(id -g)" \
       -e TZ="${TZ:-UTC}" -e DASH_PUBLIC_URL="$public" \
       ${DASH_NO_SHUTDOWN:+-e DASH_NO_SHUTDOWN="$DASH_NO_SHUTDOWN"} \
       -v "$ROOT/sys42:/repo/sys42:ro" \
-      "$image" >/dev/null
+      "$image" 2>&1 >/dev/null)" || failed=$?
+    # Docker: "port is already allocated" or "address already in use".
+    # Podman: "address already in use", its machine also "proxy already running".
+    if [ "$failed" -ne 0 ] \
+        && grep -Eiq 'address already in use|port is already allocated|proxy already running' <<<"$said"; then
+      # The engine keeps the container it could not start. After other errors
+      # nothing is removed: the name may belong to a start at the same time.
+      remove_container || true
+      port_in_use
+    fi
+    [ -z "$said" ] || printf '%s\n' "$said" >&2
+    [ "$failed" -eq 0 ] || exit "$failed"
     if ! wait_for_dashboard; then
       echo "✗ The dashboard did not start. Last log lines:" >&2
       "$ENGINE" logs --tail 25 "$NAME" >&2 || true
@@ -254,8 +300,15 @@ case "$cmd" in
     ;;
   down)
     need_engine
-    remove_container || true
-    echo "✓ Dashboard stopped."
+    STOPPED=""
+    stop_container "$ENGINE" "$NAME"
+    if [ -n "$OTHER_ENGINE" ]; then stop_container "$OTHER_ENGINE" "$NAME"; fi
+    if legacy_is_ours; then stop_container "$ENGINE" "$LEGACY_NAME"; fi
+    if [ -n "$STOPPED" ]; then
+      echo "✓ Dashboard stopped."
+    else
+      echo "… No dashboard was running for this wiki in a container. A uv start stops with Ctrl+C in its terminal."
+    fi
     ;;
   logs)
     need_engine
@@ -331,7 +384,7 @@ case "$cmd" in
     # Without this check the wait below would get its answer from a dashboard
     # that runs already, and report a start that failed.
     if command -v curl >/dev/null 2>&1 && curl -s --max-time 1 -o /dev/null "$URL/"; then
-      die "Port $PORT is already in use. Is a dashboard still running? Stop it: Ctrl+C in the terminal of a uv start, ./sys42/dashboard.sh down for a start with Docker or Podman, or close its browser tabs. Or set DASH_PORT."
+      port_in_use
     fi
     ip="$(lan_ip 2>/dev/null || true)"
     public="${DASH_PUBLIC_URL:-http://${ip:-localhost}:$PORT}"

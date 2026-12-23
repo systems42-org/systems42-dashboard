@@ -138,10 +138,12 @@ def test_local_needs_the_dashboard_code():
         assert "ghcr.io" not in called, called
 
 
-def _engines_run(*args, dash_engine=None, **engines):
+def _engines_run(*args, dash_engine=None, extra="", **engines):
     """Run the launcher with stubs for the given engines, e.g. docker="off",
-    podman="on". "off" is installed but does not answer. Returns the run and
-    the lines the engines logged, each starting with the engine's name."""
+    podman="on". "off" is installed but does not answer. This wiki's container
+    runs until `rm`, and again after `run`. `extra` is shell code each stub
+    runs first, with its name in $me. Returns the run and the lines the
+    engines logged, each starting with the engine's name."""
     with tempfile.TemporaryDirectory() as tmp:
         root = _wiki(tmp, 'dashboard_version: "0.9.0"\n')
         bin_dir, _ = _stubs(tmp)
@@ -155,7 +157,9 @@ def _engines_run(*args, dash_engine=None, **engines):
                          + (off if state == "off" else "")
                          + f'echo "{name} $@ userns=$PODMAN_USERNS" >> "{log}"\n'
                          + ('[ "$1" = info ] && echo "true pasta false"\n' if state == "rootless" else "")
-                         + 'case "$1" in inspect) echo true;; esac\nexit 0\n', encoding="utf-8")
+                         + f'me={name}; gone="{tmp}/{name}.gone"\n{extra}\n'
+                         + 'case "$1" in rm) : > "$gone";; run) rm -f "$gone";;\n'
+                         + 'inspect) [ ! -e "$gone" ] || exit 1; echo true;; esac\nexit 0\n', encoding="utf-8")
             f.chmod(f.stat().st_mode | stat.S_IXUSR)
         # only what the launcher needs: the real /usr/bin may hold a docker or podman
         tools = Path(tmp) / "tools"
@@ -236,6 +240,78 @@ def test_down_also_removes_a_container_the_other_engine_holds():
     run, called = _engines_run("down", docker="on", podman="on")
     assert run.returncode == 0, run.stderr
     assert {l.split()[0] for l in called if " rm -f systems42-dashboard-mywiki-" in l} == {"docker", "podman"}, called
+
+
+def test_down_reports_only_a_stop_that_happened():
+    """#324: another wiki's dashboard keeps running, so do not say it stopped."""
+    run, _ = _engines_run("down", podman="on")
+    assert run.returncode == 0 and "Dashboard stopped" in run.stdout, (run.stdout, run.stderr)
+    # none there, and one that stopped by itself (FR-050) and is still there
+    for inspect in ("exit 1", "echo false; exit 0"):
+        run, called = _engines_run("down", podman="on", extra=f'[ "$1" = inspect ] && {{ {inspect}; }}')
+        assert run.returncode == 0, run.stderr
+        assert "No dashboard was running for this wiki" in run.stdout and "stopped" not in run.stdout, run.stdout
+        assert [l for l in called if " rm -f " in l], "a stopped container must go too"
+    # held by the second engine only
+    run, _ = _engines_run("down", docker="on", podman="on", extra='[ "$me $1" = "docker inspect" ] && exit 1')
+    assert "Dashboard stopped" in run.stdout, run.stdout
+    # not removed, and the engine may not answer a question about it afterwards
+    lost = ('[ "$1" = rm ] && { : > "$gone.lost"; echo "connection lost" >&2; exit 125; }\n'
+            '[ -e "$gone.lost" ] && exit 125')
+    for extra in ('[ "$1" = rm ] && { echo "connection lost" >&2; exit 1; }', lost):
+        run, _ = _engines_run("down", podman="on", extra=extra)
+        assert run.returncode == 1 and "stopped." not in run.stdout, (run.stdout, run.stderr)
+        assert "could not be stopped" in run.stderr and "connection lost" in run.stderr, run.stderr
+
+
+_BUSY = (
+    "Error: rootlessport listen tcp :8080: bind: address already in use",
+    "Error: pasta failed with exit code 1: Failed to bind port 8080 (Address already in use)",
+    "docker: Error response from daemon: Bind for 0.0.0.0:8080 failed: port is already allocated.",
+    "Error: something went wrong with the request: proxy already running",
+)
+
+
+def test_a_busy_port_is_explained():
+    """#324: with Docker and Podman as with uv, instead of the engine's raw error."""
+    for error in _BUSY:
+        run, called = _engines_run("up", podman="on", extra=f'[ "$1" = run ] && {{ echo "{error}" >&2; exit 126; }}')
+        assert run.returncode == 1, run.returncode
+        assert "Port 8080 is already in use" in run.stderr and "DASH_PORT" in run.stderr, run.stderr
+        assert error not in run.stderr and "running at" not in run.stdout, (run.stdout, run.stderr)
+        after = called[[l.split()[1] for l in called].index("run"):]
+        assert [l for l in after if " rm -f " in l], "the container that did not start must go"
+
+
+def test_a_busy_port_names_the_dashboard_that_holds_it():
+    ps = ("other 0.0.0.0:8080->80/tcp\nsystems42-dashboard-far-1 0.0.0.0:18080->8000/tcp\n"
+          "systems42-dashboard-shop-2 0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp")
+    fail = f'[ "$1" = run ] && {{ echo "{_BUSY[0]}" >&2; exit 126; }}\n'
+    run, _ = _engines_run("up", podman="on", extra=fail + f'[ "$1" = ps ] && echo "{ps}"')
+    assert "container systems42-dashboard-shop-2." in run.stderr, run.stderr
+    assert "podman stop systems42-dashboard-shop-2" in run.stderr and "DASH_PORT" in run.stderr, run.stderr
+    # the holder may run in the second engine
+    run, _ = _engines_run("up", docker="on", podman="on", extra=fail + f'[ "$me $1" = "podman ps" ] && echo "{ps}"')
+    assert "podman stop systems42-dashboard-shop-2" in run.stderr, run.stderr
+    # a container that is no dashboard is not called one
+    run, _ = _engines_run("up", podman="on", extra=fail + '[ "$1" = ps ] && echo "other 0.0.0.0:8080->80/tcp"')
+    assert "already in use" in run.stderr and "container other" not in run.stderr, run.stderr
+
+
+def test_a_start_that_lost_a_race_leaves_the_other_container_alone():
+    """Two starts of one wiki at once: the container under the name is the other one's."""
+    error = "Error: the container name is already in use"
+    run, called = _engines_run("up", podman="on", extra=f'[ "$1" = run ] && {{ echo "{error}" >&2; exit 125; }}')
+    assert run.returncode == 125 and error in run.stderr, (run.returncode, run.stderr)
+    assert [l.split()[1] for l in called].count("rm") == 1, ("only the removal before the start", called)
+
+
+def test_what_the_engine_says_otherwise_still_shows():
+    run, _ = _engines_run("up", podman="on", extra='[ "$1" = run ] && { echo "Error: no space left" >&2; exit 125; }')
+    assert run.returncode == 125 and "no space left" in run.stderr, (run.returncode, run.stderr)
+    assert "already in use" not in run.stderr, run.stderr
+    run, _ = _engines_run("up", podman="on", extra='[ "$1" = run ] && echo "WARNING: platform" >&2')
+    assert run.returncode == 0 and "WARNING: platform" in run.stderr, run.stderr
 
 
 def test_the_engine_command_hands_its_arguments_on():

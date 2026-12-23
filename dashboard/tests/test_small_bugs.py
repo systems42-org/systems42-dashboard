@@ -155,7 +155,8 @@ def _launcher_run(root, bin_dir, *args):
 def _launcher_setup(tmp, legacy_owner=None):
     """Two wikis both in a folder named `wiki`, and a stub docker that logs its
     arguments. It says the old-named container mounts wiki `legacy_owner`
-    (0 or 1), or a third wiki elsewhere."""
+    (0 or 1), or a third wiki elsewhere. A removed container is gone until the
+    next `run`."""
     roots = []
     for parent in ("a", "b"):
         root = Path(tmp) / parent / "wiki"
@@ -169,8 +170,12 @@ def _launcher_setup(tmp, legacy_owner=None):
     log = Path(tmp) / "docker.log"
     stubs = {
         "docker": (f'#!/bin/sh\necho "$@" >> "{log}"\n'
+                   f'for name; do :; done; gone="{tmp}/gone-"\n'
                    'case "$1 $2" in\n'
+                   '  "rm -f") : > "$gone$name";;\n'
+                   '  "run "*) rm -f "$gone"*;;\n'
                    '  "inspect -f")\n'
+                   '    [ ! -e "$gone$name" ] || exit 1\n'
                    '    case "$*" in *systems42-dashboard-wiki) echo "' + str(legacy_source) + '";;\n'
                    '      *) echo true;; esac;;\n'
                    'esac\nexit 0\n'),
