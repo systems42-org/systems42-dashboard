@@ -4,7 +4,7 @@ type: functional-requirement
 title: Show the delivery status of a requirement
 status: draft
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-23
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
 related: ["[[STK-008-workshop-participants-and-facilitators]]", "[[GOAL-006-source-and-status-on-every-statement]]", "[[FR-047-see-the-requirements-as-a-story-map]]"]
 tags: [functional-requirement, story-map]
@@ -36,7 +36,7 @@ As a [[STK-008-workshop-participants-and-facilitators|workshop facilitator]] I w
 - **Children:** none.
 
 > [!note] Open points
-> - Not built. The delivery fields come from the Systems42 method ([meta FR-031, Track requirement delivery](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/functional-requirements/FR-031-track-requirement-delivery.md)), whose Implement loop is still being built. The dashboard reads the fields once the metamodel declares them ([[ISS-004-where-the-metamodel-declares-its-version]]).
+> None.
 
 ## History
 

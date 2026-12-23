@@ -145,6 +145,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-077-start-the-dashboard-with-docker-or-podman]] Start the dashboard with Docker or Podman (feature, Must, draft)
 - [[FR-078-start-the-dashboard-on-windows]] Start the dashboard on Windows (feature, Must, draft)
 - [[FR-079-trace-a-page-to-its-sources]] Trace a page to its sources (story, Must, draft, implemented)
+- [[FR-080-see-the-progress-of-each-roadmap-entry]] See the progress of each roadmap entry (story, Should, draft)
 
 ## Quality requirements
 
@@ -284,3 +285,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-065-further-demos-on-the-public-website]] Further demos on the public website (document)
 - [[SRC-066-podman-next-to-docker-and-windows-from-day-1]] Podman next to Docker, and Windows from day 1 (document)
 - [[SRC-067-github-issue-305-read-both-spec-layouts]] GitHub issue #305: read both spec layouts (ticket)
+- [[SRC-068-dashboard-notes-visualization-of-the-roadmap]] Dashboard notes: visualization of the roadmap (document)

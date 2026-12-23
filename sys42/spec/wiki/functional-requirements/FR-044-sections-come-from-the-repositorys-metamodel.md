@@ -4,7 +4,7 @@ type: functional-requirement
 title: Sections come from the repository's metamodel
 status: draft
 created: 2026-11-17
-updated: 2026-12-18
+updated: 2026-12-23
 sources: ["[[SRC-027-dashboard-distribution-and-metamodel-contract]]", "[[SRC-028-grilling-session-on-dashboard-distribution]]"]
 related: ["[[CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse]]", "[[FR-023-areas-and-sections-follow-the-tailoring]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[STK-012-maintainers]]"]
 tags: ["functional-requirement", "navigation"]
@@ -36,7 +36,7 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **the dashbo
 ## Hierarchy
 
 - **Parent:** [[FR-017-browse-by-area-and-section]]
-- **Children:** [[FR-070-browse-project-resources-and-teams]], [[FR-071-browse-roadmap-entries-in-delivery-order]]
+- **Children:** [[FR-070-browse-project-resources-and-teams]], [[FR-071-browse-roadmap-entries-in-delivery-order]], [[FR-080-see-the-progress-of-each-roadmap-entry]]
 
 ## History
 
