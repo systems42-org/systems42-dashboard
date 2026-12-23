@@ -32,6 +32,11 @@ Unreleased changes sit at the top until the next dashboard release:
   method inside your organisation without publishing anything. `LICENSE` states
   the rule (meta DR-056). The dashboard's code stays MIT.
 
+### Removed
+
+- **The six bundled Obsidian themes are gone.** This wiki's vault uses
+  Obsidian's default theme, as in the Starter Kit.
+
 ## [0.30.0] - 2026-12-20
 
 ### Changed
