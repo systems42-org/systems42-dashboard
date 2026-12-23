@@ -4,13 +4,13 @@ type: functional-requirement
 title: See the requirements as a story map
 status: draft
 created: 2026-11-19
-updated: 2026-11-21
-sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
+updated: 2026-12-23
+sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]", "[[SRC-070-see-the-use-case-diagram]]"]
 related: ["[[STK-001-readers]]", "[[FR-017-browse-by-area-and-section]]", "[[FR-036-goal-coverage-matrix]]", "[[DR-006-interactive-diagrams-are-projected-on-the-server-and-laid-out-in-the-browser]]"]
 tags: [functional-requirement, story-map]
 stereotype: agile
 level: feature
-parent: ["[[FR-017-browse-by-area-and-section]]"]
+parent: ["[[FR-081-see-the-requirements-as-a-whole]]"]
 priority: Should
 lane: backbone
 order: 47
@@ -37,7 +37,7 @@ As a [[STK-001-readers|business analyst]] I want **to see the requirements hiera
 
 ## Hierarchy
 
-- **Parent:** [[FR-017-browse-by-area-and-section]]
+- **Parent:** [[FR-081-see-the-requirements-as-a-whole]]
 - **Children:** [[FR-048-show-the-delivery-status-of-a-requirement]], [[FR-073-group-the-story-map-by-roadmap-release]]
 
 > [!note] Open points

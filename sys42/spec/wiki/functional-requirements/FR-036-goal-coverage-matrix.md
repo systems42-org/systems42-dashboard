@@ -4,13 +4,13 @@ type: functional-requirement
 title: Goal coverage matrix
 status: draft
 created: 2026-11-13
-updated: 2026-11-14
-sources: ["[[SRC-023-goal-coverage-matrix]]", "[[SRC-024-grilling-session-on-the-goal-coverage-matrix]]"]
+updated: 2026-12-23
+sources: ["[[SRC-023-goal-coverage-matrix]]", "[[SRC-024-grilling-session-on-the-goal-coverage-matrix]]", "[[SRC-070-see-the-use-case-diagram]]"]
 related: ["[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[FR-022-lists-keep-sort-and-filter-in-their-address]]", "[[STK-001-readers]]"]
 tags: ["functional-requirement", "goals"]
 stereotype: agile
 level: feature
-parent: ["[[FR-017-browse-by-area-and-section]]"]
+parent: ["[[FR-081-see-the-requirements-as-a-whole]]"]
 priority: Should
 lane: backbone
 order: 36
@@ -41,7 +41,7 @@ As a [[STK-001-readers|product owner]] I want **to see at a glance which require
 
 ## Hierarchy
 
-- **Parent:** [[FR-017-browse-by-area-and-section]]
+- **Parent:** [[FR-081-see-the-requirements-as-a-whole]]
 - **Children:** none.
 
 ## History

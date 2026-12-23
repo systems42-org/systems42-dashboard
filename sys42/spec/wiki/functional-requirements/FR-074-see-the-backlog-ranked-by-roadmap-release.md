@@ -4,9 +4,10 @@ type: functional-requirement
 title: See the backlog ranked by roadmap release
 status: draft
 created: 2026-12-06
-updated: 2026-12-10
+updated: 2026-12-23
 sources:
 - '[[SRC-062-resources-teams-and-roadmap-in-the-dashboard]]'
+- '[[SRC-070-see-the-use-case-diagram]]'
 related:
 - '[[FR-072-show-and-sort-releases-from-the-roadmap]]'
 tags:
@@ -14,7 +15,7 @@ tags:
 stereotype: agile
 level: feature
 parent:
-- '[[FR-017-browse-by-area-and-section]]'
+- '[[FR-081-see-the-requirements-as-a-whole]]'
 building-blocks: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
@@ -40,7 +41,7 @@ As a [[STK-001-readers|reader]] I want to **see a ranked backlog grouped by road
 
 ## Hierarchy
 
-- **Parent:** [[FR-017-browse-by-area-and-section]]
+- **Parent:** [[FR-081-see-the-requirements-as-a-whole]]
 
 This follow-up builds on [[FR-072-show-and-sort-releases-from-the-roadmap]]. [Meta DR-046 – Roadmap owns release assignments](https://github.com/systems42-org/systems42/blob/main/sys42/spec/wiki/decisions/DR-046-roadmap-owns-release-assignments.md)
 

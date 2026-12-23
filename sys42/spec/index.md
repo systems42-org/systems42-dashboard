@@ -146,6 +146,8 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-078-start-the-dashboard-on-windows]] Start the dashboard on Windows (feature, Must, draft)
 - [[FR-079-trace-a-page-to-its-sources]] Trace a page to its sources (story, Must, draft, implemented)
 - [[FR-080-see-the-progress-of-each-roadmap-entry]] See the progress of each roadmap entry (story, Should, draft, implemented)
+- [[FR-081-see-the-requirements-as-a-whole]] See the requirements as a whole (epic, Should, draft)
+- [[FR-082-see-the-use-case-diagram]] See the use case diagram (feature, Should, draft)
 
 ## Quality requirements
 
@@ -287,3 +289,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-067-github-issue-305-read-both-spec-layouts]] GitHub issue #305: read both spec layouts (ticket)
 - [[SRC-068-dashboard-notes-visualization-of-the-roadmap]] Dashboard notes: visualization of the roadmap (document)
 - [[SRC-069-the-helix-replaces-the-chart-mark]] The helix replaces the Chart mark (document)
+- [[SRC-070-see-the-use-case-diagram]] See the use case diagram (document)
