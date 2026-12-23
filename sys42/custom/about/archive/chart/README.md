@@ -41,7 +41,7 @@ about 2 s, once per tab, skipped under reduced motion, any click or key ends it.
 **Lockup:** for use outside the dashboard (website, README, slides), the mark
 with "systems42" over "DASHBOARD" in Bricolage Grotesque, text as outlines. The
 dashboard itself never shows it; its header writes `system_name` from
-`_system/wiki.yaml`.
+`sys42/sys42.yaml`.
 
 <div style="display:flex;gap:1rem;flex-wrap:wrap">
 <div style="background:#0e1726;padding:1rem;border-radius:8px"><img src="lockup-dark.png" height="48" alt="Lockup, dark theme"></div>
