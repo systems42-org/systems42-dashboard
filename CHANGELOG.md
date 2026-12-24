@@ -15,6 +15,12 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The dashboard supports metamodel 10.** In Systems42, a use case now names
+  its scope in `use-case-scope:` (before: `scope-building-block:`) and its
+  other actors in `supporting-actors:`. Wikis on 0.8, 0.9 and 9 work as before.
+
 ### Fixed
 
 - **The launcher explains a port that is in use.** A start with Docker or

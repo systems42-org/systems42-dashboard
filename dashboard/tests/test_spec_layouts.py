@@ -1,6 +1,6 @@
-"""One release reads a wiki on metamodel 0.8 and one on 0.9 (FR-079, FR-043).
+"""One release reads a wiki on metamodel 0.8 and on 0.9 to 10 (FR-079, FR-043).
 
-0.8 keeps sources in sys42/spec/raw/ (records in raw/sources/), 0.9 in
+0.8 keeps sources in sys42/spec/raw/ (records in raw/sources/), 0.9 and later in
 sys42/spec/inbox/ and sys42/spec/archive/ (records in archive/sources/,
 meta DR-054). Each case builds a small repository from this repository's
 metamodel and starts the app in its own process with only REPO_DIR set, as
@@ -73,7 +73,7 @@ def make_repo(version: str, folders: dict[str, list[str]]) -> Path:
     vfile = mm / "metamodel-version.md"
     vfile.write_text(re.sub(r'^version: .*$', f'version: "{version}"', vfile.read_text(encoding="utf-8"),
                             count=1, flags=re.M), encoding="utf-8")
-    if version in ("0.9", "9"):                # the Source type moved with the layout
+    if version != "0.8":                       # the Source type moved with the layout
         tfile = mm / "types" / "type.source.md"
         tfile.write_text(tfile.read_text(encoding="utf-8").replace("folder: raw/sources", "folder: archive/sources"),
                          encoding="utf-8")
@@ -169,11 +169,13 @@ def test_a_wiki_on_0_8_with_raw():
     check_reader_view(r, "sys42/spec/raw/")
 
 
-def test_a_wiki_on_0_9_with_archive_and_no_inbox():
-    """Git keeps no empty inbox, so a checkout on 0.9 may have none."""
-    r = probe(make_repo("0.9", {"archive/sources": ["SRC-001-brief"]}))
-    assert r["sources_dir"] == "spec/archive/sources" and r["sources"] == ["SRC-001-brief"], r["sources"]
-    check_reader_view(r, "sys42/spec/inbox/")
+def test_a_wiki_from_0_9_on_with_archive_and_no_inbox():
+    """Git keeps no empty inbox, so a checkout from 0.9 on may have none."""
+    for version in ("0.9", "9", "10"):
+        r = probe(make_repo(version, {"archive/sources": ["SRC-001-brief"]}))
+        assert r["version"]["version"] == version, r["version"]
+        assert r["sources_dir"] == "spec/archive/sources" and r["sources"] == ["SRC-001-brief"], (version, r["sources"])
+        check_reader_view(r, "sys42/spec/inbox/")
 
 
 def test_the_archive_wins_over_raw():
@@ -201,7 +203,7 @@ def test_a_source_folder_linked_out_of_the_repository_is_not_read():
 
 if __name__ == "__main__":
     test_a_wiki_on_0_8_with_raw()
-    test_a_wiki_on_0_9_with_archive_and_no_inbox()
+    test_a_wiki_from_0_9_on_with_archive_and_no_inbox()
     test_the_archive_wins_over_raw()
     test_a_source_folder_linked_out_of_the_repository_is_not_read()
     print("test_spec_layouts: OK")
