@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-24
+
 ### Added
 
 - **Use case diagrams.** In a wiki on metamodel 10, the functional
