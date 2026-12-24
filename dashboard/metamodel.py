@@ -148,8 +148,10 @@ def _parse(path: Path) -> dict | None:
 # sys42/spec/inbox/ and sys42/spec/archive/ (meta DR-054). From 9 on the
 # version is a whole number (meta DR-055): 9 is 0.9 renumbered, and 0.9 stays
 # until no wiki synced from Systems42 main still declares it. Dropping 0.8 drops
-# the raw/ fallbacks too: wiki.sources_dir() and inbox_folder().
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8", "0.9", "9")
+# the raw/ fallbacks too: wiki.sources_dir() and inbox_folder(). 10 renames a
+# use case's scope-building-block: to use-case-scope: and names its actors in
+# fields (meta FR-068).
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8", "0.9", "9", "10")
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
