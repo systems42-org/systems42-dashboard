@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order: 84
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-24T09:37:16+01:00
 ---
 
 # See who uses the whole system on the context page

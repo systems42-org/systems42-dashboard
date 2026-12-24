@@ -148,8 +148,8 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-080-see-the-progress-of-each-roadmap-entry]] See the progress of each roadmap entry (story, Should, draft, implemented)
 - [[FR-081-see-the-requirements-as-a-whole]] See the requirements as a whole (epic, Should, draft)
 - [[FR-082-see-the-use-case-diagram]] See the use case diagram (feature, Should, draft)
-- [[FR-083-see-who-uses-the-system-in-a-use-case-diagram]] See who uses the system in a use case diagram (story, Should, draft)
-- [[FR-084-see-who-uses-the-whole-system-on-the-context-page]] See who uses the whole system on the context page (story, Should, draft)
+- [[FR-083-see-who-uses-the-system-in-a-use-case-diagram]] See who uses the system in a use case diagram (story, Should, draft, implemented)
+- [[FR-084-see-who-uses-the-whole-system-on-the-context-page]] See who uses the whole system on the context page (story, Should, draft, implemented)
 
 ## Quality requirements
 
