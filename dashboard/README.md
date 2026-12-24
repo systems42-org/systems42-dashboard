@@ -362,6 +362,13 @@ The **goal tree** (vision → objectives) and the **goal/epic map** on
 `/req42/functional-requirements` are projections in the same style, built from the goal pages'
 `stereotype:`/`parent:` fields and each FR's `goal:` field (meta DR-016, meta DR-018).
 
+The **use case diagrams** (FR-082) stand on `/req42/functional-requirements`, one per
+scope, and the one of the whole system also on `/req42/scope` and the context detail page.
+They need metamodel 10. `project/use_cases.py` works out what a diagram contains and,
+separately, where its parts stand. `templates/_use_case_diagram.html` draws the result as
+an SVG, because Mermaid has no ellipse (DR-006). The page holds the diagrams of both filter
+views, and `static/use-case-diagrams.js` shows the one that "Agreed only" names.
+
 mermaid.js is **vendored for offline use** at `static/vendor/mermaid.min.js` (no
 CDN at runtime; see that folder's README for versions and licenses) and loaded
 via `templates/_mermaid.html`. The same loader renders any fenced ` ```mermaid `
@@ -466,6 +473,8 @@ dashboard/
     terms.py         the domain terms: the term network, the links of a page ("Links to",
                      "Linked from"), a term's fields and the entity diagram. May import wiki,
                      links, render, catalog and project.common
+    use_cases.py     the use case diagrams: what each one contains and where its parts stand.
+                     May import wiki, links, metamodel and project.common
   session.py         the session: the view, the grace periods, the presence of the connected
                      tabs, their names and the Keyholder role, the watchdog and the shutdown.
                      May import catalog, never Flask or app

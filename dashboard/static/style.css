@@ -717,6 +717,26 @@ a.format-label:hover { color: var(--accent); border-bottom-color: var(--accent);
 /* hide the raw mermaid source until mermaid has rendered it (no FOUC) */
 pre.mermaid:not([data-processed]) { color: transparent; min-height: 2rem; }
 
+/* ---- use case diagrams (FR-082, _use_case_diagram.html) ---- */
+.uc-diagrams { margin: 0 0 var(--space-5); }
+.uc-scope { margin: 0 0 var(--space-3); padding: .7rem 1.1rem; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius); }
+.uc-scope > summary { cursor: pointer; padding: .2rem 0; overflow-wrap: anywhere; }
+.uc-scope[open] > summary { margin-bottom: var(--space-3); }
+.uc-diagrams .diagram-links, .uc-whole .diagram-links { margin: var(--space-3) 0 0; }
+.uc-svg { display: block; width: 100%; height: auto; margin: 0 auto; font-size: 14px; }
+.uc-svg text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.uc-svg a { text-decoration: none; }
+.uc-svg .uc-scope-name text { font-weight: 650; }
+.uc-svg .uc-frame { fill: var(--bg-soft); stroke: var(--ink-dim); }
+.uc-svg .uc-lines { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; }
+.uc-svg .uc-case ellipse { fill: var(--card-2); stroke: var(--accent); stroke-width: 1.5; }
+.uc-svg .uc-actor rect { fill: var(--card-2); stroke: var(--ink-dim); }
+.uc-svg .uc-person rect { fill: transparent; stroke: none; }   /* the area to select */
+.uc-svg .uc-person g { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.uc-svg a:hover text { fill: var(--accent); }
+.uc-svg a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* ---- /goals: vision-goals diagram + full-text cards + coverage matrix ---- */
 .goals-diagram { margin: 0 0 1.4rem; padding: 1rem 1.1rem 1.2rem; background: var(--card);
   border: 1px solid var(--line); border-radius: var(--radius);

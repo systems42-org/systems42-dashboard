@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_context_flows.html" import context_flow_table %}
 {% from "_diagram_links.html" import node_links %}
+{% from "_use_case_diagram.html" import use_case_svg %}
 {% from "_provenance.html" import provenance_chips %}
 {% from "_macros.html" import format_labels, page_meta %}
 {% from "_trace.html" import trace_panel %}
@@ -64,6 +65,13 @@
 </figure>
 {{ node_links(diagram_links) }}
 {{ context_flow_table(context_flows) }}
+{% endif %}
+
+{% if use_case_diagram %}
+<figure class="ctx-diagram uc-whole">
+  <figcaption>Use cases of the whole system and their actors</figcaption>
+  {{ use_case_svg(use_case_diagram) }}
+</figure>
 {% endif %}
 
 {% if ego_graph %}

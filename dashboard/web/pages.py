@@ -31,6 +31,7 @@ import project.roadmap_cards
 import project.goals  # vision, objectives and goal coverage
 import project.requirements  # requirement hierarchy, its Mermaid trees, quality scenarios
 import project.terms  # term network, relations and entity diagram
+import project.use_cases  # the use case diagrams
 import web.common  # what several route groups share
 
 bp = Blueprint("pages", __name__)
@@ -231,6 +232,8 @@ def page_detail(folder, stem):
     diagram_links: list[dict] = []
     context_diagram = project.context.build_context_diagram(settings.wiki_config()["system_name"], links=diagram_links) if wiki._is(folder, "context") else None
     context_flows = project.context.build_context_flows() if wiki._is(folder, "context") else None
+    use_case_diagram = (project.use_cases.whole_system_diagram(web.common.system_scope_name())
+                        if wiki._is(folder, "context") else None)
     # domain terms carry a focused ego-graph snippet above the definition
     ego_graph = project.terms.build_glossary_ego_graph(stem) if wiki._is(folder, "domain-term") else None
     trace = project.architecture.build_trace(stem, folder)
@@ -255,7 +258,7 @@ def page_detail(folder, stem):
         "detail.html", kind=kind, id=page.id, title=page.title,
         status=page.status, **web.common.page_head(page),
         body_html=body_html, **web.common._section_crumb(folder),
-        context_diagram=context_diagram, context_flows=context_flows,
+        context_diagram=context_diagram, context_flows=context_flows, use_case_diagram=use_case_diagram,
         relations=project.terms.build_relations_panel(
             stem, exclude=project.architecture.trace_stems(trace) | {d["stem"] for d in shown_in}),
         shown_in=shown_in,
@@ -414,6 +417,7 @@ def _block_list(block: dict, slug: str | None):
     diagram_links: list[dict] = []
     context_diagram = project.context.build_context_diagram(settings.wiki_config()["system_name"], links=diagram_links) if slug == "scope" else None
     context_flows = project.context.build_context_flows() if slug == "scope" else None
+    use_case_diagram = project.use_cases.whole_system_diagram(web.common.system_scope_name()) if slug == "scope" else None
     entity_diagram = (project.terms.build_data_model_full_diagram()
                       if "entity-diagram" in block["projections"] else None)
     roadmap_view_links = _ROADMAP_VIEW_LINKS if roadmap and "functional-requirements" in catalog.SECTION_BY_SLUG else []
@@ -422,6 +426,7 @@ def _block_list(block: dict, slug: str | None):
         roadmap_view_links=roadmap_view_links, roadmap_cards=_roadmap_cards() if roadmap else [],
         list_type=catalog.type_of(block["folders"][0]) if block["folders"] else "page",
         context_diagram=context_diagram, context_flows=context_flows, diagram_links=diagram_links,
+        use_case_diagram=use_case_diagram,
         entity_diagram=entity_diagram, needs_mermaid=bool(context_diagram or entity_diagram),
         diagram_types=diagram_types,
         maturity=project.common.maturity(r["status"] for r in rows),

@@ -4,7 +4,7 @@ type: functional-requirement
 title: See the use case diagram
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["[[SRC-070-see-the-use-case-diagram]]"]
 related: ["[[STK-001-readers]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[FR-043-the-dashboard-checks-the-metamodel-version]]", "[[DR-006-interactive-diagrams-are-projected-on-the-server-and-laid-out-in-the-browser]]"]
 tags: [functional-requirement]
@@ -53,7 +53,7 @@ The diagram is computed from the current pages on every view. It needs the metam
 ## Hierarchy
 
 - **Parent:** [[FR-081-see-the-requirements-as-a-whole]]
-- **Children:** none.
+- **Children:** [[FR-083-see-who-uses-the-system-in-a-use-case-diagram]], [[FR-084-see-who-uses-the-whole-system-on-the-context-page]]
 
 > [!note] Open points
 > None.

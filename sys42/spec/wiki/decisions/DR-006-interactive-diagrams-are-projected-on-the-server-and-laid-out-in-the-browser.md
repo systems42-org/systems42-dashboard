@@ -4,9 +4,9 @@ type: decision-record
 title: Interactive diagrams are projected on the server and laid out in the browser
 status: draft
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-24
 sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
-related: ["[[FR-040-two-views-of-the-same-terms]]", "[[FR-047-see-the-requirements-as-a-story-map]]", "[[FR-051-reveal-related-page-types-layer-by-layer]]", "[[QR-001-usable-on-phone-and-tablet]]"]
+related: ["[[FR-040-two-views-of-the-same-terms]]", "[[FR-047-see-the-requirements-as-a-story-map]]", "[[FR-051-reveal-related-page-types-layer-by-layer]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[FR-082-see-the-use-case-diagram]]"]
 tags: [decision-record]
 aliases: []
 kind: architecture
@@ -45,6 +45,8 @@ How do the dashboard's interactive diagrams get their data and their layout?
 
 Chosen option: **3**, because it is the only one that gives an interactive network to readers without Obsidian and keeps the data deterministic and testable. Mermaid stays for static diagrams, such as the context diagram, the data model, the goals diagram and the breakdown of a requirement.
 
+One static diagram is an exception: the server draws the use case diagram ([[FR-082-see-the-use-case-diagram]]) as an SVG itself. Mermaid has no ellipse and no stick figure. PlantUML has both, but it needs Java, which the start with uv does not have, and the dashboard shows its output as an image, in which links do not work.
+
 The library that does the arranging is a detail of the code and can change without changing this decision.
 
 ### Consequences
@@ -54,7 +56,8 @@ The library that does the arranging is a detail of the code and can change witho
 - Good: the pattern already carries the page that shows the metamodel, besides the term network.
 - Bad: the arrangement differs from one load to the next, so two screenshots of the same network are not identical.
 - Bad: the dashboard needs a script library that it vendors, next to Mermaid, to work offline.
-- Bad: two ways of drawing exist, and a new diagram needs a choice between them.
+- Bad: several ways of drawing exist, and a new diagram needs a choice between them.
+- Bad: the dashboard maintains the layout of the use case diagram itself: line breaks in labels, the place of the actors, the lines and the areas to select. It stays a fixed layout in three columns, not a general layout engine.
 
 ## More Information
 

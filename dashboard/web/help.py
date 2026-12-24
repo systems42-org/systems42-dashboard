@@ -78,6 +78,8 @@ PROJECTION_PLACES: dict[str, list[dict]] = {
     "sequence-diagram": [{"label": "runtime scenario detail pages", "href": ""}],
     "story-map": [{"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"}],
     "terminology-graph": [{"label": "/graph/domain-terms", "href": "/graph/domain-terms"}],
+    "use-case-diagram": [{"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"},
+                         {"label": "/req42/scope and the context's detail page (whole system)", "href": "/req42/scope"}],
     "whitebox": [{"label": "building block detail pages (white box)", "href": ""}],
 }
 

@@ -1,0 +1,37 @@
+{# A use case diagram (FR-082) as an SVG, from project/use_cases.py. Mermaid has
+   no ellipse (DR-006). Colours are theme tokens in style.css, so the theme
+   switch needs no script. Every node is a link here and again as text below
+   the picture (QR-001). #}
+{% from "_diagram_links.html" import node_links %}
+{% from "_macros.html" import plural %}
+{% macro _label(lines) %}{% for t in lines %}<text x="{{ t.x }}" y="{{ t.y }}">{{ t.text }}</text>{% endfor %}{% endmacro %}
+
+{% macro use_case_svg(d) %}
+{% set s = d.svg %}
+<div class="diagram-scroll">
+<svg class="uc-svg" viewBox="0 0 {{ s.width }} {{ s.height }}" style="max-width:{{ s.width }}px" role="group" aria-label="Use case diagram: {{ d.name }}">
+  <rect class="uc-frame" x="{{ s.frame.x }}" y="{{ s.frame.y }}" width="{{ s.frame.w }}" height="{{ s.frame.h }}"/>
+  <g class="uc-scope-name">{{ _label(s.label) }}</g>
+  <g class="uc-lines">{% for l in s.lines %}<polyline points="{{ l }}"/>{% endfor %}</g>
+  {% for e in s.ellipses %}
+  <a class="uc-case" href="{{ e.url }}" aria-label="{{ e.title }}"><ellipse cx="{{ e.cx }}" cy="{{ e.cy }}" rx="{{ e.rx }}" ry="{{ e.ry }}"/>{{ _label(e.text) }}</a>
+  {% endfor %}
+  {% for a in s.actors %}
+  <a class="uc-actor uc-{{ a.kind }}" data-side="{{ a.side }}" href="{{ a.url }}" aria-label="{{ a.title }}"><rect x="{{ a.left }}" y="{{ a.top }}" width="{{ a.w }}" height="{{ a.h }}" rx="3"/>
+    {%- if a.kind == "person" %}<g transform="translate({{ a.x }} {{ a.top }})"><circle cy="10" r="8"/><path d="M0 18v16M-14 24h28M0 34l-11 14M0 34l11 14"/></g>{% endif %}
+    {{- _label(a.text) }}</a>
+  {% endfor %}
+</svg>
+</div>
+{{ node_links(d.links) }}
+{% endmacro %}
+
+{# Every scope of one filter view: the first is open, the others are one line each. #}
+{% macro use_case_scopes(diagrams) %}
+{% for d in diagrams %}
+<details class="uc-scope"{% if loop.first %} open{% endif %}>
+  <summary><strong>{{ d.name }}</strong> · {{ plural(d.count, "use case") }}</summary>
+  {{ use_case_svg(d) }}
+</details>
+{% endfor %}
+{% endmacro %}

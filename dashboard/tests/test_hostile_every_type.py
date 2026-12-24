@@ -141,7 +141,8 @@ for _stem, _extra in (
                                   "parent": ["[[FR-011-agile-epic]]"]}),
         ("UC-011-use-case", {"stereotype": "use-case", "level": "sea", "parent": [],
                              "primary-actor": "[[STK-001-hostile]]",
-                             "scope-building-block": "[[BB-001-hostile]]"}),
+                             "supporting-actors": ["[[EIF-001-hostile]]", "[[BB-001-hostile]]"],
+                             "use-case-scope": "[[CTX-001-hostile]]"}),
         ("FR-013-story-under-use-case", {"stereotype": "agile", "level": "story",
                                          "parent": "[[UC-011-use-case]]", "goal": []}),
         ("FR-014-ears", {"stereotype": "ears", "level": "requirement", "parent": []}),
@@ -217,6 +218,9 @@ _front = yaml.safe_load(_m.group(1))
 _front["sections"].append({"id": "X9", "title": PAYLOAD, "types": ["risk"], "note": PAYLOAD})
 _fw.write_text("---\n" + yaml.safe_dump(_front, allow_unicode=True, sort_keys=False)
                + "---\n" + _m.group(2), encoding="utf-8")
+
+# the use case diagrams need metamodel 10 (FR-083)
+(_mm / "metamodel-version.md").write_text('---\nversion: "10"\n---\n', encoding="utf-8")
 
 (_docs / "about.md").write_text(f"# {PAYLOAD}\n\n{PAYLOAD}\n\n![m](m.svg)\n", encoding="utf-8")
 (_docs / "m.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
@@ -352,6 +356,10 @@ def test_the_payload_was_actually_rendered():
     assert [u["id"] for u in h["use_cases"]] == ["UC-011"], h["use_cases"]
     assert {"FR-014", "FR-015"} <= {o["id"] for o in h["other_stereotypes"]}, h["other_stereotypes"]
     assert "Refined by" in client.get("/functional-requirements/UC-011-use-case").get_data(as_text=True)
+    # so did the use case diagram: one ellipse and three actors named by the payload
+    for url in ("/req42/functional-requirements", "/req42/scope"):
+        svg = re.search(r'<svg class="uc-svg".*?</svg>', client.get(url).get_data(as_text=True), re.S).group(0)
+        assert svg.count("<ellipse") == 1 and svg.count('class="uc-actor') == 3 and "&lt;script&gt;" in svg, svg
     body = client.get("/metamodel").get_data(as_text=True)
     assert body.count('class="mm-row"') and 'id="stereotype-functional-requirement-agile"' in body
 

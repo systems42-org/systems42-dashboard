@@ -3,7 +3,7 @@
 Owns the static file URL with its cache buster, the sort presets of the
 lists, the head and the section path of a detail page, the delivery badge of
 a requirement and the delivery filter of the requirement list, the issue fields and
-the issues that link to a page, and the address and QR code for joining.
+the issues that link to a page, the name of the whole system, and the address and QR code for joining.
 
 May import Flask and every module below `web/`, never `app`
 (tests/test_module_imports.py).
@@ -21,6 +21,7 @@ from flask import current_app, request, url_for
 import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
 import render  # Markdown and the PlantUML step of a diagram
+import settings  # sys42.yaml
 import wiki  # paths, pages, parse cache and loaders
 import project.architecture  # decisions, building blocks, runtime, deployment, traces
 import project.common  # what several projections share
@@ -90,6 +91,14 @@ def delivery_options() -> list[dict]:
     state the metamodel declares, as `{value, label}`."""
     return [{"value": s, "label": DELIVERY_LABELS.get(s, s)}
             for s in project.common.delivery_vocab()["states"]]
+
+
+def system_scope_name() -> str:
+    """The name the frame of the whole-system use case diagram carries (FR-083):
+    `system_name:`, or "" when the wiki sets none. The context page's title then
+    stands in, because the default "Requirements Wiki" names no system."""
+    config = settings.wiki_config()
+    return config["system_name"] if config["system_name_set"] else ""
 
 
 def _issue_owner(p: wiki.Page, titles: dict[str, str],
