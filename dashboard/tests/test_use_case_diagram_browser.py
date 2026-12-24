@@ -30,7 +30,7 @@ import use_case_fixture as fixture  # noqa: E402
 from use_case_fixture import PEOPLE, page as wiki_page, use_case  # noqa: E402
 
 LONG = "Prepare the seasonal catalogue for every branch and publisher"
-REPO = fixture.make_repo(PEOPLE + [
+PAGES = PEOPLE + [
     wiki_page("STK-004", "Requirements engineer for the whole book trade"),
     wiki_page("STK-005", "Geschäftsprozessverantwortliche"),
     use_case("FR-001", "Buy books", level="kite", primary="STK-001", status="accepted"),
@@ -38,7 +38,8 @@ REPO = fixture.make_repo(PEOPLE + [
     use_case("FR-003", LONG, primary="STK-004", supporting=("STK-003", "STK-001")),
     use_case("FR-004", "Lieferantenrahmenvertragsverwaltung abschließen", primary="STK-005"),
     use_case("FR-005", "Search the shop", scope="BB-001", primary="STK-001", supporting=("BB-002",)),
-    use_case("FR-006", "Pack a parcel", scope="BB-002", primary="BB-001", supporting=("STK-003",), status="accepted")])
+    use_case("FR-006", "Pack a parcel", scope="BB-002", primary="BB-001", supporting=("STK-003",), status="accepted")]
+REPO = fixture.make_repo(PAGES)
 for _name in ("WIKI_DIR", "RAW_SOURCES_DIR", "CUSTOM_DIR", "METAMODEL_DIR", "ANCHORS_DIR", "WIKI_CONFIG"):
     os.environ.pop(_name, None)
 os.environ.update(REPO_DIR=str(REPO), DASH_STARTUP_GRACE="3600", DASH_HEARTBEAT_GRACE="3600", DASH_LEAVE_GRACE="3600")
@@ -119,7 +120,7 @@ def test_agreed_only_switches_the_diagrams_and_back():
     page.close()
 
 
-def test_labels_fit_their_shapes():
+def _labels_outside_their_shapes():
     page = _open(FR_PAGE)
     page.evaluate("() => document.fonts.ready")
     page.evaluate("() => document.querySelectorAll('.uc-scope').forEach(d => { d.open = true; })")
@@ -135,6 +136,10 @@ def test_labels_fit_their_shapes():
             if ((w / rx) ** 2 + (dy / ry) ** 2 > 1) out.push('ellipse: ' + t.textContent);
           });
         });
+        const f = svg.querySelector('.uc-frame').getBBox();
+        svg.querySelectorAll('.uc-scope-name text').forEach(t => {
+          if (t.getBBox().width > f.width) out.push('frame: ' + t.textContent);
+        });
         svg.querySelectorAll('.uc-actor').forEach(a => {
           const r = a.querySelector('rect').getBBox();
           a.querySelectorAll('text').forEach(t => {
@@ -145,8 +150,24 @@ def test_labels_fit_their_shapes():
         });
       });
       return out; }""")
-    assert not problems, problems
     page.close()
+    return problems
+
+
+def test_labels_fit_their_shapes():
+    assert not _labels_outside_their_shapes(), _labels_outside_their_shapes()
+
+
+def test_wide_letters_fit_their_shapes_too():
+    chinese, capitals = "需求工程師與產品負責人以及整個圖書貿易的書店經理", "WWWWWWWWWWWWWWWW MMMM COMMUNICATION MANAGEMENT SYSTEM"
+    fixture.write(REPO, [wiki_page("BB-001", chinese), wiki_page("BB-002", capitals),
+                         wiki_page("STK-001", chinese), wiki_page("STK-002", capitals, nature="organization"),
+                         use_case("FR-001", chinese, scope="BB-001", primary="STK-001", supporting=("BB-002",)),
+                         use_case("FR-002", capitals, scope="BB-002", primary="STK-002", supporting=("BB-001",))])
+    try:
+        assert not _labels_outside_their_shapes(), _labels_outside_their_shapes()
+    finally:
+        fixture.write(REPO, PAGES)
 
 
 def test_a_diagram_fits_a_phone_also_one_that_was_folded():

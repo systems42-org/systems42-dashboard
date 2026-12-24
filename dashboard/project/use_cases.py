@@ -10,7 +10,7 @@ and no import of `app` here (tests/test_module_imports.py).
 """
 from __future__ import annotations
 
-import textwrap
+import unicodedata
 
 import links as links_module  # link resolver and indexes
 import metamodel  # the version that has the fields
@@ -142,8 +142,32 @@ GAP = 84             # room for the lines between an actor column and the frame
 PAD = 8              # margin around the picture
 
 
+def _letter_width(c: str) -> float:
+    """How wide a letter is, roughly, in average small letters (about 7 units)."""
+    if unicodedata.east_asian_width(c) in "WF" or c in "MW@%":
+        return 2
+    return 1.4 if c.isupper() or c in "mw" else 1
+
+
 def _wrap(text: str, width: int) -> list[str]:
-    return textwrap.wrap(" ".join(str(text).split()), width) or [""]
+    """`text` in lines of at most `width` average letters. A word that is
+    longer than a line is broken."""
+    lines, used = [""], 0.0
+    for word in str(text).split():
+        size = sum(map(_letter_width, word))
+        if lines[-1] and used + 1 + size <= width:
+            lines[-1] += " "
+            used += 1
+        elif lines[-1]:
+            lines.append("")
+            used = 0.0
+        for c in word:
+            if used + _letter_width(c) > width:
+                lines.append("")
+                used = 0.0
+            lines[-1] += c
+            used += _letter_width(c)
+    return lines
 
 
 def _text(x: float, middle: float, lines: list[str]) -> list[dict]:
@@ -157,7 +181,7 @@ def _place(actors: list[dict], centres: dict[str, list[float]], top: float) -> f
     the actor before it. Returns where the column ends."""
     actors.sort(key=lambda a: sum(centres[a["stem"]]) / len(centres[a["stem"]]))
     for a in actors:
-        a["lines"] = _wrap(a["label"], 16)
+        a["lines"] = _wrap(a["label"], 18)
         if a["kind"] == "block":
             a["lines"].insert(0, "«building block»")
         text = len(a["lines"]) * LINE
@@ -177,7 +201,7 @@ def layout(scope: dict) -> dict:
     y = PAD + 24 + len(label) * LINE
     ellipses, centres = [], {}
     for u in scope["use_cases"]:
-        lines = _wrap(u["title"], 22)
+        lines = _wrap(u["title"], 24)
         ry = max(26.0, 12.5 * len(lines) + 5)
         y += ry
         ellipses.append({**u, "cx": round(cx), "cy": round(y), "rx": RX, "ry": round(ry),
@@ -196,7 +220,8 @@ def layout(scope: dict) -> dict:
             top = a["y"] - a["h"] / 2
             text = len(a["lines"]) * LINE
             person = a["kind"] == "person"
-            # from a person's arm level past the label, or from the edge of a box
+            # from beside a person's arm and past the label, or from the edge of a box.
+            # The small gap keeps the line from looking like a longer arm
             start = f"{x + inner * 18:.0f},{top + 24:.0f} {x + inner * ACTOR / 2:.0f},{top + 24:.0f}" \
                 if person else f"{x + inner * ACTOR / 2:.0f},{a['y']:.0f}"
             ends[a["stem"]] = (start, round(cx - inner * RX))
