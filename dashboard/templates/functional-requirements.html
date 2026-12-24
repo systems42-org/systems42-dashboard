@@ -3,6 +3,7 @@
 {% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}{{ section_titles['functional-requirement'] or 'Functional Requirements' }}</nav>{% endblock %}
 {% from "_empty.html" import empty_state %}
 {% from "_diagram_links.html" import node_links %}
+{% from "_use_case_diagram.html" import use_case_scopes %}
 {% from "_macros.html" import plural, status_rank, priority_rank, delivery_badge %}
 {% from "_list.html" import list_attrs, list_controls, list_empty %}
 {% set spec = list_spec("functional-requirement") %}
@@ -16,6 +17,20 @@
   <pre class="mermaid">{{ diagram }}</pre>
 </figure>
 {{ node_links(diagram_links) }}
+{% endif %}
+
+{% if use_case_views %}
+<section class="uc-diagrams">
+  <h2 class="mm-h2">Use case diagrams</h2>
+  <p class="lead">Who uses the system, and for what: one diagram per scope, projected from the <code>use-case-scope:</code>, <code>primary-actor:</code> and <code>supporting-actors:</code> fields of the use cases.</p>
+  {{ list_controls(spec, order=False) }}
+  {% for view, diagrams in use_case_views %}
+  <div data-view="{{ view }}"{% if view != "all" %} hidden{% endif %}>
+    {{ use_case_scopes(diagrams) }}
+    {% if not diagrams %}<p class="empty-hint">No agreed use cases yet.</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
 {% endif %}
 
 {% if hierarchy.epics %}
@@ -146,4 +161,5 @@
 {% endif %}
 
 {% endblock %}
-{% block scripts %}{% if needs_mermaid %}{% include "_mermaid.html" %}{% endif %}{% endblock %}
+{% block scripts %}{% if needs_mermaid %}{% include "_mermaid.html" %}{% endif %}
+{% if use_case_views %}<script src="{{ static_url('use-case-diagrams.js') }}" defer></script>{% endif %}{% endblock %}

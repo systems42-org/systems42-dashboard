@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_context_flows.html" import context_flow_table %}
 {% from "_diagram_links.html" import node_links %}
+{% from "_use_case_diagram.html" import use_case_svg %}
 {% block title %}{{ block.title }} · req42{% endblock %}
 {% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}{{ block.title }}</nav>{% endblock %}
 {% from "_maturity.html" import maturity_bar %}
@@ -41,6 +42,13 @@
 </figure>
 {{ node_links(diagram_links) }}
 {{ context_flow_table(context_flows) }}
+{% endif %}
+
+{% if use_case_diagram %}
+<figure class="ctx-diagram uc-whole">
+  <figcaption>Use cases of the whole system and their actors</figcaption>
+  {{ use_case_svg(use_case_diagram) }}
+</figure>
 {% endif %}
 
 {% if rows %}{% if diagrams %}{{ list_controls(spec, kinds=diagram_types, kind_label="Diagram type") }}{% else %}{{ list_controls(spec) }}{% endif %}{% endif %}

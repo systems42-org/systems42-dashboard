@@ -29,6 +29,7 @@ import project.requirements  # requirement hierarchy, its Mermaid trees, quality
 import project.roadmap
 import project.release_views
 import project.terms  # term network, relations and entity diagram
+import project.use_cases  # the use case diagrams
 import web.common  # what several route groups share
 
 bp = Blueprint("projections", __name__)
@@ -471,8 +472,13 @@ def functional_requirements_view():
                      "status": p.status, "delivery": web.common.delivery_badge(p)})
     # the delivery column and its filter show only in a wiki that tracks delivery (FR-048)
     deliveries = web.common.delivery_options() if any(r["delivery"]["value"] for r in rows) else []
+    system_name = web.common.system_scope_name()
+    # both filter views, worked out here: static/use-case-diagrams.js shows one (FR-083)
+    use_case_views = [("all", project.use_cases.diagrams(system_name)),
+                      ("accepted", project.use_cases.diagrams(system_name, accepted_only=True))]
     return render_template(
         "functional-requirements.html", hierarchy=hierarchy, diagram=diagram, diagram_links=diagram_links,
+        use_case_views=use_case_views if use_case_views[0][1] else [],
         block=block, needs_mermaid=bool(diagram), rows=rows, deliveries=deliveries, roadmap_releases=ranked is not None,
     )
 

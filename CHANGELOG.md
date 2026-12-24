@@ -15,6 +15,15 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **Use case diagrams.** In a wiki on metamodel 10, the functional
+  requirements page shows a UML use case diagram for the whole system and for
+  each building block that has use cases: who uses it, and for what. Every use
+  case and every actor opens its page. "Agreed only" applies to the diagrams
+  too. The context page shows the diagram of the whole system
+  ([#228](https://github.com/systems42-org/systems42-dashboard/issues/228)).
+
 ## [0.32.0] - 2026-12-24
 
 ### Added
