@@ -1,5 +1,7 @@
 # Systems42 Dashboard: requirements wiki
 
+[![systems42-dashboard: browse a systems42 spec: vision, requirements, architecture and open issues](docs/assets/social-preview.png)](https://dashboard.systems42.org/demo/)
+
 This repository holds the **requirements** for the Systems42 dashboard: the
 browsable, read-only view over a Systems42 requirements wiki. It is itself a
 [Systems42](https://github.com/systems42-org) requirements wiki, structured along
