@@ -17,9 +17,11 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ### Changed
 
-- **The website shows three new Shop Example wikis.** The same bookshop,
-  captured from the same sources by Claude Opus 5.6 (`/demo-shop/`), GPT-6.1
-  Terra (`/demo-shop-terra/`) and Mistral Large 4 (`/demo-shop-mistral/`).
+- **The website shows the Shop Example in English and in German.** The same
+  bookshop, captured by Claude Opus 5.6 (`/demo-shop/`), GPT-6.1 Terra
+  (`/demo-shop-terra/`) and Mistral Large 4 (`/demo-shop-mistral/`). These
+  addresses now show the English wikis. The German ones have `-de` at the end,
+  for example `/demo-shop-de/`.
 
 ## [0.33.0] - 2026-12-24
 
