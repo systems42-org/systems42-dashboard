@@ -15,6 +15,12 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- **The website shows three new Shop Example wikis.** The same bookshop,
+  captured from the same sources by Claude Opus 5.6 (`/demo-shop/`), GPT-6.1
+  Terra (`/demo-shop-terra/`) and Mistral Large 4 (`/demo-shop-mistral/`).
+
 ## [0.33.0] - 2026-12-24
 
 ### Added
