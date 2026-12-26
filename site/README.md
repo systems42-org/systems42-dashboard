@@ -45,6 +45,22 @@ make site DEMO_WIKI=/path/to/isaqb-atrium
 
 In GitHub Actions (`.github/workflows/site.yml`), set the repository variable `SITE_DEMO_WIKI_REPO` (or pass `demo_wiki_repo` on manual dispatch, for example `systems42-org/isaqb-atrium`) to switch the live demo on `dashboard.systems42.org`.
 
+## Publishing a wiki of your own (`SITE_WIKI_ONLY=1`)
+
+A project that publishes its own specification needs the wiki at the root of its site, and nothing of this website. Set `SITE_WIKI_ONLY=1`:
+
+```sh
+SITE_WIKI_ONLY=1 DEMO_WIKI=/path/to/wiki SITE_OUT=/path/to/output site/build.sh
+```
+
+- The wiki's start page is `index.html` in the output folder. A build empties that folder first.
+- Overview, `/docs/`, `/downloads/`, `/imprint/`, `/assets/`, `CNAME` and the further demos are left out. `.nojekyll` stays.
+- The pages have no demo bar, and their label says "Static · read-only".
+- The wiki may bring its own `intro.html` and other files that a further demo may not: it is the site's own content.
+- The checks for broken links, for calls to a running dashboard and for the issue filters run as for the website.
+
+Serve the folder at the root of an address, not in a subfolder. The switch works together with `SITE_FAIL_ON_VERSION_MISMATCH=1`. `site/build.py` takes it as `--wiki-only`. It is off by default.
+
 ## Failing on a version mismatch
 
 The dashboard only notes in its footer when it does not support the demo wiki's metamodel version, or when it is not the release the wiki names in `dashboard_version:`. It still shows every page. So the build goes through, and every page under `/demo/` carries that notice.

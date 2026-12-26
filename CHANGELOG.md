@@ -30,6 +30,11 @@ Unreleased changes sit at the top until the next dashboard release:
   (`/demo-shop-terra/`) and Mistral Large 4 (`/demo-shop-mistral/`). These
   addresses now show the English wikis. The German ones have `-de` at the end,
   for example `/demo-shop-de/`.
+- **The website build can export a project's own wiki.** With
+  `SITE_WIKI_ONLY=1`, `site/build.sh` puts the wiki at the root of the output,
+  without the website around it, the further demos and the demo bar. Without
+  the switch the build stays as it was
+  ([#334](https://github.com/systems42-org/systems42-dashboard/issues/334)).
 
 ## [0.33.0] - 2026-12-24
 

@@ -31,8 +31,9 @@ def _page(wiki, folder, stem, typ, title, status, extra="", related=""):
         f"{extra}---\n\n# {title}\n", encoding="utf-8")
 
 
-def build():
-    """-> (site output folder, Flask test client)."""
+def build(wiki_only=False):
+    """-> (site output folder, Flask test client). With wiki_only the wiki is
+    exported to the root of that folder, not to /demo/ (#334)."""
     tmp = Path(tempfile.mkdtemp())
     wiki = tmp / "sys42" / "spec" / "wiki"
     (tmp / "sys42" / "method").mkdir(parents=True)
@@ -67,7 +68,7 @@ def build():
     import build as site_build
 
     out = tmp / "_site"
-    site_build.export_demo(REPO, tmp, out)
+    site_build.export_demo(REPO, tmp, out, site_build.WIKI_ONLY if wiki_only else site_build.MAIN_DEMO)
     import app
 
     return out, app.app.test_client()
