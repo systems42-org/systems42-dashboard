@@ -15,6 +15,14 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The launcher reads an optional `.env` file.** `sys42/dashboard.sh` takes
+  its `DASH_` variables, for example `DASH_PORT=8090`, also from a file `.env`
+  in the repository's root. A variable set in the shell wins. The file is read,
+  not executed, and all other lines in it are ignored
+  ([#316](https://github.com/systems42-org/systems42-dashboard/issues/316)).
+
 ### Changed
 
 - **The website shows the Shop Example in English and in German.** The same

@@ -1,4 +1,5 @@
 .DS_Store
+.env
 __pycache__/
 dashboard/.venv
 sys42/.obsidian/workspace.json

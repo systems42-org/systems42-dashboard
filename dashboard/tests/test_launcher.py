@@ -467,6 +467,67 @@ def test_the_dashboard_repository_hands_other_commands_to_dev_sh():
         assert cmd in text, cmd
 
 
+def _started_with(env_file, *args, **env):
+    """The engine's `run` line of a start in a wiki with this .env, and what the
+    launcher printed. `env` is what the person set in the shell."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _wiki(tmp, 'dashboard_version: "0.9.0"\n')
+        (root / ".env").write_bytes(env_file.encode("utf-8"))
+        bin_dir, log = _stubs(tmp)
+        clean = {k: v for k, v in os.environ.items() if not k.startswith("DASH_")}
+        run = subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), *args], capture_output=True, text=True,
+                             env={**clean, "PATH": f"{bin_dir}{os.pathsep}/usr/bin:/bin", "DASH_NO_BROWSER": "1", **env})
+        assert run.returncode == 0, run.stderr
+        assert not (root / "ran").exists(), "the launcher executed something in .env"
+        start = [l for l in log.read_text(encoding="utf-8").splitlines() if l.startswith("run ")]
+        assert len(start) == 1, start
+        return start[0], run.stdout
+
+
+def test_an_env_file_beside_sys42_sets_the_launchers_variables():
+    """#316: comments, blank lines, Windows line ends, quotes, and a last line
+    without a line end."""
+    for text in ("DASH_PORT=8090", "# port\n\nDASH_PORT=8090\n# end", "DASH_PORT=8090\r\nOTHER=1\r\n",
+                 'DASH_PORT="8090"\n', "DASH_PORT='8090'\n"):
+        start, out = _started_with(text)
+        assert "-p 8090:8000" in start and "http://localhost:8090" in out, (text, start, out)
+    start, _ = _started_with("DASH_PUBLIC_URL=https://example.org/?a=b\nDASH_NO_SHUTDOWN=1\n")
+    assert "DASH_PUBLIC_URL=https://example.org/?a=b" in start and "-e DASH_NO_SHUTDOWN=1" in start, start
+
+
+def test_a_variable_set_in_the_shell_wins_over_the_env_file():
+    start, _ = _started_with("DASH_PORT=8090\nDASH_NO_SHUTDOWN=1\n", DASH_PORT="8091", DASH_NO_SHUTDOWN="")
+    assert "-p 8091:8000" in start and "DASH_NO_SHUTDOWN" not in start, start
+
+
+def test_the_env_file_is_read_not_executed_and_only_for_dash_variables():
+    """The file may belong to another service of the repository."""
+    start, _ = _started_with("PATH=/nowhere\nROOT=/nowhere\nTZ=Mars/Base\nexport X=1\n"
+                             "DASH_PUBLIC_URL=$(touch ran)`touch ran`\nDASH_a[$(touch ran)]=1\ntouch ran\n", TZ="UTC")
+    assert "TZ=UTC" in start and "/nowhere" not in start, start
+    assert "DASH_PUBLIC_URL=$(touch ran)`touch ran`" in start, start
+
+
+def test_the_env_file_reaches_a_start_with_uv():
+    """The dashboard itself reads DASH_NO_SHUTDOWN there, from its environment."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _wiki(tmp, 'dashboard_version: "0.9.0"\n')
+        (root / ".env").write_text("DASH_PORT=8090\nDASH_NO_SHUTDOWN=1\nSECRET=x\n", encoding="utf-8")
+        bin_dir, _ = _stubs(tmp)
+        uv, curl = bin_dir / "uv", bin_dir / "curl"
+        uv.write_text('#!/bin/sh\ncase "$*" in *--version) exit 0;; esac\nenv\n', encoding="utf-8")
+        uv.chmod(0o755)
+        # The port is free before the start (curl -s), then the server answers (curl -sf).
+        curl.write_text('#!/bin/sh\n[ "$1" = -sf ]\n', encoding="utf-8")
+        clean = {k: v for k, v in os.environ.items() if not k.startswith("DASH_") and k != "SECRET"}
+        run = subprocess.run(["bash", str(root / "sys42" / "dashboard.sh"), "uv"], capture_output=True, text=True,
+                             env={**clean, "PATH": f"{bin_dir}{os.pathsep}/usr/bin:/bin", "DASH_NO_BROWSER": "1"})
+        assert run.returncode == 0, run.stderr
+        got = run.stdout.splitlines()
+        assert "DASH_PORT=8090" in got and "DASH_NO_SHUTDOWN=1" in got, run.stdout
+        assert "SECRET=x" not in got, run.stdout
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
