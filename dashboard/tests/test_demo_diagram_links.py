@@ -18,7 +18,7 @@ PAGE = """<pre class="mermaid">graph TD
   click FR001 "/functional-requirements/FR-001-a"
 </pre>"""
 
-for demo in (build.MAIN_DEMO, build.Demo("/demo-x", "X")):
+for demo in (build.MAIN_DEMO, build.Demo("/demo-x", "X"), build.WIKI_ONLY):
     html = build.transform_demo_html(PAGE, "X", demo, [demo])
     assert f"click GOAL002 &#34;{demo.prefix}/goals/#GOAL-002&#34;" in html, html
     assert f'click FR001 "{demo.prefix}/functional-requirements/FR-001-a/"' in html, html

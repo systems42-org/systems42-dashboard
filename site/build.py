@@ -11,6 +11,9 @@ Outputs a ready-to-publish GitHub Pages directory containing:
   - /CNAME          dashboard.systems42.org
   - /.nojekyll      Disables Jekyll processing on GitHub Pages
 
+With --wiki-only it holds one exported wiki at its root and nothing of the
+website, for a project that publishes its own specification.
+
 Nothing in the source repository or demo wiki is modified.
 """
 
@@ -60,6 +63,10 @@ class Demo(NamedTuple):
 
 
 MAIN_DEMO = Demo(DEMO_PREFIX, "Dashboard")
+
+# A project's own wiki at the root of the output, no demo (--wiki-only). The
+# empty prefix is what tells it apart.
+WIKI_ONLY = Demo("", "")
 
 
 def read_demos(path: Path | None) -> list[Demo]:
@@ -125,9 +132,14 @@ SEED_ROUTES = [
 ]
 
 
+def issue_filters_file(prefix: str) -> str:
+    """The name site/demo/issue-filters.js gets in the export's static folder."""
+    return "demo-issue-filters.js" if prefix else "issue-filters.js"
+
+
 def issue_filters_tag(prefix: str) -> str:
     """Added to the exported issue list, which holds every issue (see site/demo/issue-filters.js)."""
-    return f'<script src="{prefix}/static/demo-issue-filters.js"></script>'
+    return f'<script src="{prefix}/static/{issue_filters_file(prefix)}"></script>'
 
 
 # A script that sends the browser to a path from the site root: a string
@@ -259,7 +271,8 @@ def demo_url(raw: str, prefix: str = DEMO_PREFIX) -> str:
     """Rewrite a dashboard root-absolute URL to live under the demo's folder."""
     if not raw.startswith("/") or raw.startswith("//"):
         return raw
-    if raw == prefix or raw.startswith(prefix + "/"):
+    # With an empty prefix every path starts with "/" and still needs its slash below.
+    if prefix and (raw == prefix or raw.startswith(prefix + "/")):
         return raw
     parts = urlsplit(raw)
     path = parts.path or "/"
@@ -316,9 +329,10 @@ def transform_demo_html(
     )
 
     # 4. Replace live presence badge with a static snapshot label.
+    label = "Static demo · read-only" if demo.prefix else "Static · read-only"
     html = re.sub(
         r'<span class="presence" id="presence" hidden>.*?</span>\s*</span>',
-        '<span class="presence" id="presence"><span class="presence-unit">Static demo · read-only</span></span>',
+        f'<span class="presence" id="presence"><span class="presence-unit">{label}</span></span>',
         html,
         flags=re.S,
     )
@@ -363,6 +377,9 @@ def transform_demo_html(
     html = MERMAID_CLICK_RE.sub(
         lambda m: f"{m.group(1)}{m.group(2)}{demo_url(m.group(3), demo.prefix)}{m.group(2)}", html
     )
+
+    if not demo.prefix:
+        return html  # a project's own wiki: no website to go back to
 
     # 10. Inject top navigation bar back to dashboard.systems42.org (AFTER URL rewrite!).
     switcher = ""
@@ -447,13 +464,14 @@ def export_demo(
                                + "\n".join(f"  {line}" for line in mismatches))
 
     cfg = dash_settings.wiki_config()
-    demo_name = cfg.get("system_name") or "Systems42 Demo"
+    demo_name = cfg.get("system_name") or ("Systems42 Demo" if demo.prefix else "Systems42 wiki")
     demo_tagline = cfg.get("tagline") or "Interactive Systems42 requirements and architecture wiki"
     # Two demos of one system carry the same name; their label tells them apart.
-    bar_name = demo_name if demo.prefix == DEMO_PREFIX else demo.label
+    further = demo.prefix not in (DEMO_PREFIX, WIKI_ONLY.prefix)
+    bar_name = demo.label if further else demo_name
     demos = demos or [demo]
     prefix = demo.prefix
-    if prefix != DEMO_PREFIX:
+    if further:
         check_inert(demo_wiki, dash_settings.brand_dir(cfg["brand"]))
 
     demo_out = out_dir / prefix.lstrip("/")
@@ -474,7 +492,7 @@ def export_demo(
 
     # The demo's own script: it filters the issue list in the browser, because
     # no server answers /issues?status=... here.
-    shutil.copy2(repo_dir / "site" / "demo" / "issue-filters.js", static_dst / "demo-issue-filters.js")
+    shutil.copy2(repo_dir / "site" / "demo" / "issue-filters.js", static_dst / issue_filters_file(prefix))
 
     client = dash_app.app.test_client()
     queue: deque[str] = deque(SEED_ROUTES)
@@ -548,7 +566,7 @@ def export_demo(
 
             fixed_html = transform_demo_html(raw_html, bar_name, demo, demos, home=route == "/")
             # The tab title ends with the system's name; two demos of one system need their labels there.
-            if prefix != DEMO_PREFIX:
+            if further:
                 fixed_html = fixed_html.replace(
                     f"· {html_lib.escape(demo_name)}</title>", f"· {html_lib.escape(demo.label)}</title>", 1
                 )
@@ -635,9 +653,16 @@ def link_path(raw: str, page: str = "/") -> str:
 
 
 def root_navigation(text: str, prefix: str = DEMO_PREFIX) -> list[str]:
-    """The paths outside the demo's folder that a script in this text navigates to."""
+    """The paths outside the demo's folder that a script in this text navigates to.
+    With an empty prefix: every path it navigates to."""
     paths = [m.group(1) or m.group(2) for m in ROOT_NAVIGATION_RE.finditer(text)]
-    return [p for p in paths if p != prefix and not p.startswith(prefix + "/")]
+    return [p for p in paths if not prefix or (p != prefix and not p.startswith(prefix + "/"))]
+
+
+def page_exists(out_dir: Path, path: str) -> bool:
+    """Whether the output answers this path (see link_path) with a file."""
+    target = out_dir / path.lstrip("/")
+    return target.is_file() or (target / "index.html").is_file()
 
 
 def verify_demo_filters(out_dir: Path, prefix: str = DEMO_PREFIX) -> None:
@@ -647,18 +672,21 @@ def verify_demo_filters(out_dir: Path, prefix: str = DEMO_PREFIX) -> None:
     demo = out_dir / prefix.lstrip("/")
     scripts = sorted((demo / "static").glob("*.js"))
     leaving: list[tuple[str, str]] = []
+    # Nothing is outside a wiki at the root. There, the page has to exist.
+    nowhere = "outside " + prefix + "/" if prefix else "to a page that does not exist"
     for f in sorted(demo.rglob("*.html")) + scripts:
         for path in root_navigation(f.read_text(encoding="utf-8", errors="ignore"), prefix):
-            leaving.append((f.relative_to(out_dir).as_posix(), path))
+            if prefix or not page_exists(out_dir, link_path(path)):
+                leaving.append((f.relative_to(out_dir).as_posix(), path))
     if leaving:
         sample = "\n".join(f"  {src} -> {dst}" for src, dst in leaving[:20])
-        raise RuntimeError(f"Found {len(leaving)} demo scripts that navigate outside {prefix}/:\n{sample}")
+        raise RuntimeError(f"Found {len(leaving)} {'demo ' if prefix else ''}scripts that navigate {nowhere}:\n{sample}")
 
     issues = demo / "issues" / "index.html"
     text = issues.read_text(encoding="utf-8") if issues.is_file() else ""
     if 'class="issue-filters"' not in text:
         return  # a wiki without issues has no filters
-    if issue_filters_tag(prefix) not in text or not (demo / "static" / "demo-issue-filters.js").is_file():
+    if issue_filters_tag(prefix) not in text or not (demo / "static" / issue_filters_file(prefix)).is_file():
         raise RuntimeError("The demo's issue list does not load its filter script")
     if f'action="{prefix}/issues/"' not in text:
         raise RuntimeError("The demo's issue filters do not submit to the demo's issue list")
@@ -670,10 +698,12 @@ def verify_demo_filters(out_dir: Path, prefix: str = DEMO_PREFIX) -> None:
 
 def verify_output(out_dir: Path, demos: list[Demo]) -> None:
     """Verify required outputs exist, internal links resolve inside out_dir and
-    no demo links into another demo's pages."""
+    no demo links into another demo's pages. With `demos` = [WIKI_ONLY] the whole
+    output is the one wiki."""
+    wiki_only = demos == [WIKI_ONLY]
     folders = [d.prefix.lstrip("/") for d in demos]
     allowed_outside = SITE_LINKS | {d.prefix + "/" for d in demos}
-    required = [
+    required = [] if wiki_only else [
         "CNAME",
         ".nojekyll",
         "index.html",
@@ -683,7 +713,8 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
         "docs/getting-started/index.html",
         "docs/install/index.html",
         "imprint/index.html",
-    ] + [f"{f}/{rel}" for f in folders for rel in ("index.html", "search/index.html", "search.json")]
+    ]
+    required += [f"{f}/{rel}".lstrip("/") for f in folders for rel in ("index.html", "search/index.html", "search.json")]
     missing = [rel for rel in required if not (out_dir / rel).is_file()]
     if missing:
         raise RuntimeError(f"Missing expected site outputs: {missing}")
@@ -696,8 +727,10 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
         rel = html_file.relative_to(out_dir).as_posix()
         text = html_file.read_text(encoding="utf-8", errors="ignore")
         folder = rel.split("/", 1)[0]
-        own = folder if folder in folders else None
-        if own and rel != f"{own}/brand/intro.html":
+        # The folder of the wiki this page belongs to: "" is the root, None is the website.
+        own = "" if wiki_only else folder if folder in folders else None
+        inside = f"/{own}/" if own else "/"
+        if own is not None and "/" + rel != f"{inside}brand/intro.html":
             if 'fetch("/ping"' in text or 'fetch("/presence/count"' in text:
                 live_leaks.append(rel)
         targets = [m.group(1) for m in re.finditer(r'\b(?:href|src)=["\'](/[^"\']*)["\']', text)]
@@ -709,20 +742,15 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
                 raw = m.group(1)
                 if not re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", raw):
                     path = link_path(raw, page)
-                    if not path.startswith(f"/{own}/") and path not in allowed_outside:
+                    if not path.startswith(inside) and path not in allowed_outside:
                         strays.append((rel, raw))
         for raw in targets:
             if raw.startswith("//") or "&lt;" in raw or "<" in raw or "{" in raw:
                 continue
             path = link_path(raw)
-            if own and not path.startswith(f"/{own}/") and path not in allowed_outside:
+            if own and not path.startswith(inside) and path not in allowed_outside:
                 strays.append((rel, raw))
-            if path == "/":
-                target_ok = (out_dir / "index.html").is_file()
-            else:
-                candidate = out_dir / path.lstrip("/")
-                target_ok = candidate.is_file() or (candidate / "index.html").is_file()
-            if not target_ok:
+            if not page_exists(out_dir, path):
                 broken.append((rel, raw))
 
     for d in demos:
@@ -761,6 +789,7 @@ def build_site(
     demos_file: Path | None = None,
     demos_dir: Path | None = None,
     fail_on_version_mismatch: bool = False,
+    wiki_only: bool = False,
 ) -> None:
     site_dir = repo_dir / "site"
     version = (repo_dir / "dashboard" / "VERSION").read_text(encoding="utf-8").strip()
@@ -773,6 +802,15 @@ def build_site(
             else:
                 child.unlink()
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    if wiki_only:
+        info = export_demo(repo_dir, demo_wiki, out_dir, WIKI_ONLY,
+                           fail_on_version_mismatch=fail_on_version_mismatch)
+        (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+        verify_output(out_dir, [WIKI_ONLY])
+        print(f"✓ Built the wiki '{info['name']}' into {out_dir} "
+              f"(dashboard v{version}, {info['pages']} wiki pages, {info['routes']} HTML views)")
+        return
 
     # 1. Export the interactive /demo/ showcase first so we have live stats & metadata.
     further = read_demos(demos_file)
@@ -899,6 +937,9 @@ def main() -> int:
                              "or is not the release the wiki names. Without it the pages carry a notice.")
     parser.add_argument("--demos", type=Path, help="List of further demos (site/demos.txt)")
     parser.add_argument("--demos-dir", type=Path, help="Folder holding their wikis, one subfolder per demo path")
+    parser.add_argument("--wiki-only", action="store_true",
+                        help="Export the wiki to the root of the output, without the website, the further "
+                             "demos and the demo bar.")
     parser.add_argument("--export-only", help=argparse.SUPPRESS)
     args = parser.parse_args()
     demos_file = args.demos.resolve() if args.demos else None
@@ -909,7 +950,7 @@ def main() -> int:
                            args.fail_on_version_mismatch)
         print(json.dumps(info))
         return 0
-    if demos_file and read_demos(demos_file) and not args.demos_dir:
+    if not args.wiki_only and demos_file and read_demos(demos_file) and not args.demos_dir:
         parser.error("--demos needs --demos-dir")
     build_site(
         args.repo.resolve(),
@@ -918,6 +959,7 @@ def main() -> int:
         demos_file,
         args.demos_dir.resolve() if args.demos_dir else None,
         args.fail_on_version_mismatch,
+        args.wiki_only,
     )
     return 0
 

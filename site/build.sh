@@ -9,10 +9,15 @@
 #   make site DEMO_WIKI=/path/to/isaqb-atrium
 #   SITE_DEMOS=/dev/null make site      # without the further demos of demos.txt
 #   SITE_FAIL_ON_VERSION_MISMATCH=1 site/build.sh
+#   SITE_WIKI_ONLY=1 DEMO_WIKI=/path/to/wiki SITE_OUT=/path/to/output site/build.sh
 #
 # SITE_FAIL_ON_VERSION_MISMATCH=1 stops the build when the dashboard does not
 # support the demo wiki's metamodel version, or is not the release the wiki
 # names. Without it the build goes through and every page carries a notice.
+#
+# SITE_WIKI_ONLY=1 exports the wiki to the root of the output and leaves out the
+# website, the further demos and the demo bar: for a project that publishes its
+# own specification (#334).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -23,6 +28,10 @@ OUT="${SITE_OUT:-$HERE/_site}"
 OPTIONS=()
 if [ -n "${SITE_FAIL_ON_VERSION_MISMATCH:-}" ]; then OPTIONS+=(--fail-on-version-mismatch); fi
 DEMOS="${SITE_DEMOS:-$HERE/demos.txt}"
+if [ -n "${SITE_WIKI_ONLY:-}" ]; then
+  OPTIONS+=(--wiki-only)
+  DEMOS=/dev/null   # nothing to clone
+fi
 
 mkdir -p "$OUT"
 # The engine takes a bare file name for a named volume: mount an absolute path.
