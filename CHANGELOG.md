@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-26
+
 ### Added
 
 - **The launcher reads an optional `.env` file.** `sys42/dashboard.sh` takes
