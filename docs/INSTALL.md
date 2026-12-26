@@ -93,6 +93,22 @@ The first start of a release needs network, because uv fetches Python 3.12, the 
 
 Nothing is installed in your wiki. uv keeps what it fetched in its cache. `uv cache clean` empties it.
 
+## Keep your settings in a file
+
+The launcher reads its `DASH_` variables also from an optional file `.env` in the root of your repository, next to the folder `sys42/`:
+
+```
+DASH_PORT=8090
+DASH_NO_BROWSER=1
+```
+
+- One plain `NAME=value` per line. The file is read, not executed, so `$OTHER` and `$(command)` stay as they are.
+- A variable that is set in the shell wins over the file.
+- The launcher ignores every line that sets no `DASH_` variable. So it can share the file with another program.
+- The file holds the settings of one machine. Add `.env` to your `.gitignore`.
+
+The comment at the top of `sys42/dashboard.sh` lists the variables.
+
 ## Check the release you run
 
 The footer of every dashboard page shows the release. From a terminal:
@@ -111,6 +127,6 @@ grep dashboard_version sys42/sys42.yaml   # the release your wiki names
 | "Neither Docker nor Podman is installed or on PATH" | Install one of them, or use uv. If you have just installed Podman, open a new terminal. |
 | "does not answer", "neither answers" | Start Docker or Podman. Podman on macOS: `podman machine start`. |
 | "unable to connect to Podman socket: knownhosts" | `~/.ssh/known_hosts` has a malformed line, which Podman does not accept. Correct the line that the message names. |
-| "Port 8080 is already in use" | Usually another dashboard is running, perhaps that of another wiki. Stop it with `./sys42/dashboard.sh down` in its own wiki. If another program uses the port, choose a port: `DASH_PORT=8081 ./sys42/dashboard.sh`. |
+| "Port 8080 is already in use" | Usually another dashboard is running, perhaps that of another wiki. Stop it with `./sys42/dashboard.sh down` in its own wiki. If another program uses the port, choose a port: `DASH_PORT=8081 ./sys42/dashboard.sh`, or keep it in [a file](#keep-your-settings-in-a-file). |
 | "uv could not fetch dashboard" | The first start of a release needs network. Releases before 0.13.0 have no uv form: run `./sys42/dashboard.sh update`. |
 | A phone in the room cannot open the QR code's address | Phone and computer must be in the same network. Set the address yourself: `DASH_PUBLIC_URL=http://<your-address>:8080 ./sys42/dashboard.sh`. |

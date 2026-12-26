@@ -31,11 +31,32 @@
 # is installed. If both are, it uses the one that runs, Docker first. DASH_ENGINE
 # names one and skips the search.
 #
+# These variables can also stand in an optional file .env in the repository's root,
+# one plain DASH_NAME=value per line (#316). One set in the shell wins. The file is
+# read, not executed, and every line that sets no DASH_ variable is ignored.
+#
 set -euo pipefail
 
 # This file sits in sys42/; ROOT is the repository around it.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG="$ROOT/sys42/sys42.yaml"
+
+# Reads the DASH_ variables of .env, see above. Only those: the file may belong to
+# another program in this repository, and its PATH or passwords are not ours.
+# Exported, because dev.sh and a start with uv read them from the environment.
+read_env_file() {
+  local key value
+  [ -f "$ROOT/.env" ] || return 0
+  while IFS='=' read -r key value || [ -n "$key" ]; do
+    [[ "$key" =~ ^DASH_[A-Z_]+$ ]] || continue
+    [ -z "${!key+set}" ] || continue
+    value="${value%$'\r'}"
+    case "$value" in \"*\" | \'*\') value="${value:1:${#value}-2}" ;; esac
+    export "$key=$value"
+  done < "$ROOT/.env"
+}
+read_env_file
+
 # The container engine, set by find_engine. OTHER_ENGINE is the second one when
 # both are installed: it may still hold a container from an earlier start.
 ENGINE=""
