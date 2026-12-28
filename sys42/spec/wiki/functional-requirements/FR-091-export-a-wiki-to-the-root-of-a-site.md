@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order: 91
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]", "[[GOAL-008-one-way-into-every-systems42-wiki]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-28T21:50:00+01:00
 ---
 
 # Export a wiki to the root of a site

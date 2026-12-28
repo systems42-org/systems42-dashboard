@@ -156,7 +156,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-088-publish-a-project-s-own-wiki-as-a-static-site]] Publish a project's own wiki as a static site (feature, Should, draft)
 - [[FR-089-see-the-requirements-from-the-goals-down]] See the requirements from the goals down (story, Should, draft, implemented)
 - [[FR-090-read-a-requirement-on-its-own-page]] Read a requirement on its own page (story, Should, draft, implemented)
-- [[FR-091-export-a-wiki-to-the-root-of-a-site]] Export a wiki to the root of a site (story, Should, draft)
+- [[FR-091-export-a-wiki-to-the-root-of-a-site]] Export a wiki to the root of a site (story, Should, draft, implemented)
 
 ## Quality requirements
 
