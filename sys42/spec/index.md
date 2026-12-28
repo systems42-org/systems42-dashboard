@@ -153,6 +153,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-085-read-the-requirements-map]] Read the requirements map (story, Should, draft)
 - [[FR-086-filter-the-requirements-map]] Filter the requirements map (story, Should, draft)
 - [[FR-087-switch-between-the-map-the-use-case-diagram-and-the-table]] Switch between the map, the use case diagram and the table (story, Should, draft)
+- [[FR-088-publish-a-project-s-own-wiki-as-a-static-site]] Publish a project's own wiki as a static site (feature, Should, draft)
 
 ## Quality requirements
 
@@ -296,3 +297,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-069-the-helix-replaces-the-chart-mark]] The helix replaces the Chart mark (document)
 - [[SRC-070-see-the-use-case-diagram]] See the use case diagram (document)
 - [[SRC-071-requirements-map-views-and-filters]] Requirements map, views and filters (document)
+- [[SRC-072-static-site-build-export-a-project-s-own-wiki-to-the-root]] Static site build: export a project's own wiki to the root (ticket)
