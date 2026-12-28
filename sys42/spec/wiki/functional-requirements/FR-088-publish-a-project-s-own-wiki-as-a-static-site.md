@@ -43,7 +43,7 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **to publish
 ## Hierarchy
 
 - **Parent:** [[FR-029-the-dashboard-as-a-product]]
-- **Children:** none.
+- **Children:** [[FR-091-export-a-wiki-to-the-root-of-a-site]]
 
 > [!note] Open points
 > None.

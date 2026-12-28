@@ -156,6 +156,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-088-publish-a-project-s-own-wiki-as-a-static-site]] Publish a project's own wiki as a static site (feature, Should, draft)
 - [[FR-089-see-the-requirements-from-the-goals-down]] See the requirements from the goals down (story, Should, draft, implemented)
 - [[FR-090-read-a-requirement-on-its-own-page]] Read a requirement on its own page (story, Should, draft, implemented)
+- [[FR-091-export-a-wiki-to-the-root-of-a-site]] Export a wiki to the root of a site (story, Should, draft)
 
 ## Quality requirements
 
@@ -300,3 +301,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-070-see-the-use-case-diagram]] See the use case diagram (document)
 - [[SRC-071-requirements-map-views-and-filters]] Requirements map, views and filters (document)
 - [[SRC-072-static-site-build-export-a-project-s-own-wiki-to-the-root]] Static site build: export a project's own wiki to the root (ticket)
+- [[SRC-073-story-export-a-wiki-to-the-root-of-a-site]] Story: Export a wiki to the root of a site (document)
