@@ -469,7 +469,7 @@ dashboard/
                      project.common and project.requirements
     requirements.py  the functional requirements: stereotype, level and delivery status, the
                      hierarchy with the story map, its Mermaid trees, and the quality scenarios.
-                     May import wiki, links, render and project.common
+                     May import wiki, links, metamodel, render and project.common
     terms.py         the domain terms: the term network, the links of a page ("Links to",
                      "Linked from"), a term's fields and the entity diagram. May import wiki,
                      links, render, catalog and project.common

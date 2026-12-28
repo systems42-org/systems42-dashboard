@@ -2,10 +2,10 @@
 
 Owns a requirement's stereotype, level and delivery status, the requirement hierarchy with the
 story map (build_fr_hierarchy), a requirement's node and ancestors in it, the
-Mermaid trees of goals with epics and of one requirement with its building
-blocks, and the scenario rows of a quality requirement.
+Mermaid trees of goals with epics and of one requirement with what is below it
+and its building blocks, and the scenario rows of a quality requirement.
 
-May import `wiki`, `links`, `render` and `project.common`. No Flask import and
+May import `wiki`, `links`, `metamodel`, `render` and `project.common`. No Flask import and
 no import of `app` here (tests/test_module_imports.py).
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ import datetime
 import re
 
 import links as links_module  # link resolver and indexes
+import metamodel  # which version stores the link to a building block
 import project.common  # what several projections share
 import render  # sanitizer, wikilinks and Markdown
 import wiki  # paths, pages, parse cache and loaders
@@ -335,61 +336,88 @@ def _mermaid_goal_epic_tree(goals: dict, hierarchy: dict,
 
 
 def fr_building_blocks(stem: str) -> list[wiki.Page]:
-    """The building blocks whose `drivers:` name this requirement (rel-drivers),
-    by id. The link is stored on the block only, never on the requirement."""
-    return [p for p in sorted(wiki.load_type("building-block"), key=lambda q: q.id)
-            if stem in links_module.links_of(p, "drivers")]
+    """The building blocks linked to this requirement (FR-047), by id. From
+    metamodel 11 on the requirement names them in `implemented-by:`. Before,
+    the block names the requirement in `drivers:` (meta DR-057)."""
+    blocks = sorted(wiki.load_type("building-block"), key=lambda q: q.id)
+    if not metamodel.at_least(11):
+        return [b for b in blocks if stem in links_module.links_of(b, "drivers")]
+    me = next((p for p in wiki.load_type("functional-requirement") if p.stem == stem), None)
+    named = links_module.links_of(me, "implemented-by") if me else []
+    return [b for b in blocks if b.stem in named]
 
 
-def _mermaid_fr_subtree(node: dict | None, blocks: list[wiki.Page] | None = None,
-                        links: list[dict] | None = None) -> str | None:
-    """One FR's detail diagram (FR-047), drawn on its FR page so the hierarchy
-    overview can stay compact: its breakdown and its building blocks. Handles
-    an epic root (→ its Features → their Stories, plus stories hung straight
-    off the epic), a feature root (→ its Stories) and a leaf. `blocks` are the
-    root's own building blocks, joined by a dashed edge. Every node but the
-    root clicks through to its page and is added to `links`, the text links
-    beside the diagram (QR-001). `node` needs `id` and `title` only.
-    Returns None when the root has neither children nor building blocks."""
-    if not node:
+# The detail diagram shows the whole branch up to this many requirements below
+# its root, else the direct children only (FR-047).
+MAX_BRANCH = 15
+
+
+@wiki._request_cached
+def fr_children() -> dict[str, list["wiki.Page"]]:
+    """Parent stem -> the requirements that name it in `parent:`, whatever
+    their stereotype, in hierarchy order. A page with several parents stands
+    under each. Deprecated pages are no part of the live hierarchy."""
+    out: dict[str, list["wiki.Page"]] = {}
+    pages = [p for p in wiki.load_type("functional-requirement") if p.status != "deprecated"]
+    for p in sorted(pages, key=_fr_sort_key):
+        for parent in links_module.links_of(p, "parent"):
+            if parent != p.stem:
+                out.setdefault(parent, []).append(p)
+    return out
+
+
+def _fr_below(stem: str, root: str = "") -> dict[str, "wiki.Page"]:
+    """Every requirement below `stem`, at any distance, each once. The page
+    itself is never below itself, also in a `parent:` cycle, and the way
+    down never leads through `root`, the page the diagram starts from."""
+    children = fr_children()
+    found: dict[str, "wiki.Page"] = {}
+    queue = [stem]
+    while queue:
+        for c in children.get(queue.pop(0), []):
+            if c.stem not in (stem, root) and c.stem not in found:
+                found[c.stem] = c
+                queue.append(c.stem)
+    return found
+
+
+def mermaid_fr_detail(page: "wiki.Page", links: list[dict] | None = None) -> str | None:
+    """One requirement's detail diagram (FR-047), drawn on its page: what is
+    below it and its own building blocks, joined by a dashed edge. Up to
+    MAX_BRANCH requirements it shows them all. Above that it shows the direct
+    children only, and each says how many more are below it. Every node but
+    the root clicks through to its page and is added to `links`, the text
+    links beside the diagram (QR-001). None when there is nothing to show."""
+    children = fr_children()
+    below = _fr_below(page.stem)
+    blocks = fr_building_blocks(page.stem)
+    if not below and not blocks:
         return None
-    blocks = blocks or []
-    feats = node.get("features") or []
-    own_stories = node.get("stories") or []          # set when the root is a feature
-    direct = node.get("direct_stories") or []        # epic's stories without a feature
-    if not feats and not own_stories and not direct and not blocks:
-        return None
-    rid = project.common._diagram_node_id(node["id"])
-    lines = ["graph TD", f'  {rid}["{node["id"]}<br/>{project.common._clean_label(node["title"])}"]:::root']
+    whole = len(below) <= MAX_BRANCH
+    shown = below if whole else {c.stem: c for c in children[page.stem]}
+    node_id = project.common._diagram_node_id
+    clean = project.common._clean_label
+    rid = node_id(page.id)
+    lines = ["graph TD", f'  {rid}["{page.id}<br/>{clean(page.title)}"]:::root']
     drawn: list[dict] = []
-
-    def child(parent_nid: str, rec: dict, css: str) -> str:
-        nid = project.common._diagram_node_id(rec["id"])
-        label = project.common._clean_label(rec["title"])
-        url = f'/functional-requirements/{rec["stem"]}'
-        lines.append(f'  {parent_nid} --> {nid}["{rec["id"]}<br/>{label}"]:::{css}')
-        lines.append(f'  click {nid} "{url}"')
-        drawn.append({"id": rec["id"], "title": rec["title"], "url": url})
-        return nid
-
-    for f in feats:
-        fid = child(rid, f, "feature")
-        for s in f.get("stories") or []:
-            child(fid, s, "story")
-    for s in own_stories:
-        child(rid, s, "story")
-    for s in direct:
-        child(rid, s, "story")
+    for c in shown.values():
+        more = "" if whole else len(_fr_below(c.stem, page.stem))
+        note = f"<br/>+{more} more below" if more else ""
+        css = "group" if children.get(c.stem) else "leaf"
+        lines.append(f'  {node_id(c.id)}["{c.id}<br/>{clean(c.title)}{note}"]:::{css}')
+        lines.append(f'  click {node_id(c.id)} "{links_module._page_url(c.folder, c.stem)}"')
+        drawn.append(project.common._node_link(c))
+    for parent in [page, *shown.values()] if whole else [page]:
+        lines += [f"  {node_id(parent.id)} --> {node_id(c.id)}"
+                  for c in children.get(parent.stem, []) if c.stem in shown]
     for b in blocks:
-        nid = project.common._diagram_node_id(b.id)
-        lines.append(f'  {rid} -.-> {nid}[["{b.id}<br/>{project.common._clean_label(b.title)}"]]:::block')
-        lines.append(f'  click {nid} "{links_module._page_url(b.folder, b.stem)}"')
+        lines.append(f'  {rid} -.-> {node_id(b.id)}[["{b.id}<br/>{clean(b.title)}"]]:::block')
+        lines.append(f'  click {node_id(b.id)} "{links_module._page_url(b.folder, b.stem)}"')
         drawn.append(project.common._node_link(b))
-
     lines += [
         "  classDef root fill:#2f6fb3,stroke:#7fc0ff,color:#ffffff,stroke-width:2px,font-weight:bold;",
-        "  classDef feature fill:#d7dbe3,stroke:#9aa3b2,color:#15202e;",
-        "  classDef story fill:#f3f6fb,stroke:#c4ccd9,color:#15202e;",
+        "  classDef group fill:#d7dbe3,stroke:#9aa3b2,color:#15202e;",
+        "  classDef leaf fill:#f3f6fb,stroke:#c4ccd9,color:#15202e;",
         "  classDef block fill:#e3efe6,stroke:#6f9b7c,color:#15202e;",
     ]
     if links is not None:

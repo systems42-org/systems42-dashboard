@@ -191,7 +191,7 @@ def test_detail_page_of_an_orphan_feature_lists_its_story():
         # the detail diagram draws the story as a child of the feature
         diagram = html.split('<pre class="mermaid">')[1].split("</pre>")[0]
         fid, sid = stem[:6].replace("-", ""), story[:6].replace("-", "")
-        assert f"{fid} --&gt; {sid}[" in diagram or f"{fid} --> {sid}[" in diagram, (stem, diagram)
+        assert f"{fid} --&gt; {sid}\n" in diagram, (stem, diagram)
     print("OK detail pages of orphan features list their stories")
 
 

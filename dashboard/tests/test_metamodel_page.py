@@ -186,8 +186,8 @@ def test_what_metamodel_0_6_leaves_to_the_dashboard():
     assert 'href="/req42/story-map-by-release"' in _row(body, "proj-story-map")
     assert "not rendered yet" not in body and "mm-naming" not in body
     # every projection the dashboard shows is one the metamodel declares. The use
-    # case diagram came with metamodel 10 (test_use_case_diagram.py)
-    for name in set(web.help.PROJECTION_PLACES) - {"use-case-diagram"}:
+    # case diagram came with metamodel 10 (test_use_case_diagram.py), implements with 11
+    for name in set(web.help.PROJECTION_PLACES) - {"use-case-diagram", "implements"}:
         assert f'id="proj-{name}"' in body, name
 
 

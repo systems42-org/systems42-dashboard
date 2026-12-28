@@ -93,26 +93,22 @@ def test_goal_epic_diagram_string():
     print("OK goal-epic diagram:", dia.count("-->"), "edges")
 
 
-def test_fr_subtree_diagram_string():
-    bl = project.requirements.build_fr_hierarchy()
+def test_fr_detail_diagram_string():
+    pages = {p.id: p for p in wiki_module.load_type("functional-requirement")}
     # epic root: features + a nested story, all clicking to their own FR page
-    fr001 = next(e for e in bl["epics"] if e["id"] == "FR-001")
-    dia = project.requirements._mermaid_fr_subtree(fr001)
+    dia = project.requirements.mermaid_fr_detail(pages["FR-001"])
     assert dia is not None and dia.startswith("graph TD"), (dia or "")[:40]
     assert "FR-001" in dia and "FR-002" in dia and "FR-003" in dia
     assert "/functional-requirements/FR-003-scan-a-book" in dia
     assert "/page/functional-requirements/" not in dia  # no links to the old route
 
     # feature root: just its stories
-    fr002 = next(f for f in fr001["features"] if f["id"] == "FR-002")
-    fdia = project.requirements._mermaid_fr_subtree(fr002)
+    fdia = project.requirements.mermaid_fr_detail(pages["FR-002"])
     assert fdia is not None and "FR-002" in fdia and "FR-003" in fdia, fdia
 
     # leaf (childless epic, or a story) yields no diagram
-    fr006 = next(e for e in bl["epics"] if e["id"] == "FR-006")
-    assert project.requirements._mermaid_fr_subtree(fr006) is None
-    story = fr001["features"][0]["stories"][0]
-    assert project.requirements._mermaid_fr_subtree(story) is None
+    assert project.requirements.mermaid_fr_detail(pages["FR-006"]) is None
+    assert project.requirements.mermaid_fr_detail(pages["FR-003"]) is None
     print("OK fr-subtree diagram:", dia.count("-->"), "edges")
 
 
@@ -326,7 +322,7 @@ if __name__ == "__main__":
     test_unplaced_requirements_stay_visible()
     test_features_and_stories_may_refine_a_use_case()
     test_goal_epic_diagram_string()
-    test_fr_subtree_diagram_string()
+    test_fr_detail_diagram_string()
     test_fr_ancestors()
     test_fr_route_redirect_and_404()
     test_body_wikilinks_become_hyperlinks()

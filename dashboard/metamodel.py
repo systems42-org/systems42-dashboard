@@ -150,8 +150,9 @@ def _parse(path: Path) -> dict | None:
 # until no wiki synced from Systems42 main still declares it. Dropping 0.8 drops
 # the raw/ fallbacks too: wiki.sources_dir() and inbox_folder(). 10 renames a
 # use case's scope-building-block: to use-case-scope: and names its actors in
-# fields (meta FR-068).
-SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8", "0.9", "9", "10")
+# fields (meta FR-068). 11 links a requirement to its building blocks in
+# implemented-by: instead of the block's drivers: (meta DR-057).
+SUPPORTED_VERSIONS: tuple[str, ...] = ("0.8", "0.9", "9", "10", "11")
 
 # Where the repository declares its metamodel version: `metamodel-version.md`
 # (ISS-004), else the meta-metamodel page of a wiki from before 0.2. The first file that exists decides.
@@ -207,6 +208,13 @@ def _version_key(v: str) -> tuple[int, ...] | None:
         return tuple(int(x) for x in v.split("."))
     except ValueError:
         return None
+
+
+def at_least(number: int) -> bool:
+    """The wiki declares a supported metamodel version from `number` on."""
+    check = version_check()
+    key = _version_key(check["version"])
+    return check["state"] == "supported" and key is not None and key >= (number,)
 
 
 def _older(version: str) -> bool:

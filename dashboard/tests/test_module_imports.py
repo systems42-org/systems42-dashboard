@@ -33,7 +33,7 @@ ALLOWED = {
     "project.common": {"wiki", "links", "metamodel"},
     "project.context": {"wiki", "links", "project.common"},
     "project.goals": {"wiki", "links", "render", "project.common", "project.requirements"},
-    "project.requirements": {"wiki", "links", "render", "project.common"},
+    "project.requirements": {"wiki", "links", "metamodel", "render", "project.common"},
     "project.roadmap": {"wiki", "links", "metamodel"},
     "project.release_views": {"wiki", "links", "project.common", "project.requirements", "project.roadmap"},
     "project.roadmap_cards": {"wiki", "links", "project.common", "project.requirements", "project.roadmap"},

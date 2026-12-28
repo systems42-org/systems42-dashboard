@@ -23,9 +23,7 @@ LEVELS = ("kite", "sea", "fish")
 def enabled() -> bool:
     """The fields `use-case-scope:` and `supporting-actors:` came with
     metamodel 10."""
-    check = metamodel.version_check()
-    key = metamodel._version_key(check["version"])
-    return check["state"] == "supported" and key is not None and key >= (10,)
+    return metamodel.at_least(10)
 
 
 # --- what a diagram contains --------------------------------------------------
