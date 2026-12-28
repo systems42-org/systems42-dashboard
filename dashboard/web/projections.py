@@ -535,9 +535,7 @@ def fr_view(stem):
         fr["n_stories"] = len(fr["stories"])
 
     diagram_links: list[dict] = []
-    # a requirement outside the hierarchy (another stereotype) still shows its blocks
-    diagram = project.requirements._mermaid_fr_subtree(node or {"id": page.id, "title": page.title},
-                                  project.requirements.fr_building_blocks(stem), diagram_links)
+    diagram = project.requirements.mermaid_fr_detail(page, diagram_links)
     trace = project.architecture.build_trace(stem, fr_folder)
     shown_in = web.common.shown_in(stem, titles)
     return render_template(

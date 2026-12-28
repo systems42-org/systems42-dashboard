@@ -75,6 +75,7 @@ PROJECTION_PLACES: dict[str, list[dict]] = {
     "goal-coverage": [{"label": "/goals (goal-coverage matrix)", "href": "/goals"}],
     "goal-tree": [{"label": "/goals", "href": "/goals"},
                   {"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"}],
+    "implements": [{"label": "building block detail pages (Implements)", "href": ""}],
     "sequence-diagram": [{"label": "runtime scenario detail pages", "href": ""}],
     "story-map": [{"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"}],
     "terminology-graph": [{"label": "/graph/domain-terms", "href": "/graph/domain-terms"}],

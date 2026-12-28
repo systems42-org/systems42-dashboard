@@ -169,10 +169,12 @@ def test_083_9_no_trace_without_use_cases_or_on_an_older_metamodel():
         nothing(path)
     fixture.write(REPO, BOOKSHOP)
     try:
-        for version in ("0.8", "0.9", "9", "11"):      # 11: not supported, its fields may differ
+        for version in ("0.8", "0.9", "9", "12"):      # 12: not supported, its fields may differ
             fixture.set_version(REPO, version)
             for path in (FR_PAGE, *CONTEXT_PAGES):
                 nothing(path)
+        fixture.set_version(REPO, "11")
+        assert len(scopes()) == 1
     finally:
         fixture.set_version(REPO, "10")
     assert len(scopes()) == 1

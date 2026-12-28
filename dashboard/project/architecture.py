@@ -278,6 +278,16 @@ def build_addressed_by(stem: str) -> list[dict]:
     return _link_groups(hits)
 
 
+def build_implements(stem: str) -> list[dict]:
+    """The requirements that name this block in `implemented-by:`, the
+    projection `implements` of metamodel 11. Those that name a block below it
+    belong to that block."""
+    if not metamodel.at_least(11):
+        return []
+    return _link_groups([p.stem for p in sorted(wiki.load_type("functional-requirement"), key=lambda q: q.id)
+                         if p.status != "deprecated" and stem in links_module.links_of(p, "implemented-by")])
+
+
 def build_realized_by(stem: str) -> list[dict]:
     """The runtime scenarios whose `realizes:` name this page (rel-realizes)."""
     return _link_groups([p.stem for p in sorted(wiki.load_type("runtime-scenario"), key=lambda q: q.id)
@@ -302,7 +312,7 @@ def build_trace(stem: str, folder: str) -> dict:
     architecture pages and decision records, the arc42 forward and reverse
     links, addressed-by and realized-by on a requirement. Empty lists where a
     panel does not apply."""
-    keys = ("drivers", "realizes", "shaped_by", "used_by", "addressed_by", "realized_by", "replaced_by",
+    keys = ("implements", "drivers", "realizes", "shaped_by", "used_by", "addressed_by", "realized_by", "replaced_by",
             "replaces", "applies_to", "concepts_applied", "hosts", "deployed_on", "takes_part_in")
     trace: dict = {k: [] for k in keys}
     me = (next((p for p in wiki.load_folder(folder) if p.stem == stem), None)
@@ -318,6 +328,7 @@ def build_trace(stem: str, folder: str) -> dict:
         trace["replaces"] = _link_groups([p.stem for p in sorted(wiki.load_folder(folder), key=lambda q: q.id)
                                           if stem in links_module.links_of(p, "superseded-by")])
     if wiki._is(folder, "building-block"):
+        trace["implements"] = build_implements(stem)
         trace["used_by"] = _link_groups([p.stem for p in sorted(wiki.load_folder(folder), key=lambda q: q.id)
                                          if stem in links_module.links_of(p, "uses")])
         trace["deployed_on"] = _link_groups([p.stem for p in sorted(wiki.load_type("deployment-node"), key=lambda q: q.id)

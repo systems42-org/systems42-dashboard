@@ -15,8 +15,22 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **The dashboard supports metamodel 11.** In Systems42, a functional
+  requirement now names its building blocks in `implemented-by:`. The diagram
+  on the requirement's page reads that field, and a building block's page lists
+  the requirements under "Implements". In wikis on 0.8 to 10, the diagram still
+  reads the `drivers:` of the building blocks
+  ([#227](https://github.com/systems42-org/systems42-dashboard/issues/227)).
+
 ### Changed
 
+- **The diagram on a requirement's page shows everything below it.** It now
+  also shows use cases and requirements of every other stereotype. With more
+  than 15 requirements below, it shows only the direct children, and each says
+  how many more are below it
+  ([#227](https://github.com/systems42-org/systems42-dashboard/issues/227)).
 - **Switching between the website's demos keeps the page.** The drop-down above
   every demo page leads to the same page of the other demo, for example from
   the goals of one Shop Example to the goals of the next. A page the other demo

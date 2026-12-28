@@ -1,4 +1,4 @@
-{# Typed link groups (drivers, realizes, shaped by, used by, addressed by, the arc42
+{# Typed link groups (implements, drivers, realizes, shaped by, used by, addressed by, the arc42
    view links and supersession) in the look of
    the relations panel: one block per heading, one group per page type. #}
 {% macro link_groups(heading, groups) %}
@@ -20,6 +20,7 @@
 <nav class="detail-relations detail-trace" aria-label="Traceability">
   {{ link_groups("Replaced by", trace.replaced_by) }}
   {{ link_groups("Replaces", trace.replaces) }}
+  {{ link_groups("Implements", trace.implements) }}
   {{ link_groups("Drivers", trace.drivers) }}
   {{ link_groups("Realizes", trace.realizes) }}
   {{ link_groups("Shaped by", trace.shaped_by) }}

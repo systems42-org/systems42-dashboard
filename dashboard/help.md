@@ -92,7 +92,10 @@ Decision records and building blocks name the requirements they rest on in
 `drivers:`. A building block page lists them under **Drivers**, together with
 the decisions that shaped it and the blocks that use it; a goal, use case,
 functional or quality requirement or constraint shows under **Addressed by**
-which decisions and architecture pages answer it. **[Building Block View](/arc42/building-blocks)**
+which decisions and architecture pages answer it. From metamodel 11 on, a
+functional requirement names the building blocks that implement it in
+`implemented-by:`, and the building block page lists these requirements under
+**Implements**. **[Building Block View](/arc42/building-blocks)**
 shows the levels; a block with parts shows its white box, drawn live from the
 parts and their `uses:`.
 
