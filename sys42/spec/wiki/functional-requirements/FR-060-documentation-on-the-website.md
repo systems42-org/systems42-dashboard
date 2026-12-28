@@ -4,7 +4,7 @@ type: functional-requirement
 title: Documentation on the website
 status: draft
 created: 2026-11-21
-updated: 2026-12-18
+updated: 2026-12-28
 sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]"]
 related: ["[[FR-031-branding-is-configuration]]", "[[FR-045-a-prompt-template-for-a-brand]]", "[[FR-046-shared-session-in-a-workshop]]", "[[CON-005-the-dashboard-works-on-systems42-derivatives-only]]", "[[CON-001-proof-of-concept-not-production-ready]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]"]
 tags: ["functional-requirement", "website"]
@@ -42,7 +42,6 @@ As a [[STK-010-operators|person who sets up a project wiki]] I want **the config
 - **Children:** none.
 
 > [!note] Open points
-> - The page recommends the static export for publishing a wiki. That goes further than [[FR-058-a-demo-to-try-without-installing]] ([issue #86](https://github.com/systems42-org/systems42-dashboard/issues/86)).
 > - The site, the README and the help page describe the same things in their own words, and nothing checks that they agree ([issue #86](https://github.com/systems42-org/systems42-dashboard/issues/86)).
 
 ## History
