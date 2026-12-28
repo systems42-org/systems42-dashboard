@@ -183,11 +183,11 @@ def test_what_metamodel_0_6_leaves_to_the_dashboard():
     assert '<a class="wl" href="/req42/functional-requirements">' in _row(body, "proj-story-map")
     assert "Concepts applied" in _row(body, "proj-concepts-applied")
     assert 'href="/req42/backlog-ranking"' in _row(body, "proj-backlog-ranking")
-    assert 'href="/req42/story-map-by-release"' in _row(body, "proj-story-map")
     assert "not rendered yet" not in body and "mm-naming" not in body
     # every projection the dashboard shows is one the metamodel declares. The use
-    # case diagram came with metamodel 10 (test_use_case_diagram.py), implements with 11
-    for name in set(web.help.PROJECTION_PLACES) - {"use-case-diagram", "implements"}:
+    # case diagram came with metamodel 10 (test_use_case_diagram.py), implements and the
+    # requirements map with 11
+    for name in set(web.help.PROJECTION_PLACES) - {"use-case-diagram", "implements", "requirements-map"}:
         assert f'id="proj-{name}"' in body, name
 
 

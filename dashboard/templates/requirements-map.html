@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Requirements Map{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> {% if current_area %}<a href="{{ current_area.href }}">{{ current_area.label }}</a> <span>›</span> {% endif %}<a href="/req42/functional-requirements">{{ section_titles['functional-requirement'] or 'Functional Requirements' }}</a> <span>›</span> Requirements Map</nav>{% endblock %}
+{% from "_empty.html" import empty_state %}
+{% block content %}
+
+{% if not map.requirements and not map.loops %}
+<h1 class="page-h1">Requirements Map</h1>
+{{ empty_state("functional requirements") }}
+{% else %}
+
+{# Without a script the page can only point to the list: static/requirements-map.js draws the map #}
+<noscript><p>The map needs JavaScript. <a href="/req42/functional-requirements">All requirements</a> are also in a table.</p></noscript>
+<div class="rm-page">
+<div class="rm-top">
+<h1 class="page-h1">Requirements Map</h1>
+<div class="rm-bar" data-map="bar" hidden>
+  <input type="search" data-map="q" placeholder="Search title or ID" aria-label="Search title or ID">
+  <label>Rows
+    <select data-map="rows">
+      {% if map.releases %}<option value="release">Release</option>{% endif %}
+      <option value="delivery">Delivery</option>
+      <option value="priority">Priority</option>
+      <option value="all">One row</option>
+    </select></label>
+  <label class="rm-extra">Sort by
+    <select data-map="order">
+      <option value="priority">Priority</option>
+      <option value="order">Sequence</option>
+    </select></label>
+  <label class="rm-cols">Columns
+    <select data-map="cols">
+      <option value="">Automatic</option>
+      <option value="open">All open</option>
+      <option value="min">All collapsed</option>
+      <option value="own" hidden>Your choice</option>
+    </select></label>
+  <button type="button" class="rm-button" data-map="more" aria-expanded="false" aria-controls="rm-panel">Filter</button>
+  <button type="button" class="rm-button rm-extra" data-map="explain">How to read the map</button>
+  <div class="rm-panel" id="rm-panel"><div class="rm-fields" data-map="panel" hidden>
+    {% for f in map.filters %}<label>{{ f.label }}
+      <select data-filter="{{ f.name }}">
+        <option value="">All</option>
+        {% for o in f.options %}<option value="{{ o.value }}">{{ o.label }}</option>
+        {% endfor %}
+      </select></label>
+    {% endfor %}
+    <label class="rm-check"><input type="checkbox" data-map="hide"> Hide implemented</label>
+  </div></div>
+  <div class="rm-status"><p class="rm-summary" data-map="summary" aria-live="polite"></p>
+    <button type="button" class="rm-clear off" data-map="further"></button></div>
+  <div class="rm-chips" data-map="chips"></div>
+</div>
+</div>
+
+{% for m in map.missing %}{% if loop.first %}<div class="rm-notes">{% endif %}
+<p><code>{{ m.id }}</code> names the parent <code>{{ m.parent }}</code>, which leads to no page.</p>
+{% if loop.last %}</div>{% endif %}{% endfor %}
+{% if map.loops %}<div class="rm-notes"><p>These requirements are not in the map, because their <code>parent:</code> fields lead in a circle: {% for id in map.loops %}<code>{{ id }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p></div>{% endif %}
+
+<div class="rm-none" data-map="none" hidden>
+  <h2>Nothing matches these filters</h2>
+  <p>Remove a filter above, or clear them all.</p>
+  <button type="button" class="rm-button" data-remove="*">Clear filters</button>
+</div>
+
+<div class="rm-frame" data-map="frame"><div class="rm-box" data-map="box" tabindex="0" role="region" aria-label="Requirements map"></div></div>
+
+<dialog class="rm-help" data-map="help" aria-labelledby="rm-help-title">
+  <h2 id="rm-help-title">How to read the map</h2>
+  <dl>
+    <dt>Columns</dt><dd>Requirements without a parent. What is below them is stacked, however deep it goes.</dd>
+    <dt><i data-icon="open"></i>Narrow columns</dt><dd>Collapsed. They show the number of cards in each row. Select one to open it.</dd>
+    <dt><i data-icon="fan"></i>Side by side</dt><dd>Sets the children of a column next to each other. <i data-icon="stack"></i> stacks them again.</dd>
+    <dt><i class="rm-card"></i>Cards</dt><dd>Requirements that can be implemented as they are: stories, use cases at sea or fish level, EARS and prose requirements.</dd>
+    <dt>Headings in grey</dt><dd>Epics, features and kites with something below them. They group cards and have no release of their own.</dd>
+    <dt><i class="rm-card todo"></i>Dashed cards</dt><dd>Not broken down yet, such as a feature without stories.</dd>
+    <dt><i class="rm-card done"></i>Green with a check mark</dt><dd>Implemented.</dd>
+    <dt>With a filter</dt><dd>Cards in color match. Grey text shows where a match belongs.</dd>
+    <dt>Epic, feature, story</dt><dd>Agile levels, from large to small.</dd>
+    <dt>Kite, sea, fish</dt><dd>Use case levels, from a summary over one user goal to a subfunction.</dd>
+  </dl>
+  <button type="button" class="rm-button" data-map="close">Close</button>
+</dialog>
+</div>
+<script type="application/json" id="req-map-data">{{ map | tojson }}</script>
+<script src="{{ static_url('requirements-map.js') }}"></script>
+{% endif %}
+{% endblock %}

@@ -336,7 +336,7 @@ def _mermaid_goal_epic_tree(goals: dict, hierarchy: dict,
 
 
 def fr_building_blocks(stem: str) -> list[wiki.Page]:
-    """The building blocks linked to this requirement (FR-047), by id. From
+    """The building blocks linked to this requirement (FR-090), by id. From
     metamodel 11 on the requirement names them in `implemented-by:`. Before,
     the block names the requirement in `drivers:` (meta DR-057)."""
     blocks = sorted(wiki.load_type("building-block"), key=lambda q: q.id)
@@ -348,7 +348,7 @@ def fr_building_blocks(stem: str) -> list[wiki.Page]:
 
 
 # The detail diagram shows the whole branch up to this many requirements below
-# its root, else the direct children only (FR-047).
+# its root, else the direct children only (FR-090).
 MAX_BRANCH = 15
 
 
@@ -382,7 +382,7 @@ def _fr_below(stem: str, root: str = "") -> dict[str, "wiki.Page"]:
 
 
 def mermaid_fr_detail(page: "wiki.Page", links: list[dict] | None = None) -> str | None:
-    """One requirement's detail diagram (FR-047), drawn on its page: what is
+    """One requirement's detail diagram (FR-090), drawn on its page: what is
     below it and its own building blocks, joined by a dashed edge. Up to
     MAX_BRANCH requirements it shows them all. Above that it shows the direct
     children only, and each says how many more are below it. Every node but

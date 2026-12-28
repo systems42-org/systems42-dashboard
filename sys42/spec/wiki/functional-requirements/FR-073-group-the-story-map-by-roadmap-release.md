@@ -23,7 +23,7 @@ lane: backbone
 order: 73
 goal: ["[[GOAL-003-answers-without-asking-a-colleague]]"]
 delivery: implemented
-delivery-checked: 2026-12-18T16:00:04+01:00
+delivery-checked: 2026-12-28T20:26:53+01:00
 ---
 
 # See the requirements map by release
@@ -38,7 +38,7 @@ As a [[STK-001-readers|reader]] I want to **see one row per release in the requi
 - Given a requirement with slices assigned to different releases, then its card appears in the row of each of those releases with the identifier of the slice assigned there.
 - Given releases and requirements with no release assignment, then the rows follow the roadmap order defined by [[FR-072-show-and-sort-releases-from-the-roadmap|the release sort]], and a row "Without a release" comes last.
 - Given the row "Without a release", then it marks the implemented requirements and counts them separately.
-- Given a release, then the title of its row shows the version and the target date at the precision recorded in R5 (Roadmap), for example `2027-Q2`. A release with an open target date shows Open. The row "Without a release" has no target date.
+- Given a release, then the title of its row shows the release's title and the target date at the precision recorded in R5 (Roadmap), for example `2027-Q2`. A release with an open target date shows Open. The row "Without a release" has no target date.
 
 ## Hierarchy
 

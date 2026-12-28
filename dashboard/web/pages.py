@@ -310,7 +310,7 @@ def source_detail(stem):
 
 
 _ROADMAP_VIEW_LINKS = [
-    {"label": "Story Map by Release", "href": "/req42/story-map-by-release"},
+    {"label": "Requirements Map", "href": "/req42/requirements-map?rows=release"},
     {"label": "Backlog Ranking", "href": "/req42/backlog-ranking"},
 ]
 

@@ -329,6 +329,7 @@ refresh()
 # Routes that are not a section href but still belong to an area.
 _EXTRA_PATH_PREFIXES: dict[str, str] = {
     "/functional-requirements/": "requirements",   # FR detail pages
+    "/req42/requirements-map": "requirements",          # the map of all requirements
     "/entity-diagram": "requirements",                  # R4 projection
     "/graph/domain-terms": "commons",                   # C5 term network
 }
@@ -339,7 +340,7 @@ _EXTRA_PATH_PREFIXES: dict[str, str] = {
 _EXTRA_SECTION_PREFIXES: dict[str, str] = {
     "/functional-requirements/": "functional-requirement",
     "/graph/domain-terms": "domain-term",
-    "/req42/story-map-by-release": "roadmap-entry",
+    "/req42/requirements-map": "functional-requirement",
     "/req42/backlog-ranking": "roadmap-entry",
 }
 _EXTRA_PROJECTION_PREFIXES: dict[str, str] = {

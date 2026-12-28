@@ -23,6 +23,15 @@ Unreleased changes sit at the top until the next dashboard release:
   the requirements under "Implements". In wikis on 0.8 to 10, the diagram still
   reads the `drivers:` of the building blocks
   ([#227](https://github.com/systems42-org/systems42-dashboard/issues/227)).
+- **All requirements in one map.** A new page, linked from the roadmap and the
+  functional requirements, shows one column for each requirement without a
+  parent, with everything below it as cards. The rows stand for releases,
+  delivery status or priority. Columns can be collapsed, or fanned out into
+  their children. The map can be searched and filtered, also by goal, building
+  block, release and page status, and implemented requirements can be hidden.
+  The address holds the rows, the filters and the columns. On a phone the
+  columns are a list to unfold
+  ([#227](https://github.com/systems42-org/systems42-dashboard/issues/227)).
 
 ### Changed
 
@@ -30,6 +39,10 @@ Unreleased changes sit at the top until the next dashboard release:
   also shows use cases and requirements of every other stereotype. With more
   than 15 requirements below, it shows only the direct children, and each says
   how many more are below it
+  ([#227](https://github.com/systems42-org/systems42-dashboard/issues/227)).
+- **"Story Map by Release" is now the requirements map with releases as rows.**
+  Its old address leads there. In the backlog ranking, the group "Unplanned" is
+  now called "Without a release"
   ([#227](https://github.com/systems42-org/systems42-dashboard/issues/227)).
 - **Switching between the website's demos keeps the page.** The drop-down above
   every demo page leads to the same page of the other demo, for example from
