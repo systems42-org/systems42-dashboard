@@ -73,4 +73,21 @@ with tempfile.TemporaryDirectory() as temp:
     else:
         raise AssertionError("accepted an intro outside sys42/custom/")
 
+# the drop-down keeps the page where the other demo has it, else it leads to the start page
+with tempfile.TemporaryDirectory() as temp:
+    out = Path(temp)
+    demos = [build.Demo("/demo", "A"), build.Demo("/demo-x", "B")]
+    pages = {"demo": ("", "goals/", "page/goals/GOAL-001-a/"), "demo-x": ("", "goals/")}
+    for demo in demos:
+        for page in pages[demo.prefix.lstrip("/")]:
+            file = out / demo.prefix.lstrip("/") / page / "index.html"
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(build.transform_demo_html(
+                '<html><head></head><body><a href="/">Home</a></body></html>', "X", demo, demos), encoding="utf-8")
+    build.link_same_pages(out, demos)
+    for page, target in (("", "/demo-x/"), ("goals/", "/demo-x/goals/"), ("page/goals/GOAL-001-a/", "/demo-x/")):
+        text = (out / "demo" / page / "index.html").read_text(encoding="utf-8")
+        assert f'<li><a href="{target}">B</a></li>' in text, page
+        assert '<a href="/demo/">Home</a>' in text, "only the drop-down changes"
+
 print("ok")

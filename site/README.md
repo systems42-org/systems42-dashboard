@@ -81,7 +81,7 @@ Beside `/demo/`, the site shows each wiki listed in `site/demos.txt`, one per li
 path | repository | branch or tag | label | note
 ```
 
-The path starts with `demo-` and becomes the address, for example `dashboard.systems42.org/demo-shop/`. The label names the demo in the drop-down above every demo page, in the browser tab's title and, with the note, on the overview. The note also stands above the demo's start page. To add or remove a demo, edit that file.
+The path starts with `demo-` and becomes the address, for example `dashboard.systems42.org/demo-shop/`. The label names the demo in the drop-down above every demo page, in the browser tab's title and, with the note, on the overview. The note also stands above the demo's start page. The drop-down leads to the same page of the other demo, or to its start page when that demo has no such page. To add or remove a demo, edit that file.
 
 - The repository must be public, and its owner must agree: the demo makes the whole wiki public. The clone uses no stored credentials, so a private repository fails to clone over HTTPS.
 - Under `sys42/custom/` and in its brand folder, the wiki brings only images (PNG, JPEG, GIF, WebP, ICO), SVG without script, event handlers or outside links, and Markdown, text or YAML files. So it has no `intro.html` of its own. GitHub Pages sends no header that would keep another file inert, so the build fails.

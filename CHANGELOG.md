@@ -15,6 +15,13 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- **Switching between the website's demos keeps the page.** The drop-down above
+  every demo page leads to the same page of the other demo, for example from
+  the goals of one Shop Example to the goals of the next. A page the other demo
+  does not have, such as most wiki pages, leads to its start page as before.
+
 ## [0.34.0] - 2026-12-26
 
 ### Added

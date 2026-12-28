@@ -50,6 +50,9 @@ DEMO_PATH_RE = re.compile(r"demo-[a-z0-9]+(?:-[a-z0-9]+)*")
 # the other demos.
 SITE_LINKS = {"/", "/docs/", "/downloads/"}
 
+# The drop-down between the demos, in the bar above every demo page.
+DEMO_SWITCH_RE = re.compile(r'<details class="s42-demo-switch">.*?</details>', re.S)
+
 # The only files a further demo's wiki may bring, besides SVG without script
 # (see check_inert). A list of what is harmless: a list of what is not would
 # miss a type some browser runs.
@@ -417,6 +420,33 @@ def transform_demo_html(
     return html
 
 
+def link_same_pages(out_dir: Path, demos: list[Demo]) -> None:
+    """Point the demo switcher of every page at the same page of the other demos.
+
+    A demo without that page keeps the link to its start page: a wiki page
+    exists only in its own wiki, unless both have one with the same ID and
+    title. This needs every demo, so it runs after the last export."""
+    for demo in demos:
+        root = out_dir / demo.prefix.lstrip("/")
+        for file in sorted(root.rglob("index.html")):
+            page = file.parent.relative_to(root).as_posix()
+            if page == ".":
+                continue  # the start page: the links are right already
+            same = {
+                f'href="{d.prefix}/"': f'href="{d.prefix}/{html_lib.escape(page)}/"'
+                for d in demos
+                if (out_dir / d.prefix.lstrip("/") / page / "index.html").is_file()
+            }
+
+            def _switch_repl(m: re.Match) -> str:
+                return re.sub(r'href="[^"]*"', lambda link: same.get(link.group(0), link.group(0)), m.group(0))
+
+            html = file.read_text(encoding="utf-8")
+            linked = DEMO_SWITCH_RE.sub(_switch_repl, html, count=1)
+            if linked != html:
+                file.write_text(linked, encoding="utf-8")
+
+
 def version_mismatches(dash_app) -> list[str]:
     """What the dashboard's two footer notices report about the wiki it
     serves, one line each, and none when it reports nothing. The dashboard does
@@ -698,7 +728,8 @@ def verify_demo_filters(out_dir: Path, prefix: str = DEMO_PREFIX) -> None:
 
 def verify_output(out_dir: Path, demos: list[Demo]) -> None:
     """Verify required outputs exist, internal links resolve inside out_dir and
-    no demo links into another demo's pages. With `demos` = [WIKI_ONLY] the whole
+    no demo links into another demo's pages, except to the same page there (see
+    link_same_pages). With `demos` = [WIKI_ONLY] the whole
     output is the one wiki."""
     wiki_only = demos == [WIKI_ONLY]
     folders = [d.prefix.lstrip("/") for d in demos]
@@ -730,6 +761,10 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
         # The folder of the wiki this page belongs to: "" is the root, None is the website.
         own = "" if wiki_only else folder if folder in folders else None
         inside = f"/{own}/" if own else "/"
+        allowed = allowed_outside
+        if own:
+            same_page = rel.removeprefix(own + "/").removesuffix("index.html")
+            allowed = allowed_outside | {f"{d.prefix}/{same_page}" for d in demos}
         if own is not None and "/" + rel != f"{inside}brand/intro.html":
             if 'fetch("/ping"' in text or 'fetch("/presence/count"' in text:
                 live_leaks.append(rel)
@@ -748,7 +783,7 @@ def verify_output(out_dir: Path, demos: list[Demo]) -> None:
             if raw.startswith("//") or "&lt;" in raw or "<" in raw or "{" in raw:
                 continue
             path = link_path(raw)
-            if own and not path.startswith(inside) and path not in allowed_outside:
+            if own and not path.startswith(inside) and path not in allowed:
                 strays.append((rel, raw))
             if not page_exists(out_dir, path):
                 broken.append((rel, raw))
@@ -822,6 +857,8 @@ def build_site(
             raise RuntimeError(f"No Systems42 wiki for {demo.prefix}/ in {wiki}")
         info = export_further_demo(repo_dir, wiki, out_dir, demos_file, demo, fail_on_version_mismatch)
         print(f"✓ {demo.prefix}/ '{info['name']}': {info['pages']} wiki pages, {info['routes']} HTML views")
+
+    link_same_pages(out_dir, demos)
 
     # 2. Copy site static assets and brand marks.
     assets_dir = out_dir / "assets"
