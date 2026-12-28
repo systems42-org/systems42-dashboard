@@ -15,6 +15,8 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-28
+
 ### Added
 
 - **The dashboard supports metamodel 11.** In Systems42, a functional
