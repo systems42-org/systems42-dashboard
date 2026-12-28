@@ -34,6 +34,8 @@ ALLOWED = {
     "project.context": {"wiki", "links", "project.common"},
     "project.goals": {"wiki", "links", "render", "project.common", "project.requirements"},
     "project.requirements": {"wiki", "links", "metamodel", "render", "project.common"},
+    "project.requirements_map": {"wiki", "links", "metamodel", "project.common", "project.requirements",
+                                 "project.roadmap"},
     "project.roadmap": {"wiki", "links", "metamodel"},
     "project.release_views": {"wiki", "links", "project.common", "project.requirements", "project.roadmap"},
     "project.roadmap_cards": {"wiki", "links", "project.common", "project.requirements", "project.roadmap"},
@@ -46,7 +48,8 @@ ALLOWED = {
 # Everything below the web layer, by its top-level name.
 _BELOW_WEB = {"inputs", "metamodel", "catalog", "wiki", "links", "render", "search", "session",
               "settings", "project.architecture", "project.common", "project.context",
-              "project.goals", "project.requirements", "project.roadmap", "project.release_views",
+              "project.goals", "project.requirements", "project.requirements_map", "project.roadmap",
+              "project.release_views",
               "project.roadmap_cards", "project.terms", "project.use_cases",
               "plantuml", "yaml", "markdown", "markupsafe"}
 # The route groups: module in web/ -> what it may import besides the standard

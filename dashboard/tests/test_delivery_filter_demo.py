@@ -9,6 +9,7 @@ Run from the dashboard dir:
     .venv/bin/python tests/test_delivery_filter_demo.py
 """
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -64,6 +65,16 @@ with tempfile.TemporaryDirectory() as temp:
     script = (out / "demo" / "static" / "list-view.js").read_text(encoding="utf-8")
     assert "select[data-list-delivery]" in script and "location.assign" not in script
     assert re.search(r'<script src="/demo/static/list-view\.js', page)
+
+    # the map is exported too (FR-087), its cards open the exported pages, and
+    # the former address of the map by release leads to it, with its rows
+    page = (out / "demo" / "req42" / "requirements-map" / "index.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(r'id="req-map-data">(.*?)</script>', page, re.S).group(1))
+    assert data["requirements"][0]["url"] == "/demo/functional-requirements/FR-001-built/", data["requirements"][0]
+    script = (out / "demo" / "static" / "requirements-map.js").read_text(encoding="utf-8")
+    assert "location.assign" not in script and "fetch(" not in script
+    former = (out / "demo" / "req42" / "story-map-by-release" / "index.html").read_text(encoding="utf-8")
+    assert 'url=/demo/req42/requirements-map/?rows=release"' in former, former
 
     # the badge is on the exported requirement page
     detail = (out / "demo" / "functional-requirements" / "FR-001-built" / "index.html").read_text(encoding="utf-8")

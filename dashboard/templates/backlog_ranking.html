@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Backlog Ranking{% endblock %}
+{% block crumbs %}<nav class="crumbs"><a href="/">Home</a> <span>›</span> <a href="/req42">Requirements</a> <span>›</span> {% if roadmap_href %}<a href="{{ roadmap_href }}">{{ section_titles['roadmap-entry'] or 'Roadmap' }}</a> <span>›</span> {% endif %}Backlog Ranking</nav>{% endblock %}
+{% block content %}
+<h1 class="page-h1">Backlog Ranking</h1>
+{% for group in release_groups %}
+<section class="fr-card release-group">
+  <header class="fr-card-head">
+    <h2>{% if group.href %}<a href="{{ group.href }}">{{ group.title }}</a>{% else %}{{ group.title }}{% endif %}</h2>
+    {% if group.href %}<span class="badge">Target date: {{ group.target_date or "Open" }}</span>{% endif %}
+  </header>
+  <ul class="fr-stories">
+    {% for row in group.rows %}
+    <li><code class="ml-id">{{ row.id }}</code> <a href="{{ row.href }}">{{ row.title }}</a>
+      {% for slice in row.slices %}<span class="badge">{{ slice }}</span>{% endfor %}
+      {% if row.priority %}<span class="badge badge-prio">{{ row.priority }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% if not release_groups %}<p class="empty-hint">No requirements to group by release.</p>{% endif %}
+{% endblock %}

@@ -76,8 +76,10 @@ PROJECTION_PLACES: dict[str, list[dict]] = {
     "goal-tree": [{"label": "/goals", "href": "/goals"},
                   {"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"}],
     "implements": [{"label": "building block detail pages (Implements)", "href": ""}],
+    "requirements-map": [{"label": "/req42/requirements-map", "href": "/req42/requirements-map"}],
     "sequence-diagram": [{"label": "runtime scenario detail pages", "href": ""}],
-    "story-map": [{"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"}],
+    "story-map": [{"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"},
+                  {"label": "/req42/requirements-map", "href": "/req42/requirements-map"}],
     "terminology-graph": [{"label": "/graph/domain-terms", "href": "/graph/domain-terms"}],
     "use-case-diagram": [{"label": "/req42/functional-requirements", "href": "/req42/functional-requirements"},
                          {"label": "/req42/scope and the context's detail page (whole system)", "href": "/req42/scope"}],
@@ -348,10 +350,7 @@ def metamodel_view():
         })
 
     projections = []
-    roadmap_views = {
-        "story-map": "/req42/story-map-by-release",
-        "backlog-ranking": "/req42/backlog-ranking",
-    } if project.roadmap.enabled() else {}
+    roadmap_views = {"backlog-ranking": "/req42/backlog-ranking"} if project.roadmap.enabled() else {}
     for pr in mm["projections"]:
         places = list(PROJECTION_PLACES.get(pr["name"], []))
         if href := roadmap_views.get(pr["name"]):

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, abort, redirect, render_template, request
 
 import catalog  # the section catalog
 import links as links_module  # link resolver and indexes. "links" is a local name in many functions here
@@ -26,6 +26,7 @@ import project.architecture  # decisions, building blocks, runtime, deployment, 
 import project.common  # what several projections share
 import project.goals  # vision, objectives and goal coverage
 import project.requirements  # requirement hierarchy, its Mermaid trees, quality scenarios
+import project.requirements_map  # the requirements map
 import project.roadmap
 import project.release_views
 import project.terms  # term network, relations and entity diagram
@@ -483,17 +484,30 @@ def functional_requirements_view():
     )
 
 
+@bp.route("/req42/requirements-map")
+def requirements_map_view():
+    """Every requirement in one map (FR-047). The server sends what it contains,
+    static/requirements-map.js draws and filters it."""
+    if not catalog.SECTION_BY_SLUG.get("functional-requirements"):
+        abort(404)
+    return render_template("requirements-map.html", map=project.requirements_map.build(web.common.DELIVERY_LABELS))
+
+
 @bp.route("/req42/story-map-by-release")
-@bp.route("/req42/backlog-ranking")
-def release_group_view():
+def story_map_by_release():
+    """The former address of the map by release (FR-087)."""
     if not project.roadmap.enabled() or not catalog.SECTION_BY_SLUG.get("functional-requirements"):
         abort(404)
-    story_map = request.path == "/req42/story-map-by-release"
+    return redirect("/req42/requirements-map?rows=release")
+
+
+@bp.route("/req42/backlog-ranking")
+def backlog_ranking_view():
+    if not project.roadmap.enabled() or not catalog.SECTION_BY_SLUG.get("functional-requirements"):
+        abort(404)
     section = catalog.SECTION_BY_ROLE.get("roadmap-entry", {})
-    return render_template(
-        "release_groups.html", view_title="Story Map by Release" if story_map else "Backlog Ranking",
-        release_groups=project.release_views.groups(story_map), roadmap_href=section.get("href"),
-    )
+    return render_template("backlog_ranking.html", release_groups=project.release_views.groups(),
+                           roadmap_href=section.get("href"))
 
 
 @bp.route("/functional-requirements/<stem>")

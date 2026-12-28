@@ -1,4 +1,5 @@
 """Acceptance checks for the roadmap fixture (metamodel 0.7 brought the roadmap) using Flask."""
+import json
 import os
 from pathlib import Path
 import re
@@ -20,6 +21,7 @@ import metamodel  # noqa: E402
 from project import roadmap  # noqa: E402
 
 client = app.app.test_client()
+BY_RELEASE = "/req42/requirements-map?rows=release"
 
 
 def get(path):
@@ -35,11 +37,14 @@ def test_navigation_and_roadmap_order():
     assert 'href="/section/R5"' in roadmap_tile
     requirements = get("/req42/functional-requirements")
     listing = get("/section/R5")
-    for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
+    for path in (BY_RELEASE, "/req42/backlog-ranking"):
         assert f'class="tile-cta" href="{path}"' in roadmap_tile
         assert path not in requirements
         assert f'href="{path}"' in listing.split('<div class="table-card">', 1)[0]
-        assert '<a href="/section/R5">Roadmap</a>' in get(path)
+    assert '<a href="/section/R5">Roadmap</a>' in get("/req42/backlog-ranking")
+    # the former address of the story map by release
+    former = client.get("/req42/story-map-by-release")
+    assert (former.status_code, former.headers["Location"]) == (302, BY_RELEASE)
     resources = get("/section/R4")
     assert '/page/resources/RES-001-team-alpha' in resources and "Team Alpha" in resources
     team = get("/page/resources/RES-001-team-alpha")
@@ -93,8 +98,8 @@ def test_legacy_and_unknown_version_keep_frontmatter():
                 assert 'class="metamodel-mismatch"' in body
                 area = get("/req42")
                 for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
-                    assert path not in area
                     assert client.get(path).status_code == 404
+                assert BY_RELEASE not in area and "/req42/backlog-ranking" not in area
     finally:
         metamodel.METAMODEL_DIR = original
 
@@ -109,10 +114,10 @@ def test_every_supported_version_keeps_the_roadmap():
             for version in metamodel.SUPPORTED_VERSIONS:
                 (folder / "metamodel-version.md").write_text(f'---\nversion: "{version}"\n---\n')
                 area = get("/req42")
-                for path in ("/req42/story-map-by-release", "/req42/backlog-ranking"):
+                for path in (BY_RELEASE, "/req42/backlog-ranking"):
                     assert path in area, (version, path)
                     assert client.get(path).status_code == 200, (version, path)
-                assert "/req42/story-map-by-release" in get("/metamodel"), version
+                assert "/req42/backlog-ranking" in get("/metamodel"), version
     finally:
         metamodel.METAMODEL_DIR = original
 
@@ -124,30 +129,36 @@ def test_yaml_timestamp_preserves_its_calendar_day():
     assert roadmap.order_key(page)[:3] == (False, date(2027, 6, 1), 3)
 
 
-def test_grouped_views_preserve_slice_scope_and_backlog_rank():
-    def sections(path):
-        result = re.findall(r'<section class="fr-card release-group">(.*?)</section>', get(path), re.S)
-        assert len(result) == 4, path
-        for section, heading in zip(result, ("June</a>", "July</a>", "Open release</a>", "Unplanned</h2>")):
-            assert heading in section, (path, heading)
-        for section, date in zip(result[:3], ("2027-06-01", "2027-07", "Open")):
-            assert f"Target date: {date}</span>" in section
-        assert "Target date:" not in result[3]
-        return result
-
-    june, july, _, unplanned = sections("/req42/story-map-by-release")
-    assert "main</span>" in june and "1a</span>" in july
-    assert "1a</span>" not in june and "main</span>" not in july
-    assert "Cancel checkout" in june, "standalone use case belongs in its release"
-    assert june.count('href="/functional-requirements/FR-001-checkout"') == 1, june
-    assert "Validate discount" not in june + july and "Validate discount" in unplanned
-    assert ">Context</span>" in unplanned, "outline retains parent context without inheriting releases"
-
-    june, july, _, unplanned = sections("/req42/backlog-ranking")
+def test_backlog_keeps_slice_scope_and_rank():
+    result = re.findall(r'<section class="fr-card release-group">(.*?)</section>', get("/req42/backlog-ranking"), re.S)
+    assert len(result) == 4
+    for section, heading in zip(result, ("June</a>", "July</a>", "Open release</a>", "Without a release</h2>")):
+        assert heading in section, heading
+    for section, day in zip(result[:3], ("2027-06-01", "2027-07", "Open")):
+        assert f"Target date: {day}</span>" in section
+    assert "Target date:" not in result[3]
+    june, july, _, unassigned = result
     assert "FR-001" in june and "FR-001" in july
+    assert "main</span>" in june and "1a</span>" in july
     assert june.index("Order summary") < june.index("Issue receipt")
-    assert "FR-002-product" not in june + unplanned and "FR-003-sales" not in june + unplanned
-    assert "Validate discount" in unplanned and "Validate discount" not in june + july
+    assert "FR-002-product" not in june + unassigned and "FR-003-sales" not in june + unassigned
+    assert "Validate discount" in unassigned and "Validate discount" not in june + july
+
+
+def test_the_map_places_requirements_and_slices_by_release():
+    """FR-073: what the browser needs for one row per release."""
+    body = get("/req42/requirements-map")
+    data = json.loads(re.search(r'id="req-map-data">(.*?)</script>', body, re.S).group(1))
+    releases = {r["title"]: r for r in data["releases"]}
+    assert [(r["title"], r["date"]) for r in data["releases"] if r["title"] in ("June", "July", "Open release")] == [
+        ("June", "2027-06-01"), ("July", "2027-07"), ("Open release", "Open")]
+    by_title = {r["title"]: r for r in data["requirements"]}
+    checkout = next(r for r in data["requirements"] if r["id"] == "FR-001")
+    assert checkout["slices"] == {releases["June"]["key"]: ["main"], releases["July"]["key"]: ["1a"]}, checkout
+    assert checkout["values"]["release"] == [releases["June"]["key"], releases["July"]["key"]]
+    assert by_title["Validate discount"]["values"]["release"] == ["none"]
+    # a heading has no release of its own, also none of its children's
+    assert all(r["values"]["release"] == [] and r["slices"] == {} for r in data["requirements"] if r["kind"] == "heading")
 
 
 if __name__ == "__main__":
@@ -156,5 +167,6 @@ if __name__ == "__main__":
     test_legacy_and_unknown_version_keep_frontmatter()
     test_every_supported_version_keeps_the_roadmap()
     test_yaml_timestamp_preserves_its_calendar_day()
-    test_grouped_views_preserve_slice_scope_and_backlog_rank()
+    test_backlog_keeps_slice_scope_and_rank()
+    test_the_map_places_requirements_and_slices_by_release()
     print("OK: roadmap sections and release lookup")

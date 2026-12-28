@@ -119,6 +119,7 @@ SEED_ROUTES = [
     "/arc42",
     "/commons",
     "/req42/functional-requirements",
+    "/req42/story-map-by-release",
     "/arc42/building-blocks",
     "/arc42/concepts",
     "/arc42/runtime",
@@ -555,7 +556,8 @@ def export_demo(
             loc = resp.headers.get("Location", "")
             enqueue(loc)
             # Also emit a tiny HTML meta-refresh redirect at this route so links still work.
-            target = demo_url(urlsplit(loc).path or "/", prefix)
+            parts = urlsplit(loc)
+            target = demo_url(urlunsplit(("", "", parts.path or "/", parts.query, "")), prefix)
             redir_html = (
                 '<!doctype html><html lang="en"><head><meta charset="utf-8">'
                 f'<meta http-equiv="refresh" content="0; url={target}">'

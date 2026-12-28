@@ -1,4 +1,4 @@
-"""The detail diagram of a requirement (FR-047). No pytest.
+"""The detail diagram of a requirement (FR-090). No pytest.
 
 Its own temporary vault: an epic with a feature and a story, a requirement
 outside the hierarchy, building blocks whose `drivers:` name some of them, use
@@ -150,6 +150,17 @@ def test_a_feature_does_not_show_the_blocks_of_its_parent_or_its_children():
 def test_a_story_without_children_shows_its_blocks():
     body = _page("FR-003-scan-a-book")
     assert _nodes(_diagram(body)) == ["BB-002"]
+
+
+def test_the_page_names_its_facts_and_the_path_up():
+    for stem, facts, above in (
+            ("FR-003-scan-a-book", "agile · Story", ["FR-001", "FR-002"]),
+            ("FR-011-order-a-book", "use-case · Sea", ["FR-010"]),
+            ("FR-005-print-a-label", "agile · Story", [])):
+        body = _page(stem)
+        assert facts in body and ">draft</span>" in body and ">Should</span>" in body, stem
+        path = re.search(r'<nav class="crumbs">(.*?)</nav>', body, re.S).group(1)
+        assert re.findall(r'href="/functional-requirements/(FR-\d+)', path) == above, (stem, path)
 
 
 def test_a_requirement_with_neither_children_nor_blocks_has_no_diagram():

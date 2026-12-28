@@ -32,7 +32,7 @@ As a [[STK-001-readers|product owner]] I want **to send a colleague the address 
 
 **Success metric(s).** On a test wiki, a sorted and filtered list's address, opened in another browser, shows the same rows in the same order. "Agreed only" leaves only accepted pages.
 
-**Scope.** in: every section list · out: sending from the dashboard, and filters other than status. The views of the functional requirements page have their own rules ([[FR-087-switch-between-the-map-the-use-case-diagram-and-the-table]]).
+**Scope.** in: every section list · out: sending from the dashboard, and filters other than status. The requirements map has its own rules ([[FR-086-filter-the-requirements-map]]).
 
 ## Hierarchy
 

@@ -1,4 +1,5 @@
-"""Test wikis for the use case diagrams (FR-083, FR-084). Not a test itself.
+"""Test wikis for the use case diagrams (FR-083, FR-084) and the requirements
+map (test_requirements_map.py). Not a test itself.
 
 `make_repo(pages)` builds a small repository on metamodel 10 from this
 repository's metamodel and the given pages. `BOOKSHOP` and `BLOCKS` are the two
@@ -12,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = {"FR": ("functional-requirements", "functional-requirement"), "STK": ("stakeholders", "stakeholder"),
            "EIF": ("external-interfaces", "external-interface"), "BB": ("building-blocks", "building-block"),
-           "CTX": ("context", "context")}
+           "CTX": ("context", "context"), "GOAL": ("goals", "goal"), "RDM": ("roadmap", "roadmap-entry")}
 
 
 def page(id_: str, title: str, status: str = "draft", **fields) -> tuple[str, str, str, dict]:

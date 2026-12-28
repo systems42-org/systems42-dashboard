@@ -362,6 +362,11 @@ The **goal tree** (vision → objectives) and the **goal/epic map** on
 `/req42/functional-requirements` are projections in the same style, built from the goal pages'
 `stereotype:`/`parent:` fields and each FR's `goal:` field (meta DR-016, meta DR-018).
 
+The **requirements map** (FR-047) on `/req42/requirements-map` shows every requirement that is not
+deprecated. `project/requirements_map.py` works out what it contains and puts it into the page as
+JSON. `static/requirements-map.js` arranges rows and columns, filters, and keeps all of it in the
+address (DR-006).
+
 The **use case diagrams** (FR-082) stand on `/req42/functional-requirements`, one per
 scope, and the one of the whole system also on `/req42/scope` and the context detail page.
 They need metamodel 10. `project/use_cases.py` works out what a diagram contains and,
@@ -470,6 +475,8 @@ dashboard/
     requirements.py  the functional requirements: stereotype, level and delivery status, the
                      hierarchy with the story map, its Mermaid trees, and the quality scenarios.
                      May import wiki, links, metamodel, render and project.common
+    requirements_map.py  what the requirements map contains. May import wiki, links, metamodel,
+                     project.common, project.requirements and project.roadmap
     terms.py         the domain terms: the term network, the links of a page ("Links to",
                      "Linked from"), a term's fields and the entity diagram. May import wiki,
                      links, render, catalog and project.common

@@ -150,10 +150,12 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-082-see-the-use-case-diagram]] See the use case diagram (feature, Should, draft)
 - [[FR-083-see-who-uses-the-system-in-a-use-case-diagram]] See who uses the system in a use case diagram (story, Should, draft, implemented)
 - [[FR-084-see-who-uses-the-whole-system-on-the-context-page]] See who uses the whole system on the context page (story, Should, draft, implemented)
-- [[FR-085-read-the-requirements-map]] Read the requirements map (story, Should, draft)
-- [[FR-086-filter-the-requirements-map]] Filter the requirements map (story, Should, draft)
-- [[FR-087-switch-between-the-map-the-use-case-diagram-and-the-table]] Switch between the map, the use case diagram and the table (story, Should, draft)
+- [[FR-085-read-the-requirements-map]] Arrange the rows and columns of the requirements map (story, Should, draft, implemented)
+- [[FR-086-filter-the-requirements-map]] Filter the requirements map (story, Should, draft, implemented)
+- [[FR-087-switch-between-the-map-the-use-case-diagram-and-the-table]] Open the requirements map on its own page (story, Should, draft, implemented)
 - [[FR-088-publish-a-project-s-own-wiki-as-a-static-site]] Publish a project's own wiki as a static site (feature, Should, draft)
+- [[FR-089-see-the-requirements-from-the-goals-down]] See the requirements from the goals down (story, Should, draft, implemented)
+- [[FR-090-read-a-requirement-on-its-own-page]] Read a requirement on its own page (story, Should, draft, implemented)
 
 ## Quality requirements
 
