@@ -127,11 +127,13 @@ def test_without_the_switch_the_build_goes_through_and_the_page_carries_the_noti
 
 def _run(command: list[str], **env: str) -> subprocess.CompletedProcess:
     """`command` as its own process, on a wiki whose metamodel is version 0.1.
-    `python3` on its PATH is the one running this test."""
+    `python3` on its PATH is the one running this test. Without the further demos,
+    which site/build.sh would clone from GitHub."""
     path = f"{Path(sys.executable).parent}{os.pathsep}{os.environ.get('PATH', '')}"
     inherited = {k: v for k, v in os.environ.items() if k != "SITE_FAIL_ON_VERSION_MISMATCH"}
     return subprocess.run(command, capture_output=True, text=True, timeout=300,
-                          env={**inherited, "PATH": path, "METAMODEL_DIR": str(metamodel_declaring("0.1")), **env})
+                          env={**inherited, "PATH": path, "METAMODEL_DIR": str(metamodel_declaring("0.1")),
+                               "SITE_DEMOS": os.devnull, **env})
 
 
 def test_the_command_line_switch_stops_the_build():
