@@ -115,7 +115,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-044-sections-come-from-the-repositorys-metamodel]] Sections come from the repository's metamodel (feature, Must, draft)
 - [[FR-045-a-prompt-template-for-a-brand]] A prompt template for a brand (feature, Could, draft)
 - [[FR-046-shared-session-in-a-workshop]] Shared session in a workshop (feature, Should, draft)
-- [[FR-047-see-the-requirements-as-a-story-map]] See the requirements as a story map (feature, Should, draft)
+- [[FR-047-see-the-requirements-as-a-story-map]] See all requirements in one map (feature, Should, draft)
 - [[FR-048-show-the-delivery-status-of-a-requirement]] Show the delivery status of a requirement (story, Could, draft, implemented)
 - [[FR-049-read-the-page-text-without-links-and-metadata]] Read the page text without links and metadata (story, Should, draft)
 - [[FR-050-stop-the-dashboard-when-nobody-is-watching]] Stop the dashboard when nobody is watching (story, Should, draft)
@@ -138,7 +138,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-070-browse-project-resources-and-teams]] Browse project resources and teams (story, Must, draft, implemented)
 - [[FR-071-browse-roadmap-entries-in-delivery-order]] Browse roadmap entries in delivery order (story, Should, draft, implemented)
 - [[FR-072-show-and-sort-releases-from-the-roadmap]] Show and sort releases from the roadmap (story, Must, draft, implemented)
-- [[FR-073-group-the-story-map-by-roadmap-release]] Group the story map by roadmap release (story, Should, draft, implemented)
+- [[FR-073-group-the-story-map-by-roadmap-release]] See the requirements map by release (story, Should, draft, implemented)
 - [[FR-074-see-the-backlog-ranked-by-roadmap-release]] See the backlog ranked by roadmap release (feature, Should, draft)
 - [[FR-075-the-dashboard-follows-the-project-language]] The dashboard follows the project language (story, Should, draft)
 - [[FR-076-demos-of-other-wikis-on-the-website]] Demos of other wikis on the website (feature, Should, draft)
@@ -150,7 +150,10 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-082-see-the-use-case-diagram]] See the use case diagram (feature, Should, draft)
 - [[FR-083-see-who-uses-the-system-in-a-use-case-diagram]] See who uses the system in a use case diagram (story, Should, draft, implemented)
 - [[FR-084-see-who-uses-the-whole-system-on-the-context-page]] See who uses the whole system on the context page (story, Should, draft, implemented)
-- [[FR-085-publish-a-project-s-own-wiki-as-a-static-site]] Publish a project's own wiki as a static site (feature, Should, draft)
+- [[FR-085-read-the-requirements-map]] Read the requirements map (story, Should, draft)
+- [[FR-086-filter-the-requirements-map]] Filter the requirements map (story, Should, draft)
+- [[FR-087-switch-between-the-map-the-use-case-diagram-and-the-table]] Switch between the map, the use case diagram and the table (story, Should, draft)
+- [[FR-088-publish-a-project-s-own-wiki-as-a-static-site]] Publish a project's own wiki as a static site (feature, Should, draft)
 
 ## Quality requirements
 
@@ -293,4 +296,5 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-068-dashboard-notes-visualization-of-the-roadmap]] Dashboard notes: visualization of the roadmap (document)
 - [[SRC-069-the-helix-replaces-the-chart-mark]] The helix replaces the Chart mark (document)
 - [[SRC-070-see-the-use-case-diagram]] See the use case diagram (document)
-- [[SRC-071-static-site-build-export-a-project-s-own-wiki-to-the-root]] Static site build: export a project's own wiki to the root (ticket)
+- [[SRC-071-requirements-map-views-and-filters]] Requirements map, views and filters (document)
+- [[SRC-072-static-site-build-export-a-project-s-own-wiki-to-the-root]] Static site build: export a project's own wiki to the root (ticket)

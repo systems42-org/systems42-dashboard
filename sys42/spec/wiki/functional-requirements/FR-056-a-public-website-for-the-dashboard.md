@@ -5,7 +5,7 @@ title: A public website for the dashboard
 status: draft
 created: 2026-11-21
 updated: 2026-12-28
-sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]", "[[SRC-065-further-demos-on-the-public-website]]", "[[SRC-071-static-site-build-export-a-project-s-own-wiki-to-the-root]]"]
+sources: ["[[SRC-037-a-public-website-for-the-dashboard]]", "[[SRC-038-grilling-session-on-the-public-website]]", "[[SRC-065-further-demos-on-the-public-website]]", "[[SRC-072-static-site-build-export-a-project-s-own-wiki-to-the-root]]"]
 related: ["[[STK-013-people-learning-or-presenting-systems42]]", "[[STK-010-operators]]", "[[STK-012-maintainers]]", "[[CON-001-proof-of-concept-not-production-ready]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[FR-010-show-the-method]]", "[[FR-029-the-dashboard-as-a-product]]"]
 tags: ["functional-requirement", "website"]
 stereotype: agile
@@ -37,7 +37,7 @@ These rules hold for every feature below:
 
 **Success metric(s).** A person who has never seen the dashboard opens the site, reads a page of the demo and finds the command that starts the dashboard, without installing anything and without an account.
 
-**Scope.** in: overview, demo, downloads, documentation, legal information, building and publishing · out: publishing a wiki as a static site unless it is listed as a demo ([[FR-076-demos-of-other-wikis-on-the-website]]; a project publishes its own wiki with [[FR-085-publish-a-project-s-own-wiki-as-a-static-site]]), a measure for speed or availability, other languages.
+**Scope.** in: overview, demo, downloads, documentation, legal information, building and publishing · out: publishing a wiki as a static site unless it is listed as a demo ([[FR-076-demos-of-other-wikis-on-the-website]]; a project publishes its own wiki with [[FR-088-publish-a-project-s-own-wiki-as-a-static-site]]), a measure for speed or availability, other languages.
 
 ## Hierarchy
 

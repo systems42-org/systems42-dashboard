@@ -1,12 +1,14 @@
 ---
 id: FR-073
 type: functional-requirement
-title: Group the story map by roadmap release
+title: See the requirements map by release
+aliases: ["Group the story map by roadmap release"]
 status: draft
 created: 2026-12-06
-updated: 2026-12-10
+updated: 2026-12-28
 sources:
 - '[[SRC-062-resources-teams-and-roadmap-in-the-dashboard]]'
+- '[[SRC-071-requirements-map-views-and-filters]]'
 related:
 - '[[FR-072-show-and-sort-releases-from-the-roadmap]]'
 tags:
@@ -24,19 +26,19 @@ delivery: implemented
 delivery-checked: 2026-12-18T16:00:04+01:00
 ---
 
-# Group the story map by roadmap release
+# See the requirements map by release
 
 ## Story
 
-As a [[STK-001-readers|reader]] I want to **see release groups in the story map**, so that **I can see what work is scheduled together**.
+As a [[STK-001-readers|reader]] I want to **see one row per release in the requirements map**, so that **I can see what work is scheduled together**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
-- Given a wiki on metamodel 0.6, when the reader opens the story map, then the release-grouped view is unavailable. The release-grouped view is available for metamodel 0.7.
-- Given a story map that includes a requirement assigned to a release, when the reader views release groups, then its placement comes from the release entry in R5 (Roadmap).
-- Given the view includes a requirement with slices assigned to different releases, then the requirement appears in each of those release groups with the identifier of the slice assigned there.
-- Given release groups and requirements with no release assignment in the view, when the groups are displayed, then the releases follow the roadmap order defined by [[FR-072-show-and-sort-releases-from-the-roadmap|the release sort]] and an Unplanned group comes last.
-- Given a release in the story map, when the reader views its group, then the heading shows the target date next to the release title at the precision recorded in R5 (Roadmap), for example `2027-Q2`. A release with an open target date shows Open. The Unplanned heading has no target date.
+- Given a requirement assigned to a release, when the reader views the map by release, then its card stands in the row of that release, as the release entry in R5 (Roadmap) says.
+- Given a requirement with slices assigned to different releases, then its card appears in the row of each of those releases with the identifier of the slice assigned there.
+- Given releases and requirements with no release assignment, then the rows follow the roadmap order defined by [[FR-072-show-and-sort-releases-from-the-roadmap|the release sort]], and a row "Without a release" comes last.
+- Given the row "Without a release", then it marks the implemented requirements and counts them separately.
+- Given a release, then the title of its row shows the version and the target date at the precision recorded in R5 (Roadmap), for example `2027-Q2`. A release with an open target date shows Open. The row "Without a release" has no target date.
 
 ## Hierarchy
 

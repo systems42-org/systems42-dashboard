@@ -4,7 +4,7 @@ type: building-block
 title: Python dashboard
 status: draft
 created: 2026-11-22
-updated: 2026-12-23
+updated: 2026-12-28
 sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-grilling-session-on-context-and-building-blocks]]", "[[SRC-064-dropping-the-go-and-macos-apps]]", "[[SRC-066-podman-next-to-docker-and-windows-from-day-1]]", "[[SRC-070-see-the-use-case-diagram]]"]
 related: ["[[SOL-002-three-ways-to-run-the-dashboard]]", "[[SOL-003-read-only-projections-over-markdown-files]]", "[[SOL-004-the-metamodel-drives-the-dashboard]]", "[[SOL-005-local-and-offline-execution]]", "[[CC-001-tests-of-the-python-dashboard-are-plain-scripts]]"]
 tags: [building-block]
@@ -23,7 +23,7 @@ superseded-by:
 
 ## Purpose / Responsibility
 
-Reference Flask web application served with Gunicorn inside the primary container image, which Docker or Podman runs ([[DR-004-releases-are-container-images-pinned-per-wiki]], [[CON-003-docker-is-the-supported-way-to-run-it]]). It reads a Systems42 wiki and its metamodel, projects all lists, matrices, story maps and diagrams on demand, indexes full-text search, manages in-memory workshop sessions and serves HTML and JSON to the browser. Every new feature is implemented here first ([[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]).
+Reference Flask web application served with Gunicorn inside the primary container image, which Docker or Podman runs ([[DR-004-releases-are-container-images-pinned-per-wiki]], [[CON-003-docker-is-the-supported-way-to-run-it]]). It reads a Systems42 wiki and its metamodel, projects all lists, matrices, the requirements map and diagrams on demand, indexes full-text search, manages in-memory workshop sessions and serves HTML and JSON to the browser. Every new feature is implemented here first ([[CON-007-the-python-dashboard-is-the-reference-for-the-other-implementations]]).
 
 ## Interfaces
 
