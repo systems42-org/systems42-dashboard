@@ -150,6 +150,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [[FR-082-see-the-use-case-diagram]] See the use case diagram (feature, Should, draft)
 - [[FR-083-see-who-uses-the-system-in-a-use-case-diagram]] See who uses the system in a use case diagram (story, Should, draft, implemented)
 - [[FR-084-see-who-uses-the-whole-system-on-the-context-page]] See who uses the whole system on the context page (story, Should, draft, implemented)
+- [[FR-085-publish-a-project-s-own-wiki-as-a-static-site]] Publish a project's own wiki as a static site (feature, Should, draft)
 
 ## Quality requirements
 
@@ -292,3 +293,4 @@ every capture (the `sys42-capture` skill, step 7).
 - [[SRC-068-dashboard-notes-visualization-of-the-roadmap]] Dashboard notes: visualization of the roadmap (document)
 - [[SRC-069-the-helix-replaces-the-chart-mark]] The helix replaces the Chart mark (document)
 - [[SRC-070-see-the-use-case-diagram]] See the use case diagram (document)
+- [[SRC-071-static-site-build-export-a-project-s-own-wiki-to-the-root]] Static site build: export a project's own wiki to the root (ticket)

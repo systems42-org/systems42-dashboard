@@ -4,8 +4,8 @@ type: functional-requirement
 title: Demos of other wikis on the website
 status: draft
 created: 2026-12-13
-updated: 2026-12-25
-sources: ["[[SRC-065-further-demos-on-the-public-website]]"]
+updated: 2026-12-28
+sources: ["[[SRC-065-further-demos-on-the-public-website]]", "[[SRC-071-static-site-build-export-a-project-s-own-wiki-to-the-root]]"]
 related: ["[[FR-058-a-demo-to-try-without-installing]]", "[[FR-062-the-website-is-built-and-published-from-the-repository]]", "[[QR-006-hostile-wiki-content-is-inert]]", "[[STK-012-maintainers]]"]
 tags: ["functional-requirement", "website"]
 stereotype: agile
@@ -39,7 +39,7 @@ As a [[STK-013-people-learning-or-presenting-systems42|person who considers usin
 
 **Success metric(s).** From any demo page a visitor opens every other demo through the drop-down. Two demos of one system differ in their tab titles.
 
-**Scope.** in: further demos, their list, the choice between demos · out: publishing a wiki that is not in the list.
+**Scope.** in: further demos, their list, the choice between demos · out: publishing a wiki that is not in the list ([[FR-085-publish-a-project-s-own-wiki-as-a-static-site]]).
 
 ## Hierarchy
 
