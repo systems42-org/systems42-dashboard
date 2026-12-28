@@ -4,8 +4,8 @@ type: functional-requirement
 title: Lists keep sort and filter in their address
 status: draft
 created: 2026-11-12
-updated: 2026-11-12
-sources: ["[[SRC-013-browse-by-area-and-section]]", "[[SRC-014-grilling-session-on-browsing]]"]
+updated: 2026-12-28
+sources: ["[[SRC-013-browse-by-area-and-section]]", "[[SRC-014-grilling-session-on-browsing]]", "[[SRC-071-requirements-map-views-and-filters]]"]
 related: ["[[FR-021-sort-lists]]", "[[FR-023-areas-and-sections-follow-the-tailoring]]", "[[DR-002-tailoring-belongs-to-systems42-the-view-to-the-dashboard]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]"]
 tags: ["functional-requirement", "navigation"]
 stereotype: agile
@@ -32,7 +32,7 @@ As a [[STK-001-readers|product owner]] I want **to send a colleague the address 
 
 **Success metric(s).** On a test wiki, a sorted and filtered list's address, opened in another browser, shows the same rows in the same order. "Agreed only" leaves only accepted pages.
 
-**Scope.** in: every section list · out: sending from the dashboard, and filters other than status.
+**Scope.** in: every section list · out: sending from the dashboard, and filters other than status. The views of the functional requirements page have their own rules ([[FR-087-switch-between-the-map-the-use-case-diagram-and-the-table]]).
 
 ## Hierarchy
 

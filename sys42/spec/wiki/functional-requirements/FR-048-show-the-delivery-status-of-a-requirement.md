@@ -4,8 +4,8 @@ type: functional-requirement
 title: Show the delivery status of a requirement
 status: draft
 created: 2026-11-19
-updated: 2026-12-23
-sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]"]
+updated: 2026-12-28
+sources: ["[[SRC-034-dashboard-requirements-moved-from-meta]]", "[[SRC-035-grilling-session-on-the-requirements-moved-from-meta]]", "[[SRC-071-requirements-map-views-and-filters]]"]
 related: ["[[STK-008-workshop-participants-and-facilitators]]", "[[GOAL-006-source-and-status-on-every-statement]]", "[[FR-047-see-the-requirements-as-a-story-map]]"]
 tags: [functional-requirement, story-map]
 stereotype: agile
@@ -30,7 +30,7 @@ As a [[STK-008-workshop-participants-and-facilitators|workshop facilitator]] I w
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
 - **Given** requirements have delivery values **when** I open a requirement in the dashboard **then** its delivery status is shown as a badge.
-- **Given** requirements have different delivery values **when** I filter the dashboard by delivery status **then** only the matching requirements are shown.
+- **Given** requirements have different delivery values **when** I filter the dashboard by delivery status **then** only the matching requirements are shown. The requirements map also shows the requirements above and below a match as context ([[FR-086-filter-the-requirements-map]]).
 
 ## Hierarchy
 

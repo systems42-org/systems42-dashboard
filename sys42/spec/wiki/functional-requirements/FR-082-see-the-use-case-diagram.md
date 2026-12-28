@@ -4,8 +4,8 @@ type: functional-requirement
 title: See the use case diagram
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
-sources: ["[[SRC-070-see-the-use-case-diagram]]"]
+updated: 2026-12-28
+sources: ["[[SRC-070-see-the-use-case-diagram]]", "[[SRC-071-requirements-map-views-and-filters]]"]
 related: ["[[STK-001-readers]]", "[[CON-004-the-dashboard-shows-the-metamodel-it-does-not-define-it]]", "[[QR-001-usable-on-phone-and-tablet]]", "[[FR-043-the-dashboard-checks-the-metamodel-version]]", "[[DR-006-interactive-diagrams-are-projected-on-the-server-and-laid-out-in-the-browser]]"]
 tags: [functional-requirement]
 stereotype: agile
@@ -32,7 +32,7 @@ Systems42 defines what the diagram contains: one diagram per scope (the whole sy
 
 **Where it appears**
 
-- The functional requirements page shows the diagram of every scope that has use cases. The whole system comes first and is open. Each building block follows folded, as one line with its name and its number of use cases, ordered by ID. Without a diagram of the whole system, the first building block is open ([[SRC-070-see-the-use-case-diagram#Decisions in the opening round|decision]]).
+- The functional requirements page has a view for the use case diagrams ([[FR-087-switch-between-the-map-the-use-case-diagram-and-the-table]]). It shows the diagram of every scope that has use cases. The whole system comes first and is open. Each building block follows folded, as one line with its name and its number of use cases, ordered by ID. Without a diagram of the whole system, the first building block is open ([[SRC-070-see-the-use-case-diagram#Decisions in the opening round|decision]]).
 - On the functional requirements page, the "Agreed only" filter applies to the diagrams too ([[FR-022-lists-keep-sort-and-filter-in-their-address]]). The diagram on the context page ignores the filter ([[SRC-070-see-the-use-case-diagram#Closing round|decision]]).
 - The context page shows the diagram of the whole system.
 - A page without a diagram to show has no empty frame or heading for it.
@@ -46,7 +46,7 @@ Systems42 defines what the diagram contains: one diagram per scope (the whole sy
 
 The diagram is computed from the current pages on every view. It needs the metamodel version that has the fields `supporting-actors:` and `use-case-scope:`. In a wiki with an older version, no use case diagram appears.
 
-**Success metric(s).** A test wiki has one kite with three use cases below it, all for the whole system. The shopper is the primary actor of two of them, the bookseller of the third, and a payment provider supports one. The diagram shows one frame, three ellipses, three actors and four lines, with the shopper and the bookseller on the left and the payment provider on the right. The kite is not an ellipse. Every ellipse and every actor opens its page. When the bookseller also supports one of the shopper's use cases, the bookseller still appears once, on the left. In a second test wiki, whose use cases all belong to two building blocks, the functional requirements page shows the first block's diagram open and the second one folded, and the context page shows none.
+**Success metric(s).** A test wiki has one kite with three use cases below it, all for the whole system. The shopper is the primary actor of two of them, the bookseller of the third, and a payment provider supports one. The diagram shows one frame, three ellipses, three actors and four lines, with the shopper and the bookseller on the left and the payment provider on the right. The kite is not an ellipse. Every ellipse and every actor opens its page. When the bookseller also supports one of the shopper's use cases, the bookseller still appears once, on the left. In a second test wiki, whose use cases all belong to two building blocks, the use case diagram view of the functional requirements page shows the first block's diagram open and the second one folded, and the context page shows none.
 
 **Scope.** in: the diagrams on the functional requirements page and the context page · out, possible later: drawing an actor more than once where that is easier to read, a diagram on the page of a kite with only the use cases below it · out: what the diagram contains (Systems42), editing.
 
