@@ -25,7 +25,7 @@ resolved: 2026-12-01
 **Context / evidence.**
 - Clarify is pieced together from the grilling step of `_system/workflows/capture.md` (step 6) and the handover at the end of `inspect.md`.
 - A starting point, proposed by Claude and not agreed: open questions go to a human, who decides. The answer flows back into the pages. Whatever stays unanswered is kept as an Issue.
-- A [[clarify|Clarify workflow]] now exists. Its existence and the dashboard's explanation do not establish that the Systems42 team has accepted the principle.
+- A Clarify workflow now exists. Its existence and the dashboard's explanation do not establish that the Systems42 team has accepted the principle.
 
 **Options.**
 1. Take the starting point as it is.
@@ -33,4 +33,4 @@ resolved: 2026-12-01
 
 **Resolution.** Reopened on 2026-11-24: the earlier closure assumed that the workflow's existence settled the issue. The team has not confirmed that decision.
 
-Resolved on 2026-12-01 by the Systems42 team in Munich, on 2026-11-30 ([meta#75](https://github.com/systems42-org/meta/issues/75#issuecomment-7286026033)). The loop is renamed **Resolve** and defined by its principle: a human picks an open Issue, discusses it with the AI and decides it, and the AI applies the decision. The Issue ends `resolved` or `wontfix`. The workflow is [[resolve]]. The title stays as it was, for the record.
+Resolved on 2026-12-01 by the Systems42 team in Munich, on 2026-11-30 ([meta#75](https://github.com/systems42-org/meta/issues/75#issuecomment-7286026033)). The loop is renamed **Resolve** and defined by its principle: a human picks an open Issue, discusses it with the AI and decides it, and the AI applies the decision. The Issue ends `resolved` or `wontfix`. The workflow is the skill `sys42-resolve`. The title stays as it was, for the record.
