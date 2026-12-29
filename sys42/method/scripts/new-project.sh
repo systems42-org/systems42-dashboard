@@ -10,8 +10,8 @@
 #
 # `new`  copies the method (sys42/method/), the skills and the vault settings
 #        into an empty <target-dir>, starts the project files (sys42/spec/,
-#        sys42/sys42.yaml, sys42/custom/), the project's own README.md (a copy
-#        of this one), CHANGELOG.md (empty), .gitignore and a root AGENTS.md
+#        sys42/sys42.yaml, sys42/custom/), a README.md from the starter
+#        template, CHANGELOG.md, .gitignore and a root AGENTS.md
 #        with the Systems42 block, installs the launcher sys42/dashboard.sh of
 #        the dashboard release it pins, and makes an initial git commit.
 #        `--language` sets the project language in sys42.yaml (ISO 639-1,
@@ -56,7 +56,7 @@ SRC_ROOT="$(cd "$HERE/../../.." && pwd)"   # the repository that holds sys42/
 # there are product, so the folders are neither mirrored, merged nor harvested.
 PRODUCT_FILES=(CLAUDE.md sys42/custom/stereotypes/README.md sys42/custom/templates/README.md)
 # README.md and CHANGELOG.md belong to the project from its first commit on
-# (meta#141): `new` copies this README as a start and writes a fresh
+# (meta#141): `new` copies the starter README and writes a fresh
 # changelog; `sync` and `harvest` never touch either. .gitignore belongs to
 # the project too (meta#132): `new` copies it as a start, `sync` adds one only
 # when it is missing. Systems42 ships no Makefile (DR-049).
@@ -74,7 +74,7 @@ SPEC=sys42/spec
 PRODUCT_DIRS_MIRROR=(sys42/method)
 # Directories the product ships but a project may add to: merged, nothing removed.
 # sys42/.obsidian carries the vault settings the guide relies on (excluded
-# files, themes); workspace.json is gitignored and never travels. Skills live
+# files); workspace.json is gitignored and never travels. Skills live
 # in .agents/skills; .claude/skills holds generated copies for Claude Code.
 PRODUCT_DIRS_MERGE=(.agents/skills .claude/skills sys42/.obsidian)
 # Skills the product shipped under names it no longer uses: sync removes them
@@ -147,6 +147,32 @@ fetch_launcher() {  # fetch_launcher <version> <out>
 
 pinned_version() {  # pinned_version <sys42.yaml>
   sed -n 's/^dashboard_version:[[:space:]]*"\{0,1\}\([^"#[:space:]]*\).*/\1/p' "$1" | head -n 1
+}
+
+old_scope_fields() {  # old_scope_fields <target>: the use cases that still carry scope-building-block:
+  python3 - "$HERE" "$1" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import install
+for name in sum(install.old_scope_fields(Path(sys.argv[2])), []):
+    print("  " + name)
+PY
+}
+
+old_links() {  # old_links <target>: why the links between requirements and building blocks need migrating
+  python3 - "$HERE" "$1" "$SRC_ROOT" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import install
+try:
+    links = install.assignment_links(Path(sys.argv[2]), Path(sys.argv[3]))
+except ValueError as exc:
+    sys.exit(f"ERROR: {exc}")
+for line in links["repair"] or ["building-blocks: or drivers: still hold them"] * links["pending"]:
+    print("  " + line)
+PY
 }
 
 language_problem() {  # language_problem <code> | language_problem --file <sys42.yaml>
@@ -461,7 +487,7 @@ write_changelog() {  # write_changelog <target> <name> <ref>
   cat > "$1/CHANGELOG.md" <<EOF
 # Changelog
 
-What changed in the $2 requirements wiki: its conventions, its setup and each
+What changed in the $2 specification wiki: its conventions, its setup and each
 sync of the method. Changes to requirements are in the git history.
 Changes to the method itself are in the changelog of the Systems42 repository
 this wiki was created from ($3).
@@ -512,7 +538,7 @@ cmd_new() {
   if git -C "$SRC_ROOT" rev-parse --short HEAD >/dev/null 2>&1; then
     ref="$(basename "$SRC_ROOT") @ $(git -C "$SRC_ROOT" rev-parse --short HEAD)"
   fi
-  rsync -a "$SRC_ROOT/README.md" "$target/README.md"
+  rsync -a "$SRC_ROOT/sys42/method/docs/STARTER-README.md" "$target/README.md"
   write_changelog "$target" "$name" "$ref"
   write_config "$target" "$name" "$tagline" "$language"
   write_index "$target"
@@ -531,7 +557,7 @@ cmd_new() {
     git -C "$target" add -A
     git -C "$target" -c user.name="${GIT_AUTHOR_NAME:-new-project.sh}" \
                      -c user.email="${GIT_AUTHOR_EMAIL:-new-project@localhost}" \
-                     commit -q -m "New project: $name requirements wiki from Systems42 ($ref)" \
+                     commit -q -m "New project: $name specification wiki from Systems42 ($ref)" \
                        -m "No decision records are inherited: $DR_DIR/ starts empty and this project's own decisions start at DR-001."
   fi
 
@@ -591,6 +617,22 @@ cmd_sync() {  # sync <target-dir> [--force]
     fi
     die "sync: $target still has $SPEC/raw/. Move it to inbox/ and archive/ first (DR-054), then sync again:
   python3 $HERE/install.py migrate --target \"$target\""
+  fi
+  # Metamodel 10 renamed the scope field of a use case. Here too the pages tell.
+  local old_scope
+  old_scope="$(old_scope_fields "$target")" || return 1
+  if [ -n "$old_scope" ]; then
+    die "sync: these use cases still name their scope in scope-building-block:. Rename it to use-case-scope: first, then sync again:
+  python3 $HERE/install.py migrate --target \"$target\"
+$old_scope"
+  fi
+  # Metamodel 11 keeps one link between a requirement and a building block.
+  local old_links
+  old_links="$(old_links "$target")" || return 1
+  if [ -n "$old_links" ]; then
+    die "sync: the links between requirements and building blocks must move to implemented-by: first. Then sync again:
+  python3 $HERE/install.py migrate --target \"$target\"
+$old_links"
   fi
   local problem
   problem="$(language_problem --file "$target/$CONFIG")" || return 1

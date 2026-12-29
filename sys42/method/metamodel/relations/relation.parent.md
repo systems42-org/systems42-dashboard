@@ -20,4 +20,4 @@ edges:
 
 The hierarchy edge, reused by three types with the same meaning: *coarser item*.
 "Children" is never stored; the [[projection.goal-tree]], the FR breakdown and the
-[[projection.story-map]] project it.
+[[projection.requirements-map]] project it.

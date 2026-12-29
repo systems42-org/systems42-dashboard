@@ -91,6 +91,11 @@ OLD_NAMES: dict[str, str] = {
 }
 # Renamed again since: metamodel 0.8 calls ingested-pages captured-pages (DR-049).
 OLD_NAMES["rel-ingested-pages"] = "relation.captured-pages"
+# Metamodel 10 calls scope-building-block use-case-scope.
+OLD_NAMES["rel-scope-building-block"] = "relation.use-case-scope"
+# Metamodel 11 calls concerns implemented-by and story-map requirements-map.
+OLD_NAMES["rel-concerns"] = "relation.implemented-by"
+OLD_NAMES["proj-story-map"] = "projection.requirements-map"
 OLD_FOLDERS = {"notations": "stereotypes"}  # _system/metamodel/notations/ → stereotypes/
 
 
@@ -224,6 +229,13 @@ class Metamodel:
         except ValueError:
             return Path(path).as_posix()
 
+    def rel_repo(self, path: Path) -> str:
+        """`path` relative to the repository, with forward slashes on every OS."""
+        for root in (self.root.parent, self.product_root.parent):
+            if path.is_relative_to(root):
+                return path.relative_to(root).as_posix()
+        return path.as_posix()
+
     # --- questions -------------------------------------------------------
     @property
     def language(self) -> str:
@@ -242,6 +254,18 @@ class Metamodel:
             values += [n for (t, n), s in self.stereotypes.items()
                        if t == type_name and s.get("_custom") and n not in values]
         return values
+
+    def writing_rules(self, type_name: str, stereotype: str = "") -> list[tuple[Path, str]]:
+        """The sections "Writing …" of the type page, then of the stereotype page, each
+        with its file. A page without such a section is left out."""
+        out = []
+        for page in (self.types.get(type_name), self.stereotypes.get((type_name, stereotype))):
+            if page:
+                body = split(page["_path"].read_text(encoding="utf-8"))[1]
+                rules = re.findall(r"^## Writing .*?(?=^## |\Z)", body, re.M | re.S)
+                if rules:
+                    out.append((page["_path"], "\n".join(r.strip() for r in rules)))
+        return out
 
     def project_default_stereotype(self, type_name: str) -> str:
         """The project's default from `default_stereotypes` in sys42.yaml."""

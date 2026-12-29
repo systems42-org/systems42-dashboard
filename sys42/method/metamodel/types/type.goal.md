@@ -35,7 +35,7 @@ for their period. Goals are the goal space (why), not the solution space
   families".
 - `beneficiary:` names the stakeholders who get the benefit. Further affected
   stakeholders go under `related:`.
-- `short-title:` is optional. Use it when the goal tree or the goal/epic map
+- `short-title:` is optional. Use it when the goal tree or another view
   is too tight for the full title.
 - The Impact section's "Served by" is projected from the `goal:` field of FRs.
   Never maintain it by hand.

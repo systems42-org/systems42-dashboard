@@ -17,7 +17,7 @@ by wikilink rather than re-explaining them; instances may cite them too
 `[[MoSCoW]]` — not by a numeric ID; anchors are a small curated set, not an
 enumerated collection.
 
-**Enforcement is advisory.** During an audit (or a grilling session) the agent
+**Enforcement is advisory.** During Capture and Inspect the agent
 checks instances against the relevant anchor's checklist and raises an `ISS-NNN`
 Issue for misfits — it flags, it does not block or auto-rewrite. The human decides.
 

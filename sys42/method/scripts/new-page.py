@@ -6,8 +6,9 @@
 
 Agents always create pages with this script and never assemble them by hand.
 It writes `<folder>/<ID>-<slug>.md` and prints the path; the agent then
-replaces or deletes every `{…}` placeholder. `--stdout` prints the page
-instead of writing it.
+replaces or deletes every `{…}` placeholder. How to write the page, from its
+type and stereotype page, goes to stderr, so stdout holds only the path.
+`--stdout` prints the page instead of writing it.
 
   - Frontmatter: the type template's keys, without fields whose `stereotypes:`
     leave this stereotype out, then the stereotype template's keys.
@@ -253,7 +254,9 @@ def main(argv: list[str]) -> int:
         return 1
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
-    print(path.relative_to(model.root.parent))
+    print(path.relative_to(model.root.parent), flush=True)
+    for page, rules in model.writing_rules(args.type, stereotype):
+        print(f"\nFrom {model.rel_repo(page)}:\n\n{rules}", file=sys.stderr)
     return 0
 
 

@@ -27,7 +27,7 @@ A diagram serves every section. It names the pages it shows in [[relation.shows]
 and when an agent changes one of them it updates the diagram in the same
 commit. A diagram never draws what a projection already shows (context
 diagram, entity diagram, white box, sequence diagram, deployment diagram, goal
-tree): those stay projections, and inspect raises an Issue on a duplicate.
+tree, use case diagram): those stay projections, and inspect raises an Issue on a duplicate.
 
 A diagram lives only on a diagram page. An FR, or a page of any other type,
 gets its diagram through the diagram's `shows:`, and the dashboard draws the
@@ -42,6 +42,6 @@ functional requirements. New diagrams take `DIA`.
 
 - Title: what the diagram shows, as a noun phrase, e.g. "Order checkout flow".
 
-Exactly one diagram block, in the language `syntax:` names. Never draw what a projection already shows (context, entity diagram, white box, sequence, deployment, goal tree).
+Exactly one diagram block, in the language `syntax:` names. Never draw what a projection already shows (context, entity diagram, white box, sequence, deployment, goal tree, use case diagram).
 
 - `shows:` `[[...]]` the pages this diagram shows, of any type

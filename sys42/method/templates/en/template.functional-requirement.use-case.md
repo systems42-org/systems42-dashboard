@@ -1,6 +1,7 @@
 ---
 primary-actor:
-scope-building-block:
+supporting-actors: []
+use-case-scope:
 ---
 
 # {{title}}
@@ -8,8 +9,8 @@ scope-building-block:
 <!-- levels: kite, sea, fish -->
 ## Goal
 
-**Primary actor.** see `primary-actor:` · **Supporting actors.** {links to [[STK-...]] or [[EIF-...]] pages}
-**Scope.** see `scope-building-block:` · **Goal.** {one sentence, from the primary actor's perspective}
+**Primary actor.** see `primary-actor:` · **Supporting actors.** see `supporting-actors:`
+**Scope.** see `use-case-scope:` · **Goal.** {one sentence, from the primary actor's perspective}
 
 <!-- levels: kite, sea, fish -->
 ## Rationale

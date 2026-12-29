@@ -25,8 +25,8 @@ anchors: [req42]
 A simplified persona: goals, concerns, influence × interest. Stakeholders are also
 the **human actors of the context diagram**: their `provides` / `receives` lists are
 edges the [[projection.context-diagram]] reads, which is why human channels are *not*
-external interfaces. Target of [[relation.primary-actor]], [[relation.shows]] and
-[[relation.beneficiary]].
+external interfaces. Target of [[relation.primary-actor]],
+[[relation.supporting-actors]], [[relation.shows]] and [[relation.beneficiary]].
 
 ## Writing a page
 

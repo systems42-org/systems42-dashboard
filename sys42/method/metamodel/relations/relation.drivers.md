@@ -12,8 +12,6 @@ edges:
   - {from: decision-record, to: functional-requirement, cardinality: "0..*"}
   - {from: decision-record, to: quality-requirement, cardinality: "0..*"}
   - {from: decision-record, to: constraint, cardinality: "0..*"}
-  - {from: building-block, to: goal, cardinality: "0..*"}
-  - {from: building-block, to: functional-requirement, cardinality: "0..*"}
   - {from: building-block, to: quality-requirement, cardinality: "0..*"}
   - {from: building-block, to: constraint, cardinality: "0..*"}
   - {from: solution-strategy, to: goal, cardinality: "0..*"}
@@ -30,3 +28,7 @@ architecture to requirements, deliberately lightweight: optional, no coverage
 rule. The inverse, *addressed by*, is projected onto the requirement pages
 ([[projection.addressed-by]]). On a decision record it is the linked form of MADR's
 "Decision Drivers"; the body section keeps the prose.
+
+A building block names only quality requirements and constraints here. The
+functional requirements it implements name it in
+[[relation.implemented-by|implemented-by]], and its goals follow from them.

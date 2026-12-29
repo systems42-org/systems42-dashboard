@@ -12,7 +12,77 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
+### Added
+- **Use cases name all their actors in fields.** The optional
+  `supporting-actors:` lists the actors that take part besides the primary
+  one. Both actor fields take a stakeholder, an external interface or a
+  building block. A supporting actor acts in a step of the use case. Capture
+  fills in both fields in every use case it writes or changes. `update` does
+  not fill them in existing use cases: Inspect compares the text with the
+  fields and proposes the changes.
+- **The metamodel defines the use case diagram** as a projection: one diagram
+  per scope, with the use cases inside the boundary and the actors from the
+  two fields outside. A stored diagram page must not draw it. Dashboard 0.33.0
+  draws it.
+- **The lint checks a use case's actors and scope:** exactly one primary actor,
+  exactly one scope, `supporting-actors:` as a list of links, and no building
+  block as an actor that is the scope, lies inside it or contains it. A
+  stakeholder or external interface that a step links must be in one of the two
+  actor fields, and so must a building block outside the block that is the
+  scope. An existing wiki may show new findings.
+
 ### Changed
+- **The rules for writing a page reach the agent when it needs them.**
+  `new-page.py` prints them from the type and stereotype page, and the lint
+  names these pages below its findings. The rules on use case actors and
+  extensions moved from the Capture skill to the use case stereotype.
+- **`scope-building-block:` is now `use-case-scope:` (metamodel 10).**
+  **Breaking:** `update` renames the field in every use case with the step
+  `9-to-10` and lists what it leaves to you. In a project without an installed
+  kit, run `install.py migrate` before you sync; `sync` refuses a project that
+  still has the old field. An implemented use case keeps its delivery status.
+- **One link connects a requirement and a building block (metamodel 11).**
+  **Breaking:** `building-blocks:` on a functional requirement is now
+  `implemented-by:`. It names the building blocks that implement the
+  requirement or are to implement it. `drivers:` on a building block takes only
+  quality requirements and constraints; the lint reports a requirement or goal
+  there. The page of the building block lists its requirements as a projection
+  (DR-057). `update` merges both links with the step `10-to-11`, removes goals
+  that a requirement of the same building block names, and lists what it leaves
+  to you. In a project without an installed kit, run `install.py migrate`
+  before you sync.
+- **The story map is now the requirements map (metamodel 11).** **Breaking** for
+  tools that read `projection.story-map`: `projection.requirements-map` shows
+  all functional requirements in one map, whatever their stereotype. Columns
+  follow from `parent:`, rows from the roadmap entries of kind `release`. A
+  requirement with nothing below it stays visible as "not broken down yet".
+  `update` rewrites links to the old name.
+- **A rename by a migration no longer makes a requirement outdated.**
+  `delivery.py` compares renamed fields and links to renamed metamodel files
+  under their new names. Where a step adds a building block to an implemented
+  requirement, you confirm it once.
+- **Implement starts from `implemented-by:` and `use-case-scope:`.** From a
+  building block, `candidates.py` no longer reads `drivers:`.
+- **A released migration step can be corrected when a later step cannot help**
+  (DR-053): it stops your update, or it destroys content that a later step
+  cannot restore. A patch release can then fix it. A later step fixes every
+  other mistake.
+- **The writing guide says which scope a Kite takes:** normally the whole
+  system, a building block only if it has several user goals of its own.
+- **The method is under CC BY-SA 4.0, and your content is yours.** What
+  you write with Systems42, also from its templates, carries no conditions, and
+  neither do `sys42/spec/` and your own files in `sys42/custom/`. You may change
+  the method inside your organisation without publishing anything. If you pass a
+  changed method on to others, name Systems42 and use the same licence. Scripts
+  stay MIT (DR-056).
+- **The Starter Kit carries its licence** in `sys42/method/LICENSE`. The setup
+  skill's ZIP holds a copy, and `install.py` holds the MIT text.
+- **The req42 and arc42 anchors no longer repeat the metamodel.** The framework
+  pages in `sys42/method/metamodel/frameworks/` alone hold the sections, their
+  titles and content types; the type pages say how to write each page. Where
+  they differ from the original req42 or arc42, Systems42 applies.
 - **Bootstrap asks and waits.** It addresses the user rather than a workshop
   group, reads no source from the inbox, marks its own additions and asks for
   the requirements notation.
@@ -21,6 +91,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   and runs `metamodel-lint.py` until its pages are clean.
 - **The lint reports a `sources:` entry that is no wikilink,** such as a bare
   `SRC-001`.
+- **Wiki pages cite only stable targets.** A page never cites an inbox file:
+  capture it first, or link a permalink pinned to a commit. The lint reports
+  such citations and every wikilink that resolves to no file, so an existing
+  wiki may show new findings.
 - **The lint reports a template placeholder left on a wiki page:** a
   placeholder link such as `[[FR-...]]` or `[[STK-…]]`, and a `{…}` text in
   the body. The Bootstrap quality bar names placeholder links too. Code spans
@@ -33,8 +107,30 @@ Unreleased changes sit at the top until the next Starter Kit release.
 - **After installing, start a new agent session.** The installer, the
   `sys42-install` and `sys42-new-project` skills and Getting Started say so,
   so that the agent finds the new skills.
+- **New projects start on dashboard 0.35.0.** It reads metamodel 11, draws the
+  use case diagrams and shows all requirements in one map. The page of a
+  building block lists the requirements it implements. Its Roadmap page shows a
+  card per entry with how many of its requirements are implemented and what is
+  left. The launcher names the dashboard that already uses the port, and reads
+  its settings from an optional `.env` in the repository's root. In an existing
+  project, run `./sys42/dashboard.sh update` and commit.
+
+### Removed
+- **The six bundled Obsidian themes are gone.** The Starter Kit ships none
+  and a new vault uses Obsidian's default theme. Existing projects keep their
+  copies in `sys42/.obsidian/themes/`, because `update` leaves
+  `sys42/.obsidian/` alone. `make sync` keeps them too, but sets the vault back
+  to the default theme. Delete the folder if you do not use it.
 
 ### Fixed
+- **A moved folder in a link is no longer drift** (FR-032). `delivery.py`
+  compares a link to a file in `sys42/spec/` by file name and anchor, so the
+  migration to metamodel 9 marks no requirement `outdated` for its rewritten
+  links. If the migration lists a page under "To decide" because its links
+  changed and `delivery.py` reports `OK`, nothing is left to confirm.
+- **An `outdated` requirement without drift is reported** as `REVIEW`, with
+  exit code 1, instead of `OK`. A human can confirm the earlier delivery
+  value. The check never restores it.
 - **A migration no longer stops on `.DS_Store` or `Thumbs.db`** under
   `sys42/spec/`. `update` and `migrate` delete these files first when Git
   ignores them. Finder and Explorer create them again; a folder's view

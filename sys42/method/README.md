@@ -8,6 +8,8 @@ templates in `sys42/custom/`.
   points here from a marked block.
 
 - `writing-style.md` — writing guidance for new and changed text.
+- `LICENSE` — the licence of the method and its scripts, and what it means for a
+  project's own content.
 - The operating procedures the agent follows are not here: each loop is a skill in
   `.agents/skills/sys42-<loop>/` (bootstrap, capture, implement, inspect with its
   relations check, recover, report, resolve). `AGENTS.md` lists them.

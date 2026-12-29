@@ -13,10 +13,10 @@ instead of a flat, context-free backlog list — so you can explain the whole sy
 releases. It is the way req42 recommends *maintaining* the functional-requirements
 hierarchy (Hruschka cites Patton).
 
-- **Backbone** (top row, left→right in **narrative / time order**): Agile FRs with
-  `level: epic`. "The order you'd explain the system" is the correct order.
-- **Ribs** (down each column, ordered by **priority**): the finer items — **features and
-  stories** under each epic.
+- **Backbone** (top row, left→right in **narrative / time order**): the coarsest
+  items, such as epics or use cases at the top. "The order you'd explain the system" is the correct order.
+- **Ribs** (down each column, ordered by **priority**): the finer items below them, such as
+  **features and stories** under an epic.
 - **Swim-lanes** = releases. The top row across the whole map is the **walking skeleton /
   MVP** — the smallest end-to-end system. You don't prioritise the backbone against
   itself; you prioritise the ribs.
@@ -24,8 +24,11 @@ hierarchy (Hruschka cites Patton).
   (epics), features, the ribs (stories) and use cases. The title says what a
   person does or gets. The `level:` field carries the granularity.
 
-**In this vault.** A story map is a **projection / report over the Epic → Feature →
-Story tree**, not a separate content type. The tree gives membership; the map adds two
+**In this vault.** The map is the [[projection.requirements-map|requirements map]]: a
+projection over **all** functional requirements, whatever their stereotype, not a separate
+content type. Its columns follow from `parent:` alone, so epics and use cases stand side by
+side and nobody has to say which level of one equals a level of the other. The tree gives
+membership; the map adds two
 things, so the FR nodes must carry them: **sibling order** (backbone narrative
 order), **priority** ([[MoSCoW]]) and release assignments in [[type.roadmap-entry|R5 (Roadmap)]]. With those, the map is
 fully derivable — render it as a report; don't store it as data.
@@ -33,17 +36,8 @@ fully derivable — render it as a report; don't store it as data.
 ## Representation (markdown)
 
 A map is **generated from the FR nodes**, never hand-authored as a second source (that
-would drift). Two output shapes — same data, different strengths:
-
-- **Nested lists** — per epic, release sub-lists, stories beneath. Best for editing /
-  diffing and many stories; scales vertically; but doesn't show the cross-epic MVP row.
-- **Table** — columns = epics (backbone), rows = release swim-lanes; closest to Patton's
-  2-D board and shows the **walking skeleton across the whole backbone** at a glance.
-  Best for presentation/review; awkward when the backbone is wide.
-
-Optionally derive a rough **Mermaid** sketch. The default rendering (table vs list) is a
-generator choice, made when a story-map view/export is actually built. Worked
-examples: `sys42/method/docs/methods/story-mapping.md`.
+would drift). [[projection.requirements-map]] holds the rules: which requirement is a card, which one a
+heading, and which release a card stands in. How the map looks is up to the tool. Background: `sys42/method/docs/methods/story-mapping.md`.
 
 ## Checklist (audit / grill)
 - [ ] Backbone identified — coarse items in narrative order?
@@ -54,6 +48,8 @@ examples: `sys42/method/docs/methods/story-mapping.md`.
       (`goal: []` with `lane: platform`/`display`). Goal-Coverage projects from
       this field; missing goals on a backbone/feature item ⇒ flag as
       `[[ISS-...]]`.
+- [ ] Very many siblings under one item? The map gets long and hard to read. Look for a
+      feature that groups some of them. Never add a level only to fill the map.
 - [ ] Naming grammar: is every title verb + object, on epics, features and stories?
 
 A set of functional requirements that is a flat list with no backbone → suggest mapping it; raise an `ISS-NNN`

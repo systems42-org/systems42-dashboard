@@ -14,10 +14,10 @@ fields:
   - {name: stereotype, kind: enum, values: [agile, use-case, ears, prose], required: true, doc: "writing form and level vocabulary. The product stereotypes; on this open type a project stereotype under sys42/custom/stereotypes/ is valid too. An explicit choice, else the parents' shared stereotype, else default_stereotypes.functional-requirement in wiki.yaml, else default-stereotype"}
   - {name: level, kind: scalar, required: true, doc: "one of the stereotype's levels; independent of graph depth"}
   - {name: parent, kind: link-list, relation: parent, doc: "coarser item(s); several allowed, so the hierarchy is a graph"}
-  - {name: building-blocks, kind: link-list, relation: concerns, doc: "building blocks this requirement concerns; assignment, set at capture"}
+  - {name: implemented-by, kind: link-list, relation: implemented-by, doc: "building blocks that implement this requirement or are to implement it; not inherited, and no delivery status"}
   - {name: priority, kind: enum, values: [Must, Should, Could, "Won't"], doc: "MoSCoW"}
-  - {name: lane, kind: enum, values: [backbone, platform, display], doc: "story-map lane"}
-  - {name: order, kind: int, doc: "narrative order within the lane"}
+  - {name: lane, kind: enum, values: [backbone, platform, display], doc: "backbone = visible scope; platform and display = enabler"}
+  - {name: order, kind: int, doc: "narrative order among siblings"}
   - {name: goal, kind: link-list, relation: goal, doc: "goals served; [] = explicit enabler"}
   - {name: delivery, kind: enum, values: [partial, implemented, outdated, removed], doc: "optional implementation state on directly implementable levels; absent means no delivery record"}
   - {name: delivery-checked, kind: timestamp, doc: "optional ISO 8601 check timestamp; Git derives the implementation baseline from the commit that changes either delivery field"}
@@ -33,7 +33,7 @@ the levels, the extra fields and the whole body:
 [[stereotype.functional-requirement.ears|ears]] or
 [[stereotype.functional-requirement.prose|prose]]. This type has no body of
 its own. The hierarchy is the `parent` relation, independent of level; the
-story map, ranked backlog and goal coverage are projections. Renamed from
+requirements map, ranked backlog and goal coverage are projections. Renamed from
 "Product Backlog item" in the 2026 edition of req42.
 
 `stereotypes-open: true`: a project may add its own stereotypes for this type.
