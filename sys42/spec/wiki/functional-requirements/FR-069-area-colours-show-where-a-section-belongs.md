@@ -11,7 +11,7 @@ tags: ["functional-requirement", "navigation"]
 stereotype: agile
 level: story
 parent: ["[[FR-020-know-where-you-are]]"]
-building-blocks: ["[[BB-001-python-dashboard]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 69

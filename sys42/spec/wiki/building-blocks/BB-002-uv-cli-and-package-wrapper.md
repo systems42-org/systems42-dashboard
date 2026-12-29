@@ -9,7 +9,7 @@ sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-g
 related: ["[[SOL-002-three-ways-to-run-the-dashboard]]", "[[SOL-005-local-and-offline-execution]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-dashboard-context]]"
-drivers: ["[[FR-054-a-start-without-a-container-engine]]", "[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-050-stop-the-dashboard-when-nobody-is-watching]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[QR-004-the-wikis-content-stays-on-the-machine]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]"]
+drivers: ["[[QR-002-runs-alike-on-linux-and-macos]]", "[[QR-004-the-wikis-content-stays-on-the-machine]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]"]
 decisions: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]"]
 uses: ["[[BB-001-python-dashboard]]"]
 location: "dashboard/cli.py, dashboard/pyproject.toml"

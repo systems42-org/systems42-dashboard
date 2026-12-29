@@ -7,9 +7,20 @@ runs every step between the project's metamodel version and the release's, in
 order, before it updates the Systems42 files. Every version step has a file,
 also one that changes no project file; such a step returns an empty plan.
 
-A released step is frozen: it is never changed again. It uses only the Python
-standard library and imports nothing from `sys42/method/scripts/`, so it does
-the same thing years later. A mistake is fixed by a later step.
+A step is frozen: it uses only the Python standard library and imports nothing
+from `sys42/method/scripts/`, so it does the same thing years later. A released
+step normally stays unchanged, and a later step fixes its mistakes. Correct the
+released step only when a later step cannot help:
+
+- **The step stops the update.** `update` resets the project and never gets to
+  a later step.
+- **The step destroys content that a later step cannot restore.** Projects that
+  already ran it need the content back from their Git history. The release
+  notes say how.
+
+`update` takes the steps from the target release, so a patch release brings the
+corrected step to every project that has not run it yet. Each correction comes
+with a test that starts before the step and reproduces the mistake.
 
 ## Format
 
@@ -39,6 +50,12 @@ python <step>.py rewrite <project>
   `update` prints the list and puts it into the step's commit message.
 - `blocked`: reasons the step cannot run at all without a human. A non-empty
   list stops the update and resets the project.
+
+- `pending` and `repair`, optional: whether `rewrite` would change a file, and
+  the entries of `decide` a human must correct because a link would get lost
+  otherwise. `install.py migrate` and `new-project.sh sync` read them from the
+  step `10-to-11`, to tell whether a project without an installed kit still
+  needs it. `update` ignores them, so each entry of `repair` is in `decide` too.
 
 Missing keys count as empty lists. A step may only move project files: never
 `.git`, `AGENTS.md`, `sys42/dashboard.sh`, `sys42/method/` or the skills.

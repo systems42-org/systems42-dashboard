@@ -1,9 +1,9 @@
 ---
 type: metamodel
 construct: relation
-name: scope-building-block
+name: use-case-scope
 aliases: [rel-scope-building-block]
-field: scope-building-block
+field: use-case-scope
 direction: directed
 semantics: scope
 inverse: use-cases-scoped
@@ -12,7 +12,7 @@ edges:
   - {from: functional-requirement, to: context, cardinality: "0..1", note: "for stereotype use-case; the whole system, alternative to building-block"}
 ---
 
-# Relation: scope building block
+# Relation: use-case scope
 
 The one system under discussion of a Cockburn use-case requirement: either
 a [[type.building-block|building block]] at any level, or the
@@ -21,5 +21,4 @@ is required and carries exactly one link in total; the two target types are
 alternatives, not two separate scopes. No whole-system building-block page
 is needed merely to provide a scope target.
 
-Further blocks that take part in or realise the use case are
-[[relation.concerns|concerns]] links.
+Blocks that only implement the use case are [[relation.implemented-by|implemented-by]] links.

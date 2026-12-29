@@ -109,7 +109,7 @@ def test_shipped_and_project_stereotypes_are_read():
         ("goal", "objective", False), ("goal", "vision", False)], found
     uc = next(n for n in metamodel.type_stereotypes(FR) if n["name"] == "use-case")
     assert uc["levels"] == ["kite", "sea", "fish"]
-    assert [f["name"] for f in uc["fields"]] == ["primary-actor", "scope-building-block"]
+    assert [f["name"] for f in uc["fields"]] == ["primary-actor", "supporting-actors", "use-case-scope"]
     # a stereotype without levels has an empty list
     assert next(n for n in metamodel.type_stereotypes("goal") if n["name"] == "vision")["levels"] == []
 
@@ -226,7 +226,7 @@ def test_metamodel_page_shows_levels_fields_and_sections():
     assert 'href="#stereotypes"' in body
     uc = _row(body, f"stereotype-{FR}-use-case")
     assert "kite → sea → fish" in uc
-    assert "<code>scope-building-block</code> *" in uc
+    assert "<code>use-case-scope</code> *" in uc
     assert "<code>Preconditions</code> <span class=\"aliases\">sea, fish</span>" in uc
     own = _row(body, f"stereotype-{FR}-ReportBrief")
     assert "brief → metric" in own and "<code>audience</code> *" in own and ">project<" in own

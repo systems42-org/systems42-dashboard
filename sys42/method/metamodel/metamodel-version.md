@@ -1,5 +1,5 @@
 ---
-version: "9"
+version: "11"
 ---
 
 # Metamodel version
@@ -11,12 +11,28 @@ and warns when the wiki's version is not among them.
 
 **When the version goes up.** One step whenever a dashboard or a synced
 project has to react: a type, field, relation, framework section or projection
-is added, removed or renamed. Wording, examples and documentation do not
+is added, removed or renamed, or the meaning of a projection changes. Wording, examples and documentation do not
 change the version. Each step gets an entry in `CHANGELOG.md` that names what
 changed, and a frozen migration step that `update` runs in order. A step that
 has no project files to rebuild, such as an added type, is empty.
 
 **History.**
+- 11 (2026-12-28): one link connects a functional requirement and a building
+  block. `building-blocks:` on the requirement is now `implemented-by:`, and
+  `drivers:` on a building block names only quality requirements and
+  constraints. The relation `concerns` becomes `implemented-by`, and the
+  projection `implements` shows its inverse. The projection `story-map` becomes
+  `requirements-map`: one map of all functional requirements, whatever their
+  stereotype. **Breaking:** migrate with the step `10-to-11`, through
+  `install.py update` or, for a project without an installed kit,
+  `install.py migrate`.
+- 10 (2026-12-23): the actors and the scope of a use case are fields a view can
+  read. `scope-building-block:` is now `use-case-scope:`, `primary-actor:` also
+  takes an external interface or a building block, and the optional
+  `supporting-actors:` lists the other actors. Adds the `use-case-diagram`
+  projection and the rule `use-case-actor-outside-scope`. **Breaking:** migrate
+  with the step `9-to-10`, through `install.py update` or, for a project
+  without an installed kit, `install.py migrate`.
 - 9 (2026-12-19): the inbox and the archive replace `raw/`.
   Pending sources sit in `spec/inbox/`, captured originals in
   `spec/archive/captured/`, source records in `spec/archive/sources/` (the

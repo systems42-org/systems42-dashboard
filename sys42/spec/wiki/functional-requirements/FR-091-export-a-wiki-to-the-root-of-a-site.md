@@ -11,7 +11,7 @@ tags: [functional-requirement]
 stereotype: agile
 level: story
 parent: ["[[FR-088-publish-a-project-s-own-wiki-as-a-static-site]]"]
-building-blocks: ["[[BB-006-public-website-builder]]"]
+implemented-by: ["[[BB-006-public-website-builder]]"]
 priority: Should
 lane: backbone
 order: 91

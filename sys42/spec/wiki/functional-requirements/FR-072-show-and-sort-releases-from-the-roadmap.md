@@ -17,7 +17,7 @@ stereotype: agile
 level: story
 parent:
 - '[[FR-021-sort-lists]]'
-building-blocks: ["[[BB-001-python-dashboard]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Must
 lane: backbone
 order: 72

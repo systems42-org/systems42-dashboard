@@ -1,0 +1,79 @@
+Licence of the Systems42 method and its scripts
+
+Copyright (c) 2026 systems42 contributors
+
+This file covers what Systems42 puts into a project. It says nothing about the
+project's own files outside sys42/.
+
+1. Your content is yours, also when it is written from our templates. You
+   never have to publish it. We do not treat it as an adaptation, and our
+   licences put no conditions on it.
+2. Change the method inside your organisation as you like. Nothing has to be
+   published.
+3. If you pass a changed method on to others, name Systems42 and use the same
+   licence.
+
+What is under which licence
+
+Code, under the MIT License (full text below): the Python and shell scripts in
+sys42/method/ and in the sys42- skills, and sys42/dashboard.sh.
+
+The method, under the Creative Commons Attribution-ShareAlike 4.0
+International License (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/):
+everything else that ships in sys42/method/, the sys42- skills in
+.agents/skills/ and .claude/skills/, and the Systems42 block in AGENTS.md.
+
+The project's own, without conditions: sys42/spec/ and sys42/custom/.
+
+What to do when you pass files on
+
+This is a summary. The licence texts decide.
+
+Whoever passes method files on to others, changed or not:
+- names Systems42 (https://systems42.org) and keeps the notices in the files:
+  copyright, credits such as those to req42 and arc42, and notes on earlier
+  changes,
+- names the licence, CC BY-SA 4.0, and links to it.
+Whoever passes changed method files on also:
+- says that they were changed,
+- puts them under CC BY-SA 4.0, a later version of it, or a licence that
+  Creative Commons lists as compatible.
+Whoever passes the code on includes the MIT text below.
+
+In sys42/custom/ the origin decides, not the folder. Conventions, stereotypes
+and templates that a project writes itself are its own. A copy of a method file
+stays under CC BY-SA 4.0 wherever it sits, and so do the READMEs that Systems42
+ships there.
+
+Systems42 builds on req42 (https://req42.de) by Peter Hruschka and Markus Meuten
+and on arc42 (https://arc42.org), both under CC BY-SA 4.0.
+
+Third-party files keep their own licences:
+- sys42/.obsidian/plugins/terminal/ is the Obsidian Terminal plugin by polyipseity
+  (https://github.com/polyipseity/obsidian-terminal), under the licence its
+  repository states.
+
+----------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 systems42 contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

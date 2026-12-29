@@ -11,6 +11,7 @@ tags: [functional-requirement, session]
 stereotype: agile
 level: story
 parent: ["[[FR-046-shared-session-in-a-workshop]]"]
+implemented-by: ["[[BB-002-uv-cli-and-package-wrapper]]"]
 priority: Should
 lane: backbone
 order: 50

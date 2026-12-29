@@ -24,4 +24,4 @@ Planning units for a team: epics and features name an outcome, stories are user 
 
 - Title: verb plus object on every level, e.g. "Prepare the season" (epic), "Map the stories" (feature), "Rank the backlog" (story).
 
-Title grammar ([[story-mapping]]): epic, feature and story = verb + object ("Prepare the season", "Cancel Entity"). The title says what a person does or gets. The story map is a projection over these pages.
+Title grammar ([[story-mapping]]): epic, feature and story = verb + object ("Prepare the season", "Cancel Entity"). The title says what a person does or gets. The requirements map is a projection over these pages.

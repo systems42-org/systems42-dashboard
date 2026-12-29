@@ -5,8 +5,11 @@ The baseline is the newest commit that changed either `delivery` or
 `delivery-checked` and whose resulting delivery state is `implemented` or
 `partial`. An automatic transition to `outdated` does not replace that baseline.
 The script compares the current page with its baseline version while ignoring
-the two delivery frontmatter fields. Detected drift marks active delivery `outdated`
-and prints a unified diff for human review.
+the two delivery frontmatter fields and a moved folder in a link: a target inside
+sys42/spec/ is compared by file name and anchor (FR-032). A field or metamodel
+file that a later metamodel only renamed is compared under its new name. Detected drift marks
+active delivery `outdated` and prints a unified diff for human review. A page that
+is `outdated` without drift is reported as REVIEW and never changed.
 
 Run from the repository root:
     python3 sys42/method/scripts/delivery.py [FR-ID ...]
@@ -16,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import posixpath
 import re
 import subprocess
 import sys
@@ -37,6 +41,18 @@ ROOT = layout.VAULT.parent  # the Git root that holds sys42/
 WIKI = layout.wiki() / "functional-requirements"
 FM = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 TRACKED_FIELDS = re.compile(r"^(?:delivery|delivery-checked)\s*:")
+MD_TARGET = re.compile(r"(?<=\]\()(?:<([^>\n]+)>|([^)\s<]+))")  # [text](target), [text](<target>)
+WIKILINK_TARGET = re.compile(r"(?<=\[\[)[^\]\[|#\n]+")
+URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:|//")
+SPEC = "sys42/spec/"
+# Pure renames of a later metamodel: no drift (FR-032). Fields, each with the
+# stereotype it is limited to, and files in sys42/method/metamodel/.
+RENAMED_FIELDS = (("scope-building-block", "use-case-scope", "use-case"),  # metamodel 10
+                  ("building-blocks", "implemented-by", None))  # metamodel 11
+RENAMED_FILES = {"relation.scope-building-block": "relation.use-case-scope",
+                 "relation.concerns": "relation.implemented-by",
+                 "projection.story-map": "projection.requirements-map"}
+METAMODEL = "sys42/method/metamodel/"
 DELIVERY_VALUES = {"partial", "implemented", "outdated", "removed"}
 
 
@@ -73,6 +89,70 @@ def strip_delivery_lines(text: str) -> str:
     kept = "".join(line for line in match.group(1).splitlines(keepends=True)
                    if not TRACKED_FIELDS.match(line)).rstrip("\n")
     return text[:match.start(1)] + kept + text[match.end(1):]
+
+
+def with_renamed_fields(text: str, current: dict) -> str:
+    """The baseline text with the field names of the current page, where a
+    later metamodel renamed a field. The values stay, so a change to one of
+    them is still drift (FR-032)."""
+    match = FM.match(text)
+    if not match:
+        return text
+    old = lenient_metadata(text)
+    frontmatter = match.group(1)
+    for before, after, stereotype in RENAMED_FIELDS:
+        if (before in old and after not in old and after in current and before not in current
+                and stereotype in (None, old.get("stereotype"))):
+            frontmatter = re.sub(rf"""^(["']?){before}(?=\1[ \t]*:)""", rf"\g<1>{after}", frontmatter, flags=re.M)
+    return text[:match.start(1)] + frontmatter + text[match.end(1):]
+
+
+def current_file(name: str) -> str:
+    """The present name of a metamodel file, given with or without .md."""
+    stem = name.removesuffix(".md")
+    return RENAMED_FILES.get(stem, stem) + name[len(stem):]
+
+
+def without_link_folders(text: str, page: str) -> str:
+    """The text with each relative link written as the place it leads to, seen
+    from `page`, its path in the repository. Inside sys42/spec/ the folder is
+    dropped: the file name alone identifies a target there, and a migration may
+    move the folder. Elsewhere the full path stays (FR-032). A link to a
+    metamodel file that was renamed since counts as a link to the new name."""
+    folder = posixpath.dirname(page)
+
+    def markdown(match: re.Match) -> str:
+        target = match.group(1) or match.group(2)
+        if URL.match(target) or target.startswith(("#", "/")):
+            return match.group()
+        path, hash_, anchor = target.partition("#")
+        path = posixpath.normpath(posixpath.join(folder, path))
+        if path.startswith(SPEC):
+            path = SPEC + posixpath.basename(path)
+        elif path.startswith(METAMODEL):
+            path = posixpath.join(posixpath.dirname(path), current_file(posixpath.basename(path)))
+        return path + hash_ + anchor
+
+    def wikilink(match: re.Match) -> str:
+        # Obsidian reads a path from the page when it starts with a dot, else
+        # from the vault root sys42/ or as the end of a longer path, such as
+        # raw/sources/SRC-001: that is in spec/ unless it names method/ or custom/.
+        target = match.group()
+        if URL.match(target):
+            return target
+        if "/" not in target:
+            return current_file(target)
+        if target.startswith("."):
+            path = posixpath.normpath(posixpath.join(folder, target))
+            in_spec = path.startswith(SPEC)
+        else:
+            path = posixpath.normpath(posixpath.join("sys42", target))
+            in_spec = not path.startswith(("sys42/method/", "sys42/custom/"))
+        if path.startswith(METAMODEL):
+            return posixpath.join(posixpath.dirname(path), current_file(posixpath.basename(path)))
+        return current_file(posixpath.basename(path)) if in_spec else path
+
+    return WIKILINK_TARGET.sub(wikilink, MD_TARGET.sub(markdown, text))
 
 
 def lenient_metadata(text: str) -> dict:
@@ -189,13 +269,19 @@ def inspect_page(path: Path, dry_run: bool, root: Path) -> tuple[bool, str]:
             _, baseline_text = roadmap.remove_legacy_release(baseline_text)
         except (ValueError, yaml.YAMLError):
             pass  # An unsupported historical value remains visible in the diff.
-    old = strip_delivery_lines(baseline_text).splitlines(keepends=True)
-    current = strip_delivery_lines(text).splitlines(keepends=True)
-    if old == current:
+    baseline_text = with_renamed_fields(baseline_text, data)
+    old_text, current_text = strip_delivery_lines(baseline_text), strip_delivery_lines(text)
+    if (without_link_folders(old_text, baseline_path)
+            == without_link_folders(current_text, path.relative_to(root).as_posix())):
+        if state == "outdated":
+            return True, (f"REVIEW {requirement_id}: delivery is outdated, but there is no "
+                          f"requirement-content drift since {baseline[:12]}; a human can confirm "
+                          "the earlier delivery value (page not changed)")
         return False, f"OK {requirement_id}: no requirement-content drift since {baseline[:12]}"
 
     diff = "".join(difflib.unified_diff(
-        old, current, fromfile=f"{requirement_id} at {baseline[:12]}",
+        old_text.splitlines(keepends=True), current_text.splitlines(keepends=True),
+        fromfile=f"{requirement_id} at {baseline[:12]}",
         tofile=f"{requirement_id} current", n=3,
     ))
     lines = [f"DRIFT {requirement_id}: content changed since {baseline[:12]}", diff]

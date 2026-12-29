@@ -91,7 +91,7 @@ def test_page_renders_tables_graph_and_examples():
     for t in metamodel.load()["types"]:
         assert f'id="type-{t["name"]}"' in body, t["name"]
         assert t["label"] in body
-    assert 'id="rel-parent"' in body and 'id="proj-story-map"' in body
+    assert 'id="rel-parent"' in body and 'id="proj-requirements-map"' in body
     # live examples come from the fixture vault and link to the page views
     assert "/functional-requirements/FR-001" in body
     assert "/page/goals/GOAL-" in body
@@ -180,14 +180,13 @@ def test_what_metamodel_0_6_leaves_to_the_dashboard():
         assert "projected, not stored" in row and "stored as" not in row, row
     assert "reciprocity" not in body and "repairs a missing" not in body
     # projections: the dashboard's own table
-    assert '<a class="wl" href="/req42/functional-requirements">' in _row(body, "proj-story-map")
+    assert '<a class="wl" href="/req42/requirements-map">' in _row(body, "proj-requirements-map")
     assert "Concepts applied" in _row(body, "proj-concepts-applied")
     assert 'href="/req42/backlog-ranking"' in _row(body, "proj-backlog-ranking")
     assert "not rendered yet" not in body and "mm-naming" not in body
-    # every projection the dashboard shows is one the metamodel declares. The use
-    # case diagram came with metamodel 10 (test_use_case_diagram.py), implements and the
-    # requirements map with 11
-    for name in set(web.help.PROJECTION_PLACES) - {"use-case-diagram", "implements", "requirements-map"}:
+    # every projection the dashboard shows is one the metamodel declares. Only
+    # wikis before metamodel 11 declare the story map
+    for name in set(web.help.PROJECTION_PLACES) - {"story-map"}:
         assert f'id="proj-{name}"' in body, name
 
 

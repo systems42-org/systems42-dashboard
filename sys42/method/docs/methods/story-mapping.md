@@ -41,9 +41,9 @@ prioritise *how far you build up* each backbone item.
 
 ## How this vault uses it
 
-The map is a **projection of our Epic → Feature → Story tree** (see
-`[[story-mapping]]`): backbone = epics/activities (narrative order), ribs = features/
-stories (priority), swim-lanes = releases. Because the tree already holds membership,
+The map is a **projection of all functional requirements**, the requirements map (see
+`[[story-mapping]]`): backbone = the top items of the hierarchy, such as epics and use cases
+(narrative order), ribs = what is below them (priority), swim-lanes = releases. Because the tree already holds membership,
 we only need **sibling order** + **priority/release** on the nodes for the map to be a
 pure derived **report** — not a separate artifact.
 

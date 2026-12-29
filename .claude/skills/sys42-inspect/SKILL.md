@@ -42,7 +42,10 @@ and skip the checks below.
   [[rule.one-term-per-meaning]]. Ask before changing a term’s classification.
 - **Missing pages** — concepts referenced but with no page (domain terms used
   but undefined, stakeholders mentioned but not profiled).
-- **Broken links** — wikilinks to nonexistent IDs.
+- **Broken links and inbox citations** — `metamodel-lint.py` reports every
+  wikilink on a wiki page that resolves to no file, and every wikilink or path
+  to an inbox file. For an inbox file, propose to capture it or to link a
+  permalink pinned to a commit.
 - **Link targets** — `metamodel-lint.py` reports every link in a relation
   field that points at a page of a type the relation's `edges` do not allow
   (a stakeholder in `goal:`). If the link points at the wrong page, propose
@@ -74,15 +77,20 @@ and skip the checks below.
 - **Requirement delivery drift** — run `python3 sys42/method/scripts/delivery.py`.
   For pages with `delivery: implemented` or `partial`, compare the current FR
   with its latest committed active-delivery baseline while ignoring `delivery`
-  and `delivery-checked`.
+  and `delivery-checked`, and a moved folder in a link to a file in `sys42/spec/`.
   Content changes set `delivery: outdated` and print a diff. Even a likely typo
   requires human review; only the human may confirm no functional change before
   the prior delivery value and a new check timestamp are restored.
+  A `REVIEW` line for a page that is `outdated` without drift is a question to
+  the human: does the earlier delivery value hold again? Never restore it yourself.
   When a story that refines a use case is `outdated`, the check also lists the
   use case for a human recheck; it never changes the use case itself.
 - **Stereotype conformance** — run `python3 sys42/method/scripts/metamodel-lint.py`
   (known stereotype and level, only the fields of the page's type and
-  stereotype, required fields filled in, no template variable left). Then
+  stereotype, required fields filled in, no template variable left; for a use
+  case also: one primary actor and one scope, no building block as an actor
+  that is the scope, lies inside it or contains it, and every actor that a step
+  links in an actor field). Then
   compare each page with its stereotype's template: every block marked for the
   page's level is present and filled in, no `{…}` placeholder is left, and the
   stereotype's anchors for that level hold. For
@@ -90,7 +98,11 @@ and skip the checks below.
   minimal guarantee is stated (FR-024). Missing content is a finding, never a
   rewrite.
 - **Coverage gaps** — Agile features with no stories; Cockburn use-case
-  requirements with no acceptance path, primary actor or scope building block.
+  requirements with no acceptance path.
+- **Actors in text and fields** — every actor that a use case's text names as
+  taking part, even without a link, is in an actor field, and every supporting
+  actor acts in a step. The lint finds only actors that a step links. Propose
+  the change; the human confirms it.
 - **Context edges & projection** — the edges the context diagram is projected from
   (`EIF.flows`, `STK.provides`/`receives`) are the single source of truth.
   Check: every flow names an existing partner/role, the flows are mutually
@@ -102,7 +114,8 @@ and skip the checks below.
   from the lists, existing `shows:` targets). Then report every diagram whose
   `updated:` date is older than that of a page it shows, and raise an Issue
   for a diagram that draws what a projection already shows (context diagram,
-  entity diagram, white box, sequence diagram, deployment diagram, goal tree).
+  entity diagram, white box, sequence diagram, deployment diagram, goal tree,
+  use case diagram).
   Report every fenced ` ```plantuml ` or ` ```mermaid ` block in the body of a
   page that is not a diagram page: a diagram lives only on a diagram page and
   reaches the page through that diagram's `shows:`

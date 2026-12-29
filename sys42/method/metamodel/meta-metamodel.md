@@ -102,7 +102,7 @@ An agent that needs more than the template says looks up a section's `docs` firs
 then the framework's `links`.
 
 ## 4. `projection` — a derived view
-Something rendered from pages and never stored (context diagram, story map, goal
+Something rendered from pages and never stored (context diagram, requirements map, goal
 coverage). Declaring what it **reads** is what makes "no drift by construction" checkable.
 
 | key | meaning |

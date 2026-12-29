@@ -1,7 +1,7 @@
 # Relationship inspection  (the graph / link linter)
 
 Keep the **edge graph** complete, so the wiki navigates both ways and
-every projection (context diagram, coverage matrices, story map) rests on
+every projection (context diagram, coverage matrices, requirements map) rests on
 real edges. This is the structural counterpart to the checks in [SKILL.md](SKILL.md), which check page
 *content*; this one checks whether the right *edges between* pages exist. Run it
 periodically, after a batch capture, or on request.

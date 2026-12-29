@@ -85,4 +85,4 @@ Follow-ups, each through its own change:
 - Whether the view lasts for one dashboard run or is kept in a local file outside git.
 - Renaming the Configure dialog (a `CHANGELOG.md` entry).
 - Tightening [[CON-002-dashboard-never-writes-to-the-wiki]] once the view has moved.
-- The requirements go into `raw/fr-02-browse-by-area-and-section.md` (tailoring) and `raw/fr-12-shared-session-in-a-workshop.md` (view) when they are captured.
+- The requirements are captured from [[SRC-013-browse-by-area-and-section]] (tailoring) and [[SRC-032-shared-session-in-a-workshop]] (view).

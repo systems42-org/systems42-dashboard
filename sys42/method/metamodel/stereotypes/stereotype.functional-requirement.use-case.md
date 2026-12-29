@@ -11,8 +11,9 @@ implementable-levels: [sea, fish]
 slice-format: cockburn
 delivery-states: [partial, implemented, outdated, removed]
 fields:
-  - {name: primary-actor, kind: link, relation: primary-actor, required: true, doc: "stakeholder whose goal the use case is"}
-  - {name: scope-building-block, kind: link, relation: scope-building-block, required: true, doc: "exactly one building block, or the context for a whole-system use case"}
+  - {name: primary-actor, kind: link, relation: primary-actor, required: true, doc: "the one actor whose goal the use case is: a stakeholder, external interface or building block"}
+  - {name: supporting-actors, kind: link-list, relation: supporting-actors, doc: "optional: the other actors that take part, of the same three types"}
+  - {name: use-case-scope, kind: link, relation: use-case-scope, required: true, doc: "exactly one building block, or the context for a whole-system use case"}
 ---
 
 # Stereotype: Cockburn use case
@@ -23,9 +24,29 @@ template replaces the whole body.
 
 ## Writing a page
 
-- Title: the primary actor's goal, as a verb phrase, e.g. "Place an order".
-- Title: the primary actor's goal as verb + object. New pages get `FR-NNN`
-  IDs; migrated use cases keep their `UC-NNN` IDs.
+- Title: the primary actor's goal as verb + object, e.g. "Place an order". New
+  pages get `FR-NNN` IDs; migrated use cases keep their `UC-NNN` IDs.
+- `primary-actor:` the one actor whose goal the use case is.
+  `supporting-actors:` every other actor that acts in a step of the main flow
+  or an extension. An actor can be a person (`[[STK-...]]`), an external system
+  (`[[EIF-...]]`) or, if the scope is a building block, another block outside
+  it (`[[BB-...]]`, [[rule.use-case-actor-outside-scope]]). Someone who only
+  has an interest is no actor, nor is a group of the primary actor.
+- Under Goal, only refer to the actor fields. In the steps, name and link who
+  acts. Then compare: every actor that a step names, even without a link, is in
+  a field, and every supporting actor acts in a step
+  ([[rule.use-case-step-actor-in-field]]). If an actor has no page yet, create
+  it or ask the human.
+- `use-case-scope:` the one system the use case is written for, a `[[BB-...]]`
+  or the `[[CTX-...]]` for the whole system. A Kite normally has the whole
+  system as its scope. Give it a building block only if that block has several
+  user goals of its own.
+- Go through the main flow step by step and ask what can go wrong at that step:
+  rejected, missing, empty, too late, no response, abandoned. Also ask which
+  data must survive a failure. Write the cases the source or an answer settles
+  into the extensions. Ask the human about every other one, naming the use case
+  and the step. Do not write "none" for a use case whose steps you have not
+  asked about.
 - At Kite level, include an extension only if it changes the Kite's outcome,
   the next user goal or a handoff between goals. Keep a retry in the use case
   that handles it when the Kite continues with the same handoff. Number each

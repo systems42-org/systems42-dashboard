@@ -77,6 +77,7 @@ MOVES = [
 METHOD_SOURCE_MOVES = [
     ("CHANGELOG.md", "sys42/method/CHANGELOG.md"),
     ("brand", "sys42/method/brand"),
+    # Preserve the notes when migrating a checkout that predates their removal.
     ("docs/superpowers", "maintainer/superpowers"),
     ("_system/scripts/tests", "maintainer/tests"),
     ("_system/scripts/test-new-project.sh", "maintainer/test-new-project.sh"),

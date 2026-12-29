@@ -20,6 +20,8 @@ anchors: [req42]
 
 One neighbour system per node; its `flows` are the edges of the
 [[projection.context-diagram]]. Both directions of a neighbour draw one line.
+It can also be an actor of a use case: [[relation.primary-actor]],
+[[relation.supporting-actors]].
 
 ## Writing a page
 

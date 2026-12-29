@@ -19,6 +19,7 @@ sections:
 
 # Framework: arc42
 
-The architecture cabinet: A1 [[type.solution-strategy]], A2 [[type.building-block]],
-A3 [[type.deployment-node]], A4 [[type.runtime-scenario]], A5
-[[type.crosscutting-concept]]. Section 9 (decisions) lives in commons C6.
+The architecture cabinet, with arc42's section numbers: A1
+[[type.solution-strategy]] (4), A2 [[type.building-block]] (5), A3
+[[type.deployment-node]] (7), A4 [[type.runtime-scenario]] (6), A5
+[[type.crosscutting-concept]] (8). Section 9 (decisions) lives in commons C6.

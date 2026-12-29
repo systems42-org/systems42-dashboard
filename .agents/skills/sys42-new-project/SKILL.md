@@ -66,6 +66,13 @@ argument-hint: "[new <target-dir> | sync <target-dir>]"
    It refuses a project whose metamodel is older than 0.7; such a project
    first takes the migrations of the last root-layout release (the script
    names the commit), then this one.
+   It also refuses a project whose files still need a migration step, and names
+   the command: `python3 sys42/method/scripts/install.py migrate --target
+   <target-dir>`. Tell the user what it will do: it commits in the project and
+   needs a clean working tree. Run it once they agree. If it stops and names
+   pages, propose a correction for each, and commit and rerun once the user has
+   decided. When it is done, go through every "To decide" line with the user,
+   change what they decide, and let them commit. Then sync.
    A project keeps its own rules in `sys42/custom/conventions.md`; the root
    `AGENTS.md` belongs to the project, sync only renews the Systems42 block
    in it. Sync also stops until `sys42/sys42.yaml` names the project

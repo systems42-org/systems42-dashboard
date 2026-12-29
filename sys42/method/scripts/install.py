@@ -1,4 +1,25 @@
 #!/usr/bin/env python3
+# MIT License
+#
+# Copyright (c) 2026 systems42 contributors
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 """Build a Starter Kit ZIP, install it into a Git repository, update an installed kit,
 or migrate a project without an installed kit to the current layout (Python 3.12+)."""
 from __future__ import annotations
@@ -27,6 +48,7 @@ CHECKSUMS = "SHA256SUMS"
 MANIFEST = "sys42/method/install-manifest.json"
 LAUNCHER = "sys42/dashboard.sh"
 PIN = "sys42/method/dashboard-release.json"
+LICENSE = "sys42/method/LICENSE"
 AGENTS = "AGENTS.md"
 BEGIN = b"<!-- sys42:begin (managed by Systems42; do not edit inside) -->"
 END = b"<!-- sys42:end -->"
@@ -717,6 +739,10 @@ def check_ignored_spec(root):
 
 def run_migrations(root, steps, files):
     """Run every step and commit its moves, then its rewrites. Return report lines."""
+    if linked(root, "sys42/spec/wiki"):
+        # a step would rewrite files outside the repository, which Git cannot restore
+        raise MigrationFailed("sys42/spec/wiki is a link or lies in a linked folder; "
+                              "put the folder itself into the repository first")
     report = []
     with tempfile.TemporaryDirectory() as folder:
         for start, end, name in steps:
@@ -798,6 +824,42 @@ DIRTY_TREE = "the working tree has uncommitted or untracked changes; commit or s
 INBOX_ASIDE = (", or move uncommitted files in sys42/spec/raw/ to a folder outside the"
                " project until the migration is done")
 LAYOUT_STEP = ("0.8", "9", MIGRATIONS + "0.8-to-9.py")
+SCOPE_STEP = ("9", "10", MIGRATIONS + "9-to-10.py")
+LINK_STEP = ("10", "11", MIGRATIONS + "10-to-11.py")
+FRONTMATTER = re.compile(rb"\A---[ \t]*\r?\n.*?^---[ \t]*\r?$", re.S | re.M)
+USE_CASE = re.compile(rb"^[\"']?stereotype[\"']?[ \t]*:[ \t]*[\"']?use-case(?![\w-])", re.M)
+OLD_SCOPE = re.compile(rb"^([\"']?)scope-building-block\1[ \t]*:", re.M)
+NEW_SCOPE = re.compile(rb"^([\"']?)use-case-scope\1[ \t]*:", re.M)
+
+
+def old_scope_fields(root):
+    """Use cases that still carry scope-building-block: (metamodel 9), as two lists of names:
+    those SCOPE_STEP renames, and those a human must repair because the page has the field
+    twice or also has use-case-scope:. The version file cannot tell: without an installed
+    kit it stays at the old version until the next sync."""
+    rename, repair = [], []
+    folder = root / "sys42/spec/wiki/functional-requirements"
+    for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        match = FRONTMATTER.match(path.read_bytes())
+        if match and USE_CASE.search(match[0]) and (old := OLD_SCOPE.findall(match[0])):
+            clear = len(old) == 1 and not NEW_SCOPE.search(match[0])
+            (rename if clear else repair).append(path.relative_to(root).as_posix())
+    return rename, repair
+
+
+def assignment_links(root, source):
+    """What LINK_STEP finds: {"pending": it would change a page, "repair": pages a human must
+    correct first, "decide": the rest of its report}. Changes nothing."""
+    script = source / LINK_STEP[2]
+    if not script.is_file():
+        raise ValueError(f"{LINK_STEP[2]} not found in {source}; run migrate from a Systems42 checkout")
+    output = run_step(script, "plan", root)
+    _, decide, blocked = read_plan(output)
+    if blocked:
+        raise MigrationFailed("step 10 to 11 cannot run: " + "; ".join(blocked))
+    plan = json.loads(output)
+    repair = [str(r) for r in plan["repair"]]
+    return {"pending": bool(plan["pending"]), "repair": repair, "decide": [d for d in decide if d not in repair]}
 
 
 def spec_layout(root):
@@ -816,11 +878,22 @@ def spec_layout(root):
 
 
 def migrate(root, source):
-    """Move a project without an installed kit from the raw/ layout to inbox/ and archive/ (DR-054)."""
+    """Run the migration steps a project without an installed kit still needs, judged by its files."""
     git_root(root)
+    if (root / MANIFEST).exists():
+        raise ValueError("this project has an installed Starter Kit; run update, which migrates it too")
     layout = spec_layout(root)
-    if layout == "9":
-        return "This project already uses inbox/ and archive/; nothing to migrate. Run make sync next.", []
+    rename, repair = old_scope_fields(root)
+    links = assignment_links(root, source)
+    if repair:
+        raise ValueError("these use cases have scope-building-block: twice or beside use-case-scope:; "
+                         "keep one use-case-scope: and commit first: " + ", ".join(repair))
+    if links["repair"]:
+        raise ValueError("a human must correct these pages and commit first:"
+                         + "".join(f"\n- {r}" for r in links["repair"]))
+    if layout == "9" and not rename and not links["pending"]:
+        return ("This project already has the layout and fields of metamodel 11; nothing to migrate. "
+                "Run make sync next."), [f"  To decide: {d}" for d in links["decide"]]
     if layout == "old":
         raise ValueError("This project has the layout from before sys42/ (metamodel 0.7). Run "
                          "migrate-layout.py, then sync from a Systems42 checkout at metamodel 0.8, "
@@ -829,18 +902,20 @@ def migrate(root, source):
         raise ValueError("sys42/spec/ has raw/ and also inbox/ or archive/; merge them by hand into one layout first")
     if layout is None:
         raise ValueError("No sys42/spec/raw/ found: this is not a Systems42 project at metamodel 0.8")
-    step = source / LAYOUT_STEP[2]
-    if not step.is_file():
-        raise ValueError(f"{LAYOUT_STEP[2]} not found in {source}; run migrate from a Systems42 checkout")
+    steps = ([LAYOUT_STEP] if layout == "0.8" else []) + ([SCOPE_STEP] if layout == "0.8" or rename else [])
+    steps += [LINK_STEP] if links["pending"] or links["decide"] else []
+    for _, _, name in steps:
+        if not (source / name).is_file():
+            raise ValueError(f"{name} not found in {source}; run migrate from a Systems42 checkout")
     try:
         start = git(root, "rev-parse", "--verify", "-q", "HEAD").decode().strip()
     except subprocess.CalledProcessError:
         raise ValueError("the repository has no commit yet") from None
     if tree_changed(root):
-        raise ValueError(DIRTY_TREE + INBOX_ASIDE)
+        raise ValueError(DIRTY_TREE + (INBOX_ASIDE if layout == "0.8" else ""))
     try:
         check_ignored_spec(root)
-        report = run_migrations(root, [LAYOUT_STEP], {LAYOUT_STEP[2]: (step.read_bytes(), 0o644)})
+        report = run_migrations(root, steps, {name: ((source / name).read_bytes(), 0o644) for _, _, name in steps})
     except BaseException as exc:  # also Ctrl-C: never leave half a migration behind
         git(root, "reset", "-q", "--hard", start)
         git(root, "clean", "-q", "-d", "-f")
@@ -849,7 +924,7 @@ def migrate(root, source):
         reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
             exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
         raise MigrationFailed(f"Migration failed and was undone (reset to commit {start[:12]}): {reason}") from None
-    return "Moved sys42/spec/ to inbox/ and archive/. Next: make sync, from a Systems42 checkout.", report
+    return "The project has the layout and fields of metamodel 11. Next: make sync, from a Systems42 checkout.", report
 
 
 def assemble(root, output, tag):
@@ -861,8 +936,8 @@ def assemble(root, output, tag):
     # installed locally when the user requests a different kit release.
     skill = root / ".agents/skills/sys42-install"
     (output / SKILL_ZIP_NAME).write_bytes(make_zip({
-        f"sys42-install/{name}": ((skill / name).read_bytes(), 0o644)
-        for name in ("SKILL.md", "install_release.py")
+        f"sys42-install/{path.name}": (path.read_bytes(), 0o644)
+        for path in (skill / "SKILL.md", skill / "install_release.py", root / LICENSE)
     }))
     (output / CHECKSUMS).write_text("".join(
         f"{sha((output / name).read_bytes())}  {name}\n"
@@ -895,10 +970,10 @@ def main():
     source.add_argument("--release", help="download a release tag (default: latest stable)")
     updater.add_argument("--reset-dashboard", action="store_true",
                          help="set dashboard_version to the release's tested version, replacing an override")
-    migrator = commands.add_parser("migrate", help="move a project without an installed kit to the current spec layout")
+    migrator = commands.add_parser("migrate", help="move a project without an installed kit to the current metamodel version")
     migrator.add_argument("--target", type=Path, default=Path.cwd())
     migrator.add_argument("--source", type=Path,
-                          help="the Systems42 checkout that holds the migration step (default: this one)")
+                          help="the Systems42 checkout that holds the migration steps (default: this one)")
     args = parser.parse_args()
     try:
         if args.command == "migrate":

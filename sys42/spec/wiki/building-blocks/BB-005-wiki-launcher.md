@@ -10,7 +10,7 @@ sources: ["[[SRC-044-building-blocks-of-the-systems42-dashboard]]", "[[SRC-045-g
 related: ["[[SOL-002-three-ways-to-run-the-dashboard]]", "[[STK-010-operators]]", "[[FR-063-manage-development-with-make]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-dashboard-context]]"
-drivers: ["[[GOAL-008-one-way-into-every-systems42-wiki]]", "[[FR-042-start-a-pinned-release-with-one-command]]", "[[FR-054-a-start-without-a-container-engine]]", "[[QR-002-runs-alike-on-linux-and-macos]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]", "[[FR-077-start-the-dashboard-with-docker-or-podman]]"]
+drivers: ["[[QR-002-runs-alike-on-linux-and-macos]]", "[[CON-002-dashboard-never-writes-to-the-wiki]]", "[[CON-003-docker-is-the-supported-way-to-run-it]]"]
 decisions: ["[[DR-004-releases-are-container-images-pinned-per-wiki]]", "[[DR-007-the-dashboard-gets-a-uv-start-and-a-second-implementation-in-go]]"]
 uses: ["[[BB-001-python-dashboard]]", "[[BB-002-uv-cli-and-package-wrapper]]", "[[EIF-001-systems42-wiki]]"]
 location: "sys42/dashboard.sh"

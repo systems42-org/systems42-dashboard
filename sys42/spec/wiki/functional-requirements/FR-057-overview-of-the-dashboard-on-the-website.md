@@ -11,6 +11,7 @@ tags: ["functional-requirement", "website"]
 stereotype: agile
 level: feature
 parent: ["[[FR-056-a-public-website-for-the-dashboard]]"]
+implemented-by: ["[[BB-006-public-website-builder]]"]
 priority: Should
 lane: backbone
 order: 57

@@ -11,7 +11,7 @@ tags: [functional-requirement, product]
 stereotype: agile
 level: story
 parent: ["[[FR-029-the-dashboard-as-a-product]]"]
-building-blocks: ["[[BB-001-python-dashboard]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 75

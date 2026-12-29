@@ -133,8 +133,10 @@ Use-case slices always go through the normal loop, where `partial` is defined.
   requirement page. Automatically marking a page `outdated` preserves the
   previous active baseline.
 - `delivery.py` compares the current requirement with the baseline version,
-  ignoring those two metadata lines. Requirement-content drift sets
-  `delivery: outdated` and prints a diff.
+  ignoring those two metadata lines and a moved folder in a link to a file in
+  `sys42/spec/`. Requirement-content drift sets
+  `delivery: outdated` and prints a diff. A page that is `outdated` without
+  drift is reported as `REVIEW` for the human and stays unchanged.
 - A typo-only change still requires human review. Do not restore the previous
   delivery state or refresh the baseline until the human explicitly confirms
   that the change has no functional meaning.

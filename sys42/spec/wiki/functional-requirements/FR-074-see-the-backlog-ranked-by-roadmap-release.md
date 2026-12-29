@@ -17,7 +17,7 @@ stereotype: agile
 level: feature
 parent:
 - '[[FR-081-see-the-requirements-as-a-whole]]'
-building-blocks: ["[[BB-001-python-dashboard]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 74
