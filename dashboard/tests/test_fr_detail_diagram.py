@@ -1,8 +1,8 @@
 """The detail diagram of a requirement (FR-090). No pytest.
 
 Its own temporary vault: an epic with a feature and a story, a requirement
-outside the hierarchy, building blocks whose `drivers:` name some of them, use
-cases and a big epic. The diagram on a requirement's page draws what is below
+outside the hierarchy, building blocks that some of them name in
+`implemented-by:`, use cases and a big epic. The diagram on a requirement's page draws what is below
 it and its own building blocks, and lists the same pages as text links
 (QR-001). With more than 15 requirements below, it draws the direct children
 and says how many more there are.
@@ -49,17 +49,18 @@ def _driven(folder, type_, stem, title, drivers):
         HEAD.format(id=stem[:6], type=type_, title=title, extra=f"drivers: [{links}]\n"), encoding="utf-8")
 
 
-_fr("FR-001-lend-books", "Lend books", "epic")
+_fr("FR-001-lend-books", "Lend books", "epic", blocks=["BB-001-desk", "BB-002-scanner"])
 _fr("FR-002-check-out", "Check out", "feature", "FR-001-lend-books")
-_fr("FR-003-scan-a-book", "Scan a book", "story", "FR-002-check-out", blocks=["BB-004-archive"])
+_fr("FR-003-scan-a-book", "Scan a book", "story", "FR-002-check-out", blocks=["BB-002-scanner"])
 _fr("FR-004-remind-readers", "Remind readers", "feature", "FR-001-lend-books")
-_fr("FR-005-print-a-label", "Print a label", "story")           # no parent: outside the hierarchy
+# no parent: outside the hierarchy
+_fr("FR-005-print-a-label", "Print a label", "story", blocks=["BB-003-printer"])
 
-_driven("building-blocks", "building-block", "BB-001-desk", "Desk", ["FR-001-lend-books"])
-_driven("building-blocks", "building-block", "BB-002-scanner", "Scanner",
-        ["FR-003-scan-a-book", "FR-001-lend-books"])
-_driven("building-blocks", "building-block", "BB-003-printer", "Printer", ["FR-005-print-a-label"])
-_driven("building-blocks", "building-block", "BB-004-archive", "Archive", [])
+_driven("building-blocks", "building-block", "BB-001-desk", "Desk", [])
+_driven("building-blocks", "building-block", "BB-002-scanner", "Scanner", [])
+_driven("building-blocks", "building-block", "BB-003-printer", "Printer", [])
+# only wikis before metamodel 11 link a block this way
+_driven("building-blocks", "building-block", "BB-004-archive", "Archive", ["FR-003-scan-a-book"])
 # a decision driven by the epic is no building block: it stays out of the diagram
 _driven("decisions", "decision-record", "DR-001-one-desk", "One desk", ["FR-001-lend-books"])
 
@@ -129,7 +130,7 @@ def _text_links(body):
 def test_an_epic_shows_its_children_and_its_own_blocks():
     body = _page("FR-001-lend-books")
     dia = _diagram(body)
-    # children and grandchildren, plus the two blocks driven by the epic itself
+    # children and grandchildren, plus the two blocks the epic itself names
     assert _nodes(dia) == ["BB-001", "BB-002", "FR-002", "FR-003", "FR-004"], _nodes(dia)
     assert "DR-001" not in dia and "BB-004" not in dia
     assert "/page/building-blocks/BB-001-desk" in dia
@@ -181,8 +182,8 @@ def test_the_text_links_name_the_same_pages_as_the_diagram():
     assert 'href="/page/building-blocks/BB-002-scanner"' in _page("FR-003-scan-a-book")
 
 
-def test_the_blocks_come_from_the_drivers_of_the_block_only():
-    # a `building-blocks:` field on the requirement is no second source
+def test_the_blocks_come_from_implemented_by_only():
+    # the old `building-blocks:` field is no second source
     path = _wiki / "functional-requirements" / "FR-004-remind-readers.md"
     old = path.read_text(encoding="utf-8")
     try:
@@ -247,7 +248,7 @@ def test_a_count_does_not_lead_back_through_the_root():
 
 
 def test_from_metamodel_11_on_the_requirement_names_its_blocks():
-    for number, story, epic in (("10", ["BB-002"], ["BB-001", "BB-002"]), ("11", ["BB-004"], [])):
+    for number, story, epic in (("10", ["BB-004"], []), ("11", ["BB-002"], ["BB-001", "BB-002"])):
         with _version(number):
             assert [n for n in _nodes(_diagram(_page("FR-003-scan-a-book"))) if n[:2] == "BB"] == story, number
             # a parent does not get the blocks of its children
@@ -260,10 +261,10 @@ def test_a_block_lists_the_requirements_that_name_it_from_11_on():
         m = re.search(r'<h2 class="rel-h">Implements</h2>(.*?)</section>', page, re.S)
         return re.findall(r"<code>(.*?)</code>", m.group(1)) if m else []
     with _version("10"):
-        assert implements("BB-004-archive") == []
+        assert implements("BB-002-scanner") == []
     with _version("11"):
-        assert implements("BB-004-archive") == ["FR-003"]
-        assert implements("BB-001-desk") == []
+        assert implements("BB-002-scanner") == ["FR-001", "FR-003"]
+        assert implements("BB-004-archive") == []
 
 
 if __name__ == "__main__":
