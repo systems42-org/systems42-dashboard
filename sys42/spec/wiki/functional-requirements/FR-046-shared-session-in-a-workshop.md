@@ -11,6 +11,7 @@ tags: ["functional-requirement", "method"]
 stereotype: agile
 level: feature
 parent: ["[[FR-010-show-the-method]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 46

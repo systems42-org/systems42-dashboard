@@ -11,7 +11,7 @@ tags: [functional-requirement]
 stereotype: agile
 level: story
 parent: ["[[FR-082-see-the-use-case-diagram]]"]
-building-blocks: ["[[BB-001-python-dashboard]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Should
 lane: backbone
 order: 83

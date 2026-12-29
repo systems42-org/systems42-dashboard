@@ -11,7 +11,7 @@ tags: ["functional-requirement", "product"]
 stereotype: agile
 level: feature
 parent: ["[[FR-029-the-dashboard-as-a-product]]"]
-building-blocks: ["[[BB-005-wiki-launcher]]", "[[BB-006-public-website-builder]]"]
+implemented-by: ["[[BB-005-wiki-launcher]]", "[[BB-006-public-website-builder]]"]
 priority: Must
 lane: backbone
 order: 77

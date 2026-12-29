@@ -11,6 +11,7 @@ tags: ["functional-requirement", "navigation"]
 stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Must
 lane: backbone
 order: 44

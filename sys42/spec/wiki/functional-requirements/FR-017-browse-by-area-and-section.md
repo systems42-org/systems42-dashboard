@@ -11,6 +11,7 @@ tags: ["functional-requirement", "navigation"]
 stereotype: agile
 level: epic
 parent: []
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Must
 lane: backbone
 order: 17

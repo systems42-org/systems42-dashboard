@@ -11,7 +11,7 @@ tags: [functional-requirement, architecture]
 stereotype: agile
 level: feature
 parent: ["[[FR-017-browse-by-area-and-section]]"]
-building-blocks: ["[[BB-001-python-dashboard]]"]
+implemented-by: ["[[BB-001-python-dashboard]]"]
 priority: Must
 lane: backbone
 order: 66
