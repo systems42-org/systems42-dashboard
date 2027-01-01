@@ -83,6 +83,14 @@ path | repository | branch or tag | label | note
 
 The path starts with `demo-` and becomes the address, for example `dashboard.systems42.org/demo-shop/`. The label names the demo in the drop-down above every demo page, in the browser tab's title and, with the note, on the overview. The note also stands above the demo's start page. The drop-down leads to the same page of the other demo, or to its start page when that demo has no such page. To add or remove a demo, edit that file.
 
+When a demo gets a new path, keep the former one in the same file, so that links to it still work:
+
+```
+old path -> path
+```
+
+The build then puts a small page under the former address for every page of the demo. It leads to the same page at the new address and keeps the query and the anchor. A former path that a demo uses again, or that leads to no demo in the list, fails the build.
+
 - The repository must be public, and its owner must agree: the demo makes the whole wiki public. The clone uses no stored credentials, so a private repository fails to clone over HTTPS.
 - Under `sys42/custom/` and in its brand folder, the wiki brings only images (PNG, JPEG, GIF, WebP, ICO), SVG without script, event handlers or outside links, and Markdown, text or YAML files. So it has no `intro.html` of its own. GitHub Pages sends no header that would keep another file inert, so the build fails.
 - `site/build.sh` clones each branch afresh, so `make site` needs network access. A repository or branch that cannot be cloned fails the build, and the published site stays as it is. `SITE_DEMOS=/dev/null make site` builds without the further demos.

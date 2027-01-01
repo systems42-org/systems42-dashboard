@@ -7,7 +7,8 @@ Outputs a ready-to-publish GitHub Pages directory containing:
   - /docs/          Configuration, branding, workshops, Install guide, Getting Started & brand prompt
   - /imprint/       Imprint (Impressum) & Privacy (Datenschutz)
   - /demo/          Static interactive export of a Systems42 wiki using the real dashboard
-  - /demo-*/        One more export for each wiki listed in site/demos.txt
+  - /demo-*/        One more export for each wiki listed in site/demos.txt, and redirects
+                    from the former addresses listed there
   - /CNAME          dashboard.systems42.org
   - /.nojekyll      Disables Jekyll processing on GitHub Pages
 
@@ -46,6 +47,25 @@ DEMO_PREFIX = "/demo"
 # The path of a further demo: beside /demo/, never inside it.
 DEMO_PATH_RE = re.compile(r"demo-[a-z0-9]+(?:-[a-z0-9]+)*")
 
+# A former address of a further demo, in the same list: "old path -> path".
+REDIRECT_RE = re.compile(r"(\S+)\s*->\s*(\S+)")
+
+# What a former address answers. A static host sends no redirect of its own. The
+# script keeps what follows the path, such as the filters of the issue list.
+REDIRECT_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This page has moved</title>
+<link rel="canonical" href="{url}">
+<meta name="robots" content="noindex">
+<script>location.replace({script_url} + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url={url}"></noscript>
+</head>
+<body><p>This page has moved: <a href="{url}">{url}</a></p></body>
+</html>
+"""
+
 # The only pages outside its own folder that a demo page may link to, besides
 # the other demos.
 SITE_LINKS = {"/", "/docs/", "/downloads/"}
@@ -78,13 +98,35 @@ def read_demos(path: Path | None) -> list[Demo]:
     if path is None:
         return demos
     for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
+        if not line.strip() or line.lstrip().startswith("#") or REDIRECT_RE.fullmatch(line.strip()):
             continue
         fields = [f.strip() for f in line.split("|")]
         if len(fields) != 5 or not DEMO_PATH_RE.fullmatch(fields[0]):
             raise RuntimeError(f"Not a demo line (path | repository | ref | label | note): {line}")
         demos.append(Demo(f"/{fields[0]}", fields[3], fields[4]))
     return demos
+
+
+def read_redirects(path: Path | None) -> dict[str, str]:
+    """The former addresses of further demos: former path -> path today.
+
+    Each leads to a demo in the same list, and is not the address of a demo."""
+    redirects: dict[str, str] = {}
+    if path is None:
+        return redirects
+    paths = {d.prefix.lstrip("/") for d in read_demos(path)}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = REDIRECT_RE.fullmatch(line.strip())
+        if not m:
+            continue
+        old, new = m.groups()
+        if not DEMO_PATH_RE.fullmatch(old) or old in paths or old in redirects:
+            raise RuntimeError(f"Not a former demo path, or one in use: {line}")
+        if new not in paths:
+            raise RuntimeError(f"A former demo path leads to no demo in the list: {line}")
+        redirects[old] = new
+    return redirects
+
 
 # Server-only routes that do not exist in a static snapshot.
 SKIP_PREFIXES = (
@@ -446,6 +488,20 @@ def link_same_pages(out_dir: Path, demos: list[Demo]) -> None:
             linked = DEMO_SWITCH_RE.sub(_switch_repl, html, count=1)
             if linked != html:
                 file.write_text(linked, encoding="utf-8")
+
+
+def write_redirects(out_dir: Path, redirects: dict[str, str]) -> None:
+    """Make every page of a demo answer under the demo's former address too."""
+    for old, new in redirects.items():
+        root = out_dir / new
+        for file in sorted(root.rglob("index.html")):
+            page = file.parent.relative_to(root).as_posix()
+            path = f"/{new}/" if page == "." else f"/{new}/{page}/"
+            # "<" could end the script element early.
+            script_url = json.dumps(path).replace("<", "\\u003c")
+            dest = out_dir / old / file.relative_to(root)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(REDIRECT_HTML.format(url=html_lib.escape(path), script_url=script_url), encoding="utf-8")
 
 
 def version_mismatches(dash_app) -> list[str]:
@@ -851,6 +907,7 @@ def build_site(
 
     # 1. Export the interactive /demo/ showcase first so we have live stats & metadata.
     further = read_demos(demos_file)
+    redirects = read_redirects(demos_file)
     demos = [MAIN_DEMO, *further]
     demo_info = export_demo(repo_dir, demo_wiki, out_dir, MAIN_DEMO, demos, fail_on_version_mismatch)
     for demo in further:
@@ -861,6 +918,7 @@ def build_site(
         print(f"✓ {demo.prefix}/ '{info['name']}': {info['pages']} wiki pages, {info['routes']} HTML views")
 
     link_same_pages(out_dir, demos)
+    write_redirects(out_dir, redirects)
 
     # 2. Copy site static assets and brand marks.
     assets_dir = out_dir / "assets"
