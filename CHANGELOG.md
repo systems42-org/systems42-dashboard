@@ -15,6 +15,12 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Added
+
+- **A demo captured with a small model.** The website shows the Shop Example
+  as captured by Mistral 5 Nano, the reference model for local use, at
+  `/demo-shop-mistral-nano/`.
+
 ### Changed
 
 - **The Mistral demos on the website name their model.** They are now called
