@@ -38,12 +38,13 @@ mkdir -p "$OUT"
 DEMOS="$(cd "$(dirname "$DEMOS")" && pwd)/$(basename "$DEMOS")"
 
 # Fetch the wiki of every further demo: path | repository | ref | label | note.
+# A line "old path -> path" is a former address and has no wiki (see build.py).
 # A repository is owner/name on GitHub, or a local path or file:// URL.
 WIKIS="$(mktemp -d)"
 trap 'rm -rf "$WIKIS"' EXIT
 while IFS='|' read -r path repo ref _ || [ -n "$path" ]; do
   path="${path//[[:space:]]/}"
-  case "$path" in "" | \#*) continue ;; esac
+  case "$path" in "" | \#* | *"->"*) continue ;; esac
   if ! [[ "$path" =~ ^demo-[a-z0-9-]+$ ]]; then
     echo "✗ Not a demo path in $DEMOS: $path" >&2
     exit 1

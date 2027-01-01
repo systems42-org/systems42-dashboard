@@ -90,4 +90,29 @@ with tempfile.TemporaryDirectory() as temp:
         assert f'<li><a href="{target}">B</a></li>' in text, page
         assert '<a href="/demo/">Home</a>' in text, "only the drop-down changes"
 
+# a former address leads to the same page of the demo
+LIST = "demo-new | a/b | main | New | Note\n"
+with tempfile.TemporaryDirectory() as temp:
+    out, listed = Path(temp) / "out", Path(temp) / "demos.txt"
+    for page in ("", "issues/"):
+        file = out / "demo-new" / page / "index.html"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("<p></p>", encoding="utf-8")
+    listed.write_text(LIST + "demo-old -> demo-new\n", encoding="utf-8")
+    assert [d.prefix for d in build.read_demos(listed)] == ["/demo-new"]
+    build.write_redirects(out, build.read_redirects(listed))
+    for page in ("", "issues/"):
+        text = (out / "demo-old" / page / "index.html").read_text(encoding="utf-8")
+        assert f'location.replace("/demo-new/{page}" + location.search + location.hash)' in text, page
+        assert f'content="0; url=/demo-new/{page}"' in text, page
+    for wrong in ("demo-new -> demo-new", "demo-old -> demo-gone", "demo-old -> demo", "docs -> demo-new",
+                  "../demo-old -> demo-new", "demo-old -> demo-new\ndemo-old -> demo-new"):
+        listed.write_text(LIST + wrong + "\n", encoding="utf-8")
+        try:
+            build.read_redirects(listed)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError(f"accepted {wrong}")
+
 print("ok")

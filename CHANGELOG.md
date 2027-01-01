@@ -15,6 +15,13 @@ Unreleased changes sit at the top until the next dashboard release:
 
 ## [Unreleased]
 
+### Changed
+
+- **The Mistral demos on the website name their model.** They are now called
+  "Shop Example (Mistral Large)" and are at `/demo-shop-mistral-large/` and
+  `/demo-shop-mistral-large-de/`. The former addresses lead there, page by
+  page.
+
 ## [0.35.0] - 2026-12-28
 
 ### Added

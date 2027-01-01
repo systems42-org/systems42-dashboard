@@ -1,11 +1,14 @@
 # Further demos beside /demo/, one per line:
 #   path | repository | branch or tag | label | note
+# A demo that moved keeps its former address as a redirect: old path -> path
 # The wiki brings only images and text files (see site/README.md).
 # The path starts with "demo-". The repository is owner/name on GitHub and must
 # be public: each demo makes its whole wiki public.
 demo-shop | systems42-org/shop-example | line/opus-en | Shop Example (Opus) | A small bookshop gets an online shop: goals, use cases, architecture and decisions up to the build, captured by Claude Opus 5.6.
 demo-shop-terra | systems42-org/shop-example | line/terra-en | Shop Example (Terra) | The same four sources, captured by GPT-6.1 Terra, content unedited.
-demo-shop-mistral | systems42-org/shop-example | line/mistral-en | Shop Example (Mistral) | The same four sources, captured by Mistral Large 4, content unedited.
+demo-shop-mistral-large | systems42-org/shop-example | line/mistral-large-en | Shop Example (Mistral Large) | The same four sources, captured by Mistral Large 4, content unedited.
 demo-shop-de | systems42-org/shop-example | line/opus | Shop Example (Opus, German) | The bookshop in German, captured by Claude Opus 5.6 from the German sources.
 demo-shop-terra-de | systems42-org/shop-example | line/terra | Shop Example (Terra, German) | The bookshop in German, captured by GPT-6.1 Terra, content unedited.
-demo-shop-mistral-de | systems42-org/shop-example | line/mistral | Shop Example (Mistral, German) | The bookshop in German, captured by Mistral Large 4, content unedited.
+demo-shop-mistral-large-de | systems42-org/shop-example | line/mistral-large | Shop Example (Mistral Large, German) | The bookshop in German, captured by Mistral Large 4, content unedited.
+demo-shop-mistral -> demo-shop-mistral-large
+demo-shop-mistral-de -> demo-shop-mistral-large-de
